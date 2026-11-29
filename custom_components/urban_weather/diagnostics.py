@@ -25,7 +25,9 @@ async def async_get_config_entry_diagnostics(
     """Return diagnostics without the configured coordinates."""
     coordinator = entry.runtime_data
     data = coordinator.data
+    network = coordinator.hub.provider.network
     return {
+        "network": {"id": network.id, "access": network.access},
         "entry": {
             "data": async_redact_data(entry.data, TO_REDACT),
             "options": dict(entry.options),

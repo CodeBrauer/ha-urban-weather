@@ -6,7 +6,7 @@
 | Network | Sensor City, air temperature sensors |
 | Platform | ArcGIS FeatureServer `Sensordaten_NodeRED`, [geoportal.karlsruhe.de](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) |
 | Endpoint | `https://geoportal.karlsruhe.de/ags04/rest/services/Hosted/Sensordaten_NodeRED/FeatureServer/1/query` |
-| Access | Public, no key |
+| Access | Public, no key; unofficial (no licence stated) |
 | Licence | Not stated |
 | Attribution | Stadt Karlsruhe (Sensor City) |
 | Map tiles | basemap.de |

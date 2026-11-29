@@ -16,7 +16,7 @@ Supported networks:
 - [Klimamessnetz Dortmund](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/) (76 stations)
 - [Smart Climate Luftklima Basel](https://data.bs.ch/explore/dataset/100009/) (about 70 stations)
 - [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ stations)
-- [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (90+ stations)
+- [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (90+ stations, unofficial)
 - [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (about 120 stations, hourly values)
 
 The integration picks the station that represents your place best. If the nearest one does

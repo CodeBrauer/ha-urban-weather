@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Stations",
-        "description": "{recommendation}\n\n{recommended_list}\n\nWith this choice the location is updated every {interval} min ({planned} of at most {budget} API requests per hour; the API limit of {api_limit} per hour applies per internet connection).",
+        "description": "{recommendation}\n\n{recommended_list}\n\nWith this choice the location is updated every {interval} min ({planned} of at most {budget} API requests per hour; the API limit of {api_limit} per hour applies per internet connection).{access_note}",
         "menu_options": {
           "accept": "Use the recommendation",
           "map": "Choose on the interactive map",
@@ -124,6 +124,11 @@
         "recommended": "recommended",
         "wind": "Wind",
         "no_wind": "no wind station"
+      }
+    },
+    "network_access": {
+      "options": {
+        "unofficial": "**Unofficial source:** this network publishes its values without a documented interface or a stated licence. It may stop working or be removed in a later release."
       }
     },
     "recommendation": {

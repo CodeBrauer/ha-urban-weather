@@ -10,7 +10,7 @@ body:
     value: |
       Replace the title suffix with the city and country, e.g. `Network: Dortmund (DE)`. Search the [existing network issues](https://github.com/CodeBrauer/ha-urban-weather/issues?q=is%3Aissue%20%22Network%3A%22%20in%3Atitle) first.
 
-      A network can be supported when it has live values (updated at least hourly), a licence that allows reuse, stations across the city, and access without a login. Fill in what you know; the rest is researched later.
+      A network can be supported when it has live values (updated at least hourly), stations across the city, and access without a login, and its operator does not forbid automated access or reuse. Without a documented interface or a stated licence, it is supported as unofficial. Fill in what you know; the rest is researched later.
 - type: input
   id: city
   attributes:
@@ -109,11 +109,11 @@ body:
       - label: "Stations across the city: count and spread confirmed, positions published"
       - label: "Air temperature measured, list of fields confirmed"
       - label: "Operator contact found (for licence, endpoint and limit questions)"
-      - label: "Machine-readable endpoint (API, WFS, file), not only a dashboard"
+      - label: "Endpoint within the traffic rule: API, WFS, file or the JSON behind a dashboard; an HTML page only below 100 KB per update"
       - label: "No login: no account, and no key unless the operator publishes it for everyone"
       - label: "Live values: a live response showed values updated at least hourly"
       - label: "All stations in one or a few requests, within the request budget"
       - label: "Limits checked: documented rate limits, quotas and User-Agent rules, or their absence"
-      - label: "Licence allows reuse, stated by the operator or its data portal"
+      - label: "Reuse not forbidden: licence stated by the operator or its data portal, or none stated and neither terms nor robots.txt forbid automated access (decides open or unofficial)"
       - label: "Data format understood: ids, positions, timestamps and time zone, units, stale records"
       - label: "Limits, planned budget and open decisions agreed in this issue"

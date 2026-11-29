@@ -1,4 +1,4 @@
-<!-- source: 47ec6ce09dfaafb00ff78caad08befbc51678d31 -->
+<!-- source: dd968da3d023a4403a4748303178ea792c8a29dd -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -76,6 +76,7 @@ Provider-Klasse setzt eine Art von API um; ein Messnetz auf dieser API ist Konfi
 | `endpoint`, `fields` | Basis-URL und Feld-Zuordnung: Feldnamen des Messnetzes zu `Field` |
 | `limits` | `RequestLimits`: Fenster der Rate-Limiter, dokumentierte und geplante Abfragen pro Stunde |
 | `attribution`, `name`, `operator` | Quellenangabe und Geräteinfo der Entitäten |
+| `access` | `NetworkAccess`: offen oder inoffiziell (undokumentierte Schnittstelle oder keine angegebene Lizenz); ein inoffizielles Messnetz bekommt einen Hinweis im Schritt „Stationen" |
 | `area` | Titel eines Standorts ohne bekannten Stadtteil |
 | `tiles` | Hintergrundkarte der Stationskarte: `BASEMAP_DE` (Deutschland), `OSM_CH` (Schweiz) oder `OPENSTREETMAP` als Fallback, aus `providers/common.py` |
 

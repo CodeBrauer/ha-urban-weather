@@ -104,6 +104,15 @@ class MountZone(StrEnum):
     HIGH_POINT = "high_point"
 
 
+class NetworkAccess(StrEnum):
+    """How a network publishes its data; unofficial networks are marked in the UI."""
+
+    # Documented interface and a licence that allows reuse.
+    OPEN = "open"
+    # Undocumented interface or no stated licence; may break or be removed.
+    UNOFFICIAL = "unofficial"
+
+
 class Field(StrEnum):
     """Measured values the integration uses; providers map their fields to these."""
 

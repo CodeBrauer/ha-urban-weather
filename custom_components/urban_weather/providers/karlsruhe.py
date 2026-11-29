@@ -9,7 +9,7 @@ temperature sensors.
 
 from __future__ import annotations
 
-from custom_components.urban_weather.const import Field
+from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import Network, RequestLimits
 
 from .common import BASEMAP_DE, parse_epoch_ms
@@ -53,6 +53,7 @@ KARLSRUHE = Network(
     ),
     fields=FIELDS,
     attribution="Stadt Karlsruhe (Sensor City)",
+    access=NetworkAccess.UNOFFICIAL,
     limits=RequestLimits(
         measurements=MEASUREMENT_LIMITS,
         station_list=STATION_LIST_LIMITS,

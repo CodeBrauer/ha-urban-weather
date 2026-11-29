@@ -1,4 +1,4 @@
-<!-- source: 2d998715b6dd0708c640b21de75891d3b53b7209 -->
+<!-- source: a861822992867a9b99162416fd9ead7deac560d9 -->
 # Sensor City Karlsruhe
 
 | | |
@@ -7,7 +7,7 @@
 | Messnetz | Sensor City, Lufttemperatursensoren |
 | Plattform | ArcGIS FeatureServer `Sensordaten_NodeRED`, [geoportal.karlsruhe.de](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) |
 | Endpunkt | `https://geoportal.karlsruhe.de/ags04/rest/services/Hosted/Sensordaten_NodeRED/FeatureServer/1/query` |
-| Zugriff | Öffentlich, kein Schlüssel |
+| Zugriff | Öffentlich, kein Schlüssel; inoffiziell (keine Lizenz angegeben) |
 | Lizenz | Nicht angegeben |
 | Quellenangabe | Stadt Karlsruhe (Sensor City) |
 | Kartenkacheln | basemap.de |

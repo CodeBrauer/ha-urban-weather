@@ -74,6 +74,7 @@ class implements one type of API; a network on that API is configuration (`Netwo
 | `endpoint`, `fields` | Base URL and field mapping: field names of the network to `Field` |
 | `limits` | `RequestLimits`: rate limiter windows, documented and planned requests per hour |
 | `attribution`, `name`, `operator` | Attribution and device info of the entities |
+| `access` | `NetworkAccess`: open, or unofficial (undocumented interface or no stated licence); an unofficial network gets a note in the station step |
 | `area` | Title of a location without a known district |
 | `tiles` | Background map of the station map page: `BASEMAP_DE` (Germany), `OSM_CH` (Switzerland) or `OPENSTREETMAP` as fallback, from `providers/common.py` |
 

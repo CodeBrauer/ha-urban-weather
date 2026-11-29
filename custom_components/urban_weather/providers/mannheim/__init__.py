@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from custom_components.urban_weather.const import Field
+from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import (
     Network,
     RequestLimits,
@@ -56,6 +56,7 @@ MANNHEIM = Network(
     endpoint="https://api.smartmannheim.de/climate",
     fields=FIELDS,
     attribution="Smart City Mannheim GmbH, dl-de/by-2-0 (opendata.smartmannheim.de)",
+    access=NetworkAccess.OPEN,
     limits=RequestLimits(
         measurements=MEASUREMENT_LIMITS,
         station_list=SENSOR_LIST_LIMITS,
