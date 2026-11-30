@@ -14,7 +14,7 @@ A network is visible in many places. Work through every section; a section that 
 
 ## 1. Preconditions
 
-- A `Network: <City> (<CC>)` issue (template `.github/ISSUE_TEMPLATE/new_network.yml`) whose checklist is complete: 12 points, the same for every network issue and defined in epic #33; the issue list shows the progress ("9 of 12"). Criteria: live values at least hourly, a licence that allows reuse, stations across the city, no login.
+- A `Network: <City> (<CC>)` issue (template `.github/ISSUE_TEMPLATE/new_network.yml`) whose checklist is complete: 12 points, the same for every network issue and defined in epic #33; the issue list shows the progress ("9 of 12"). Criteria: live values at least hourly, stations across the city, no login, automated access and reuse not forbidden, and the traffic rule of #33 (per update at most what the operator's page loads for one refresh, an HTML page only below 100 KB).
 - The limits and the planned budget are agreed in that issue before any code ("The network APIs are shared, rate-limited resources" in `AGENTS.md`). Explore the API with a few manual requests only.
 
 ## 2. Code
@@ -27,6 +27,7 @@ A network is visible in many places. Work through every section; a section that 
   - `endpoint`: its host appears in error messages.
   - `fields`: only the values the network measures; entities follow from them. Units and combination rules: `docs/en/developer/fields.md`; a planned value gets its `Field` member as described there.
   - `attribution`: operator and licence, as in the data sources table.
+  - `access`: `NetworkAccess.OPEN` for a documented interface with a licence that allows reuse, otherwise `NetworkAccess.UNOFFICIAL`; the issue gets the `access: unofficial` label and the docs mark the network as unofficial.
   - `limits`: `RequestLimits` from the documented limits, planned budget below them.
   - `tiles`: `BASEMAP_DE`, `OSM_CH` or `OPENSTREETMAP`; a new layer goes to `providers/common.py`.
 - **Registry:** a factory in `PROVIDERS` (`providers/__init__.py`).

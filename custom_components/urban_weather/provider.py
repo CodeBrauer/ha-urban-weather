@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
     from datetime import datetime, timedelta
 
-    from .const import Field
+    from .const import Field, NetworkAccess
     from .stations import Station
 
 
@@ -105,6 +105,7 @@ class Network:
     # Field name of the network -> Field.
     fields: Mapping[str, Field]
     attribution: str
+    access: NetworkAccess
     limits: RequestLimits
     tiles: TileLayer
     # Older measurements are not used; a network that reports less often sets more.

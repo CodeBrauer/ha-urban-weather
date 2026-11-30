@@ -58,7 +58,7 @@ For users of an integration, "breaking" means they have to act after updating:
 | MINOR | New entities, options or features; config entry change with migration (`async_migrate_entry`); higher minimum Home Assistant version (`hacs.json`) |
 | PATCH | Bug fixes, translations, docs, dependency updates without behaviour change |
 
-Before 1.0.0, breaking changes bump MINOR and are listed under "Breaking changes" in the release notes. From 1.0.0 on, entity ids, unique ids and the config entry format are stable.
+Before 1.0.0, breaking changes bump MINOR and are listed under "Breaking changes" in the release notes. From 1.0.0 on, entity ids, unique ids and the config entry format are stable. Unofficial networks (`NetworkAccess.UNOFFICIAL`) are excluded: removing one when its source disappears or its operator asks is MINOR, listed under "Breaking changes".
 
 Release steps: [`.claude/skills/release/SKILL.md`](.claude/skills/release/SKILL.md) (a Claude Code skill, readable as a runbook by any agent).
 

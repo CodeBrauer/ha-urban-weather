@@ -12,10 +12,12 @@ from custom_components.urban_weather.const import (
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     Field,
+    NetworkAccess,
 )
 from custom_components.urban_weather.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from custom_components.urban_weather.providers.mannheim import MANNHEIM
 
 from .common import (
     CATALOG_SENSOR,
@@ -60,3 +62,16 @@ async def test_location_cannot_be_derived(hass: HomeAssistant, api: MagicMock) -
     assert len(stations) == len(SENSORS)
     leaking = [s["code"] for s in stations if "distance_m" in s]
     assert not leaking, f"distances allow trilateration of the location: {leaking}"
+
+
+async def test_network_and_its_access(hass: HomeAssistant, api: MagicMock) -> None:
+    """Diagnostics name the network and whether its source is unofficial."""
+    api.async_get_measurements.side_effect = respond(
+        {NEAREST_SENSOR: {Field.TEMPERATURE: 12.0}}
+    )
+    entry = add_home_entry(hass, **{CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR]})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+
+    assert diagnostics["network"] == {"id": MANNHEIM.id, "access": NetworkAccess.OPEN}

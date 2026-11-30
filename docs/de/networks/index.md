@@ -1,9 +1,8 @@
-<!-- source: 7ba8d204fc9c6e081385e822cb92a0233655a9c0 -->
+<!-- source: 14d1c187125f4d2541d318129e33ece81ef5af51 -->
 # Unterstützte Messnetze
 
 Die Integration liest Stadtklima-Messnetze von Städten. Ein Messnetz ist eine Reihe von
-Stationen in einer Stadt, die Temperatur und mehr messen, mit offener Lizenz und ohne Login
-veröffentlicht. Beim Hinzufügen eines Standorts nutzt die Integration das Messnetz mit einer
+Stationen in einer Stadt, die Temperatur und mehr messen, ohne Login veröffentlicht. Beim Hinzufügen eines Standorts nutzt die Integration das Messnetz mit einer
 Station in der Nähe.
 
 | Messnetz | Stationen | Werte | Standortdaten | Plattform | Endpunkt |
@@ -12,11 +11,21 @@ Station in der Nähe.
 | [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine | Opendatasoft | `open-data.dortmund.de` |
 | [Smart Climate Luftklima Basel](basel.md) | etwa 70 | Temperatur | Keine | Opendatasoft | `data.bs.ch` |
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `stadtklima-zuerich.ch` |
-| [Sensor City Karlsruhe](karlsruhe.md) | 90+ | Temperatur und Luftfeuchte | Keine | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
+| [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | 90+ | Temperatur und Luftfeuchte | Keine | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
 | [KLIPS Dresden](dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine | WFS (GeoJSON) | `kommisdd.dresden.de` |
 
 Jedes Messnetz hat eigene [API-Limits](../user/api-limits.md) und ein eigenes Abfrage-Budget.
 Datenquellen und Lizenzen: [Datenquellen](../data-sources.md).
+
+## Offene und inoffizielle Messnetze
+
+Offene Messnetze veröffentlichen ihre Werte über eine dokumentierte Schnittstelle mit einer
+Lizenz, die die Weiterverwendung erlaubt. Inoffiziellen Messnetzen fehlt eins davon: Die
+Integration liest sie über die Schnittstelle hinter der Seite des Betreibers, oder der
+Betreiber gibt keine Lizenz an. Wenn du einen Standort in einem inoffiziellen Messnetz
+hinzufügst, steht das im Schritt „Stationen". Ein inoffizielles Messnetz kann ausfallen,
+wenn sich seine Quelle ändert, und wird entfernt, wenn sein Betreiber darum bittet; anders
+als andere Entfernungen kann das in einem Minor-Release passieren.
 
 ## Was eine Messnetz-Seite enthält
 
@@ -33,6 +42,7 @@ Datenquellen und Lizenzen: [Datenquellen](../data-sources.md).
 Geplante und untersuchte Städte und Messnetze stehen als
 [Issues mit dem Titel „Network: ..."](https://github.com/CodeBrauer/ha-urban-weather/issues?q=is%3Aissue%20%22Network%3A%22%20in%3Atitle).
 Ein Messnetz lässt sich unterstützen, wenn es Livewerte (mindestens stündlich aktualisiert),
-eine Lizenz für die Weiterverwendung, Stationen in der ganzen Stadt und Zugriff ohne Login
-bietet. Für einen Vorschlag gibt es das
+Stationen in der ganzen Stadt und Zugriff ohne Login bietet und sein Betreiber automatisierten
+Zugriff oder Weiterverwendung nicht verbietet. Pro Aktualisierung lädt die Integration
+höchstens so viel wie die Seite des Betreibers bei einem Neuladen, und nicht öfter. Für einen Vorschlag gibt es das
 [Formular für Messnetz-Vorschläge](https://github.com/CodeBrauer/ha-urban-weather/issues/new?template=new_network.yml).

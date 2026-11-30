@@ -7,7 +7,7 @@ Built in the research project Data2Resilience with Ruhr University Bochum. Datas
 
 from __future__ import annotations
 
-from custom_components.urban_weather.const import Field
+from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import Network, RequestLimits
 
 from .common import BASEMAP_DE
@@ -53,6 +53,7 @@ DORTMUND = Network(
     endpoint="https://open-data.dortmund.de/api/explore/v2.1",
     fields=FIELDS,
     attribution="Stadt Dortmund, dl-de/zero-2-0 (open-data.dortmund.de)",
+    access=NetworkAccess.OPEN,
     limits=RequestLimits(
         measurements=MEASUREMENT_LIMITS,
         station_list=STATION_LIST_LIMITS,

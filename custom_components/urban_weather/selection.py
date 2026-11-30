@@ -27,6 +27,7 @@ from .const import (
     SCAN_INTERVAL_CHOICES_MIN,
     WIND_CANDIDATE_STATIONS,
     Environment,
+    NetworkAccess,
 )
 from .geo import bearing_deg, direction_arrow
 from .hub import network_entries, requests_per_hour, selected_sensor_ids
@@ -175,6 +176,13 @@ class StationSelection:
         key = f"component.{DOMAIN}.selector.{selector}.options.{option}"
         return (self._translations or {}).get(key, str(option))
 
+    def access_note(self) -> str:
+        """Return the note on an unofficial network, set apart from the text above."""
+        access = self._hub.provider.network.access
+        if access is NetworkAccess.OPEN:
+            return ""
+        return "\n\n" + self.translate("network_access", access)
+
     def distance_text(self, station: Station) -> str:
         """Return e.g. '1,2 km ↗' (direction seen from the location)."""
         distance = station.distance_to(self.latitude, self.longitude)
@@ -311,6 +319,7 @@ class StationSelection:
             "planned": str(self.planned_requests(len(selected), wind, shown_interval)),
             "budget": str(self._budget),
             "api_limit": str(self._hub.provider.network.limits.per_hour),
+            "access_note": self.access_note(),
         }
 
     async def async_map_payload(self, selected: list[str], wind: str) -> dict[str, Any]:

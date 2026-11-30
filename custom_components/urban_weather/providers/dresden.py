@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from custom_components.urban_weather.const import Field
+from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import Network, RequestLimits
 
 from .common import BASEMAP_DE
@@ -116,6 +116,7 @@ DRESDEN = Network(
     endpoint="https://kommisdd.dresden.de/net3/public/ogc.ashx",
     fields=FIELDS,
     attribution="Landeshauptstadt Dresden (KLIPS sensor network), dl-de/by-2-0",
+    access=NetworkAccess.OPEN,
     limits=RequestLimits(
         measurements=MEASUREMENT_LIMITS,
         station_list=STATION_LIST_LIMITS,

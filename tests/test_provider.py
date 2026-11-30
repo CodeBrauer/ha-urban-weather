@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, patch
 
@@ -28,6 +29,7 @@ from custom_components.urban_weather.const import (
     SCAN_INTERVAL_CHOICES_MIN,
     Environment,
     Field,
+    NetworkAccess,
 )
 from custom_components.urban_weather.hub import (
     RequestDeferredError,
@@ -84,6 +86,7 @@ FAKE_NETWORK = Network(
     endpoint="https://fake.example/api",
     fields={"t": Field.TEMPERATURE, "rh": Field.HUMIDITY},
     attribution="Fake data (CC0)",
+    access=NetworkAccess.OPEN,
     limits=RequestLimits(
         measurements=((1, 60),),
         station_list=((1, 3600),),
@@ -288,6 +291,25 @@ async def test_selection_uses_the_network_budget_cost_and_tiles(
         "url": provider.network.tiles.url,
         "attribution": "Fake",
     }
+
+
+async def test_selection_notes_an_unofficial_network(
+    hass: HomeAssistant, provider: FakeProvider
+) -> None:
+    """Only an unofficial network gets a note below the station recommendation."""
+    hub = await async_get_hub(hass, FAKE_NETWORK.id)
+    selection = StationSelection(
+        hass,
+        hub,
+        await hub.async_get_stations(),
+        (*HOME, 3000.0, Environment.OPEN_BUILT),
+    )
+    placeholders = await selection.async_placeholders(["fake1-t"], NO_WIND_SENSOR)
+    assert placeholders["access_note"] == "", "an open network needs no note"
+
+    provider.network = replace(FAKE_NETWORK, access=NetworkAccess.UNOFFICIAL)
+    placeholders = await selection.async_placeholders(["fake1-t"], NO_WIND_SENSOR)
+    assert placeholders["access_note"].startswith("\n\n**Unofficial source:**")
 
 
 async def test_flow_without_reference_data_uses_defaults(

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from custom_components.urban_weather.const import Field
+from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import Network, RequestLimits
 
 from .common import OSM_CH
@@ -49,6 +49,7 @@ BASEL = Network(
     endpoint="https://data.bs.ch/api/explore/v2.1",
     fields=FIELDS,
     attribution="Kanton Basel-Stadt, CC BY 4.0 (data.bs.ch)",
+    access=NetworkAccess.OPEN,
     limits=RequestLimits(
         measurements=MEASUREMENT_LIMITS,
         station_list=STATION_LIST_LIMITS,
