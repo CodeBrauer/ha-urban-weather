@@ -4,6 +4,10 @@
 (() => {
   const DAYS = 30;
   const SEVERITY = { ok: 0, degraded: 1, down: 2 };
+  // The schedule of .github/workflows/health.yml; scheduled runs may be delayed or
+  // skipped, so the last result counts as outdated only after two intervals.
+  const CHECK_INTERVAL_HOURS = 6;
+  const OUTDATED_AFTER_MS = 2 * CHECK_INTERVAL_HOURS * 60 * 60 * 1000;
 
   const element = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -46,7 +50,9 @@
       const ok = recent.filter((c) => c.status === "ok").length;
       head.append(element("span", "status-uptime", `${Math.round((ok / recent.length) * 1000) / 10} %`));
     }
-    if (latest) {
+    if (latest && today - new Date(latest.time) > OUTDATED_AFTER_MS) {
+      head.append(element("span", "status-badge status-none", labels.outdated));
+    } else if (latest) {
       head.append(element("span", `status-badge status-${latest.status}`, labels[latest.status]));
     }
     row.append(head);

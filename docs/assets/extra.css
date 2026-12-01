@@ -68,6 +68,7 @@
 
 .status-none {
   background: var(--md-default-fg-color--lightest);
+  color: var(--md-default-fg-color);
 }
 
 .status-updated {
