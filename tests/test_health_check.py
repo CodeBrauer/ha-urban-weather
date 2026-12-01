@@ -1,0 +1,209 @@
+"""Tests for scripts/health_check.py, which rates the networks for the status page."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from datetime import timedelta
+from pathlib import Path
+from typing import TYPE_CHECKING
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from custom_components.urban_weather.provider import (
+    ApiConnectionError,
+    Measurement,
+    Provider,
+    SensorNotFoundError,
+)
+from custom_components.urban_weather.providers.geojson import GeoJsonProvider
+from custom_components.urban_weather.providers.mannheim import MANNHEIM
+from custom_components.urban_weather.providers.zurich import FEED, ZURICH
+
+from .common import (
+    MEASURED_AT,
+    ZURICH_NOW,
+    make_station,
+    mannheim_provider,
+    zurich_geojson,
+)
+
+if TYPE_CHECKING:
+    from types import ModuleType
+
+    from homeassistant.core import HomeAssistant
+    from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
+
+SCRIPT = Path(__file__).parent.parent / "scripts" / "health_check.py"
+MAX_AGE = timedelta(minutes=40)
+
+
+@pytest.fixture(scope="module")
+def script() -> ModuleType:
+    """Import the script (scripts/ is no package)."""
+    spec = importlib.util.spec_from_file_location("health_check", SCRIPT)
+    assert spec
+    assert spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses look up their module
+    spec.loader.exec_module(module)
+    return module
+
+
+def readings(age: timedelta) -> list[Measurement]:
+    """Return one measurement taken `age` before MEASURED_AT."""
+    return [Measurement(MEASURED_AT - age, {})]
+
+
+@pytest.mark.parametrize(
+    ("stations", "measurements", "sampled", "expected"),
+    [
+        (0, {}, 0, ("down", None)),
+        (5, {}, 0, ("degraded", None)),
+        (5, {"a": readings(timedelta(minutes=10)), "b": []}, 2, ("ok", 10)),
+        (
+            5,
+            {"a": readings(timedelta(hours=2)), "b": readings(timedelta(hours=3))},
+            2,
+            ("degraded", 120),
+        ),
+        (5, {"a": [], "b": []}, 2, ("degraded", None)),
+    ],
+    ids=["no_stations", "no_sensors", "half_fresh", "stale", "no_readings"],
+)
+def test_rate(
+    script: ModuleType,
+    stations: int,
+    measurements: dict[str, list[Measurement]],
+    sampled: int,
+    expected: tuple[str, int | None],
+) -> None:
+    """Half of the sample fresh is enough; stale or missing data degrades."""
+    result = script.rate(stations, measurements, sampled, MEASURED_AT, MAX_AGE)
+    assert (result.status, result.newest_age) == expected
+
+
+def test_sample_spreads_over_the_stations(script: ModuleType) -> None:
+    """Every n-th station; wind-only stations count, stations without sensors not."""
+    stations = [make_station(f"S{i}", 100) for i in range(10)]
+    stations.append(make_station("W", 100, temperature=False, wind=True))
+    stations.append(make_station("N", 100, temperature=False))
+    assert [s.id for s in script.sample(stations, 3)] == ["S0-t", "S3-t", "S6-t"]
+    assert len(script.sample(stations[-2:], 3)) == 1
+
+
+@pytest.mark.usefixtures("api")
+async def test_sensor_network(script: ModuleType, api: MagicMock) -> None:
+    """Mannheim: one request per sampled sensor; a missing sensor counts as stale."""
+    api.async_get_measurements.side_effect = [
+        [Measurement(MEASURED_AT, {})],
+        SensorNotFoundError("gone"),
+        [Measurement(MEASURED_AT, {})],
+    ]
+    now = MEASURED_AT + timedelta(minutes=5)
+    result = await script.async_check(mannheim_provider(), now)
+    assert result.status == "ok"
+    assert (result.sampled, result.fresh, result.newest_age) == (3, 2, 5)
+    assert api.async_get_measurements.call_count == script.SENSOR_SAMPLE
+
+
+async def test_bulk_network_counts_only_the_sample(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, script: ModuleType
+) -> None:
+    """Zürich returns every station; only the sampled ones are rated."""
+    aioclient_mock.get(ZURICH.endpoint, json=zurich_geojson())
+    provider = GeoJsonProvider(ZURICH, FEED, async_get_clientsession(hass))
+    with patch.object(script, "BULK_SAMPLE", 2):
+        result = await script.async_check(provider, ZURICH_NOW)
+    assert result.status == "ok"
+    assert (result.sampled, result.fresh) == (2, 2)
+    assert result.stations > result.sampled
+
+
+@pytest.mark.usefixtures("api")
+@pytest.mark.parametrize(
+    "error",
+    [ApiConnectionError("timeout"), KeyError("temperature")],
+    ids=["connection", "changed_format"],
+)
+async def test_failure_is_down(
+    script: ModuleType, api: MagicMock, error: Exception
+) -> None:
+    """A failed request and a response that no longer parses both mean down."""
+    api.async_get_sensors_payload.side_effect = error
+    result = await script.async_check(mannheim_provider(), MEASURED_AT)
+    assert result.status == "down"
+    assert result.error.startswith(type(error).__name__)
+
+
+async def test_unknown_provider_type_is_down(script: ModuleType) -> None:
+    """A provider that is neither per-sensor nor bulk cannot be read."""
+    provider = MagicMock(spec=Provider)
+    provider.async_get_station_payload = AsyncMock(return_value={})
+    provider.build_stations.return_value = [make_station("S", 100)]
+    result = await script.async_check(provider, MEASURED_AT)
+    assert result.status == "down"
+    assert result.error.startswith("TypeError")
+
+
+def test_update_history(script: ModuleType) -> None:
+    """Checks older than HISTORY_DAYS and removed networks are dropped."""
+    old = MEASURED_AT - timedelta(days=script.HISTORY_DAYS + 1)
+    recent = MEASURED_AT - timedelta(days=1)
+    history = {
+        "networks": {
+            MANNHEIM.id: {
+                "name": "Mannheim",
+                "checks": [
+                    {"time": old.isoformat(), "status": "ok"},
+                    {"time": recent.isoformat(), "status": "down"},
+                ],
+            },
+            "removed": {"name": "Removed", "checks": []},
+        }
+    }
+    result = script.Result(script.Status.OK, 10, 3, 3, 5)
+    updated = script.update_history(
+        history, {MANNHEIM.id: ("Mannheim", result)}, MEASURED_AT
+    )
+    assert list(updated["networks"]) == [MANNHEIM.id]
+    checks = updated["networks"][MANNHEIM.id]["checks"]
+    assert [c["status"] for c in checks] == ["down", "ok"]
+    assert checks[-1]["time"] == MEASURED_AT.isoformat()
+
+
+async def test_check_all_builds_every_provider(script: ModuleType) -> None:
+    """Each network in PROVIDERS is checked with its name."""
+    result = script.Result(script.Status.OK)
+    with patch.object(script, "async_check", AsyncMock(return_value=result)):
+        results = await script.async_check_all(MEASURED_AT)
+    assert results == {MANNHEIM.id: (MANNHEIM.name, result)}
+
+
+@pytest.mark.parametrize(
+    ("status", "exit_code"), [("ok", 0), ("degraded", 0), ("down", 1)]
+)
+def test_main(script: ModuleType, tmp_path: Path, status: str, exit_code: int) -> None:
+    """The history is written, and only a network that is down fails the run."""
+    path = tmp_path / "status" / "history.json"
+    results = {MANNHEIM.id: (MANNHEIM.name, script.Result(script.Status(status)))}
+    with (
+        patch.object(sys, "argv", ["health_check.py", str(path)]),
+        patch.object(script, "async_check_all", AsyncMock(return_value=results)),
+    ):
+        assert script.main() == exit_code
+        assert script.main() == exit_code, "a second run appends to the file"
+    checks = json.loads(path.read_text("utf-8"))["networks"][MANNHEIM.id]["checks"]
+    assert [c["status"] for c in checks] == [status, status]
+
+
+def test_main_without_path_exits(script: ModuleType) -> None:
+    """Without a path the script prints its usage."""
+    with (
+        patch.object(sys, "argv", ["health_check.py"]),
+        pytest.raises(SystemExit, match="Usage"),
+    ):
+        script.main()

@@ -1,0 +1,205 @@
+"""
+Check that each network delivers fresh data and append the result to the status history.
+
+    PYTHONPATH=. .venv/bin/python scripts/health_check.py status/history.json
+
+Reads every network in PROVIDERS once with the integration's own provider code: the
+station list and the measurements of a few sensors. A network is
+
+- ok: stations parsed and most sampled sensors have a measurement within max_age;
+- degraded: reachable, but the data is stale (or there is nothing to sample);
+- down: the request fails or the response cannot be parsed.
+
+The history (JSON, the last HISTORY_DAYS days per network) feeds the status page of the
+docs site; .github/workflows/health.yml runs this script and stores the file on the
+status-data branch. Exits with 1 if a network is down, so the run fails and notifies.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import sys
+import tempfile
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime, timedelta
+from enum import StrEnum
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+from unittest.mock import patch
+
+import aiohttp
+from homeassistant.core import HomeAssistant
+
+from custom_components.urban_weather import providers
+from custom_components.urban_weather.provider import (
+    ApiSensor,
+    BulkProvider,
+    Measurement,
+    Provider,
+    SensorNotFoundError,
+    SensorProvider,
+)
+from custom_components.urban_weather.providers import PROVIDERS
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from custom_components.urban_weather.stations import Station
+
+HISTORY_DAYS = 90
+# Sensors read per check: one request each for per-sensor networks (Mannheim), one
+# request for all of them for bulk networks.
+SENSOR_SAMPLE = 3
+BULK_SAMPLE = 20
+# Share of sampled sensors with fresh data below which a network counts as degraded.
+MIN_FRESH_SHARE = 0.5
+ERROR_LENGTH = 200
+TIMEOUT = aiohttp.ClientTimeout(total=60)
+
+
+class Status(StrEnum):
+    """Health of a network at one check."""
+
+    OK = "ok"
+    DEGRADED = "degraded"
+    DOWN = "down"
+
+
+@dataclass(frozen=True)
+class Result:
+    """Outcome of checking one network."""
+
+    status: Status
+    stations: int = 0
+    sampled: int = 0
+    fresh: int = 0
+    newest_age: int | None = None  # minutes
+    error: str | None = None
+
+
+def sample(stations: Sequence[Station], count: int) -> list[ApiSensor]:
+    """Return up to `count` sensors spread evenly over the station list."""
+    sensors = [
+        sensor
+        for station in stations
+        if (sensor := station.temperature_sensor or station.wind_sensor)
+    ]
+    step = max(1, len(sensors) // count)
+    return sensors[::step][:count]
+
+
+def rate(
+    stations: int,
+    measurements: Mapping[str, list[Measurement]],
+    sampled: int,
+    now: datetime,
+    max_age: timedelta,
+) -> Result:
+    """Rate a network from its station count and the measurements of its sample."""
+    if not stations:
+        return Result(Status.DOWN, error="No stations in the station list")
+    if not sampled:
+        return Result(Status.DEGRADED, stations, error="No sensors to sample")
+    newest = [
+        max(m.timestamp for m in readings)
+        for readings in measurements.values()
+        if readings
+    ]
+    fresh = sum(now - timestamp <= max_age for timestamp in newest)
+    newest_age = int((now - max(newest)).total_seconds() // 60) if newest else None
+    status = Status.OK if fresh / sampled >= MIN_FRESH_SHARE else Status.DEGRADED
+    return Result(status, stations, sampled, fresh, newest_age)
+
+
+async def async_measurements(
+    provider: Provider, sensors: list[ApiSensor]
+) -> dict[str, list[Measurement]]:
+    """Read the sensors the way the integration does, only those of the sample."""
+    if isinstance(provider, BulkProvider):
+        # Some networks return every station, whatever the request names.
+        readings = await provider.async_get_all_measurements(sensors)
+        return {sensor.id: readings.get(sensor.id, []) for sensor in sensors}
+    if not isinstance(provider, SensorProvider):
+        msg = f"Unknown provider type {type(provider).__name__}"
+        raise TypeError(msg)
+    readings = {}
+    for sensor in sensors:
+        try:
+            readings[sensor.id] = await provider.async_get_measurements(sensor.id)
+        except SensorNotFoundError:
+            readings[sensor.id] = []
+    return readings
+
+
+async def async_check(provider: Provider, now: datetime) -> Result:
+    """Check one network; any failure, including a changed format, means down."""
+    try:
+        stations = provider.build_stations(await provider.async_get_station_payload())
+        count = BULK_SAMPLE if isinstance(provider, BulkProvider) else SENSOR_SAMPLE
+        sensors = sample(stations, count)
+        measurements = await async_measurements(provider, sensors)
+    except Exception as err:  # noqa: BLE001 - every failure is an outage of the source
+        return Result(Status.DOWN, error=f"{type(err).__name__}: {err}"[:ERROR_LENGTH])
+    return rate(
+        len(stations), measurements, len(sensors), now, provider.network.max_age
+    )
+
+
+async def async_check_all(now: datetime) -> dict[str, tuple[str, Result]]:
+    """Return the name and result of every network."""
+    results = {}
+    with tempfile.TemporaryDirectory() as config_dir:
+        hass = HomeAssistant(config_dir)
+        async with aiohttp.ClientSession(timeout=TIMEOUT) as session:
+            # Home Assistant's shared session needs its network and zeroconf setup; a
+            # plain session is enough outside a running instance.
+            with patch.object(
+                providers, "async_get_clientsession", return_value=session
+            ):
+                for network_id, create in PROVIDERS.items():
+                    provider = await create(hass)
+                    results[network_id] = (
+                        provider.network.name,
+                        await async_check(provider, now),
+                    )
+        await hass.async_stop(force=True)
+    return results
+
+
+def update_history(
+    history: Mapping[str, Any],
+    results: Mapping[str, tuple[str, Result]],
+    now: datetime,
+) -> dict[str, Any]:
+    """Append the results; drop checks older than HISTORY_DAYS and removed networks."""
+    cutoff = now - timedelta(days=HISTORY_DAYS)
+    networks = {}
+    for network_id, (name, result) in results.items():
+        previous = history.get("networks", {}).get(network_id, {}).get("checks", [])
+        checks = [c for c in previous if datetime.fromisoformat(c["time"]) >= cutoff]
+        checks.append({"time": now.isoformat(timespec="seconds"), **asdict(result)})
+        networks[network_id] = {"name": name, "checks": checks}
+    return {"updated": now.isoformat(timespec="seconds"), "networks": networks}
+
+
+def main() -> int:
+    """Check all networks, update the history file, return the exit code."""
+    if len(sys.argv) != 2:  # noqa: PLR2004
+        sys.exit(f"Usage: {sys.argv[0]} <history.json>")
+    path = Path(sys.argv[1])
+    history = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    now = datetime.now(UTC)
+    results = asyncio.run(async_check_all(now))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(update_history(history, results, now), ensure_ascii=False) + "\n",
+        "utf-8",
+    )
+    for network_id, (_, result) in results.items():
+        print(f"{network_id}: {result}")
+    return int(any(result.status is Status.DOWN for _, result in results.values()))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

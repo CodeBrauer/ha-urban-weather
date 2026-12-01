@@ -1,0 +1,65 @@
+name: Health check
+
+# Reads every network with the integration's provider code (scripts/health_check.py)
+# and appends the result to history.json on the status-data branch, which the status
+# page of the docs site loads. The run fails if a network is down. Each run costs 2-4
+# requests per network, from GitHub's runners (not the maintainer's IP).
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: health-check
+
+jobs:
+  check:
+    name: "Check the networks"
+    runs-on: "ubuntu-latest"
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: "pip"
+          cache-dependency-path: requirements_dev.txt
+
+      - name: Install requirements
+        run: python3 -m pip install -r requirements_dev.txt
+
+      # The first run creates the branch without history.
+      - name: Checkout the history
+        run: |
+          if git fetch --depth 1 origin status-data; then
+            git worktree add -B status-data status FETCH_HEAD
+          else
+            git worktree add --orphan -b status-data status
+          fi
+
+      - name: Check the networks
+        run: PYTHONPATH=. python3 scripts/health_check.py status/history.json
+
+      - name: Store the history
+        if: ${{ !cancelled() }}
+        working-directory: status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add history.json
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "chore: health check $(date -u +%FT%RZ)"
+          git push --quiet "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" status-data
