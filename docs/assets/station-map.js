@@ -49,7 +49,16 @@
     const bounds = [];
     data.networks.forEach((network, index) => {
       const color = COLORS[index % COLORS.length];
+      // Stations at the same position share one marker that names all of them.
+      const positions = new Map();
       for (const [latitude, longitude, name] of network.stations) {
+        const key = `${latitude},${longitude}`;
+        if (!positions.has(key)) positions.set(key, { latitude, longitude, names: [] });
+        positions.get(key).names.push(name);
+      }
+      for (const { latitude, longitude, names } of positions.values()) {
+        const tooltip = element("div", null, network.name);
+        for (const name of names) tooltip.append(element("div", null, name));
         L.circleMarker([latitude, longitude], {
           radius: 5,
           color: "#fff",
@@ -57,7 +66,7 @@
           fillColor: color,
           fillOpacity: 0.9,
         })
-          .bindTooltip(element("span", null, `${network.name}: ${name}`))
+          .bindTooltip(tooltip)
           .addTo(map);
         bounds.push([latitude, longitude]);
       }
