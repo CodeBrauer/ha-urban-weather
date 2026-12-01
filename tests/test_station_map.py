@@ -8,10 +8,11 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from custom_components.urban_weather.provider import ApiConnectionError
 from custom_components.urban_weather.providers import PROVIDERS
 from custom_components.urban_weather.providers.common import OPENSTREETMAP
 from custom_components.urban_weather.providers.karlsruhe import KARLSRUHE
@@ -21,6 +22,8 @@ from .common import make_station
 
 if TYPE_CHECKING:
     from types import ModuleType
+
+    from custom_components.urban_weather.provider import Network
 
 ROOT = Path(__file__).parent.parent
 SCRIPT = ROOT / "scripts" / "station_map.py"
@@ -79,6 +82,45 @@ def test_map_data(script: ModuleType) -> None:
         MANNHEIM.id,
         KARLSRUHE.id,
     ]
+
+
+async def test_load_all_reads_each_network_once(script: ModuleType) -> None:
+    """Each provider loads its station list once, in the order of PROVIDERS."""
+    stations = {MANNHEIM.id: [make_station("A", 100)], KARLSRUHE.id: []}
+    created = {}
+
+    def factory(network: Network) -> AsyncMock:
+        provider = MagicMock(network=network)
+        provider.async_get_station_payload = AsyncMock(return_value={"id": network.id})
+        provider.build_stations.side_effect = lambda payload: stations[payload["id"]]
+        created[network.id] = provider
+        return AsyncMock(return_value=provider)
+
+    networks = {MANNHEIM.id: factory(MANNHEIM), KARLSRUHE.id: factory(KARLSRUHE)}
+    with (
+        patch.dict(PROVIDERS, networks, clear=True),
+        patch.object(script, "HomeAssistant", return_value=AsyncMock()),
+    ):
+        loaded = await script.async_load_all()
+
+    assert loaded == [(MANNHEIM, stations[MANNHEIM.id]), (KARLSRUHE, [])]
+    for provider in created.values():
+        provider.async_get_station_payload.assert_awaited_once()
+
+
+def test_failed_network_keeps_the_file(script: ModuleType, tmp_path: Path) -> None:
+    """A network that fails to load leaves the existing map file as it is."""
+    output = tmp_path / "stations.json"
+    output.write_text("previous", "utf-8")
+    with (
+        patch.object(
+            script, "async_load_all", AsyncMock(side_effect=ApiConnectionError)
+        ),
+        patch.object(sys, "argv", ["station_map.py", str(output)]),
+        pytest.raises(ApiConnectionError),
+    ):
+        script.main()
+    assert output.read_text("utf-8") == "previous"
 
 
 def test_main_writes_the_file(script: ModuleType, tmp_path: Path) -> None:
