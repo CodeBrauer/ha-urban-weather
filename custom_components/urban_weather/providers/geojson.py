@@ -67,6 +67,11 @@ def number(properties: Mapping[str, Any], name: str) -> float | None:
     return float(value) if is_number(value) else None
 
 
+def accept_all(properties: Mapping[str, Any], name: str) -> bool:  # noqa: ARG001
+    """Return True: every value of a feature is used."""
+    return True
+
+
 @dataclass(frozen=True, slots=True)
 class GeoJsonFeed:
     """How to read a feed: its request, and the properties of a station and its time."""
@@ -83,6 +88,10 @@ class GeoJsonFeed:
     parse_name: Callable[[str], str] = str.strip
     # Returns the value of a property (a key of the network's fields), else None.
     parse_value: Callable[[Mapping[str, Any], str], float | None] = number
+    # Whether a value may be used as a measurement (False for a failed quality check).
+    # The stations a feed offers do not depend on it, so a value that fails for a while
+    # does not take the station out of the stored list.
+    accept_value: Callable[[Mapping[str, Any], str], bool] = accept_all
     # Long format only: the properties holding the name of a value (a key of the
     # network's fields) and the value itself.
     parameter: str | None = None
@@ -288,6 +297,7 @@ def parse_measurements(
             mapped: value
             for name, mapped in fields.items()
             if (value := feed.parse_value(properties, name)) is not None
+            and feed.accept_value(properties, name)
         }
         newer = measurements.get(station_id)
         if newer is None:

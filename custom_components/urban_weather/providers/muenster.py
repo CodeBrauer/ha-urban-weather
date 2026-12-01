@@ -9,9 +9,11 @@ text, each with a quality flag, and times are local time without a time zone.
 from __future__ import annotations
 
 import math
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
+
+from homeassistant.util import dt as dt_util
 
 from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import Network, RequestLimits
@@ -38,11 +40,13 @@ FLAG_PASSED = frozenset("0-")
 LOCAL_TIME = ZoneInfo("Europe/Berlin")
 
 
+def passed_checks(properties: Mapping[str, Any], name: str) -> bool:
+    """Return whether the quality flag of a value shows no failed check."""
+    return set(str(properties.get(FLAG_PREFIX + name) or "")) <= FLAG_PASSED
+
+
 def parse_value(properties: Mapping[str, Any], name: str) -> float | None:
-    """Return a value sent as text whose quality flag shows no failed check."""
-    flag = str(properties.get(FLAG_PREFIX + name) or "")
-    if not set(flag) <= FLAG_PASSED:
-        return None
+    """Return a value sent as text, else None."""
     try:
         value = float(str(properties.get(name)))
     except ValueError:
@@ -51,12 +55,23 @@ def parse_value(properties: Mapping[str, Any], name: str) -> float | None:
 
 
 def parse_time(value: Any) -> datetime | None:
-    """Return a time like `2026-12-01 19:10:00` (local time in Münster), else None."""
+    """
+    Return a time like `2026-12-01 19:10:00` (local time in Münster), else None.
+
+    When the clocks go back, a local time occurs twice: the later occurrence is used
+    unless it is still ahead, so a value of the second hour is not taken for one of
+    the first.
+    """
     try:
         timestamp = datetime.fromisoformat(str(value))
     except ValueError:
         return None
-    return timestamp if timestamp.tzinfo else timestamp.replace(tzinfo=LOCAL_TIME)
+    if timestamp.tzinfo:
+        return timestamp
+    later = timestamp.replace(tzinfo=LOCAL_TIME, fold=1)
+    if later.astimezone(UTC) <= dt_util.utcnow():
+        return later
+    return timestamp.replace(tzinfo=LOCAL_TIME, fold=0)
 
 
 def clean_name(value: str) -> str:
@@ -79,6 +94,7 @@ FEED = GeoJsonFeed(
     parse_time=parse_time,
     parse_name=clean_name,
     parse_value=parse_value,
+    accept_value=passed_checks,
 )
 
 # No limits are documented. Values arrive every 10 minutes and one request returns

@@ -34,6 +34,7 @@ from custom_components.urban_weather.providers.muenster import (
     clean_name,
     parse_time,
     parse_value,
+    passed_checks,
 )
 from custom_components.urban_weather.stations import RecommendationReason, recommend
 
@@ -123,7 +124,23 @@ def test_muenster_stations_from_the_file() -> None:
     assert nearest.temperature_sensor.parameters == {Field.TEMPERATURE, Field.HUMIDITY}
     failed = stations[FAILED_HUMIDITY].temperature_sensor
     assert failed is not None
-    assert failed.parameters == {Field.TEMPERATURE}, "humidity failed its check"
+    assert failed.parameters == {Field.TEMPERATURE, Field.HUMIDITY}, (
+        "a failed check does not change what the station measures"
+    )
+
+
+def test_muenster_station_stays_listed_while_its_values_fail() -> None:
+    """A station whose temperature fails its check is still offered."""
+    features = muenster_features()
+    first = features[0]
+    features[0] = {
+        **first,
+        "properties": {**first["properties"], "flag_temperature": "10000"},
+    }
+    code = first["properties"]["device_id"]
+    assert code in {s.code for s in build_stations(features, FEED, MUENSTER.fields)}
+    [measurement] = parse_measurements(features, FEED, MUENSTER.fields)[code]
+    assert Field.TEMPERATURE not in measurement.values, "but its value is not used"
 
 
 def test_muenster_failed_value_is_left_out() -> None:
@@ -138,39 +155,53 @@ def test_muenster_failed_value_is_left_out() -> None:
 @pytest.mark.parametrize(
     ("properties", "expected"),
     [
-        ({"temperature": "4.9", "flag_temperature": "00000"}, 4.9),
-        ({"temperature": "-0.1", "flag_temperature": "00000"}, -0.1),
-        ({"temperature": "4", "flag_temperature": "00000"}, 4.0),
-        ({"temperature": " 4.2 ", "flag_temperature": "00-0"}, 4.2),
         ({"temperature": "4.9"}, 4.9),
-        ({"temperature": 4.9, "flag_temperature": "00000"}, 4.9),
-        ({"temperature": "6553.5", "flag_temperature": "10-0"}, None),
-        ({"temperature": "4.9", "flag_temperature": "00200"}, None),
-        ({"temperature": "", "flag_temperature": "-----"}, None),
-        ({"temperature": "nan", "flag_temperature": "00000"}, None),
-        ({"temperature": "warm", "flag_temperature": "00000"}, None),
-        ({"flag_temperature": "00000"}, None),
+        ({"temperature": "-0.1"}, -0.1),
+        ({"temperature": "4"}, 4.0),
+        ({"temperature": " 4.2 "}, 4.2),
+        ({"temperature": 4.9}, 4.9),
+        ({"temperature": ""}, None),
+        ({"temperature": "nan"}, None),
+        ({"temperature": "warm"}, None),
+        ({"temperature": None}, None),
+        ({}, None),
     ],
     ids=[
         "text",
         "negative",
         "integer_text",
-        "unchecked_and_spaces",
-        "no_flag",
+        "spaces",
         "json_number",
-        "failed_check",
-        "other_failed_check",
         "missing",
         "not_finite",
         "not_a_number",
+        "null",
         "no_value",
     ],
 )
 def test_muenster_parse_value(
     properties: dict[str, Any], expected: float | None
 ) -> None:
-    """Values are text; a flag with a digit other than 0 marks a failed check."""
+    """Values are sent as text."""
     assert parse_value(properties, "temperature") == expected
+
+
+@pytest.mark.parametrize(
+    ("flag", "expected"),
+    [
+        ("00000", True),
+        ("00-0", True),
+        ("-----", True),
+        (None, True),
+        ("10-0", False),
+        ("00200", False),
+    ],
+    ids=["passed", "unchecked_part", "unchecked", "no_flag", "failed", "other_failed"],
+)
+def test_muenster_passed_checks(flag: str | None, expected: bool) -> None:  # noqa: FBT001
+    """A flag with a digit other than 0 marks a failed check."""
+    properties = {} if flag is None else {"flag_temperature": flag}
+    assert passed_checks(properties, "temperature") is expected
 
 
 @pytest.mark.parametrize(
@@ -191,6 +222,26 @@ def test_muenster_parse_time(value: Any, expected: str | None) -> None:
     assert (
         parsed.astimezone(MUENSTER_NOW.tzinfo).isoformat() if parsed else None
     ) == expected
+
+
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [
+        # The clocks go back on 2026-10-25 at 03:00 CEST: 02:30 occurs twice.
+        ("2026-10-25T00:45:00+00:00", "2026-10-25T00:30:00+00:00"),
+        ("2026-10-25T01:45:00+00:00", "2026-10-25T01:30:00+00:00"),
+        ("2026-10-25T05:00:00+00:00", "2026-10-25T01:30:00+00:00"),
+    ],
+    ids=["first_occurrence", "second_occurrence", "hours_later"],
+)
+def test_muenster_repeated_local_time(
+    freezer: FrozenDateTimeFactory, now: str, expected: str
+) -> None:
+    """02:30 when the clocks go back is the occurrence that is not ahead."""
+    freezer.move_to(now)
+    parsed = parse_time("2026-10-25 02:30:00")
+    assert parsed is not None
+    assert parsed.astimezone(MUENSTER_NOW.tzinfo).isoformat() == expected
 
 
 @pytest.mark.parametrize(
