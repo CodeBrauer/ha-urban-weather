@@ -25,7 +25,7 @@ liefert das Messnetz nicht.
   pro Station. Temperatur und Luftfeuchte können in getrennten Zeilen kommen, der andere Wert
   ist dann `NULL`; die Integration nutzt pro Station jeweils den neuesten Wert.
 - Die Stationsliste ist die Marker-Datei der Karten-App des FMI
-  (`tapsi-pretest.s3-website.eu-north-1.amazonaws.com`) mit Positionen und Namen. Sie enthält
+  (`tapsi-pretest.s3.eu-north-1.amazonaws.com`) mit Positionen und Namen. Sie enthält
   mehr Stationen, als Werte senden. Deshalb fragt die Integration zusätzlich beim
   Timeseries-Dienst, welche Stationen in den letzten 3 Stunden gemessen haben, und listet nur
   diese.

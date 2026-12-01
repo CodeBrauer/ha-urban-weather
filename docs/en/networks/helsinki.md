@@ -24,7 +24,7 @@ irradiance or wind values.
   per station. Temperature and humidity can arrive in separate rows, the other value `NULL`;
   the integration uses the newest value of each station.
 - The station list is the marker file of FMI's map app
-  (`tapsi-pretest.s3-website.eu-north-1.amazonaws.com`) with positions and names. It lists
+  (`tapsi-pretest.s3.eu-north-1.amazonaws.com`) with positions and names. It lists
   more stations than send values, so the integration also asks the timeseries service which
   stations measured in the last 3 hours and lists only those.
 - Each station is a station of its own; its `station_code` is the station code, the name is

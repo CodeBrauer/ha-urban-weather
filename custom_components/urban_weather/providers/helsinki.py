@@ -23,7 +23,7 @@ FIELDS: dict[str, Field] = {
 CITY = FmiCity(
     producer="tapsi_qc",
     markers=(
-        "http://tapsi-pretest.s3-website.eu-north-1.amazonaws.com"
+        "https://tapsi-pretest.s3.eu-north-1.amazonaws.com"
         "/assets/data/stations/city4-markers.json"
     ),
 )
