@@ -20,6 +20,9 @@ watch:
 extra_css:
   - assets/extra.css
 
+extra_javascript:
+  - assets/status.js
+
 theme:
   name: material
   logo: brand/icon@2x.png

@@ -17,3 +17,60 @@
   border: 1px solid var(--md-default-fg-color--lightest);
   border-radius: 0.4rem;
 }
+
+/* Network status page (status.js): one row of daily bars per network. */
+.status-network {
+  margin: 1.2rem 0;
+}
+
+.status-head {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.status-uptime {
+  margin-left: auto;
+  color: var(--md-default-fg-color--light);
+}
+
+.status-badge {
+  padding: 0 0.4rem;
+  border-radius: 0.2rem;
+  color: #fff;
+  font-size: 0.7rem;
+}
+
+.status-bars {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.3rem;
+}
+
+.status-bar {
+  flex: 1;
+  height: 1.6rem;
+  border-radius: 2px;
+}
+
+.status-ok {
+  background: #2e7d32;
+}
+
+.status-degraded {
+  background: #ef8f00;
+  color: #000;
+}
+
+.status-down {
+  background: #c62828;
+}
+
+.status-none {
+  background: var(--md-default-fg-color--lightest);
+}
+
+.status-updated {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.7rem;
+}
