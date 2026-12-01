@@ -101,6 +101,11 @@ DRESDEN_HOME = (51.0505, 13.7383)
 DRESDEN_NOW = datetime(2026, 11, 26, 22, 35, tzinfo=UTC)
 DRESDEN_NEAREST = "492"  # Postplatz (DVB), 299 m
 
+# Madrid, Puerta del Sol; madrid.json was exported at 2026-12-01 19:16 CET.
+MADRID_HOME = (40.4169, -3.7035)
+MADRID_NOW = datetime(2026, 12, 1, 18, 20, tzinfo=UTC)
+MADRID_NEAREST = "110"  # J.M.D.Centro, 634 m
+
 
 def sensors_payload() -> dict[str, Any]:
     """
@@ -163,6 +168,28 @@ def dresden_geojson() -> dict[str, Any]:
     167 (silent since 06:00), 280 (humidity 0.0) and 550 (no geometry).
     """
     return json.loads((FIXTURES / "dresden.json").read_text("utf-8"))
+
+
+def madrid_live() -> dict[str, Any]:
+    """
+    Return the real live file of Madrid of 2026-12-01 19:16 CET.
+
+    `meteo_tiemporeal.json?pageSize=5000`, trimmed to the 20 records of 8 of 25
+    stations: the 4 within 2 km of MADRID_HOME with records (4, 8, 109, 110), 24 (all
+    quantities), 104 (wind only), 112 (an hour behind) and 113 (silent since 11:00);
+    `contentMD5` is dropped and the record counts are adjusted.
+    """
+    return json.loads((FIXTURES / "madrid.json").read_text("utf-8"))
+
+
+def madrid_station_csv() -> str:
+    """
+    Return the real station CSV of Madrid of 2026-12-01 (dataset 300360).
+
+    Trimmed to the stations of madrid.json plus 35 (Plaza del Carmen, 258 m from
+    MADRID_HOME), which has no record in the live file; CRLF line ends as served.
+    """
+    return (FIXTURES / "madrid_stations.csv").read_bytes().decode("utf-8")
 
 
 def mannheim_provider(network: Network = MANNHEIM) -> MannheimProvider:

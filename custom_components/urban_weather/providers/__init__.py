@@ -15,6 +15,7 @@ from .dresden import FEED as DRESDEN_FEED
 from .geojson import GeoJsonProvider
 from .karlsruhe import FEED as KARLSRUHE_FEED
 from .karlsruhe import KARLSRUHE
+from .madrid import MADRID, MadridProvider
 from .mannheim import MANNHEIM, MannheimProvider
 from .mannheim.reference import load_reference_data
 from .opendatasoft import OpendatasoftProvider
@@ -56,6 +57,10 @@ async def _async_create_dresden(hass: HomeAssistant) -> Provider:
     return GeoJsonProvider(DRESDEN, DRESDEN_FEED, async_get_clientsession(hass))
 
 
+async def _async_create_madrid(hass: HomeAssistant) -> Provider:
+    return MadridProvider(MADRID, async_get_clientsession(hass))
+
+
 # Network id -> provider factory.
 PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     MANNHEIM.id: _async_create_mannheim,
@@ -64,6 +69,7 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     ZURICH.id: _async_create_zurich,
     KARLSRUHE.id: _async_create_karlsruhe,
     DRESDEN.id: _async_create_dresden,
+    MADRID.id: _async_create_madrid,
 }
 
 
