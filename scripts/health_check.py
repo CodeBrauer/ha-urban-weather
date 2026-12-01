@@ -85,8 +85,9 @@ def sample(stations: Sequence[Station], count: int) -> list[ApiSensor]:
         for station in stations
         if (sensor := station.temperature_sensor or station.wind_sensor)
     ]
-    step = max(1, len(sensors) // count)
-    return sensors[::step][:count]
+    if len(sensors) <= count:
+        return sensors
+    return [sensors[index * len(sensors) // count] for index in range(count)]
 
 
 def rate(

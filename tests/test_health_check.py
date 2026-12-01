@@ -87,12 +87,20 @@ def test_rate(
 
 
 def test_sample_spreads_over_the_stations(script: ModuleType) -> None:
-    """Every n-th station; wind-only stations count, stations without sensors not."""
+    """Spread over the list; wind-only stations count, stations without sensors not."""
     stations = [make_station(f"S{i}", 100) for i in range(10)]
     stations.append(make_station("W", 100, temperature=False, wind=True))
     stations.append(make_station("N", 100, temperature=False))
-    assert [s.id for s in script.sample(stations, 3)] == ["S0-t", "S3-t", "S6-t"]
+    assert [s.id for s in script.sample(stations, 3)] == ["S0-t", "S3-t", "S7-t"]
     assert len(script.sample(stations[-2:], 3)) == 1
+
+
+def test_sample_reaches_the_end_of_the_list(script: ModuleType) -> None:
+    """Just under twice the sample size, the sample still spans the whole list."""
+    stations = [make_station(f"S{i}", 100) for i in range(39)]
+    ids = [s.id for s in script.sample(stations, 20)]
+    assert len(set(ids)) == 20
+    assert ids[-1] == "S37-t", "the last sensor comes from the end of the list"
 
 
 @pytest.mark.usefixtures("api")
