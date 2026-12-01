@@ -35,6 +35,7 @@ scripts/test       # pytest, arguments are passed through
 scripts/docs       # docs on http://localhost:8000 (`de`: German, `build`: check + strict build)
 uv run --no-project --with playwright python scripts/screenshots.py  # docs screenshots, needs scripts/develop
 python3 scripts/social_preview.py preview.svg  # social preview image (rendered by CI on each release)
+PYTHONPATH=. .venv/bin/python scripts/health_check.py history.json  # live check of all networks (run by CI every 6 hours)
 PYTHONPATH=. .venv/bin/python scripts/station_map.py docs/assets/stations.json  # station map of the docs (by hand, one request per network)
 ```
 
@@ -79,7 +80,7 @@ Release steps: [`.claude/skills/release/SKILL.md`](.claude/skills/release/SKILL.
 
 ## The network APIs are shared, rate-limited resources
 
-- The limits of `api.smartmannheim.de` (Mannheim) and the daily quotas of `open-data.dortmund.de` (Dortmund) apply per public IP, shared with the maintainer's production Home Assistant. Never poll a live API in loops or scripts; a few manual requests for debugging at most. `stadtklima-zuerich.ch` (Zürich), `geoportal.karlsruhe.de` (Karlsruhe), `kommisdd.dresden.de` (Dresden) and `geo.stadt-muenster.de` (Münster) document no limits, but the same rule applies. The Dresden WFS returns its whole history since 2023 (~330 MB) without a time filter: never send an unfiltered request. `data.bs.ch` (Basel) reports a quota of 500,000 requests per day, the rule is the same.
+- The limits of `api.smartmannheim.de` (Mannheim) and the daily quotas of `open-data.dortmund.de` (Dortmund) apply per public IP, shared with the maintainer's production Home Assistant. Never poll a live API in loops or scripts; a few manual requests for debugging at most. The only scheduled reader is `.github/workflows/health.yml` (2-4 requests per network every 6 hours, from GitHub's runners). `stadtklima-zuerich.ch` (Zürich), `geoportal.karlsruhe.de` (Karlsruhe), `kommisdd.dresden.de` (Dresden) and `geo.stadt-muenster.de` (Münster) document no limits, but the same rule applies. The Dresden WFS returns its whole history since 2023 (~330 MB) without a time filter: never send an unfiltered request. `data.bs.ch` (Basel) reports a quota of 500,000 requests per day, the rule is the same.
 - Tests never call a live API (`pytest-socket` blocks it). Use the trimmed real responses in `tests/fixtures/` (`sensors.json` for Mannheim, `dortmund.json` for Dortmund, `basel.json` for Basel, `zurich.json` for Zürich, `karlsruhe.json` for Karlsruhe, `dresden.json` for Dresden, `muenster.json` for Münster).
 - The client-side limits and the planned budget are the `RequestLimits` of each network (`MANNHEIM` in `providers/mannheim/`, `DORTMUND` in `providers/dortmund.py`, `BASEL` in `providers/basel.py`, `ZURICH` in `providers/zurich.py`, `KARLSRUHE` in `providers/karlsruhe.py`, `DRESDEN` in `providers/dresden.py`, `MUENSTER` in `providers/muenster.py`). Features that add requests must fit the planned budget, which `StationSelection` enforces. Discuss changes to the limits in an issue first.
 
