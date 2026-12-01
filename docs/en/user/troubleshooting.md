@@ -65,6 +65,9 @@ A rate limit is logged once as a warning. If it happens often, other devices or 
 your internet connection probably use the API too; select fewer stations or a longer
 interval.
 
+Whether a network itself has an outage is shown on the [network status](../networks/status.md)
+page.
+
 Automations can react to an outage, for example with a push notification to your phone.
 Adjust the entity and the notification service to your installation:
 
