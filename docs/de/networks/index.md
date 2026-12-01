@@ -1,9 +1,10 @@
-<!-- source: c391745684898c0bcaffca7647c44d8596766111 -->
+<!-- source: f9dda10a1971ce9a0fa46f22896476d91cadbd4f -->
 # Unterstützte Messnetze
 
 Die Integration liest Stadtklima-Messnetze von Städten. Ein Messnetz ist eine Reihe von
 Stationen in einer Stadt, die Temperatur und mehr messen, ohne Login veröffentlicht. Beim Hinzufügen eines Standorts nutzt die Integration das Messnetz mit einer
 Station in der Nähe.
+Wo die Stationen aller Messnetze liegen: [Stationskarte](map.md).
 
 | Messnetz | Stationen | Werte | Standortdaten | Plattform | Endpunkt |
 |---|---|---|---|---|---|

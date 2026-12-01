@@ -1,4 +1,4 @@
-<!-- source: c9a856de5a5125031198b33fceffe5df5a492722 -->
+<!-- source: ef2bab43c261434db5e1b69d44f68f9fabca7cef -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -15,6 +15,7 @@
 | Stadtteilnamen | © OpenStreetMap-Mitwirkende über Nominatim | ODbL 1.0 |
 | Kartenkacheln der Stationskarte (Deutschland) | [basemap.de](https://basemap.de/) / BKG | CC BY 4.0 |
 | Kartenkacheln der Stationskarte (Schweiz) | [osm.ch](https://osm.ch/), © OpenStreetMap-Mitwirkende | ODbL 1.0 |
+| Kartenkacheln der Stationskarte dieser Seite | [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap-Mitwirkende | ODbL 1.0 |
 | Kartenbibliothek (mitgeliefert) | [Leaflet 1.9.4](https://leafletjs.com/) | BSD-2-Clause |
 
 Details je Messnetz: [Unterstützte Messnetze](networks/index.md).

@@ -14,6 +14,7 @@
 | District names | © OpenStreetMap contributors via Nominatim | ODbL 1.0 |
 | Map tiles of the station map (Germany) | [basemap.de](https://basemap.de/) / BKG | CC BY 4.0 |
 | Map tiles of the station map (Switzerland) | [osm.ch](https://osm.ch/), © OpenStreetMap contributors | ODbL 1.0 |
+| Map tiles of the station map of this site | [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors | ODbL 1.0 |
 | Map library (bundled) | [Leaflet 1.9.4](https://leafletjs.com/) | BSD-2-Clause |
 
 Details per network: [Supported networks](networks/index.md).
