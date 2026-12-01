@@ -6,7 +6,8 @@ of station id, UTC time and values; a station's parameters can arrive in separat
 rows, the others `NULL`. Stations are selected by id only (`bbox` and `fmisid` return
 nothing for these producers). The station list with positions and names is the JSON
 file of FMI's map app, one per city, which lists more stations than send values, so
-the station list also asks which stations measured recently.
+the station list also asks which stations measured recently. A station stays listed
+for a while after it falls silent, so a short gap does not remove it.
 """
 
 from __future__ import annotations
@@ -14,6 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
+
+from homeassistant.util import dt as dt_util
 
 from custom_components.urban_weather.const import LOGGER, Field
 from custom_components.urban_weather.provider import (
@@ -43,6 +46,9 @@ TIME = "utctime"
 # measurements are the newest values within the shorter one.
 STATION_LIST_WINDOW = timedelta(hours=3)
 MEASUREMENT_WINDOW = timedelta(minutes=30)
+# A station silent at a refresh of the station list stays listed this long after its
+# last value; markers that never send stay out.
+SILENT_STATION_KEPT = timedelta(days=3)
 
 # GeoJSON-style positions are [longitude, latitude].
 POSITION_LENGTH = 2
@@ -99,19 +105,53 @@ def window(look_back: timedelta) -> str:
     return f"-{int(look_back.total_seconds() // 60)}m"
 
 
-def measured_fields(
+def recent_stations(
     rows: list[dict[str, Any]], fields: Mapping[str, Field]
-) -> dict[str, list[str]]:
-    """Return the names of the values each station sent at least once, by station."""
+) -> dict[str, dict[str, Any]]:
+    """
+    Return the stations that sent values, by station id.
+
+    Each with the time of its newest value (`last_seen`) and the names of the values
+    it sent at least once (`values`).
+    """
+    last_seen: dict[str, datetime] = {}
     measured: dict[str, set[str]] = {}
     for row in rows:
         station_id = _station_id(row)
-        if not station_id:
-            continue
+        timestamp = parse_timestamp(row.get(TIME))
         names = {name for name in fields if is_number(row.get(name))}
-        if names:
-            measured.setdefault(station_id, set()).update(names)
-    return {station_id: sorted(names) for station_id, names in measured.items()}
+        if not station_id or timestamp is None or not names:
+            continue
+        measured.setdefault(station_id, set()).update(names)
+        last_seen[station_id] = max(timestamp, last_seen.get(station_id, timestamp))
+    return {
+        station_id: {
+            "last_seen": last_seen[station_id].isoformat(),
+            "values": sorted(names),
+        }
+        for station_id, names in measured.items()
+    }
+
+
+def keep_silent_stations(
+    previous: Mapping[str, Any] | None, fresh: dict[str, Any], now: datetime
+) -> dict[str, Any]:
+    """
+    Return the fresh station payload with the recently silent stations of the old one.
+
+    A station of the previous payload that sent nothing in the station list window is
+    kept while its last value is at most SILENT_STATION_KEPT old.
+    """
+    old = previous.get("stations") if previous else None
+    if not isinstance(old, dict):
+        return fresh
+    kept = {}
+    for station_id, entry in old.items():
+        seen = entry.get("last_seen") if isinstance(entry, dict) else None
+        last_seen = parse_timestamp(seen) if seen else None
+        if last_seen and now - last_seen <= SILENT_STATION_KEPT:
+            kept[station_id] = entry
+    return {**fresh, "stations": {**kept, **fresh["stations"]}}
 
 
 def build_stations(
@@ -120,12 +160,11 @@ def build_stations(
     """
     Return a station for each marker of the city's producer that measured recently.
 
-    The station is a sensor of its own providing the values it sent within the
-    station list window.
+    The station is a sensor of its own providing the values it sent.
     """
     markers = payload.get("markers")
-    measured = payload.get("measured")
-    if not isinstance(markers, list) or not isinstance(measured, dict):
+    recent = payload.get("stations")
+    if not isinstance(markers, list) or not isinstance(recent, dict):
         msg = "Unexpected station list format"
         raise ApiError(msg)
     stations: dict[str, Station] = {}
@@ -134,7 +173,8 @@ def build_stations(
             continue
         station_id = _station_id(marker)
         position = _position(marker)
-        names = measured.get(station_id)
+        entry = recent.get(station_id)
+        names = entry.get("values") if isinstance(entry, dict) else None
         if not station_id or position is None or not isinstance(names, list):
             LOGGER.debug("Skipping marker without id, position or values: %s", marker)
             continue
@@ -227,8 +267,14 @@ class FmiProvider(BulkProvider):
         rows = await self._async_rows(station_ids, STATION_LIST_WINDOW)
         return {
             "markers": markers,
-            "measured": measured_fields(rows, self.network.fields),
+            "stations": recent_stations(rows, self.network.fields),
         }
+
+    def merge_station_payloads(
+        self, previous: dict[str, Any] | None, fresh: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Keep the stations that fell silent recently (see SILENT_STATION_KEPT)."""
+        return keep_silent_stations(previous, fresh, dt_util.utcnow())
 
     def build_stations(self, payload: dict[str, Any]) -> list[Station]:
         """Turn the stored markers into stations."""

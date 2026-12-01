@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -20,16 +21,20 @@ from custom_components.urban_weather.const import (
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
+    STORAGE_KEY,
+    STORAGE_VERSION,
     Environment,
     Field,
 )
+from custom_components.urban_weather.hub import async_get_hub
 from custom_components.urban_weather.provider import ApiError, ApiSensor
 from custom_components.urban_weather.providers import PROVIDERS
 from custom_components.urban_weather.providers.fmi import (
     FmiProvider,
     build_stations,
-    measured_fields,
+    keep_silent_stations,
     parse_measurements,
+    recent_stations,
 )
 from custom_components.urban_weather.providers.helsinki import CITY, HELSINKI
 from custom_components.urban_weather.stations import RecommendationReason, recommend
@@ -58,6 +63,7 @@ CREATE_HELSINKI = PROVIDERS[HELSINKI.id]
 # A network offering the humidity too, for the values in separate rows.
 WITH_HUMIDITY = {"temperature": Field.TEMPERATURE, "relativehumidity": Field.HUMIDITY}
 KAMPPI_ROW = {"station_id": int(HELSINKI_NEAREST), "temperature": 5.9}
+SEEN = {"last_seen": "2026-12-01T18:00:00+00:00", "values": ["temperature"]}
 
 
 @pytest.fixture
@@ -87,7 +93,7 @@ def helsinki_payload() -> dict[str, Any]:
     responses = helsinki_responses()
     return {
         "markers": responses["markers"],
-        "measured": measured_fields(responses["timeseries"], HELSINKI.fields),
+        "stations": recent_stations(responses["timeseries"], HELSINKI.fields),
     }
 
 
@@ -168,7 +174,7 @@ def test_helsinki_station_names_are_finnish() -> None:
         "name_en": "Pit�j�nm�ki",
     }
     [station] = build_stations(
-        {"markers": [marker], "measured": {"1402089106": ["temperature"]}},
+        {"markers": [marker], "stations": {"1402089106": SEEN}},
         CITY,
         HELSINKI.fields,
     )
@@ -176,7 +182,7 @@ def test_helsinki_station_names_are_finnish() -> None:
     [unnamed] = build_stations(
         {
             "markers": [{**marker, "name_fi": " ", "name_en": None}],
-            "measured": {"1402089106": ["temperature"]},
+            "stations": {"1402089106": SEEN},
         },
         CITY,
         HELSINKI.fields,
@@ -210,15 +216,15 @@ def test_helsinki_station_without_temperature_is_skipped() -> None:
     """A station that sent only humidity has no temperature sensor and is left out."""
     payload = {
         **helsinki_payload(),
-        "measured": {HELSINKI_NEAREST: ["relativehumidity"]},
+        "stations": {HELSINKI_NEAREST: {**SEEN, "values": ["relativehumidity"]}},
     }
     assert build_stations(payload, CITY, WITH_HUMIDITY) == []
 
 
 @pytest.mark.parametrize(
     "payload",
-    [{"markers": {}, "measured": {}}, {"markers": []}],
-    ids=["markers_not_a_list", "no_measured"],
+    [{"markers": {}, "stations": {}}, {"markers": []}],
+    ids=["markers_not_a_list", "no_stations"],
 )
 def test_helsinki_unexpected_station_payload(payload: dict[str, Any]) -> None:
     """A stored or fresh payload of another shape is an API error."""
@@ -249,7 +255,7 @@ async def test_helsinki_no_timeseries_request_without_producer_markers(
     aioclient_mock.get(CITY.markers, json=[{"producer": "opendata", "station_id": 0}])
     provider = FmiProvider(HELSINKI, CITY, async_get_clientsession(hass))
     payload = await provider.async_get_station_payload()
-    assert payload["measured"] == {}
+    assert payload["stations"] == {}
     assert provider.build_stations(payload) == []
     assert aioclient_mock.call_count == 1
 
@@ -284,8 +290,11 @@ def test_helsinki_values_in_separate_rows_are_combined() -> None:
     assert measurement.timestamp.isoformat() == "2026-12-01T18:10:00+00:00", (
         "a row of NULLs does not count as a measurement"
     )
-    assert measured_fields(rows, WITH_HUMIDITY) == {
-        HELSINKI_NEAREST: ["relativehumidity", "temperature"]
+    assert recent_stations(rows, WITH_HUMIDITY) == {
+        HELSINKI_NEAREST: {
+            "last_seen": "2026-12-01T18:10:00+00:00",
+            "values": ["relativehumidity", "temperature"],
+        }
     }
 
 
@@ -384,3 +393,65 @@ async def test_location_in_helsinki(
     assert states["temperature"].state == "6.0"
     assert "humidity" not in states
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == HELSINKI.attribution
+
+
+@pytest.mark.parametrize(
+    ("last_seen", "kept"),
+    [
+        ("2026-11-28T18:15:00+00:00", True),
+        ("2026-11-28T18:14:00+00:00", False),
+        ("not a time", False),
+    ],
+    ids=["three_days", "older", "bad_time"],
+)
+def test_helsinki_silent_station_kept_for_three_days(
+    last_seen: str,
+    kept: bool,  # noqa: FBT001
+) -> None:
+    """A known station without values at a refresh stays listed for 3 days."""
+    fresh = helsinki_payload()
+    previous = {**fresh, "stations": {"1402089091": {**SEEN, "last_seen": last_seen}}}
+    merged = keep_silent_stations(previous, fresh, HELSINKI_NOW)
+    assert ("1402089091" in merged["stations"]) is kept
+    assert set(fresh["stations"]) <= set(merged["stations"]), "fresh ones stay"
+    codes = {s.code for s in build_stations(merged, CITY, HELSINKI.fields)}
+    assert ("9129" in codes) is kept, "Hietaniemi"
+
+
+@pytest.mark.parametrize(
+    "previous",
+    [None, {}, {"stations": []}, {"stations": {"1402089091": "x"}}],
+    ids=["none", "empty", "list", "bad_entry"],
+)
+def test_helsinki_unusable_previous_station_list_is_ignored(
+    previous: dict[str, Any] | None,
+) -> None:
+    """Without a usable previous list, the fresh one is used as it is."""
+    fresh = helsinki_payload()
+    assert keep_silent_stations(previous, fresh, HELSINKI_NOW) == fresh
+
+
+async def test_helsinki_selected_station_survives_a_gap(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    helsinki: AiohttpClientMocker,  # noqa: ARG001
+) -> None:
+    """A station silent at the daily refresh stays in the hub's station list."""
+    key = STORAGE_KEY.format(network=HELSINKI.id)
+    previous = helsinki_payload()
+    previous["stations"]["1402089091"] = {**SEEN, "last_seen": "2026-12-01T09:00:00"}
+    hass_storage[key] = {
+        "version": STORAGE_VERSION,
+        "minor_version": 1,
+        "key": key,
+        "data": {
+            "fetched_at": (HELSINKI_NOW - timedelta(days=1)).isoformat(),
+            "payload": previous,
+        },
+    }
+    hub = await async_get_hub(hass, HELSINKI.id)
+    codes = {s.code for s in await hub.async_get_stations()}
+    assert "9129" in codes, "Hietaniemi, silent since 09:00"
+    assert "9121" not in codes, "Töölönlahti never sent"
+    stored = hass_storage[key]["data"]["payload"]["stations"]
+    assert "1402089091" in stored, "kept for the next refresh"

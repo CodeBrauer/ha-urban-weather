@@ -81,7 +81,7 @@ flowchart TD
     Load --> Age{Stored copy younger<br>than SENSOR_LIST_MAX_AGE?}
     Age -- yes --> Build
     Age -- no --> Fetch{Fetch /sensors<br>within the limiter}
-    Fetch -- ok --> Save[Update first seen,<br>save payload]
+    Fetch -- ok --> Save[Merge with the stored copy,<br>update first seen, save payload]
     Save --> Build
     Fetch -- failed --> Stored{Stored copy<br>of any age?}
     Stored -- yes --> Build
@@ -92,7 +92,9 @@ flowchart TD
 The stored copy (`.storage/urban_weather.sensors`) holds the raw payload, the fetch time
 and the time each sensor first appeared. On the first fetch without history all sensors
 count as known, so only sensors added later are new. A sensor is new for
-`NEW_STATION_PERIOD`.
+`NEW_STATION_PERIOD`. Before it is saved, the provider can merge the fresh payload with the
+stored one (`merge_station_payloads()`); the FMI provider keeps stations that fell silent
+recently.
 
 ## Kept values and availability
 

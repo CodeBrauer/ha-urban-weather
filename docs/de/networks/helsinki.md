@@ -1,4 +1,4 @@
-<!-- source: b9f57b186055200a5579c82dbac7a5cd4ef0ff8b -->
+<!-- source: f39d30b2dfb1e086f1fe1db8333625cad5f20af3 -->
 # FMI City Weather Helsinki
 
 | | |
@@ -28,7 +28,7 @@ liefert das Messnetz nicht.
   (`tapsi-pretest.s3.eu-north-1.amazonaws.com`) mit Positionen und Namen. Sie enthält
   mehr Stationen, als Werte senden. Deshalb fragt die Integration zusätzlich beim
   Timeseries-Dienst, welche Stationen in den letzten 3 Stunden gemessen haben, und listet nur
-  diese.
+  diese. Eine Station, die verstummt, bleibt noch 3 Tage nach ihrem letzten Wert gelistet.
 - Jede Station ist eine eigene Station; ihr `station_code` ist der Stationscode, der Name ist
   der finnische (zum Beispiel `Kamppi`).
 - Eine Abfrage liefert die Werte aller Stationen, die die Standorte nutzen (die letzten

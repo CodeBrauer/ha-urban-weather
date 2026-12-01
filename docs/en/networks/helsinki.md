@@ -26,7 +26,8 @@ irradiance or wind values.
 - The station list is the marker file of FMI's map app
   (`tapsi-pretest.s3.eu-north-1.amazonaws.com`) with positions and names. It lists
   more stations than send values, so the integration also asks the timeseries service which
-  stations measured in the last 3 hours and lists only those.
+  stations measured in the last 3 hours and lists only those. A station that falls silent
+  stays listed for 3 days after its last value.
 - Each station is a station of its own; its `station_code` is the station code, the name is
   the Finnish one (for example `Kamppi`).
 - One request returns the values of all stations the locations use (the last 30 minutes),
