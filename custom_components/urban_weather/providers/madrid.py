@@ -73,6 +73,9 @@ MADRID_TIME = ZoneInfo("Europe/Madrid")
 # The newest hour is published 15 to 35 minutes after it ends (seen at 19:16 with the
 # hour ending 18:00), so the newest value is up to about two hours old.
 MAX_AGE = timedelta(hours=3)
+# A quantity missing in a station's newest hour is taken from an hour up to this much
+# earlier, as for Dresden.
+FILL_WITHIN = timedelta(hours=1)
 
 
 def station_code(value: Any) -> str:
@@ -194,8 +197,9 @@ def parse_measurements(
     """
     Return the newest measurement by station code.
 
-    It holds the values of the station's newest valid hour; a quantity without a
-    value in that hour is left out rather than taken from an older one.
+    It holds the values of the station's newest valid hour. A quantity without a
+    value in that hour comes from an older hour within FILL_WITHIN; the measurement
+    keeps the newest time, so an old value never makes a fresh one look stale.
     """
     by_station: dict[str, dict[datetime, dict[str, float]]] = {}
     for record in records:
@@ -210,9 +214,16 @@ def parse_measurements(
             hours.setdefault(end, {})[field] = value
     measurements = {}
     for code, hours in by_station.items():
-        if hours:
-            newest = max(hours)
-            measurements[code] = [Measurement(timestamp=newest, values=hours[newest])]
+        if not hours:
+            continue
+        newest = max(hours)
+        values: dict[str, float] = {}
+        for end in sorted(hours, reverse=True):
+            if newest - end > FILL_WITHIN:
+                break
+            for key, value in hours[end].items():
+                values.setdefault(key, value)
+        measurements[code] = [Measurement(timestamp=newest, values=values)]
     return measurements
 
 
@@ -238,7 +249,12 @@ class MadridProvider(BulkProvider):
             self._session, STATIONS_URL, STATIONS_URL, STATIONS_ENCODING
         )
         rows = parse_station_csv(text)
-        return {"stations": rows, "quantities": quantities(await self._async_records())}
+        measured = quantities(await self._async_records())
+        if not build_stations(rows, measured, self.network.fields):
+            # Keeps the stored station list instead of replacing it with an empty one.
+            msg = "No usable station in the station list or the live file"
+            raise ApiError(msg)
+        return {"stations": rows, "quantities": measured}
 
     def build_stations(self, payload: dict[str, Any]) -> list[Station]:
         """Turn the stored rows and quantities into stations."""

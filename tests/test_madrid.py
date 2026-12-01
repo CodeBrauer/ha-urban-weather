@@ -186,6 +186,28 @@ async def test_measurement_request_errors(
 
 
 @pytest.mark.parametrize(
+    ("live", "csv"),
+    [
+        ({"records": []}, None),
+        ({"records": [{"ESTACION": "999", "MAGNITUD": "83"}]}, None),
+        (None, "CÓDIGO;CÓDIGO_CORTO;ESTACION;LONGITUD;LATITUD\r\n"),
+    ],
+    ids=["no_records", "unknown_stations", "no_rows"],
+)
+async def test_station_list_without_usable_stations_is_an_error(
+    provider: MadridProvider,
+    aioclient_mock: AiohttpClientMocker,
+    live: dict[str, Any] | None,
+    csv: str | None,
+) -> None:
+    """An empty refresh fails, so the hub keeps its stored list instead."""
+    aioclient_mock.get(MADRID.endpoint, json=live or madrid_live())
+    aioclient_mock.get(STATIONS_URL, text=csv or madrid_station_csv())
+    with pytest.raises(ApiError, match="No usable station"):
+        await provider.async_get_station_payload()
+
+
+@pytest.mark.parametrize(
     ("response", "error", "message"),
     [
         ({"text": "<html>Portal en mantenimiento</html>"}, ApiError, "Unexpected"),
@@ -376,12 +398,20 @@ def test_hours_are_local_time_with_summer_time() -> None:
     assert measurement.timestamp.isoformat() == "2026-07-01T14:00:00+02:00"
 
 
-def test_quantity_missing_in_the_newest_hour_is_left_out() -> None:
-    """Values of different hours are not mixed into one measurement."""
+def test_quantity_missing_in_the_newest_hour_comes_from_the_hour_before() -> None:
+    """A value an hour older fills the gap; the measurement keeps the newest time."""
     temperature = record(H17="10.0", V17="V", H18="9.5", V18="V")
-    humidity = record(MAGNITUD="86", H17="80", V17="V")
+    humidity = record(MAGNITUD="86", H16="85", V16="V", H17="80", V17="V")
     [measurement] = parse_measurements([temperature, humidity], FIELDS)["1"]
     assert measurement.timestamp == NEWEST_HOUR
+    assert measurement.values == {Field.TEMPERATURE: 9.5, Field.HUMIDITY: 80.0}
+
+
+def test_quantity_older_than_an_hour_is_left_out() -> None:
+    """Values two hours older than the newest hour are not mixed in."""
+    temperature = record(H18="9.5", V18="V")
+    humidity = record(MAGNITUD="86", H16="85", V16="V")
+    [measurement] = parse_measurements([temperature, humidity], FIELDS)["1"]
     assert measurement.values == {Field.TEMPERATURE: 9.5}
 
 
