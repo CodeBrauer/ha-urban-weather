@@ -36,6 +36,7 @@ scripts/docs       # docs on http://localhost:8000 (`de`: German, `build`: check
 uv run --no-project --with playwright python scripts/screenshots.py  # docs screenshots, needs scripts/develop
 python3 scripts/social_preview.py preview.svg  # social preview image (rendered by CI on each release)
 PYTHONPATH=. .venv/bin/python scripts/health_check.py history.json  # live check of all networks (run by CI every 6 hours)
+PYTHONPATH=. .venv/bin/python scripts/station_map.py docs/assets/stations.json  # station map of the docs (by hand, one request per network)
 ```
 
 Run `scripts/lint` and `scripts/test` before every push. CI runs lint (Ruff, mypy), pytest (at least 95 % coverage), hassfest, HACS validation, the PR title check and, for docs changes, the strict docs build; all must pass.

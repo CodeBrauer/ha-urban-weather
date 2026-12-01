@@ -19,6 +19,7 @@ nav:
       - user/troubleshooting.md
   - Messnetze:
       - networks/index.md
+      - networks/map.md
       - networks/mannheim.md
       - networks/dortmund.md
       - networks/basel.md

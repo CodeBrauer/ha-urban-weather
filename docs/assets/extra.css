@@ -18,6 +18,36 @@
   border-radius: 0.4rem;
 }
 
+/* Station map (networks/map.md). */
+#network-map {
+  height: 32rem;
+  border-radius: 0.4rem;
+}
+
+.station-map-legend {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  list-style: none;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 0.3rem;
+  color: #222;
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+
+.station-map-swatch {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+}
+
+.station-map-sources {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.7rem;
+}
+
 /* Network status page (status.js): one row of daily bars per network. */
 .status-network {
   margin: 1.2rem 0;
