@@ -45,7 +45,7 @@ Bold: the interval chosen automatically for a single location (the shortest of 1
 - With several locations, each one leaves fewer stations or a longer interval for the
   others.
 
-### One request for all stations (Dortmund, Basel, Zürich, Karlsruhe, Dresden)
+### One request for all stations (Dortmund, Basel, Zürich, Karlsruhe, Dresden, Madrid) { #one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden }
 
 One request returns the values of all stations the locations use, so the number of stations
 costs no requests. [Karlsruhe](../networks/karlsruhe.md), [Dresden](../networks/dresden.md) and [Madrid](../networks/madrid.md) work the same:
