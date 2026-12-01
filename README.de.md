@@ -18,6 +18,7 @@ Unterstützte Messnetze:
 - [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ Stationen)
 - [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (90+ Stationen, inoffiziell)
 - [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (etwa 120 Stationen, Stundenwerte)
+- [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 Stationen, davon 13 sendend; nur Temperatur; inoffiziell)
 
 Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die nächste
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen
@@ -170,8 +171,8 @@ sich das Limit.
 Dortmund hat ein eigenes Budget: Eine Abfrage liefert alle Stationen, die die Dortmunder
 Standorte nutzen, höchstens 60 pro Stunde (der Datensatz nennt ein Kontingent von 50.000
 Abfragen pro Tag). Basel und Zürich funktionieren genauso, mit derselben Obergrenze von 60 pro Stunde
-(Basel nennt ein Kontingent von 500.000 Abfragen pro Tag, Zürich dokumentiert keine Limits); Karlsruhe ebenfalls, mit einer Obergrenze von 30 pro Stunde, und Dresden mit Stundenwerten und einer Obergrenze von 24 pro Stunde (12 geplant). Details:
-[API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden).
+(Basel nennt ein Kontingent von 500.000 Abfragen pro Tag, Zürich dokumentiert keine Limits); Karlsruhe ebenfalls, mit einer Obergrenze von 30 pro Stunde, Dresden mit Stundenwerten und einer Obergrenze von 24 pro Stunde (12 geplant) und Helsinki mit einer Obergrenze von 12 pro Stunde (6 geplant; das FMI erlaubt 20.000 Abfragen pro Tag). Details:
+[API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-helsinki).
 
 ## Wenn keine Daten mehr kommen
 
@@ -210,11 +211,13 @@ actions:
 | Messwerte, Stationsliste (Zürich) | [Stadt Zürich, Stadtklima Zürich](https://stadtklima-zuerich.ch/), Umwelt- und Gesundheitsschutz (UGZ) | CC0 |
 | Messwerte, Stationsliste (Karlsruhe) | [Stadt Karlsruhe, Sensor City / CityCLIM](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) | Nicht angegeben |
 | Messwerte, Stationsliste (Dresden) | [Landeshauptstadt Dresden, KLIPS-Temperatursensoren](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS), Umweltamt | dl-de/by-2-0 |
+| Messwerte, Stationsliste (Helsinki) | [Finnisches Meteorologisches Institut, Stadtwetter-Messnetz](https://climateguide.fi/articles/city-weather-monitoring), FMI Open Data | CC BY 4.0 |
 | Standort-Metadaten der Stationen (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
 | Lokale Klimazonen | Demuzere et al. (2022), [Global map of LCZ](https://doi.org/10.5281/zenodo.6364594) | CC BY 4.0 |
 | Stadtteilnamen | © OpenStreetMap-Mitwirkende über Nominatim | ODbL 1.0 |
 | Kartenkacheln der Stationskarte (Deutschland) | [basemap.de](https://basemap.de/) / BKG | CC BY 4.0 |
 | Kartenkacheln der Stationskarte (Schweiz) | [osm.ch](https://osm.ch/), © OpenStreetMap-Mitwirkende | ODbL 1.0 |
+| Kartenkacheln der Stationskarte (andere Länder) | [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap-Mitwirkende | ODbL 1.0 |
 | Kartenbibliothek (mitgeliefert) | [Leaflet 1.9.4](https://leafletjs.com/) | BSD-2-Clause |
 
 Die statischen Referenzdateien in `custom_components/urban_weather/providers/mannheim/data/`

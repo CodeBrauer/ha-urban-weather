@@ -1,0 +1,269 @@
+{
+  "markers": [
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402089088,
+      "station_code": "9122",
+      "coordinates": [
+        24.9094,
+        60.1614
+      ],
+      "height": 3,
+      "name_fi": "Ruoholahti",
+      "name_en": "Ruoholahti",
+      "name_sv": "Gräsviken",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Kerrostaloja, katuja, puistoa ja rantaa",
+      "station_environment_en": "Apartment buildings, streets, park, and shoreline",
+      "station_environment_sv": "Flervåningshus, gator, park och strand"
+    },
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402089091,
+      "station_code": "9129",
+      "coordinates": [
+        24.9089,
+        60.1749
+      ],
+      "height": 2,
+      "name_fi": "Hietaniemi",
+      "name_en": "Hietaniemi",
+      "name_sv": "Sandudden",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Hiekkaranta, rantapuistotie",
+      "station_environment_en": "Sandy beach with a seaside park road",
+      "station_environment_sv": "Sandstrand med strandparkväg"
+    },
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402089095,
+      "station_code": "9121",
+      "coordinates": [
+        24.932,
+        60.1851
+      ],
+      "height": 4,
+      "name_fi": "Töölönlahti",
+      "name_en": "T��l� Bay",
+      "name_sv": "T�l�viken",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Puistoalue, katuja ja rantaa",
+      "station_environment_en": "Park area, streets, and shoreline",
+      "station_environment_sv": "Parkområde, gator och strand"
+    },
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402089089,
+      "station_code": "9119",
+      "coordinates": [
+        24.9323,
+        60.1675
+      ],
+      "height": 17,
+      "name_fi": "Kamppi",
+      "name_en": "Kamppi",
+      "name_sv": "Kampen",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Tiivistä kantakaupunkia",
+      "station_environment_en": "Dense inner city",
+      "station_environment_sv": "Tät innerstad"
+    },
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402089099,
+      "station_code": "9115",
+      "coordinates": [
+        24.9577,
+        60.154
+      ],
+      "height": 7,
+      "name_fi": "Kaivopuisto",
+      "name_en": "Kaivopuisto Park",
+      "name_sv": "Brunnsparken",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Rantapuistotie",
+      "station_environment_en": "Seaside park road",
+      "station_environment_sv": "Strandpark väg"
+    },
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402089087,
+      "station_code": "9112",
+      "coordinates": [
+        24.9491,
+        60.1886
+      ],
+      "height": 17,
+      "name_fi": "Kallio",
+      "name_en": "Kallio",
+      "name_sv": "Bergh�ll",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Puistoalue tiiviin rakennuskannan keskellä",
+      "station_environment_en": "Park in densely built-up area",
+      "station_environment_sv": "Parkområde mitt i tät bebyggelse"
+    },
+    {
+      "producer": "opendata",
+      "station_id": 0,
+      "station_code": "Kaisaniemi",
+      "coordinates": [
+        24.9446,
+        60.1752
+      ],
+      "height": 4,
+      "name_fi": "Helsinki Kaisaniemi",
+      "name_en": "Helsinki Kaisaniemi",
+      "name_sv": "Helsingfors Kajsaniemi",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Puisto ydinkeskustassa",
+      "station_environment_en": "Park in the city center",
+      "station_environment_sv": "Park i stadscentrum"
+    }
+  ],
+  "timeseries": [
+    {
+      "station_id": 1402089099,
+      "temperature": 5.6,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:41:55"
+    },
+    {
+      "station_id": 1402089089,
+      "temperature": 5.9,
+      "relativehumidity": 33.0,
+      "utctime": "2026-12-01 17:42:47"
+    },
+    {
+      "station_id": 1402089088,
+      "temperature": 5.6,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:44:00"
+    },
+    {
+      "station_id": 1402089087,
+      "temperature": 5.8,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:44:11"
+    },
+    {
+      "station_id": 1402089099,
+      "temperature": 5.7,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:46:57"
+    },
+    {
+      "station_id": 1402089089,
+      "temperature": 5.9,
+      "relativehumidity": 33.0,
+      "utctime": "2026-12-01 17:47:47"
+    },
+    {
+      "station_id": 1402089088,
+      "temperature": 5.6,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:49:01"
+    },
+    {
+      "station_id": 1402089087,
+      "temperature": 5.8,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:49:12"
+    },
+    {
+      "station_id": 1402089099,
+      "temperature": 5.7,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:51:57"
+    },
+    {
+      "station_id": 1402089089,
+      "temperature": 5.9,
+      "relativehumidity": 33.0,
+      "utctime": "2026-12-01 17:52:48"
+    },
+    {
+      "station_id": 1402089088,
+      "temperature": 5.6,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:54:02"
+    },
+    {
+      "station_id": 1402089087,
+      "temperature": 5.8,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:54:14"
+    },
+    {
+      "station_id": 1402089099,
+      "temperature": 5.7,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:56:58"
+    },
+    {
+      "station_id": 1402089089,
+      "temperature": 5.9,
+      "relativehumidity": 33.0,
+      "utctime": "2026-12-01 17:57:49"
+    },
+    {
+      "station_id": 1402089088,
+      "temperature": 5.7,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:59:03"
+    },
+    {
+      "station_id": 1402089087,
+      "temperature": 5.9,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 17:59:14"
+    },
+    {
+      "station_id": 1402089099,
+      "temperature": 5.7,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 18:02:00"
+    },
+    {
+      "station_id": 1402089089,
+      "temperature": 5.9,
+      "relativehumidity": 33.0,
+      "utctime": "2026-12-01 18:02:50"
+    },
+    {
+      "station_id": 1402089088,
+      "temperature": 5.6,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 18:04:04"
+    },
+    {
+      "station_id": 1402089087,
+      "temperature": 5.9,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 18:04:15"
+    },
+    {
+      "station_id": 1402089099,
+      "temperature": 5.7,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 18:07:01"
+    },
+    {
+      "station_id": 1402089089,
+      "temperature": 6.0,
+      "relativehumidity": 33.0,
+      "utctime": "2026-12-01 18:07:51"
+    },
+    {
+      "station_id": 1402089088,
+      "temperature": 5.7,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 18:09:06"
+    },
+    {
+      "station_id": 1402089087,
+      "temperature": 5.9,
+      "relativehumidity": "NULL",
+      "utctime": "2026-12-01 18:09:16"
+    }
+  ]
+}

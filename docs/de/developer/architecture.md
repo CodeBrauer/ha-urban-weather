@@ -1,4 +1,4 @@
-<!-- source: dd968da3d023a4403a4748303178ea792c8a29dd -->
+<!-- source: b2967de964c7e0f9ca709f24fcb1e9928c4aac91 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -52,6 +52,7 @@ flowchart TB
 | `providers/` | `PROVIDERS` (Messnetz-Id → Provider-Factory), `async_create_provider()`, ein Paket pro Messnetz |
 | `providers/mannheim/` | Messnetz `MANNHEIM` und `MannheimProvider`: HTTP-Client für `/sensors` und `/measurements/{id}` (`api.py`), Gruppieren der Sensoren zu Stationen (`stations.py`), mitgelieferter Metadatenkatalog, LCZ-Raster und Stadtteilnamen (`reference.py`, `data/`) |
 | `providers/opendatasoft.py`, `providers/geojson.py` | Generische Provider für eine Plattform: `OpendatasoftProvider` (Dortmund, Basel) und `GeoJsonProvider` (Zürich; Karlsruhe über die Abfrageparameter eines ArcGIS FeatureServer; Dresden, ein WFS im Langformat mit einem Zeitfenster pro Abfrage); ein Messnetz darauf besteht aus der Konfiguration von Datensatz oder Feed und einem `Network` in `providers/<city>.py` |
+| `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki ist eine `FmiCity` mit einem `Network` in `providers/helsinki.py` |
 | `hub.py` | `ClimateHub`, einer pro Messnetz (`async_get_hub()`): Rate-Limiter, Messwert-Cache, Stationsliste mit gespeicherter Kopie und Zeitpunkt des ersten Auftauchens |
 | `stations.py` | `Station`, `recommend()`, `networks_in_range()` |
 | `selection.py` | `StationSelection`: Empfehlung, Abfrage-Budget und Beschriftungen, gemeinsam für alle Flows und die Karte |

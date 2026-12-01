@@ -26,6 +26,7 @@ nav:
       - networks/zurich.md
       - networks/karlsruhe.md
       - networks/dresden.md
+      - networks/helsinki.md
       - networks/status.md
   - Developer guide:
       - developer/architecture.md

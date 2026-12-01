@@ -101,6 +101,11 @@ DRESDEN_HOME = (51.0505, 13.7383)
 DRESDEN_NOW = datetime(2026, 11, 26, 22, 35, tzinfo=UTC)
 DRESDEN_NEAREST = "492"  # Postplatz (DVB), 299 m
 
+# Helsinki, Kamppi; helsinki.json was exported at 2026-12-01 18:15 UTC.
+HELSINKI_HOME = (60.1690, 24.9320)
+HELSINKI_NOW = datetime(2026, 12, 1, 18, 15, tzinfo=UTC)
+HELSINKI_NEAREST = "1402089089"  # Kamppi (9119), 167 m
+
 
 def sensors_payload() -> dict[str, Any]:
     """
@@ -163,6 +168,19 @@ def dresden_geojson() -> dict[str, Any]:
     167 (silent since 06:00), 280 (humidity 0.0) and 550 (no geometry).
     """
     return json.loads((FIXTURES / "dresden.json").read_text("utf-8"))
+
+
+def helsinki_responses() -> dict[str, Any]:
+    """
+    Return the real station list and timeseries response of Helsinki of 2026-12-01.
+
+    `markers`: city4-markers.json of the FMI map app, trimmed to the 7 entries within
+    2.6 km of HELSINKI_HOME (Kaisaniemi of producer `opendata` with id 0, Töölönlahti
+    and Hietaniemi silent). `timeseries`: the measurement request of
+    `providers/fmi.py` (`precision=double`, 60 minutes, all 31 stations) trimmed to
+    the rows of these stations from 17:40 on.
+    """
+    return json.loads((FIXTURES / "helsinki.json").read_text("utf-8"))
 
 
 def mannheim_provider(network: Network = MANNHEIM) -> MannheimProvider:
