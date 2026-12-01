@@ -40,7 +40,7 @@ jobs:
       - name: Install requirements
         run: python3 -m pip install -r requirements_dev.txt
 
-      # The first run creates the branch without history.
+      # The first run creates the branch without history (--orphan needs Git 2.42+).
       - name: Checkout the history
         run: |
           if git fetch --depth 1 origin status-data; then
