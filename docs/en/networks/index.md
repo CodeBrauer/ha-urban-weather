@@ -2,6 +2,7 @@
 
 The integration reads urban climate networks of cities. A network is a set of stations
 across a city that measure temperature and more, published without a login. When you add a location, the integration uses the network with a station nearby.
+Where the stations of all networks are: [Station map](map.md).
 
 | Network | Stations | Values | Siting data | Platform | Endpoint |
 |---|---|---|---|---|---|
