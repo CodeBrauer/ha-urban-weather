@@ -1,4 +1,4 @@
-<!-- source: 624a270fcac8eb99a127c2a88f24eb386363d2e4 -->
+<!-- source: cae440447bcb692acaefc4325fcbbd2d69f9729a -->
 # Unterstützte Messnetze
 
 Die Integration liest Stadtklima-Messnetze von Städten. Ein Messnetz ist eine Reihe von
@@ -14,6 +14,7 @@ Wo die Stationen aller Messnetze liegen: [Stationskarte](map.md).
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `stadtklima-zuerich.ch` |
 | [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | 90+ | Temperatur und Luftfeuchte | Keine | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
 | [KLIPS Dresden](dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine | WFS (GeoJSON) | `kommisdd.dresden.de` |
+| [Stadtklima Stuttgart](stuttgart.md) (inoffiziell) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine | ArcGIS FeatureServer (GeoJSON) | `services-eu1.arcgis.com` |
 
 Jedes Messnetz hat eigene [API-Limits](../user/api-limits.md) und ein eigenes Abfrage-Budget.
 Datenquellen und Lizenzen: [Datenquellen](../data-sources.md).

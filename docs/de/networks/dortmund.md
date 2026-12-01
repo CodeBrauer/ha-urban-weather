@@ -1,4 +1,4 @@
-<!-- source: a521c61b911c60418d04a97b060b179ba60a2a18 -->
+<!-- source: c85985306686eab4e775e8108b213e81bdacda4b -->
 # Klimamessnetz Dortmund
 
 | | |
@@ -44,7 +44,7 @@ weitere Limits sind nicht dokumentiert.
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-stuttgart).
 
 ## Besonderheiten
 

@@ -1,4 +1,4 @@
-<!-- source: a861822992867a9b99162416fd9ead7deac560d9 -->
+<!-- source: 3bbade4e956286b6d1fc1867b38f0ecc0a66f56d -->
 # Sensor City Karlsruhe
 
 | | |
@@ -46,7 +46,7 @@ denen der anderen Messnetze liegt, die alle Stationen in einer Abfrage liefern.
 | Geplante Abfragen | Höchstens 24 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-stuttgart).
 
 ## Besonderheiten
 

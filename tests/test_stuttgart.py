@@ -1,0 +1,237 @@
+"""Tests for the Stuttgart network: ArcGIS query, local times as a string."""
+
+from __future__ import annotations
+
+from datetime import UTC
+from typing import TYPE_CHECKING, Any
+from unittest.mock import patch
+
+import pytest
+from homeassistant.config_entries import SOURCE_USER
+from homeassistant.const import ATTR_ATTRIBUTION
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from custom_components.urban_weather.const import (
+    CONF_ENVIRONMENT,
+    CONF_NETWORK,
+    CONF_TEMPERATURE_SENSORS,
+    DOMAIN,
+    Environment,
+    Field,
+    NetworkAccess,
+)
+from custom_components.urban_weather.provider import ApiSensor
+from custom_components.urban_weather.providers import PROVIDERS
+from custom_components.urban_weather.providers.geojson import (
+    GeoJsonProvider,
+    build_stations,
+    parse_measurements,
+)
+from custom_components.urban_weather.providers.stuttgart import (
+    FEED as STUTTGART_FEED,
+)
+from custom_components.urban_weather.providers.stuttgart import (
+    STUTTGART,
+    parse_time,
+)
+from custom_components.urban_weather.stations import RecommendationReason, recommend
+
+from .common import (
+    STUTTGART_HOME,
+    STUTTGART_NEAREST,
+    STUTTGART_NOW,
+    configure,
+    location,
+    stuttgart_geojson,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
+
+    from freezegun.api import FrozenDateTimeFactory
+    from homeassistant.core import HomeAssistant
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
+
+pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
+
+
+# Taken before the autouse fixture `only_mannheim` removes it for each test.
+CREATE_STUTTGART = PROVIDERS[STUTTGART.id]
+AFU = "AfU"  # the only station besides GSG and FWBC with wind
+VAIHINGEN = "VAI"  # sends only null values
+
+
+@pytest.fixture
+def stuttgart(
+    aioclient_mock: AiohttpClientMocker, freezer: FrozenDateTimeFactory
+) -> Generator[AiohttpClientMocker]:
+    """Offer Stuttgart (query answered from the fixture) shortly after the export."""
+    freezer.move_to(STUTTGART_NOW)
+    aioclient_mock.get(STUTTGART.endpoint, json=stuttgart_geojson())
+    with patch.dict(PROVIDERS, {STUTTGART.id: CREATE_STUTTGART}):
+        yield aioclient_mock
+
+
+@pytest.fixture
+async def provider(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,  # noqa: ARG001
+) -> GeoJsonProvider:
+    """Return the Stuttgart provider using the mocked aiohttp session."""
+    return GeoJsonProvider(STUTTGART, STUTTGART_FEED, async_get_clientsession(hass))
+
+
+def features() -> list[dict[str, Any]]:
+    """Return the features of the fixture."""
+    return stuttgart_geojson()["features"]
+
+
+def test_network_is_unofficial() -> None:
+    """The service states no licence and is not documented."""
+    assert STUTTGART.access is NetworkAccess.UNOFFICIAL
+
+
+async def test_query_reads_all_stations(
+    provider: GeoJsonProvider, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The request is a GET query of all stations as GeoJSON for the fields read."""
+    aioclient_mock.get(STUTTGART.endpoint, json=stuttgart_geojson())
+    await provider.async_get_station_payload()
+    [(method, url, _, _)] = aioclient_mock.mock_calls
+    assert method == "GET", "the service allows edits, the integration only queries"
+    assert url.query["where"] == "1=1"
+    assert url.query["f"] == "geojson"
+    assert set(url.query["outFields"].split(",")) == {
+        "Abk",
+        "NAME",
+        "Zeit",
+        *STUTTGART.fields,
+    }
+
+
+async def test_measurements(
+    provider: GeoJsonProvider, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Local times become UTC; values map, nulls are left out."""
+    aioclient_mock.get(STUTTGART.endpoint, json=stuttgart_geojson())
+    sensors = [ApiSensor(AFU, "Station", *STUTTGART_HOME, frozenset())]
+    measurements = await provider.async_get_all_measurements(sensors)
+    assert len(measurements) == len(features())
+    [afu] = measurements[AFU]
+    assert afu.timestamp.astimezone(UTC).isoformat() == "2026-12-01T18:50:00+00:00", (
+        "19:50 CET"
+    )
+    assert afu.values == {
+        Field.TEMPERATURE: 4.7,
+        Field.DEW_POINT: 2.0,
+        Field.HUMIDITY: 82.7,
+        Field.PRESSURE: 996.1,
+        Field.WIND_SPEED: 1.1,
+        Field.WIND_GUST: 1.2,
+        Field.WIND_DIRECTION: 170.9,
+    }
+    [schwabenzentrum] = measurements[STUTTGART_NEAREST]
+    assert Field.WIND_SPEED not in schwabenzentrum.values, "no wind sensor: null"
+    [vaihingen] = measurements[VAIHINGEN]
+    assert vaihingen.values == {}, "only null values"
+    assert provider.requests_per_refresh(6) == 1
+
+
+def test_stations() -> None:
+    """Each station is its own sensor; one without any value is left out."""
+    stations = build_stations(features(), STUTTGART_FEED, STUTTGART.fields)
+    assert len(stations) == len(features()) - 1
+    assert VAIHINGEN not in {s.code for s in stations}
+    nearest = next(s for s in stations if s.code == STUTTGART_NEAREST)
+    assert (nearest.latitude, nearest.longitude) == pytest.approx(
+        (48.77279, 9.17820), abs=1e-5
+    ), "lat, lon"
+    assert nearest.temperature_sensor.name == "Schwabenzentrum"
+    assert nearest.wind_sensor is None
+    afu = next(s for s in stations if s.code == AFU)
+    assert afu.wind_sensor is not None
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("20261201195000", "2026-12-01T18:50:00+00:00"),
+        ("20260701120000", "2026-07-01T10:00:00+00:00"),
+        ("20261025013000", "2026-10-24T23:30:00+00:00"),
+        (20261201195000, "2026-12-01T18:50:00+00:00"),
+        (None, None),
+        ("", None),
+        ("2026-12-01T19:50:00", None),
+        ("20261301195000", None),
+    ],
+    ids=[
+        "winter",
+        "summer",
+        "ambiguous_hour",
+        "number",
+        "none",
+        "empty",
+        "iso",
+        "month",
+    ],
+)
+def test_parse_time(value: Any, expected: str | None) -> None:
+    """A local time is converted by Berlin's offset; the first of an ambiguous hour."""
+    parsed = parse_time(value)
+    assert (parsed.astimezone(UTC).isoformat() if parsed else None) == expected
+
+
+def test_feature_without_time_is_skipped() -> None:
+    """A station without a readable time gives no measurement."""
+    feature = features()[0]
+    feature["properties"]["Zeit"] = None
+    assert parse_measurements([feature], STUTTGART_FEED, STUTTGART.fields) == {}
+
+
+def test_recommendation_by_distance() -> None:
+    """Without siting data, the nearest station within 1 km is used alone."""
+    recommendation = recommend(
+        build_stations(features(), STUTTGART_FEED, STUTTGART.fields),
+        *STUTTGART_HOME,
+        Environment.OPEN_BUILT,
+        3000,
+    )
+    assert recommendation.reason is RecommendationReason.NEAREST_CLOSE
+    assert [s.code for s in recommendation.stations] == [STUTTGART_NEAREST]
+
+
+async def test_location_in_stuttgart(
+    hass: HomeAssistant,
+    stuttgart: AiohttpClientMocker,
+    api: Any,  # noqa: ARG001
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Set up a location: nearest station, one request per refresh, its entities."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await configure(hass, result, location(*STUTTGART_HOME))
+    result = await configure(hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT})
+    result = await configure(hass, result, {"next_step_id": "accept"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Stuttgart"
+    entry = result["result"]
+    assert entry.data[CONF_NETWORK] == STUTTGART.id
+    assert entry.options[CONF_TEMPERATURE_SENSORS] == [STUTTGART_NEAREST]
+    await hass.async_block_till_done()
+    assert stuttgart.call_count == 2, "station list and one measurement request"
+
+    states = {
+        registry_entry.unique_id.removeprefix(f"{entry.entry_id}_"): hass.states.get(
+            registry_entry.entity_id
+        )
+        for registry_entry in entity_registry.entities.get_entries_for_config_entry_id(
+            entry.entry_id
+        )
+    }
+    assert states["temperature"].state == "5.0"
+    assert states["humidity"].state == "78.3"
+    assert states["pressure"].state == "998.0"
+    assert states["temperature"].attributes[ATTR_ATTRIBUTION] == STUTTGART.attribution

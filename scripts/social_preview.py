@@ -46,10 +46,11 @@ class City:
 # Network id -> city, in the order of the subtitle.
 CITIES: dict[str, City] = {
     "mannheim": City("Mannheim", 49.4875, 8.4660, 400, label_dy=1),
+    "zurich": City("Zürich", 47.3662, 8.5410, 100, label="right", label_dy=18),
     "dortmund": City("Dortmund", 51.5136, 7.4653, 76),
     "karlsruhe": City("Karlsruhe", 49.0093, 8.4037, 90, label_dy=9),
     "dresden": City("Dresden", 51.0505, 13.7383, 120, label="right"),
-    "zurich": City("Zürich", 47.3662, 8.5410, 100, label="right", label_dy=18),
+    "stuttgart": City("Stuttgart", 48.7784, 9.1800, 6, label="right"),
     "basel": City("Basel", 47.5584, 7.5886, 70, label_dy=6),
 }
 
