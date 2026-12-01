@@ -1,4 +1,4 @@
-<!-- source: 1e54b8e6b15c75f199157ba0a1a4053df7cecdf3 -->
+<!-- source: 84f0f5af135e442db4f9aed8f49eb2b4544d508e -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget; Standorte in einem Messnetz
@@ -48,7 +48,7 @@ das Budget es zulässt.
 - Bei mehreren Standorten lässt jeder den anderen weniger Stationen oder ein längeres
   Intervall.
 
-### Eine Abfrage für alle Stationen (Dortmund, Basel, Zürich, Karlsruhe, Dresden, Helsinki)
+### Eine Abfrage für alle Stationen (Dortmund, Basel, Zürich, Karlsruhe, Dresden, Helsinki) { #eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden }
 
 Eine Abfrage liefert die Werte aller Stationen, die die Standorte nutzen. Die Anzahl der
 Stationen kostet also keine Abfragen. [Karlsruhe](../networks/karlsruhe.md), [Dresden](../networks/dresden.md) und [Helsinki](../networks/helsinki.md) funktionieren genauso:

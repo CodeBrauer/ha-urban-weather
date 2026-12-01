@@ -48,7 +48,7 @@ integration applies a far lower cap of its own: what FMI's map loads, one refres
 | Requests planned | At most 6 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-helsinki).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden).
 
 ## Quirks
 

@@ -172,7 +172,7 @@ Dortmund hat ein eigenes Budget: Eine Abfrage liefert alle Stationen, die die Do
 Standorte nutzen, höchstens 60 pro Stunde (der Datensatz nennt ein Kontingent von 50.000
 Abfragen pro Tag). Basel und Zürich funktionieren genauso, mit derselben Obergrenze von 60 pro Stunde
 (Basel nennt ein Kontingent von 500.000 Abfragen pro Tag, Zürich dokumentiert keine Limits); Karlsruhe ebenfalls, mit einer Obergrenze von 30 pro Stunde, Dresden mit Stundenwerten und einer Obergrenze von 24 pro Stunde (12 geplant) und Helsinki mit einer Obergrenze von 12 pro Stunde (6 geplant; das FMI erlaubt 20.000 Abfragen pro Tag). Details:
-[API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-helsinki).
+[API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden).
 
 ## Wenn keine Daten mehr kommen
 
