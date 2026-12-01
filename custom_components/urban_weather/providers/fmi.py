@@ -213,33 +213,30 @@ def parse_measurements(
     rows: list[dict[str, Any]], fields: Mapping[str, Field]
 ) -> dict[str, list[Measurement]]:
     """
-    Return the latest measurement by station id.
+    Return the measurements by station id, newest first: one per row with values.
 
-    Each value is the newest one of the station that is not `NULL`, as the values can
-    arrive in separate rows; the measurement has the time of the newest value.
+    Each measurement holds the station's newest value of each field that is not
+    `NULL` up to its row's time, as the values can arrive in separate rows. The
+    older measurements let the aggregation fall back when a newer value is not
+    plausible.
     """
-    times: dict[str, datetime] = {}
-    values: dict[str, dict[str, float]] = {}
-    for row in sorted(rows, key=_time, reverse=True):
+    measurements: dict[str, list[Measurement]] = {}
+    newest: dict[str, dict[str, float]] = {}
+    for row in sorted(rows, key=_time):
         station_id = _station_id(row)
         timestamp = parse_timestamp(row.get(TIME))
-        if not station_id or timestamp is None:
-            continue
-        found = {
+        found: dict[str, float] = {
             mapped: float(row[name])
             for name, mapped in fields.items()
             if is_number(row.get(name))
         }
-        if not found:
+        if not station_id or timestamp is None or not found:
             continue
-        times.setdefault(station_id, timestamp)
-        station_values = values.setdefault(station_id, {})
-        for key, value in found.items():
-            station_values.setdefault(key, value)
-    return {
-        station_id: [Measurement(timestamp=times[station_id], values=station_values)]
-        for station_id, station_values in values.items()
-    }
+        values = newest[station_id] = {**newest.get(station_id, {}), **found}
+        measurements.setdefault(station_id, []).insert(
+            0, Measurement(timestamp=timestamp, values=values)
+        )
+    return measurements
 
 
 class FmiProvider(BulkProvider):

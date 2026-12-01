@@ -261,7 +261,7 @@ async def test_helsinki_no_timeseries_request_without_producer_markers(
 
 
 def test_helsinki_measurements_are_the_newest_rows() -> None:
-    """The newest row per station, the time read as UTC."""
+    """One measurement per row, newest first, the time read as UTC."""
     measurements = parse_measurements(
         helsinki_responses()["timeseries"], HELSINKI.fields
     )
@@ -271,10 +271,16 @@ def test_helsinki_measurements_are_the_newest_rows() -> None:
         "1402089089",
         "1402089099",
     ]
-    [nearest] = measurements[HELSINKI_NEAREST]
-    assert nearest.timestamp.isoformat() == "2026-12-01T18:07:51+00:00"
-    assert nearest.values == {Field.TEMPERATURE: 6.0}
-    assert latest_valid([nearest], HELSINKI_NOW, HELSINKI.max_age) is not None
+    nearest = measurements[HELSINKI_NEAREST]
+    assert len(nearest) == 6, "a row every 5 minutes from 17:42"
+    assert nearest[0].timestamp.isoformat() == "2026-12-01T18:07:51+00:00"
+    assert nearest[0].values == {Field.TEMPERATURE: 6.0}
+    assert nearest[1].values == {Field.TEMPERATURE: 5.9}
+    assert [m.timestamp for m in nearest] == sorted(
+        (m.timestamp for m in nearest), reverse=True
+    )
+    latest = latest_valid(nearest, HELSINKI_NOW, HELSINKI.max_age)
+    assert latest == nearest[0]
 
 
 def test_helsinki_values_in_separate_rows_are_combined() -> None:
@@ -285,11 +291,15 @@ def test_helsinki_values_in_separate_rows_are_combined() -> None:
         row("2026-12-01 18:10:00", relativehumidity=88.5),
         row("2026-12-01 18:11:00"),
     ]
-    [measurement] = parse_measurements(rows, WITH_HUMIDITY)[HELSINKI_NEAREST]
+    measurement, *older = parse_measurements(rows, WITH_HUMIDITY)[HELSINKI_NEAREST]
     assert measurement.values == {Field.TEMPERATURE: 5.8, Field.HUMIDITY: 88.5}
     assert measurement.timestamp.isoformat() == "2026-12-01T18:10:00+00:00", (
         "a row of NULLs does not count as a measurement"
     )
+    assert [m.values for m in older] == [
+        {Field.TEMPERATURE: 5.8, Field.HUMIDITY: 90.0},
+        {Field.TEMPERATURE: 5.5, Field.HUMIDITY: 90.0},
+    ], "the values up to the time of each older row"
     assert recent_stations(rows, WITH_HUMIDITY) == {
         HELSINKI_NEAREST: {
             "last_seen": "2026-12-01T18:10:00+00:00",
@@ -323,6 +333,19 @@ def test_helsinki_stale_rows_are_not_used() -> None:
         [row("2026-12-01 17:30:00", temperature=5.9)], HELSINKI.fields
     )[HELSINKI_NEAREST]
     assert latest_valid([measurement], HELSINKI_NOW, HELSINKI.max_age) is None
+
+
+def test_helsinki_implausible_newest_value_falls_back_to_an_older_one() -> None:
+    """A newest temperature out of the plausible range does not hide the one before."""
+    rows = [
+        row("2026-12-01 18:05:00", temperature=5.9),
+        row("2026-12-01 18:10:00", temperature=-99.0),
+    ]
+    measurements = parse_measurements(rows, HELSINKI.fields)[HELSINKI_NEAREST]
+    latest = latest_valid(measurements, HELSINKI_NOW, HELSINKI.max_age)
+    assert latest is not None, "the older plausible value is used"
+    assert latest.values == {Field.TEMPERATURE: 5.9}
+    assert latest.timestamp.isoformat() == "2026-12-01T18:05:00+00:00"
 
 
 def test_helsinki_humidity_is_not_offered() -> None:
