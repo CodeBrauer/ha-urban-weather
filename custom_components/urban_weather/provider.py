@@ -142,6 +142,14 @@ class Provider(ABC):
     def build_stations(self, payload: dict[str, Any]) -> list[Station]:
         """Return the stations of a raw station list (fresh or stored)."""
 
+    def merge_station_payloads(
+        self,
+        previous: dict[str, Any] | None,  # noqa: ARG002
+        fresh: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Return the raw station list to use after a refresh: the fresh one."""
+        return fresh
+
     @abstractmethod
     def requests_per_refresh(self, sensors: int) -> int:
         """Return the measurement requests one refresh of these sensors costs."""

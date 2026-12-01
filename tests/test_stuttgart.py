@@ -21,6 +21,7 @@ from custom_components.urban_weather.const import (
     Field,
     NetworkAccess,
 )
+from custom_components.urban_weather.hub import async_get_hub
 from custom_components.urban_weather.provider import ApiSensor
 from custom_components.urban_weather.providers import PROVIDERS
 from custom_components.urban_weather.providers.geojson import (
@@ -187,22 +188,24 @@ def test_parse_time(
 
 
 @pytest.mark.parametrize(
-    ("now", "expected"),
+    "now",
     [
-        (datetime(2026, 10, 25, 0, 45, tzinfo=UTC), "2026-10-25T00:30:00+00:00"),
-        (datetime(2026, 10, 25, 1, 45, tzinfo=UTC), "2026-10-25T01:30:00+00:00"),
-        (datetime(2026, 10, 25, 3, 0, tzinfo=UTC), "2026-10-25T01:30:00+00:00"),
+        datetime(2026, 10, 25, 0, 45, tzinfo=UTC),
+        datetime(2026, 10, 25, 1, 45, tzinfo=UTC),
+        datetime(2026, 10, 25, 3, 0, tzinfo=UTC),
     ],
     ids=["first_hour", "second_hour", "after"],
 )
 def test_parse_time_repeated_hour(
-    now: datetime, expected: str, freezer: FrozenDateTimeFactory
+    now: datetime, freezer: FrozenDateTimeFactory
 ) -> None:
-    """02:30 occurs twice when the clocks go back: the later one unless still ahead."""
+    """02:30 occurs twice when the clocks go back: always read as the earlier one."""
     freezer.move_to(now)
     parsed = parse_time("20261025023000")
     assert parsed is not None
-    assert parsed.astimezone(UTC).isoformat() == expected
+    assert parsed.astimezone(UTC).isoformat() == "2026-10-25T00:30:00+00:00", (
+        "the reading does not change as time passes"
+    )
 
 
 def test_network_limits() -> None:
@@ -265,3 +268,79 @@ async def test_location_in_stuttgart(
     assert states["humidity"].state == "78.3"
     assert states["pressure"].state == "998.0"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == STUTTGART.attribution
+
+
+def feature_values(payload: dict[str, Any], code: str) -> dict[str, Any]:
+    """Return the properties of a station of a payload."""
+    return next(
+        f["properties"] for f in payload["features"] if f["properties"]["Abk"] == code
+    )
+
+
+def test_merge_keeps_values_a_sensor_stopped_reporting(
+    hass: HomeAssistant,  # noqa: ARG001
+    provider: GeoJsonProvider,
+) -> None:
+    """A null in the fresh list keeps the previous value; stations stay listed."""
+    previous = stuttgart_geojson()
+    fresh = stuttgart_geojson()
+    afu = feature_values(fresh, AFU)
+    afu.update({"Windge": None, "Windboe": None, "Windrich": None, "Temperatur": None})
+    fresh["features"] = [
+        f for f in fresh["features"] if f["properties"]["Abk"] != "GSG"
+    ]
+
+    merged = provider.merge_station_payloads(previous, fresh)
+
+    assert feature_values(merged, AFU)["Windge"] == 1.1
+    assert feature_values(merged, AFU)["Temperatur"] == 4.7
+    assert feature_values(merged, AFU)["Zeit"] == afu["Zeit"], "the fresh time stays"
+    assert "GSG" in {f["properties"]["Abk"] for f in merged["features"]}
+    stations = {s.code: s for s in provider.build_stations(merged)}
+    assert stations[AFU].wind_sensor is not None, "the wind station stays"
+    assert "GSG" in stations, "a station missing from the feed stays"
+
+
+def test_merge_takes_fresh_values_and_new_stations(
+    provider: GeoJsonProvider,
+) -> None:
+    """Values that are reported use the fresh ones; Vaihingen appears with values."""
+    previous = stuttgart_geojson()
+    fresh = stuttgart_geojson()
+    feature_values(fresh, AFU)["Temperatur"] = 6.0
+    feature_values(fresh, VAIHINGEN)["Temperatur"] = 3.0
+
+    merged = provider.merge_station_payloads(previous, fresh)
+
+    assert feature_values(merged, AFU)["Temperatur"] == 6.0
+    assert VAIHINGEN in {s.code for s in provider.build_stations(merged)}
+
+
+def test_merge_without_stored_list_is_the_fresh_one(
+    provider: GeoJsonProvider,
+) -> None:
+    """The first fetch has nothing to merge."""
+    fresh = stuttgart_geojson()
+    assert provider.merge_station_payloads(None, fresh) == fresh
+
+
+async def test_station_list_recovers_after_null_refresh(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],  # noqa: ARG001
+    stuttgart: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The daily refresh keeps the wind station although its sensor sends null."""
+    hub = await async_get_hub(hass, STUTTGART.id)
+    assert await hub.async_get_stations()
+    assert hub.station_for_sensor(AFU).wind_sensor is not None
+
+    fresh = stuttgart_geojson()
+    afu = feature_values(fresh, AFU)
+    afu.update({"Windge": None, "Windboe": None, "Windrich": None})
+    stuttgart.clear_requests()
+    stuttgart.get(STUTTGART.endpoint, json=fresh)
+    freezer.tick(timedelta(hours=25))
+
+    await hub.async_get_stations()
+    assert hub.station_for_sensor(AFU).wind_sensor is not None

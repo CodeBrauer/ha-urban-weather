@@ -87,6 +87,10 @@ class GeoJsonFeed:
     # Stations whose newest value is older than this before the newest value of the
     # payload are left out of the station list; None keeps every station.
     current_within: timedelta | None = None
+    # Keep the stations and the values they were seen with in the stored list: a
+    # station whose sensor reports nothing for a while keeps it, and a station missing
+    # from the feed stays.
+    keep_known_stations: bool = False
     # Long format only: a value missing at a station's newest time is taken from an
     # older time up to this much earlier; None fills nothing.
     fill_within: timedelta | None = None
@@ -132,6 +136,26 @@ def _station_id(properties: Mapping[str, Any], feed: GeoJsonFeed) -> str:
 
 def _time(feature: Mapping[str, Any], feed: GeoJsonFeed) -> datetime:
     return feed.parse_time(_properties(feature).get(feed.timestamp)) or OLDEST
+
+
+def _merge_known(
+    previous: list[dict[str, Any]],
+    fresh: list[dict[str, Any]],
+    feed: GeoJsonFeed,
+    fields: Mapping[str, Field],
+) -> list[dict[str, Any]]:
+    """Return the fresh features, a missing value filled from the previous one."""
+    known = {_station_id(_properties(f), feed): f for f in previous}
+    merged: list[dict[str, Any]] = []
+    for feature in fresh:
+        station_id = _station_id(_properties(feature), feed)
+        old = _properties(known.pop(station_id, {}))
+        properties = dict(_properties(feature))
+        for name in fields:
+            if not is_number(properties.get(name)) and is_number(old.get(name)):
+                properties[name] = old[name]
+        merged.append({**feature, "properties": properties})
+    return merged + list(known.values())
 
 
 def _newest_first(
@@ -326,6 +350,21 @@ class GeoJsonProvider(BulkProvider):
         # A time series is long; the stored list keeps what the stations need.
         features = await self._async_features(window.station_list)
         return {"features": _newest_features(features, self.feed)}
+
+    def merge_station_payloads(
+        self, previous: dict[str, Any] | None, fresh: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Add what the stored list knows to the fresh one, if the feed asks for it."""
+        if not self.feed.keep_known_stations or previous is None:
+            return fresh
+        return {
+            "features": _merge_known(
+                _features(previous.get("features")),
+                _features(fresh.get("features")),
+                self.feed,
+                self.network.fields,
+            )
+        }
 
     def build_stations(self, payload: dict[str, Any]) -> list[Station]:
         """Turn the stored features into stations."""

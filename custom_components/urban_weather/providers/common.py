@@ -7,7 +7,6 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, TypeGuard
 
 import aiohttp
-from homeassistant.util import dt as dt_util
 
 from custom_components.urban_weather.const import (
     DEFAULT_RETRY_AFTER_S,
@@ -87,13 +86,10 @@ def parse_local_time(value: datetime, zone: ZoneInfo) -> datetime:
     """
     Return a naive local time as aware datetime in `zone`.
 
-    When the clocks go back, a local time occurs twice: the later occurrence is used
-    unless it is still ahead, so a value of the second hour is not taken for one of
-    the first.
+    When the clocks go back, a local time occurs twice: the earlier occurrence is used,
+    so the reading of a value does not change as time passes. A value of the second
+    hour looks an hour older than it is, never newer.
     """
-    later = value.replace(tzinfo=zone, fold=1)
-    if later.astimezone(UTC) <= dt_util.utcnow():
-        return later
     return value.replace(tzinfo=zone, fold=0)
 
 

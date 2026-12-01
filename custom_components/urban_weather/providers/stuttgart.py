@@ -59,6 +59,8 @@ FEED = GeoJsonFeed(
         "f": "geojson",
     },
     parse_time=parse_time,
+    # A sensor that reports null for a while keeps its station and its values.
+    keep_known_stations=True,
 )
 
 # No limits are documented. Values are uploaded hourly and one request returns all
