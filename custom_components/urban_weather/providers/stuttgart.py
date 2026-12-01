@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import Network, RequestLimits
 
-from .common import BASEMAP_DE
+from .common import BASEMAP_DE, parse_local_time
 from .geojson import GeoJsonFeed
 
 # `Luftdruck` is the pressure at the station, not reduced to sea level.
@@ -41,15 +41,12 @@ MAX_AGE = timedelta(hours=2)
 
 
 def parse_time(value: Any) -> datetime | None:
-    """
-    Return a time like `20261201195000` (Berlin time) as aware datetime, else None.
-
-    The hour at the end of daylight saving time occurs twice; the first one is used.
-    """
+    """Return a time like `20261201195000` (Berlin time) as aware time, else None."""
     try:
-        return datetime.strptime(str(value), TIME_FORMAT).replace(tzinfo=TIMEZONE)
+        naive = datetime.strptime(str(value), TIME_FORMAT)  # noqa: DTZ007
     except ValueError:
         return None
+    return parse_local_time(naive, TIMEZONE)
 
 
 FEED = GeoJsonFeed(

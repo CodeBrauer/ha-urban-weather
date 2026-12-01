@@ -166,7 +166,7 @@ Dortmund has its own budget: one request returns all stations the Dortmund locat
 at most 60 per hour (the dataset reports a quota of 50,000 requests per day). Basel and
 Zürich work the same way with the same cap of 60 per hour (Basel reports a quota of 500,000
 requests per day, Zürich documents no limits); Karlsruhe too, with a cap of 30 per hour, and Dresden with hourly values and a cap of 24 per hour (12 planned); Stuttgart the same. Details:
-[API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-stuttgart).
+[API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden).
 
 ## When data stops
 

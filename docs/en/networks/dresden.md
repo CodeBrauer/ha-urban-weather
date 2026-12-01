@@ -47,7 +47,7 @@ own: one refresh every 15 minutes for up to 3 locations.
 | Requests planned | At most 12 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-stuttgart).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden).
 
 ## Quirks
 

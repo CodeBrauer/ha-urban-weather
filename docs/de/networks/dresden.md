@@ -1,4 +1,4 @@
-<!-- source: 8defc8f832f2ae4cc32e0152258f6914f220d4d4 -->
+<!-- source: 57eea22e233cdc5d8efa6c1dbd23549a1fe44fe9 -->
 # KLIPS Dresden
 
 | | |
@@ -50,7 +50,7 @@ niedrige eigene Obergrenze: eine Aktualisierung alle 15 Minuten für bis zu 3 St
 | Geplante Abfragen | Höchstens 12 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-stuttgart).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden).
 
 ## Besonderheiten
 

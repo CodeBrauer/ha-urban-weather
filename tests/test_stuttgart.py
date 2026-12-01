@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -169,7 +169,7 @@ def test_stations() -> None:
     ids=[
         "winter",
         "summer",
-        "ambiguous_hour",
+        "autumn_night",
         "number",
         "none",
         "empty",
@@ -177,10 +177,40 @@ def test_stations() -> None:
         "month",
     ],
 )
-def test_parse_time(value: Any, expected: str | None) -> None:
-    """A local time is converted by Berlin's offset; the first of an ambiguous hour."""
+def test_parse_time(
+    value: Any, expected: str | None, freezer: FrozenDateTimeFactory
+) -> None:
+    """A local time is converted by Berlin's offset."""
+    freezer.move_to(STUTTGART_NOW)
     parsed = parse_time(value)
     assert (parsed.astimezone(UTC).isoformat() if parsed else None) == expected
+
+
+@pytest.mark.parametrize(
+    ("now", "expected"),
+    [
+        (datetime(2026, 10, 25, 0, 45, tzinfo=UTC), "2026-10-25T00:30:00+00:00"),
+        (datetime(2026, 10, 25, 1, 45, tzinfo=UTC), "2026-10-25T01:30:00+00:00"),
+        (datetime(2026, 10, 25, 3, 0, tzinfo=UTC), "2026-10-25T01:30:00+00:00"),
+    ],
+    ids=["first_hour", "second_hour", "after"],
+)
+def test_parse_time_repeated_hour(
+    now: datetime, expected: str, freezer: FrozenDateTimeFactory
+) -> None:
+    """02:30 occurs twice when the clocks go back: the later one unless still ahead."""
+    freezer.move_to(now)
+    parsed = parse_time("20261025023000")
+    assert parsed is not None
+    assert parsed.astimezone(UTC).isoformat() == expected
+
+
+def test_network_limits() -> None:
+    """Hourly uploads: 2 h max age, at most 24 requests per hour, 12 planned."""
+    assert STUTTGART.max_age == timedelta(hours=2)
+    assert STUTTGART.limits.per_hour == 24
+    assert STUTTGART.limits.planned_per_hour == 12
+    assert STUTTGART.limits.planned_per_hour <= STUTTGART.limits.per_hour
 
 
 def test_feature_without_time_is_skipped() -> None:

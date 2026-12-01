@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, TypeGuard
 
 import aiohttp
+from homeassistant.util import dt as dt_util
 
 from custom_components.urban_weather.const import (
     DEFAULT_RETRY_AFTER_S,
@@ -21,6 +22,7 @@ from custom_components.urban_weather.provider import (
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from zoneinfo import ZoneInfo
 
 # Sorts records without a time last.
 OLDEST = datetime.min.replace(tzinfo=UTC)
@@ -79,6 +81,20 @@ def parse_epoch_ms(value: Any) -> datetime | None:
         return datetime.fromtimestamp(value / 1000, UTC)
     except OverflowError, OSError, ValueError:
         return None
+
+
+def parse_local_time(value: datetime, zone: ZoneInfo) -> datetime:
+    """
+    Return a naive local time as aware datetime in `zone`.
+
+    When the clocks go back, a local time occurs twice: the later occurrence is used
+    unless it is still ahead, so a value of the second hour is not taken for one of
+    the first.
+    """
+    later = value.replace(tzinfo=zone, fold=1)
+    if later.astimezone(UTC) <= dt_util.utcnow():
+        return later
+    return value.replace(tzinfo=zone, fold=0)
 
 
 async def async_get_json(  # noqa: PLR0913

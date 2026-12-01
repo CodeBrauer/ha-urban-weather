@@ -1,4 +1,4 @@
-<!-- source: a7f92d018735e4c31e4d69ad5a10d7f00a8d3e20 -->
+<!-- source: 03fe0b1e3e2a29a9c6d1247e7405b23ff804cdb7 -->
 # Stadtklima Stuttgart
 
 | | |
@@ -60,7 +60,7 @@ Integration eine niedrige eigene Obergrenze: eine Aktualisierung alle 15 Minuten
 | Geplante Abfragen | Höchstens 12 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-stuttgart).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden).
 
 ## Besonderheiten
 

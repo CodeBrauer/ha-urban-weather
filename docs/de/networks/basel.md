@@ -1,4 +1,4 @@
-<!-- source: a3260d0afde8425b734af232e0e195a926e653ff -->
+<!-- source: 7c79d0d73909a0f2242b628d398a84ac4f14dc48 -->
 # Smart Climate Luftklima Basel
 
 | | |
@@ -49,7 +49,7 @@ weitere Limits sind nicht dokumentiert.
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-stuttgart).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden).
 
 ## Besonderheiten
 
