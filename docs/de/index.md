@@ -1,4 +1,4 @@
-<!-- source: 973694fad2210507f498ff7bb54267a4e2f6f530 -->
+<!-- source: d3cc721e01cbb86935de87d9606894a4b658ab0b -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst

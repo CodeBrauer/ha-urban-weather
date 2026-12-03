@@ -1,4 +1,4 @@
-<!-- source: 7ba1597f48650c1f5bf0f62354999935d31b118c -->
+<!-- source: 682936ff6f31eae433868a557c3cf9a598145bc8 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die

@@ -1,4 +1,4 @@
-<!-- source: 3f86b8c1e5d0e248eec8cec9fec87ed4dae9d626 -->
+<!-- source: 72f2e688c03837d6d46693504953ba8ea4516fcf -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget; Standorte in einem Messnetz
