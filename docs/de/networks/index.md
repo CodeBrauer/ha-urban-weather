@@ -1,4 +1,4 @@
-<!-- source: cae440447bcb692acaefc4325fcbbd2d69f9729a -->
+<!-- source: 6bf7aa1a0b21a084be229aa5cfed073c404ccc50 -->
 # Unterstützte Messnetze
 
 Die Integration liest Stadtklima-Messnetze von Städten. Ein Messnetz ist eine Reihe von

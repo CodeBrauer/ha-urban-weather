@@ -48,6 +48,10 @@ if TYPE_CHECKING:
 
     from custom_components.urban_weather.provider import Network
 
+# Key of a stored feature: value name -> time at which the feed last reported it, for
+# the values carried over from an earlier station list.
+CARRIED = "carried"
+
 # GeoJSON positions are [longitude, latitude].
 POSITION_LENGTH = 2
 
@@ -87,10 +91,10 @@ class GeoJsonFeed:
     # Stations whose newest value is older than this before the newest value of the
     # payload are left out of the station list; None keeps every station.
     current_within: timedelta | None = None
-    # Keep the stations and the values they were seen with in the stored list: a
-    # station whose sensor reports nothing for a while keeps it, and a station missing
-    # from the feed stays.
-    keep_known_stations: bool = False
+    # How long the stored list remembers: a value a station stopped reporting, and a
+    # station missing from the feed, stay until they were last seen this long ago.
+    # None takes the fresh list as it is.
+    keep_known_for: timedelta | None = None
     # Long format only: a value missing at a station's newest time is taken from an
     # older time up to this much earlier; None fills nothing.
     fill_within: timedelta | None = None
@@ -138,24 +142,75 @@ def _time(feature: Mapping[str, Any], feed: GeoJsonFeed) -> datetime:
     return feed.parse_time(_properties(feature).get(feed.timestamp)) or OLDEST
 
 
+def _seen(feature: Mapping[str, Any], feed: GeoJsonFeed, name: str) -> Any:
+    """Return the time (as sent) at which the feed last reported a value."""
+    carried = feature.get(CARRIED)
+    if isinstance(carried, dict) and name in carried:
+        return carried[name]
+    return _properties(feature).get(feed.timestamp)
+
+
+def _seen_since(value: Any, feed: GeoJsonFeed, oldest: datetime) -> bool:
+    time = feed.parse_time(value)
+    return time is not None and time >= oldest
+
+
+def _carry(
+    feature: Mapping[str, Any],
+    old: Mapping[str, Any],
+    feed: GeoJsonFeed,
+    fields: Mapping[str, Field],
+    oldest: datetime,
+) -> dict[str, Any]:
+    """Return a feature with the recent values of the old one that it lacks."""
+    properties = dict(_properties(feature))
+    carried: dict[str, Any] = {}
+    for name in fields:
+        value = _properties(old).get(name)
+        if is_number(properties.get(name)) or not is_number(value):
+            continue
+        seen = _seen(old, feed, name)
+        if _seen_since(seen, feed, oldest):
+            properties[name] = value
+            carried[name] = seen
+    merged = {**feature, "properties": properties}
+    merged.pop(CARRIED, None)
+    if carried:
+        merged[CARRIED] = carried
+    return merged
+
+
 def _merge_known(
     previous: list[dict[str, Any]],
     fresh: list[dict[str, Any]],
     feed: GeoJsonFeed,
     fields: Mapping[str, Field],
+    oldest: datetime,
 ) -> list[dict[str, Any]]:
-    """Return the fresh features, a missing value filled from the previous one."""
+    """
+    Return the fresh features with what the previous ones knew since `oldest`.
+
+    A value a feature lacks is taken from the previous one, noting when it was seen.
+    A previous station missing from the fresh features stays if it was seen since.
+    """
     known = {_station_id(_properties(f), feed): f for f in previous}
-    merged: list[dict[str, Any]] = []
-    for feature in fresh:
-        station_id = _station_id(_properties(feature), feed)
-        old = _properties(known.pop(station_id, {}))
-        properties = dict(_properties(feature))
-        for name in fields:
-            if not is_number(properties.get(name)) and is_number(old.get(name)):
-                properties[name] = old[name]
-        merged.append({**feature, "properties": properties})
-    return merged + list(known.values())
+    merged = [
+        _carry(
+            f, known.pop(_station_id(_properties(f), feed), {}), feed, fields, oldest
+        )
+        for f in fresh
+    ]
+    for old in known.values():
+        if not _seen_since(_properties(old).get(feed.timestamp), feed, oldest):
+            continue
+        # Its own values are as old as the station; carried ones may be older.
+        own = {
+            name: value
+            for name, value in _properties(old).items()
+            if name not in old.get(CARRIED, {})
+        }
+        merged.append(_carry({**old, "properties": own}, old, feed, fields, oldest))
+    return merged
 
 
 def _newest_first(
@@ -355,7 +410,8 @@ class GeoJsonProvider(BulkProvider):
         self, previous: dict[str, Any] | None, fresh: dict[str, Any]
     ) -> dict[str, Any]:
         """Add what the stored list knows to the fresh one, if the feed asks for it."""
-        if not self.feed.keep_known_stations or previous is None:
+        keep_for = self.feed.keep_known_for
+        if keep_for is None or previous is None:
             return fresh
         return {
             "features": _merge_known(
@@ -363,6 +419,7 @@ class GeoJsonProvider(BulkProvider):
                 _features(fresh.get("features")),
                 self.feed,
                 self.network.fields,
+                dt_util.utcnow() - keep_for,
             )
         }
 

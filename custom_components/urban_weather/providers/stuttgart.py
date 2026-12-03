@@ -39,6 +39,10 @@ TIME_FORMAT = "%Y%m%d%H%M%S"
 # 1.5 hours old.
 MAX_AGE = timedelta(hours=2)
 
+# How long the station list remembers a silent station or sensor; after that it counts
+# as removed.
+KEPT_FOR = timedelta(days=3)
+
 
 def parse_time(value: Any) -> datetime | None:
     """Return a time like `20261201195000` (Berlin time) as aware time, else None."""
@@ -60,7 +64,7 @@ FEED = GeoJsonFeed(
     },
     parse_time=parse_time,
     # A sensor that reports null for a while keeps its station and its values.
-    keep_known_stations=True,
+    keep_known_for=KEPT_FOR,
 )
 
 # No limits are documented. Values are uploaded hourly and one request returns all

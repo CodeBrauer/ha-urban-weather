@@ -278,10 +278,10 @@ def feature_values(payload: dict[str, Any], code: str) -> dict[str, Any]:
 
 
 def test_merge_keeps_values_a_sensor_stopped_reporting(
-    hass: HomeAssistant,  # noqa: ARG001
-    provider: GeoJsonProvider,
+    provider: GeoJsonProvider, freezer: FrozenDateTimeFactory
 ) -> None:
     """A null in the fresh list keeps the previous value; stations stay listed."""
+    freezer.move_to(STUTTGART_NOW)
     previous = stuttgart_geojson()
     fresh = stuttgart_geojson()
     afu = feature_values(fresh, AFU)
@@ -314,6 +314,56 @@ def test_merge_takes_fresh_values_and_new_stations(
 
     assert feature_values(merged, AFU)["Temperatur"] == 6.0
     assert VAIHINGEN in {s.code for s in provider.build_stations(merged)}
+
+
+def silent_wind(day: int) -> dict[str, Any]:
+    """Return the list of a day of December: AfU without wind, GSG missing."""
+    payload = stuttgart_geojson()
+    for feature in payload["features"]:
+        feature["properties"]["Zeit"] = f"202612{day:02d}195000"
+    feature_values(payload, AFU).update(
+        {"Windge": None, "Windboe": None, "Windrich": None}
+    )
+    payload["features"] = [
+        f for f in payload["features"] if f["properties"]["Abk"] != "GSG"
+    ]
+    return payload
+
+
+def test_merge_forgets_after_three_days(
+    provider: GeoJsonProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """Daily refreshes keep a silent sensor and station for 3 days, not longer."""
+    stored = stuttgart_geojson()
+    for day in (2, 3, 4):
+        freezer.move_to(datetime(2026, 12, day, 18, 50, tzinfo=UTC))
+        stored = provider.merge_station_payloads(stored, silent_wind(day))
+        stations = {s.code: s for s in provider.build_stations(stored)}
+        assert stations[AFU].wind_sensor is not None, f"wind kept on day {day}"
+        assert "GSG" in stations, f"station kept on day {day}"
+
+    freezer.move_to(datetime(2026, 12, 5, 18, 55, tzinfo=UTC))
+    stored = provider.merge_station_payloads(stored, silent_wind(5))
+
+    stations = {s.code: s for s in provider.build_stations(stored)}
+    assert stations[AFU].wind_sensor is None, "a sensor silent for over 3 days"
+    assert "GSG" not in stations, "a station missing for over 3 days"
+
+
+def test_merge_forgets_old_values_of_a_missing_station(
+    provider: GeoJsonProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """A carried value ages on after its station disappears from the feed."""
+    freezer.move_to(datetime(2026, 12, 4, 18, 50, tzinfo=UTC))
+    stored = provider.merge_station_payloads(stuttgart_geojson(), silent_wind(4))
+    fresh = silent_wind(5)
+    fresh["features"] = [f for f in fresh["features"] if f["properties"]["Abk"] != AFU]
+
+    freezer.move_to(datetime(2026, 12, 5, 18, 55, tzinfo=UTC))
+    stored = provider.merge_station_payloads(stored, fresh)
+
+    stations = {s.code: s for s in provider.build_stations(stored)}
+    assert stations[AFU].wind_sensor is None, "its wind was last seen 4 days ago"
 
 
 def test_merge_without_stored_list_is_the_fresh_one(

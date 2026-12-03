@@ -1,4 +1,4 @@
-<!-- source: 03fe0b1e3e2a29a9c6d1247e7405b23ff804cdb7 -->
+<!-- source: 82ddb08f6d1c0a3ce87433658c83193c21997c21 -->
 # Stadtklima Stuttgart
 
 | | |
@@ -71,5 +71,7 @@ Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts
 - Der Luftdruck ist der Druck an der Station, nicht auf Meereshöhe umgerechnet. Stuttgart
   liegt auf etwa 250 bis 300 m, daher liegt er etwa 30 hPa unter dem Druck eines
   Wetterdienstes.
+- Eine Station oder ein Sensor, der nichts mehr sendet, bleibt nach dem letzten Wert noch
+  3 Tage in der Stationsliste.
 - Windgeschwindigkeit und Böe sind in m/s angegeben (die Website zeigt km/h).
 - Der Dienst erlaubt Änderungen. Die Integration sendet nur Abfragen (GET-Anfragen).

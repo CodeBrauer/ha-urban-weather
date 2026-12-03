@@ -68,5 +68,7 @@ One request returns all stations, so the number of stations costs nothing:
 - The air pressure is the pressure at the station, not reduced to sea level. Stuttgart lies
   at about 250 to 300 m, so it reads about 30 hPa lower than the pressure of a weather
   service.
+- A station or sensor that stops sending stays in the station list for 3 days after it was
+  last seen.
 - The wind speed and gust are in m/s (the website shows km/h).
 - The service allows edits. The integration only sends queries (GET requests).
