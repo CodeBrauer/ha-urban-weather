@@ -7,8 +7,9 @@ Both the station list and the measurements come from this one file, so a station
 its own sensor.
 
 The request can carry query parameters (an ArcGIS FeatureServer `query` or a WFS
-GetFeature URL), and a feed with times that are not ISO 8601 or values that are not
-JSON numbers brings its own parser.
+GetFeature URL), and a feed with times that are not ISO 8601 brings its own parser. So
+does a feed with values that are not JSON numbers, in wide format only: the long format
+reads JSON numbers.
 
 A feed in long format has one feature per station, value and time: a property names
 the value (a key of the network's fields), another holds it. A feed that holds a time
@@ -86,7 +87,8 @@ class GeoJsonFeed:
     parse_time: Callable[[Any], datetime | None] = parse_timestamp
     # Turns the value of the name property (as text) into the name shown.
     parse_name: Callable[[str], str] = str.strip
-    # Returns the value of a property (a key of the network's fields), else None.
+    # Wide format only: returns the value of a property (a key of the network's
+    # fields), else None.
     parse_value: Callable[[Mapping[str, Any], str], float | None] = number
     # Whether a value may be used as a measurement (False for a failed quality check).
     # The stations a feed offers do not depend on it, so a value that fails for a while
