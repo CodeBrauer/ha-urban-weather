@@ -62,4 +62,5 @@ One request returns all stations, so the number of stations costs nothing:
 - The English and Swedish names of some markers have broken umlauts; the Finnish names are
   used.
 - The marker file lives in a storage bucket named `tapsi-pretest` and may move. If it
-  cannot be loaded, the stored station list is used.
+  cannot be loaded, existing locations use the stored station list, but new locations
+  cannot be added until the integration knows the new source.

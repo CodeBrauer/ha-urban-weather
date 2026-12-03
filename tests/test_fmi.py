@@ -30,6 +30,7 @@ from custom_components.urban_weather.hub import async_get_hub
 from custom_components.urban_weather.provider import ApiError, ApiSensor
 from custom_components.urban_weather.providers import PROVIDERS
 from custom_components.urban_weather.providers.fmi import (
+    PARAMETERS,
     FmiProvider,
     build_stations,
     keep_silent_stations,
@@ -196,11 +197,11 @@ def test_helsinki_station_names_are_finnish() -> None:
     [
         {"producer": "opendata"},
         {"station_id": 0},
-        {"station_id": "1402089089"},
+        {"station_id": "Kamppi"},
         {"coordinates": [24.93]},
         {"coordinates": None},
     ],
-    ids=["other_producer", "id_zero", "text_id", "short_position", "no_position"],
+    ids=["other_producer", "id_zero", "not_digits", "short_position", "no_position"],
 )
 def test_helsinki_unusable_markers_are_skipped(changes: dict[str, Any]) -> None:
     """Markers of other producers, without a numeric id or a position are left out."""
@@ -210,6 +211,22 @@ def test_helsinki_unusable_markers_are_skipped(changes: dict[str, Any]) -> None:
         {**payload, "markers": [{**kamppi, **changes}]}, CITY, HELSINKI.fields
     )
     assert stations == []
+
+
+def test_helsinki_station_ids_as_text_are_read() -> None:
+    """Ids sent as digits in text work like numbers, in markers and in rows."""
+    payload = helsinki_payload()
+    markers = [{**m, "station_id": f" {m['station_id']} "} for m in payload["markers"]]
+    stations = build_stations({**payload, "markers": markers}, CITY, HELSINKI.fields)
+    assert {s.code for s in stations} == set(helsinki_stations())
+    rows = [row("2026-12-01 18:00:00", temperature=5.9, station_id=HELSINKI_NEAREST)]
+    assert list(parse_measurements(rows, HELSINKI.fields)) == [HELSINKI_NEAREST]
+
+
+def test_every_field_has_an_fmi_parameter() -> None:
+    """The request names each field by its FMI parameter; a missing one is a typo."""
+    assert set(HELSINKI.fields) <= set(PARAMETERS)
+    assert set(WITH_HUMIDITY) <= set(PARAMETERS)
 
 
 def test_helsinki_station_without_temperature_is_skipped() -> None:

@@ -1,4 +1,4 @@
-<!-- source: f39d30b2dfb1e086f1fe1db8333625cad5f20af3 -->
+<!-- source: 32f658e92f84f748d8b77afe354711d799e07cee -->
 # FMI City Weather Helsinki
 
 | | |
@@ -66,4 +66,6 @@ Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts
 - Die englischen und schwedischen Namen mancher Marker haben kaputte Umlaute; die Integration
   nutzt die finnischen Namen.
 - Die Marker-Datei liegt in einem Speicher-Bucket namens `tapsi-pretest` und kann umziehen.
-  Lässt sie sich nicht laden, nutzt die Integration die gespeicherte Stationsliste.
+  Lässt sie sich nicht laden, nutzen bestehende Standorte die gespeicherte Stationsliste;
+  neue Standorte lassen sich erst wieder hinzufügen, wenn die Integration die neue Quelle
+  kennt.

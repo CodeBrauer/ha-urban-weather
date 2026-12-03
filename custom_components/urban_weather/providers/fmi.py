@@ -71,7 +71,11 @@ def _rows(payload: Any) -> list[dict[str, Any]]:
 
 
 def _station_id(item: Mapping[str, Any]) -> str:
+    """Return a positive station id (a number, or digits as text), else ""."""
     value = item.get(STATION_ID)
+    if isinstance(value, str):
+        value = value.strip()
+        return value if value.isdigit() and int(value) > 0 else ""
     return str(value) if is_number(value) and value > 0 else ""
 
 
@@ -140,7 +144,8 @@ def keep_silent_stations(
     Return the fresh station payload with the recently silent stations of the old one.
 
     A station of the previous payload that sent nothing in the station list window is
-    kept while its last value is at most SILENT_STATION_KEPT old.
+    kept while its last value is at most SILENT_STATION_KEPT old. Only the values are
+    merged, not the markers: a station whose marker is gone drops out at once.
     """
     old = previous.get("stations") if previous else None
     if not isinstance(old, dict):
@@ -252,7 +257,9 @@ class FmiProvider(BulkProvider):
 
     async def async_get_station_payload(self) -> dict[str, Any]:
         """Return the city's markers and the values each station sent recently."""
-        markers = await async_get_json(self._session, self.city.markers, "stations")
+        markers = await async_get_json(
+            self._session, self.city.markers, self.city.markers
+        )
         if not isinstance(markers, list):
             msg = "Unexpected station list format"
             raise ApiError(msg)
