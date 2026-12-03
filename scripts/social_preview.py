@@ -49,6 +49,7 @@ CITIES: dict[str, City] = {
     "dortmund": City("Dortmund", 51.5136, 7.4653, 76),
     "karlsruhe": City("Karlsruhe", 49.0093, 8.4037, 90, label_dy=9),
     "dresden": City("Dresden", 51.0505, 13.7383, 120, label="right"),
+    "muenster": City("Münster", 51.9625, 7.6256, 35, label_dy=1),
     "zurich": City("Zürich", 47.3662, 8.5410, 100, label="right", label_dy=18),
     "basel": City("Basel", 47.5584, 7.5886, 70, label_dy=6),
 }
