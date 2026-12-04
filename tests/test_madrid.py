@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -36,6 +36,7 @@ from custom_components.urban_weather.providers.madrid import (
     MADRID_TIME,
     STATIONS_URL,
     MadridProvider,
+    _records,
     build_stations,
     parse_measurements,
     parse_station_csv,
@@ -129,7 +130,7 @@ async def test_measurements_are_one_request_of_the_live_file(
     aioclient_mock.get(MADRID.endpoint, json=madrid_live())
     measurements = await provider.async_get_all_measurements([sensor(MADRID_NEAREST)])
     [(_, url, _, _)] = aioclient_mock.mock_calls
-    assert url.query["pageSize"] == "5000"
+    assert url.query["pageSize"] == "4500"
     assert sorted(measurements) == ["104", "109", "110", "112", "113", "24", "4", "8"]
     [nearest] = measurements[MADRID_NEAREST]
     assert nearest.timestamp == NEWEST_HOUR
@@ -348,7 +349,9 @@ def test_measurement_is_the_newest_valid_hour() -> None:
     measurements = parse_measurements(records(), FIELDS)
     [casa_de_campo] = measurements["24"]
     assert casa_de_campo.timestamp == NEWEST_HOUR
-    assert casa_de_campo.timestamp.utcoffset() == timedelta(hours=1), "CET"
+    assert casa_de_campo.timestamp.isoformat() == "2026-12-01T17:00:00+00:00", (
+        "18:00 CET, in UTC"
+    )
     assert casa_de_campo.values == {
         Field.TEMPERATURE: 11.8,
         Field.HUMIDITY: 73.0,
@@ -395,7 +398,25 @@ def test_hours_are_local_time_with_summer_time() -> None:
     [measurement] = parse_measurements([record(MES="07", H14="30.1", V14="V")], FIELDS)[
         "1"
     ]
-    assert measurement.timestamp.isoformat() == "2026-07-01T14:00:00+02:00"
+    assert measurement.timestamp.isoformat() == "2026-07-01T12:00:00+00:00"
+
+
+def test_fill_window_counts_real_time_when_the_clocks_change() -> None:
+    """On 29 March 02:00 becomes 03:00: H02 ends an hour, not two, before H04."""
+    temperature = record(MES="03", DIA="29", H04="12.0", V04="V")
+    humidity = record(MAGNITUD="86", MES="03", DIA="29", H02="70", V02="V")
+    [measurement] = parse_measurements([temperature, humidity], FIELDS)["1"]
+    assert measurement.timestamp.isoformat() == "2026-03-29T02:00:00+00:00"
+    assert measurement.values == {Field.TEMPERATURE: 12.0, Field.HUMIDITY: 70.0}
+
+
+def test_truncated_page_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+    """A page with fewer records than the total is used, with a warning."""
+    measurements = parse_measurements(
+        _records({"records": records(), "totalRecords": 5000}), FIELDS
+    )
+    assert MADRID_NEAREST in measurements
+    assert "returned 20 of 5000 records" in caplog.text
 
 
 def test_quantity_missing_in_the_newest_hour_comes_from_the_hour_before() -> None:

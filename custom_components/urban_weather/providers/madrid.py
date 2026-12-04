@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import csv
 import math
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
@@ -55,9 +55,9 @@ STATIONS_URL = (
     "300360-1-meteorologicos-estaciones-csv.csv"
 )
 STATIONS_ENCODING = "utf-8"
-# More than the number of records (stations x quantities, 90 in 2026), so one page
-# holds all; the service answers with pages of at most 4500.
-PAGE_SIZE = "5000"
+# The largest page the service returns; far more than the records (stations x
+# quantities, 90 in 2026), so one page holds all.
+PAGE_SIZE = "4500"
 
 # Columns of the station CSV.
 CODE = "CÓDIGO_CORTO"
@@ -174,7 +174,12 @@ def _day(record: Mapping[str, Any]) -> date | None:
 
 
 def _hourly_values(record: Mapping[str, Any]) -> dict[datetime, float]:
-    """Return the valid values of a record by the end of their hour (local time)."""
+    """
+    Return the valid values of a record by the end of their hour, in UTC.
+
+    The hours are local time. UTC keys keep comparisons and differences right on the
+    days the clocks change, which aware times of one zone are not.
+    """
     day = _day(record)
     if day is None:
         return {}
@@ -187,7 +192,7 @@ def _hourly_values(record: Mapping[str, Any]) -> dict[datetime, float]:
         if value is not None:
             # H24 ends at midnight of the next day.
             end = midnight + timedelta(hours=hour)
-            values[end.replace(tzinfo=MADRID_TIME)] = value
+            values[end.replace(tzinfo=MADRID_TIME).astimezone(UTC)] = value
     return values
 
 
@@ -232,6 +237,13 @@ def _records(payload: Any) -> list[Any]:
     if not isinstance(records, list):
         msg = "Unexpected measurement format"
         raise ApiError(msg)
+    total = payload.get("totalRecords")
+    if isinstance(total, int) and total > len(records):
+        LOGGER.warning(
+            "The Madrid live file returned %d of %d records; stations may be missing",
+            len(records),
+            total,
+        )
     return records
 
 
