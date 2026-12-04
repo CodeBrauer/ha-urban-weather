@@ -1,4 +1,4 @@
-<!-- source: 5fc7b3bf6fd4445e35775a454b5a56d1995c0c9b -->
+<!-- source: fe1af2ee01216a26b841b5ee12d81d697dd3fd1c -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -47,7 +47,7 @@ flowchart TD
 
 ## Messnetze ohne Standortdaten
 
-Manche Messnetze, etwa [Dortmund](../networks/dortmund.md), [Zürich](../networks/zurich.md), [Karlsruhe](../networks/karlsruhe.md), [Dresden](../networks/dresden.md), [Stuttgart](../networks/stuttgart.md) und [Helsinki](../networks/helsinki.md), veröffentlichen keine Daten zu
+Manche Messnetze, etwa [Dortmund](../networks/dortmund.md), [Zürich](../networks/zurich.md), [Karlsruhe](../networks/karlsruhe.md), [Dresden](../networks/dresden.md), [Stuttgart](../networks/stuttgart.md), [Madrid](../networks/madrid.md) und [Helsinki](../networks/helsinki.md), veröffentlichen keine Daten zu
 Umgebung oder Montage.
 
 - Die nächste Station im Umkreis von 1 km wird allein verwendet; sonst werden bis zu

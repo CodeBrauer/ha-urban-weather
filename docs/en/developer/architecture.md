@@ -51,6 +51,7 @@ flowchart TB
 | `providers/` | `PROVIDERS` (network id → provider factory), `async_create_provider()`, one package per network |
 | `providers/mannheim/` | `MANNHEIM` network and `MannheimProvider`: HTTP client for `/sensors` and `/measurements/{id}` (`api.py`), grouping sensors into stations (`stations.py`), bundled metadata catalogue, LCZ grid and district names (`reference.py`, `data/`) |
 | `providers/opendatasoft.py`, `providers/geojson.py` | Generic providers for a platform: `OpendatasoftProvider` (Dortmund, Basel) and `GeoJsonProvider` (Zürich; Karlsruhe through the query parameters of an ArcGIS FeatureServer; Dresden, a WFS in long format with a time window per request; Münster, a WFS with values as text; Stuttgart, an ArcGIS FeatureServer with local times as text); a network on it is a dataset or feed configuration with a `Network` in `providers/<city>.py` |
+| `providers/madrid.py` | `MadridProvider` for Madrid: a JSON file in wide format (a value and validity flag per hour of the day), positions from a CSV station list |
 | `providers/fmi.py` | `FmiProvider` for FMI's SmartMet timeseries service: values of a city weather monitoring producer by station id, station list from FMI's map app; Helsinki is an `FmiCity` with a `Network` in `providers/helsinki.py` |
 | `hub.py` | `ClimateHub`, one per network (`async_get_hub()`): rate limiters, measurement cache, station list with stored copy and first-seen times |
 | `stations.py` | `Station`, `recommend()`, `networks_in_range()` |

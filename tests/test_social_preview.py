@@ -48,7 +48,7 @@ def test_every_network_has_a_city(script: ModuleType) -> None:
 def test_image_names_every_city_and_the_counts(script: ModuleType) -> None:
     """Subtitle and pills follow from the table."""
     svg = script.build_svg()
-    for city in script.CITIES.values():
+    for city in script.map_cities():
         assert f">{city.name}</text>" in svg, f"marker label of {city.name}"
     assert f">{len(NETWORK_IDS)} Messnetze<" in svg
     assert f">{script.station_count()} Stationen<" in svg
@@ -61,7 +61,11 @@ def test_image_names_every_city_and_the_counts(script: ModuleType) -> None:
 
 @pytest.mark.parametrize(
     ("stations", "expected"),
-    [([400, 76, 70, 100, 90, 120, 13], "800+"), ([400, 100], "500+"), ([450], "400+")],
+    [
+        ([400, 76, 70, 100, 90, 120, 23, 13], "800+"),
+        ([400, 100], "500+"),
+        ([450], "400+"),
+    ],
     ids=["current", "exact_hundreds", "rounded_down"],
 )
 def test_station_count(script: ModuleType, stations: list[int], expected: str) -> None:
@@ -82,6 +86,25 @@ def test_city_outside_the_outline_fails(script: ModuleType) -> None:
         pytest.raises(ValueError, match="Paris is outside"),
     ):
         script.build_svg()
+
+
+def test_city_off_the_map_has_no_marker(script: ModuleType) -> None:
+    """A city outside the outline is named and counted, but not drawn."""
+    paris = replace(
+        script.CITIES["basel"],
+        name="Paris",
+        longitude=2.35,
+        latitude=48.86,
+        on_map=False,
+    )
+    with patch.object(
+        script, "CITIES", {"basel": script.CITIES["basel"], "paris": paris}
+    ):
+        svg = script.build_svg()
+    assert " und Paris<" in svg, "named in the subtitle"
+    assert ">2 Messnetze<" in svg, "counted"
+    assert ">Paris</text>" not in svg, "no marker label"
+    assert svg.count('r="5.5"') == 1, "one marker, for Basel"
 
 
 def test_city_on_the_edge_is_pinned_to_the_outline(script: ModuleType) -> None:

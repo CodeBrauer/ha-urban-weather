@@ -64,7 +64,7 @@ def map_data(
     """Return the content of the map file."""
     return {
         "updated": now.date().isoformat(),
-        # The only tile layer that covers every network (Germany and Switzerland).
+        # The only tile layer that covers every network.
         "tiles": {"url": OPENSTREETMAP.url, "attribution": OPENSTREETMAP.attribution},
         "networks": [
             network_entry(network, stations) for network, stations in networks
