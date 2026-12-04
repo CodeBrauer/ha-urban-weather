@@ -1,4 +1,4 @@
-<!-- source: 326e09d63441267f0eac5a038e1201daf17710b5 -->
+<!-- source: 3666b80184a76c9e3ba39a4026ab6182b82fe48b -->
 # openSenseMap
 
 | | |
@@ -49,7 +49,12 @@ hängen, bis sie getrocknet sind. Deshalb:
   neuesten Wert jedes Sensors. Das Gebiet ist ein Quadrat von etwa 15 × 15 km um einen
   Rasterpunkt (alle 0,05°) und reicht damit mindestens 5 km über jeden Standort seiner
   Rasterzelle hinaus (`AREA_GRID_DEG`, `AREA_RADIUS_M`). Nahe beieinander liegende Standorte
-  teilen sich das Gebiet, seine Stationsliste und seine Abfragen.
+  teilen sich das Gebiet, seine Stationsliste und seine Abfragen. Weiter entfernte Boxen
+  werden auch bei einem größeren Suchradius nicht gelesen: Ein größeres Gebiet würde jede
+  Abfrage in dichten Gegenden deutlich größer machen.
+- Damit die Einrichtung zeigen kann, ob Boxen in Reichweite sind, liest sie das Gebiet jedes
+  eingegebenen Orts, bevor du ein Messnetz wählst. Die Abfrage enthält nur den Rahmen des
+  Gebiets, nicht den Ort selbst.
 - Jede Box ist eine eigene Station; ihr `station_code` ist die Box-Id, der Name der, den ihr
   Besitzer gewählt hat. Die Stationsliste wird einmal am Tag pro Gebiet aktualisiert.
 - Sensortitel sind Freitext. Ein Wert wird deshalb zuerst an seiner Einheit erkannt (°C, %,

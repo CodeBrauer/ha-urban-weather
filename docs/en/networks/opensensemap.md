@@ -47,7 +47,11 @@ there until they dry. Because of this:
   value of each sensor. The area is a square of about 15 × 15 km around a grid point (every
   0.05°), so it reaches at least 5 km beyond any location of its grid cell
   (`AREA_GRID_DEG`, `AREA_RADIUS_M`). Locations close to each other share the area, its
-  station list and its requests.
+  station list and its requests. Boxes further away are not read, even with a larger
+  search radius: a larger area would make each request much bigger in dense regions.
+- To show whether boxes are in range, the setup reads the area of every place you enter,
+  before you choose a network. The request contains only the area's bounding box, not the
+  place itself.
 - A box is a station of its own; its `station_code` is the box id, the name the one its
   owner chose. The station list is refreshed once a day per area.
 - Sensor titles are free text, so a value is recognised by its unit first (°C, %, Pa,
