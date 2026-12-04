@@ -1,4 +1,4 @@
-<!-- source: 7e831481af5295518d7fc5e9f787f8a2c5354f06 -->
+<!-- source: 1d43d16b6841cde14e0795815e1710ce80868998 -->
 # Felder
 
 Ein Netz ordnet seine eigenen Feldnamen den `Field`-Werten der Integration (`const.py`) zu,
@@ -39,9 +39,9 @@ Wie die Stationen kombiniert werden, die Plausibilitätsbereiche und die berechn
 | `Field` | Einheit | Entität (Geräteklasse) | Kombiniert | Geplant mit |
 |---|---|---|---|---|
 | `PRECIPITATION` | mm/h | Niederschlagsintensität (`precipitation_intensity`) | Median | Basel, Dortmund ([#103](https://github.com/CodeBrauer/ha-urban-weather/issues/103)) |
-| `ILLUMINANCE` | lx | Beleuchtungsstärke (`illuminance`) | Maximum | openSenseMap ([#66](https://github.com/CodeBrauer/ha-urban-weather/issues/66)) |
-| `PM1` | µg/m³ | PM1 (`pm1`) | Median | sensor.community ([#65](https://github.com/CodeBrauer/ha-urban-weather/issues/65)) |
-| `PM25` | µg/m³ | PM2.5 (`pm25`) | Median | openSenseMap, sensor.community, Wien ([#64](https://github.com/CodeBrauer/ha-urban-weather/issues/64)) |
+| `ILLUMINANCE` | lx | Beleuchtungsstärke (`illuminance`) | Maximum | openSenseMap ([#160](https://github.com/CodeBrauer/ha-urban-weather/issues/160)) |
+| `PM1` | µg/m³ | PM1 (`pm1`) | Median | openSenseMap ([#160](https://github.com/CodeBrauer/ha-urban-weather/issues/160)), sensor.community ([#65](https://github.com/CodeBrauer/ha-urban-weather/issues/65)) |
+| `PM25` | µg/m³ | PM2.5 (`pm25`) | Median | openSenseMap ([#160](https://github.com/CodeBrauer/ha-urban-weather/issues/160)), sensor.community, Wien ([#64](https://github.com/CodeBrauer/ha-urban-weather/issues/64)) |
 | `PM10` | µg/m³ | PM10 (`pm10`) | Median | openSenseMap, sensor.community, Wien |
 | `NITROGEN_DIOXIDE` | µg/m³ | Stickstoffdioxid (`nitrogen_dioxide`) | Median | Wien |
 | `OZONE` | µg/m³ | Ozon (`ozone`), auch an der Wetter-Entität | Median | Wien |

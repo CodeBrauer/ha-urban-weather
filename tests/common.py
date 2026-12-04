@@ -121,6 +121,12 @@ HELSINKI_HOME = (60.1690, 24.9320)
 HELSINKI_NOW = datetime(2026, 12, 1, 18, 15, tzinfo=UTC)
 HELSINKI_NEAREST = "1402089089"  # Kamppi (9119), 167 m
 
+# Dortmund, east of the centre; opensensemap.json was fetched at 2026-12-04 19:18 UTC.
+OPENSENSEMAP_HOME = (51.5136, 7.48)
+OPENSENSEMAP_NOW = datetime(2026, 12, 4, 19, 20, tzinfo=UTC)
+OPENSENSEMAP_NEAREST = "591216ec51d3460011ec8174"  # Wessel Garten, 4.7 km
+OPENSENSEMAP_WARM = "5fc61bc54ad906001b14daeb"  # Feinstaub, 22.86 °C, 5.2 km
+
 
 def sensors_payload() -> dict[str, Any]:
     """
@@ -240,6 +246,21 @@ def helsinki_responses() -> dict[str, Any]:
     the rows of these stations from 17:40 on.
     """
     return json.loads((FIXTURES / "helsinki.json").read_text("utf-8"))
+
+
+def opensensemap_boxes() -> list[dict[str, Any]]:
+    """
+    Return a real /boxes response of openSenseMap of 2026-12-04.
+
+    The request of `providers/opensensemap.py` for the bbox `7.30,51.43,7.65,51.60`
+    (`exposure=outdoor&full=true`), trimmed to 12 of 66 boxes. Inside the area of
+    OPENSENSEMAP_HOME: 4 with values of the last minutes (OPENSENSEMAP_WARM reads
+    13 K above the others), one silent since October (Pa labelled hPa) and one without
+    temperature. Outside: 5 with fresh values, among them an Ecowitt station with sea
+    level pressure, dew point and wind in km/h, and one listed 54 km away (it was in
+    the bbox once). `description` and `image` removed.
+    """
+    return json.loads((FIXTURES / "opensensemap.json").read_text("utf-8"))
 
 
 def mannheim_provider(network: Network = MANNHEIM) -> MannheimProvider:

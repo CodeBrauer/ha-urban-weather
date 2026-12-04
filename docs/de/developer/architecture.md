@@ -1,4 +1,4 @@
-<!-- source: 7a13ca8fb5a8f8f4b456869a101db49cb5c7c337 -->
+<!-- source: d23ae4bc4dffc262ae53cb7b99dd8b24b8c3cc49 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -48,13 +48,14 @@ flowchart TB
 
 | Modul | Aufgabe |
 |---|---|
-| `provider.py` | Interface `Provider`, Konfiguration `Network`, gemeinsame Typen (`ApiSensor`, `Measurement`) und Fehlertypen (`ApiRateLimitError`, `SensorNotFoundError`, …) |
-| `providers/` | `PROVIDERS` (Messnetz-Id → Provider-Factory), `async_create_provider()`, ein Paket pro Messnetz |
+| `provider.py` | Interface `Provider`, Konfiguration `Network`, gemeinsame Typen (`ApiSensor`, `Measurement`, `Area`) und Fehlertypen (`ApiRateLimitError`, `SensorNotFoundError`, …) |
+| `providers/` | `PROVIDERS` (Messnetz-Id → Provider-Factory), `AREA_PROVIDERS` (Messnetze ohne feste Stadt: Messnetz-Id → Provider-Factory für ein Gebiet), `async_create_provider()`, ein Paket pro Messnetz |
 | `providers/mannheim/` | Messnetz `MANNHEIM` und `MannheimProvider`: HTTP-Client für `/sensors` und `/measurements/{id}` (`api.py`), Gruppieren der Sensoren zu Stationen (`stations.py`), mitgelieferter Metadatenkatalog, LCZ-Raster und Stadtteilnamen (`reference.py`, `data/`) |
 | `providers/opendatasoft.py`, `providers/geojson.py` | Generische Provider für eine Plattform: `OpendatasoftProvider` (Dortmund, Basel) und `GeoJsonProvider` (Zürich; Karlsruhe über die Abfrageparameter eines ArcGIS FeatureServer; Dresden, ein WFS im Langformat mit einem Zeitfenster pro Abfrage; Münster, ein WFS mit Werten als Text; Stuttgart, ein ArcGIS FeatureServer mit lokalen Zeiten als Text); ein Messnetz darauf besteht aus der Konfiguration von Datensatz oder Feed und einem `Network` in `providers/<city>.py` |
 | `providers/madrid.py` | `MadridProvider` für Madrid: eine JSON-Datei im Breitformat (ein Wert und ein Gültigkeitskennzeichen pro Stunde des Tages), Positionen aus einer Stationsliste als CSV |
 | `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki ist eine `FmiCity` mit einem `Network` in `providers/helsinki.py` |
-| `hub.py` | `ClimateHub`, einer pro Messnetz (`async_get_hub()`): Rate-Limiter, Messwert-Cache, Stationsliste mit gespeicherter Kopie und Zeitpunkt des ersten Auftauchens |
+| `providers/opensensemap.py` | Messnetz `OPENSENSEMAP` und `OpenSenseMapProvider`: die Outdoor-Boxen eines Gebiets mit ihren neuesten Werten in einer Abfrage; Werte erkannt an Einheit und Titel (`classify()`) |
+| `hub.py` | `ClimateHub`, einer pro Messnetz oder pro Gebiet eines Messnetzes in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): Rate-Limiter, Messwert-Cache, Stationsliste mit gespeicherter Kopie und Zeitpunkt des ersten Auftauchens |
 | `stations.py` | `Station`, `recommend()`, `networks_in_range()` |
 | `selection.py` | `StationSelection`: Empfehlung, Abfrage-Budget und Beschriftungen, gemeinsam für alle Flows und die Karte |
 | `config_flow.py` | Config Flow (Standort, Messnetz, Umgebung, Stationen), Reconfigure, Options Flow |
@@ -79,6 +80,7 @@ Provider-Klasse setzt eine Art von API um; ein Messnetz auf dieser API ist Konfi
 | `limits` | `RequestLimits`: Fenster der Rate-Limiter, dokumentierte und geplante Abfragen pro Stunde |
 | `attribution`, `name`, `operator` | Quellenangabe und Geräteinfo der Entitäten |
 | `access` | `NetworkAccess`: offen oder inoffiziell (undokumentierte Schnittstelle oder keine angegebene Lizenz); ein inoffizielles Messnetz bekommt einen Hinweis im Schritt „Stationen" |
+| `crowd_sourced` | Private Stationen mit ungeprüftem Standort: im Schritt „Messnetz" gekennzeichnet und nie vorausgewählt, ein Hinweis im Schritt „Stationen" |
 | `area` | Titel eines Standorts ohne bekannten Stadtteil |
 | `tiles` | Hintergrundkarte der Stationskarte: `BASEMAP_DE` (Deutschland), `OSM_CH` (Schweiz) oder `OPENSTREETMAP` als Fallback, aus `providers/common.py` |
 
@@ -91,7 +93,14 @@ daraus die Stationen. Seine Basisklasse legt das Abfragemodell für Messwerte fe
 | `BulkProvider` | `async_get_all_measurements(sensors)`: alle Sensoren in einer Abfrage; der Provider darf sie auf die übergebenen Sensoren filtern, z. B. nach Gebiet | Eine, egal wie viele Stationen |
 
 Stationsauswahl und Kartenseite planen mit `requests_per_refresh()`, der Hub fragt je nach
-Basisklasse ab ([Abfragen und API-Zugriff](data-flow.md)). Referenzdaten sind optional: Ohne sie geben `lcz()` und `district()` `None` zurück, und der
+Basisklasse ab ([Abfragen und API-Zugriff](data-flow.md)).
+
+Ein Messnetz ohne feste Stadt (openSenseMap) wird pro `Area` gelesen: das Gebiet um den
+nächsten Punkt eines Rasters von `AREA_GRID_DEG`, das `AREA_RADIUS_M` über jeden Standort
+seiner Rasterzelle hinausreicht. Jedes Gebiet hat einen eigenen Hub, also eigene Limits,
+eigenes Budget, eigenen Cache und eine eigene gespeicherte Stationsliste
+(`urban_weather.<network>_<latitude>_<longitude>.stations`); Standorte in einer Rasterzelle
+teilen sie. Der Config Flow lädt die Stationsliste des Gebiets, sobald der Standort feststeht. Referenzdaten sind optional: Ohne sie geben `lcz()` und `district()` `None` zurück, und der
 Flow nimmt `DEFAULT_ENVIRONMENT` und den `area` des Messnetzes.
 
 ## Einrichten eines Standorts
@@ -166,7 +175,8 @@ sequenceDiagram
 | `data` | `latitude`, `longitude` | Standort |
 | | `radius` | Suchradius in Metern (`DEFAULT_SEARCH_RADIUS_M`, höchstens `MAX_SEARCH_RADIUS_M`) |
 | | `environment` | `dense`, `open_built`, `industrial` oder `green` (`Environment`) |
-| | `network` | Messnetz-Id (`Network.id`, Schlüssel von `PROVIDERS`), bleibt für die Lebensdauer des Eintrags fest |
+| | `network` | Messnetz-Id (`Network.id`, Schlüssel von `PROVIDERS` oder `AREA_PROVIDERS`), bleibt für die Lebensdauer des Eintrags fest |
+| | `area` | Nur für ein Messnetz in `AREA_PROVIDERS`: Mittelpunkt des Gebiets des Standorts als `[latitude, longitude]`; ändert sich, wenn „Neu konfigurieren" den Standort in eine andere Rasterzelle verschiebt |
 | `options` | `temperature_sensors` | API-Sensor-IDs der Temperaturstationen |
 | | `wind_sensor` | API-Sensor-ID der Windstation oder `null` |
 | | `scan_interval` | Aktualisierungsintervall in Minuten (`SCAN_INTERVAL_CHOICES_MIN`) |

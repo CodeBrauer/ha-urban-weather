@@ -13,6 +13,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
 from .const import (
+    CONF_AREA,
     CONF_NETWORK,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
@@ -27,11 +28,12 @@ from .const import (
 from .provider import (
     ApiError,
     ApiRateLimitError,
+    Area,
     BulkProvider,
     SensorProvider,
     required,
 )
-from .providers import PROVIDERS, async_create_provider
+from .providers import AREA_PROVIDERS, PROVIDERS, async_create_provider
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -137,14 +139,23 @@ def track_first_seen(
 
 
 class ClimateHub:
-    """One instance per network, shared by the config entries of that network."""
+    """
+    One instance per network, shared by the config entries of that network.
+
+    A network not tied to a city has one per area instead.
+    """
 
     def __init__(
-        self, hass: HomeAssistant, provider: Provider, store: Store[dict[str, Any]]
+        self,
+        hass: HomeAssistant,
+        provider: Provider,
+        store: Store[dict[str, Any]],
+        area: Area | None = None,
     ) -> None:
         """Set up limiters with the network's limits, and the caches."""
         self._hass = hass
         self.provider = provider
+        self.area = area
         self._store = store
         limits = provider.network.limits
         self._measurement_limiter = RateLimiter(limits.measurements)
@@ -292,7 +303,9 @@ class ClimateHub:
         """Return the sensors of all enabled locations of the network, set up or not."""
         return {
             sensor_id
-            for entry in network_entries(self._hass, self.provider.network.id)
+            for entry in network_entries(
+                self._hass, self.provider.network.id, self.area
+            )
             for sensor_id in selected_sensor_ids(entry.options)
         }
 
@@ -322,34 +335,59 @@ class ClimateHub:
         }
 
 
-def network_entries(hass: HomeAssistant, network_id: str) -> list[ConfigEntry]:
-    """Return the enabled config entries (locations) of a network."""
+def network_entries(
+    hass: HomeAssistant, network_id: str, area: Area | None = None
+) -> list[ConfigEntry]:
+    """Return the enabled config entries (locations) of a network or an area."""
     return [
         entry
         for entry in hass.config_entries.async_entries(DOMAIN)
-        if not entry.disabled_by and entry.data.get(CONF_NETWORK) == network_id
+        if not entry.disabled_by
+        and entry.data.get(CONF_NETWORK) == network_id
+        and Area.from_data(entry.data.get(CONF_AREA)) == area
     ]
 
 
-async def _async_create_hub(hass: HomeAssistant, network_id: str) -> ClimateHub:
-    provider = await async_create_provider(hass, network_id)
+def hub_key(network_id: str, area: Area | None) -> str:
+    """Return the key of a hub and its stored station list."""
+    return f"{network_id}_{area.key}" if area else network_id
+
+
+async def _async_create_hub(
+    hass: HomeAssistant, network_id: str, area: Area | None
+) -> ClimateHub:
+    provider = await async_create_provider(hass, network_id, area)
     store = Store[dict[str, Any]](
-        hass, STORAGE_VERSION, STORAGE_KEY.format(network=network_id)
+        hass, STORAGE_VERSION, STORAGE_KEY.format(network=hub_key(network_id, area))
     )
-    return ClimateHub(hass, provider, store)
+    return ClimateHub(hass, provider, store, area)
 
 
-async def async_get_hub(hass: HomeAssistant, network_id: str) -> ClimateHub:
+async def async_get_hub(
+    hass: HomeAssistant, network_id: str, area: Area | None = None
+) -> ClimateHub:
     """
-    Return the hub of a network, created on first use.
+    Return the hub of a network, or of an area of an area network, on first use.
 
-    Raises UnknownNetworkError for a network id without provider.
+    Raises UnknownNetworkError for a network id without provider, and for an area
+    network without area.
     """
-    if network_id not in PROVIDERS:
-        msg = f"Unknown network {network_id!r}"
+    providers = PROVIDERS if area is None else AREA_PROVIDERS
+    if network_id not in providers:
+        msg = f"Unknown network {network_id!r} (area {area})"
         raise UnknownNetworkError(msg)
     hubs = hass.data.setdefault(DATA_HUBS, {})
+    key = hub_key(network_id, area)
     # A task, so concurrent first calls share one hub.
-    if network_id not in hubs:
-        hubs[network_id] = hass.async_create_task(_async_create_hub(hass, network_id))
-    return await hubs[network_id]
+    if key not in hubs:
+        hubs[key] = hass.async_create_task(_async_create_hub(hass, network_id, area))
+    return await hubs[key]
+
+
+async def async_get_entry_hub(
+    hass: HomeAssistant, data: Mapping[str, Any]
+) -> ClimateHub:
+    """Return the hub of a config entry's data (UnknownNetworkError as above)."""
+    return await async_get_hub(
+        hass, str(data.get(CONF_NETWORK)), Area.from_data(data.get(CONF_AREA))
+    )

@@ -32,6 +32,8 @@ nav:
           - Münster: networks/muenster.md
           - Stuttgart: networks/stuttgart.md
           - Zürich: networks/zurich.md
+      - Crowd-sourced:
+          - openSenseMap: networks/opensensemap.md
   - Developer guide:
       - developer/architecture.md
       - developer/data-flow.md

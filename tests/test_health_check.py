@@ -19,8 +19,10 @@ from custom_components.urban_weather.provider import (
     Provider,
     SensorNotFoundError,
 )
+from custom_components.urban_weather.providers import AREA_PROVIDERS
 from custom_components.urban_weather.providers.geojson import GeoJsonProvider
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
+from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
 from custom_components.urban_weather.providers.zurich import FEED, ZURICH
 
 from .common import (
@@ -39,6 +41,8 @@ if TYPE_CHECKING:
 
 SCRIPT = Path(__file__).parent.parent / "scripts" / "health_check.py"
 MAX_AGE = timedelta(minutes=40)
+# Taken before the autouse fixture `only_mannheim` removes it for each test.
+CREATE_OPENSENSEMAP = AREA_PROVIDERS[OPENSENSEMAP.id]
 
 
 @pytest.fixture(scope="module")
@@ -184,11 +188,20 @@ def test_update_history(script: ModuleType) -> None:
 
 
 async def test_check_all_builds_every_provider(script: ModuleType) -> None:
-    """Each network in PROVIDERS is checked with its name."""
+    """Each network in PROVIDERS and AREA_PROVIDERS is checked with its name."""
     result = script.Result(script.Status.OK)
-    with patch.object(script, "async_check", AsyncMock(return_value=result)):
+    check = AsyncMock(return_value=result)
+    with (
+        patch.object(script, "async_check", check),
+        patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}),
+    ):
         results = await script.async_check_all(MEASURED_AT)
-    assert results == {MANNHEIM.id: (MANNHEIM.name, result)}
+    assert results == {
+        MANNHEIM.id: (MANNHEIM.name, result),
+        OPENSENSEMAP.id: (OPENSENSEMAP.name, result),
+    }
+    area_provider = check.call_args_list[-1].args[0]
+    assert area_provider.area == script.CHECKED_AREA
 
 
 @pytest.mark.parametrize(

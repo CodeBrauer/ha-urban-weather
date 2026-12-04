@@ -45,6 +45,8 @@ location. The circle is the search radius for the recommendation: 3 km by defaul
 - If stations of several networks are within 10 km, the next step asks which network the
   location uses. Each network is listed with the distance to its nearest station; the
   nearest is pre-selected. With only one network in range, this step is skipped.
+- A crowd-sourced network ([openSenseMap](../networks/opensensemap.md)) is marked as such,
+  never pre-selected and always asked for, even when it is the only one in range.
 
 ## 2. Surroundings
 

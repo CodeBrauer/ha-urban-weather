@@ -1,0 +1,876 @@
+[
+ {
+  "_id": "591216ec51d3460011ec8174",
+  "createdAt": "2022-03-30T11:25:43.282Z",
+  "updatedAt": "2026-12-04T19:18:48.321Z",
+  "name": "Wessel Garten",
+  "grouptag": [
+   "00112233445566778899aabb"
+  ],
+  "exposure": "outdoor",
+  "model": "luftdaten_sds011_dht22",
+  "sensors": [
+   {
+    "title": "PM10",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "591216ec51d3460011ec8175",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:48.302Z",
+     "value": "17.50"
+    }
+   },
+   {
+    "title": "PM2.5",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "591216ec51d3460011ec8176",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:48.302Z",
+     "value": "15.77"
+    }
+   },
+   {
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "DHT22",
+    "icon": "osem-thermometer",
+    "_id": "591216ec51d3460011ec8177",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:48.302Z",
+     "value": "9.30"
+    }
+   },
+   {
+    "title": "rel. Luftfeuchte",
+    "unit": "%",
+    "sensorType": "DHT22",
+    "icon": "osem-humidity",
+    "_id": "591216ec51d3460011ec8178",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:48.302Z",
+     "value": "99.90"
+    }
+   }
+  ],
+  "currentLocation": {
+   "coordinates": [
+    7.414259,
+    51.501825
+   ],
+   "type": "Point",
+   "timestamp": "2017-05-09T19:22:20.000Z"
+  },
+  "lastMeasurementAt": "2026-12-04T19:18:48.302Z"
+ },
+ {
+  "_id": "5fc4d0a4c949b9001b01b72d",
+  "createdAt": "2020-11-30T10:59:48.798Z",
+  "updatedAt": "2026-12-04T19:18:06.086Z",
+  "name": "Gartenbahner",
+  "currentLocation": {
+   "timestamp": "2020-11-30T10:59:48.795Z",
+   "coordinates": [
+    7.479813,
+    51.462076,
+    120
+   ],
+   "type": "Point"
+  },
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "title": "PM10",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5fc4d0a4c949b9001b01b731",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:05.914Z",
+     "value": "12.77"
+    }
+   },
+   {
+    "title": "PM2.5",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5fc4d0a4c949b9001b01b730",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:05.914Z",
+     "value": "10.48"
+    }
+   },
+   {
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "DHT22",
+    "icon": "osem-thermometer",
+    "_id": "5fc4d0a4c949b9001b01b72f",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:05.914Z",
+     "value": "8.00"
+    }
+   },
+   {
+    "title": "rel. Luftfeuchte",
+    "unit": "%",
+    "sensorType": "DHT22",
+    "icon": "osem-humidity",
+    "_id": "5fc4d0a4c949b9001b01b72e",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:05.914Z",
+     "value": "99.90"
+    }
+   }
+  ],
+  "model": "luftdaten_sds011_dht22",
+  "lastMeasurementAt": "2026-12-04T19:18:05.914Z"
+ },
+ {
+  "_id": "5fc61bc54ad906001b14daeb",
+  "createdAt": "2020-12-01T10:32:37.078Z",
+  "updatedAt": "2026-12-04T19:17:43.680Z",
+  "name": "Feinstaub",
+  "currentLocation": {
+   "timestamp": "2020-12-01T10:32:37.075Z",
+   "coordinates": [
+    7.552277,
+    51.499723
+   ],
+   "type": "Point"
+  },
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "title": "PM10",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5fc61bc54ad906001b14daf0",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:17:43.651Z",
+     "value": "11.00"
+    }
+   },
+   {
+    "title": "PM2.5",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5fc61bc54ad906001b14daef",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:17:43.651Z",
+     "value": "8.77"
+    }
+   },
+   {
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "BME280",
+    "icon": "osem-thermometer",
+    "_id": "5fc61bc54ad906001b14daee",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:17:43.651Z",
+     "value": "22.86"
+    }
+   },
+   {
+    "title": "rel. Luftfeuchte",
+    "unit": "%",
+    "sensorType": "BME280",
+    "icon": "osem-humidity",
+    "_id": "5fc61bc54ad906001b14daed",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:17:43.651Z",
+     "value": "42.65"
+    }
+   },
+   {
+    "title": "Luftdruck",
+    "unit": "Pa",
+    "sensorType": "BME280",
+    "icon": "osem-barometer",
+    "_id": "5fc61bc54ad906001b14daec",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:17:43.651Z",
+     "value": "102423.66"
+    }
+   }
+  ],
+  "model": "luftdaten_sds011_bme280",
+  "lastMeasurementAt": "2026-12-04T19:17:43.651Z"
+ },
+ {
+  "_id": "5decbe562b3516001a1bafd1",
+  "createdAt": "2022-03-30T11:25:43.791Z",
+  "updatedAt": "2026-12-04T19:18:02.307Z",
+  "name": "Dortmund-Westerfilde",
+  "currentLocation": {
+   "type": "Point",
+   "coordinates": [
+    7.38364,
+    51.54818,
+    120
+   ],
+   "timestamp": "2026-07-29T08:05:31.752Z"
+  },
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "title": "PM10",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5decbe562b3516001a1bafd5",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:02.283Z",
+     "value": "21.70"
+    }
+   },
+   {
+    "title": "PM2.5",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5decbe562b3516001a1bafd4",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:02.283Z",
+     "value": "13.57"
+    }
+   },
+   {
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "DHT22",
+    "icon": "osem-thermometer",
+    "_id": "5decbe562b3516001a1bafd3",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:02.283Z",
+     "value": "9.00"
+    }
+   },
+   {
+    "title": "rel. Luftfeuchte",
+    "unit": "%",
+    "sensorType": "DHT22",
+    "icon": "osem-humidity",
+    "_id": "5decbe562b3516001a1bafd2",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:02.283Z",
+     "value": "99.90"
+    }
+   }
+  ],
+  "model": "luftdaten_sds011_dht22",
+  "lastMeasurementAt": "2026-12-04T19:18:02.283Z",
+  "grouptag": []
+ },
+ {
+  "_id": "669cea8be3b7f10008135d5f",
+  "grouptag": [],
+  "model": "luftdaten_sds011_bme280",
+  "name": "Rüdinghausen",
+  "currentLocation": {
+   "type": "Point",
+   "coordinates": [
+    7.411305,
+    51.451164
+   ],
+   "timestamp": "2024-07-21T11:01:31.860Z"
+  },
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "_id": "669cea8be3b7f10008135d60",
+    "title": "PM10",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:19.356Z",
+     "value": "17.50"
+    }
+   },
+   {
+    "_id": "669cea8be3b7f10008135d61",
+    "title": "PM2.5",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:19.356Z",
+     "value": "10.93"
+    }
+   },
+   {
+    "_id": "669cea8be3b7f10008135d62",
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "BME280",
+    "icon": "osem-thermometer",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:19.356Z",
+     "value": "9.17"
+    }
+   },
+   {
+    "_id": "669cea8be3b7f10008135d63",
+    "title": "rel. Luftfeuchte",
+    "unit": "%",
+    "sensorType": "BME280",
+    "icon": "osem-humidity",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:19.356Z",
+     "value": "100.00"
+    }
+   },
+   {
+    "_id": "669cea8be3b7f10008135d64",
+    "title": "Luftdruck",
+    "unit": "Pa",
+    "sensorType": "BME280",
+    "icon": "osem-barometer",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:19.356Z",
+     "value": "102237.63"
+    }
+   }
+  ],
+  "updatedAt": "2026-12-04T19:18:19.430Z",
+  "createdAt": "2024-07-21T11:01:31.865Z",
+  "lastMeasurementAt": "2026-12-04T19:18:19.356Z"
+ },
+ {
+  "_id": "5ded082b2b3516001a31b9ab",
+  "createdAt": "2022-03-30T11:25:43.791Z",
+  "updatedAt": "2026-12-04T19:18:26.653Z",
+  "name": "Dortmund, Ihlanden an der A45",
+  "currentLocation": {
+   "timestamp": "2019-12-08T14:26:51.547Z",
+   "coordinates": [
+    7.36305,
+    51.539409,
+    80
+   ],
+   "type": "Point"
+  },
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "title": "PM10",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5ded082b2b3516001a31b9af",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:26.623Z",
+     "value": "0.40"
+    }
+   },
+   {
+    "title": "PM2.5",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5ded082b2b3516001a31b9ae",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:26.623Z",
+     "value": "0.20"
+    }
+   },
+   {
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "DHT22",
+    "icon": "osem-thermometer",
+    "_id": "5ded082b2b3516001a31b9ad",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:26.623Z",
+     "value": "10.40"
+    }
+   },
+   {
+    "title": "rel. Luftfeuchte",
+    "unit": "%",
+    "sensorType": "DHT22",
+    "icon": "osem-humidity",
+    "_id": "5ded082b2b3516001a31b9ac",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:26.623Z",
+     "value": "99.90"
+    }
+   }
+  ],
+  "model": "luftdaten_sds011_dht22",
+  "lastMeasurementAt": "2026-12-04T19:18:26.623Z",
+  "grouptag": [
+   ""
+  ]
+ },
+ {
+  "_id": "6628fb72a1ff950008cef821",
+  "model": "custom",
+  "name": "3PointBucket",
+  "currentLocation": {
+   "type": "Point",
+   "coordinates": [
+    7.348078,
+    51.494711
+   ],
+   "timestamp": "2024-04-24T12:30:42.361Z"
+  },
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "_id": "6628fb72a1ff950008cef822",
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "DHT22",
+    "icon": "osem-thermometer",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:48.055Z",
+     "value": "7.6"
+    }
+   },
+   {
+    "_id": "6628fb72a1ff950008cef823",
+    "title": "rel. Luftfeuchtigkeit",
+    "unit": "%",
+    "sensorType": "DHT22",
+    "icon": "osem-thermometer",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:49.677Z",
+     "value": "99.9"
+    }
+   },
+   {
+    "_id": "6628fb72a1ff950008cef824",
+    "title": "PM 2.5",
+    "unit": "µg/m³",
+    "sensorType": "SDS011",
+    "icon": "osem-particulate-matter",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:44.767Z",
+     "value": "6.6"
+    }
+   },
+   {
+    "_id": "6628fb72a1ff950008cef825",
+    "title": "PM 10",
+    "unit": "µg/m³",
+    "sensorType": "SDS011",
+    "icon": "osem-particulate-matter",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:18:46.431Z",
+     "value": "17.4"
+    }
+   }
+  ],
+  "updatedAt": "2026-12-04T19:18:49.707Z",
+  "createdAt": "2024-04-24T12:30:42.368Z",
+  "lastMeasurementAt": "2026-12-04T19:18:49.677Z",
+  "grouptag": []
+ },
+ {
+  "_id": "5c0c02f31c28f9001a07d9e9",
+  "createdAt": "2022-03-30T11:25:43.619Z",
+  "updatedAt": "2026-10-30T15:31:32.764Z",
+  "name": "Energiewende2",
+  "currentLocation": {
+   "timestamp": "2018-12-08T17:44:19.160Z",
+   "coordinates": [
+    7.416415,
+    51.503834
+   ],
+   "type": "Point"
+  },
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "_id": "5c0c02f31c28f9001a07d9f0",
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "BME280",
+    "icon": "osem-thermometer",
+    "lastMeasurement": {
+     "createdAt": "2026-10-30T15:31:32.755Z",
+     "value": "11.52"
+    }
+   },
+   {
+    "_id": "5c0c02f31c28f9001a07d9ef",
+    "title": "rel. Luftfeuchte",
+    "unit": "%",
+    "sensorType": "BME280",
+    "icon": "osem-humidity",
+    "lastMeasurement": {
+     "createdAt": "2026-10-30T15:31:32.755Z",
+     "value": "89.97"
+    }
+   },
+   {
+    "_id": "5c0c02f31c28f9001a07d9ee",
+    "title": "Luftdruck",
+    "unit": "hPa",
+    "sensorType": "BME280",
+    "icon": "osem-barometer",
+    "lastMeasurement": {
+     "createdAt": "2026-10-30T15:31:32.755Z",
+     "value": "102077.69"
+    }
+   },
+   {
+    "title": "PM10",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5c0c02f31c28f9001a07d9eb",
+    "lastMeasurement": {
+     "createdAt": "2026-10-30T15:31:32.755Z",
+     "value": "7.45"
+    }
+   },
+   {
+    "title": "PM2.5",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5c0c02f31c28f9001a07d9ea",
+    "lastMeasurement": {
+     "createdAt": "2026-10-30T15:31:32.755Z",
+     "value": "3.95"
+    }
+   },
+   {
+    "lastMeasurement": null
+   },
+   {
+    "lastMeasurement": null
+   }
+  ],
+  "model": "homeWifiFeinstaub",
+  "lastMeasurementAt": "2026-10-30T15:31:32.755Z",
+  "grouptag": [
+   ""
+  ]
+ },
+ {
+  "_id": "68f1286f2270440008008201",
+  "grouptag": [
+   "Cindy-S"
+  ],
+  "model": "custom",
+  "name": "des",
+  "currentLocation": {
+   "type": "Point",
+   "coordinates": [
+    7.465298,
+    51.513587
+   ],
+   "timestamp": "2025-10-16T17:16:31.136Z"
+  },
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "_id": "68f1286f2270440008008202",
+    "icon": "osem-volume-up",
+    "title": "Lautstärke (Min)",
+    "unit": "dB(A)",
+    "sensorType": "DNMS"
+   },
+   {
+    "_id": "68f1286f2270440008008203",
+    "icon": "osem-volume-up",
+    "title": "Lautstärke (Max)",
+    "unit": "dB(A)",
+    "sensorType": "DNMS"
+   },
+   {
+    "_id": "68f1286f2270440008008204",
+    "icon": "osem-volume-up",
+    "title": "Lautstärke (Avg)",
+    "unit": "dB(A)",
+    "sensorType": "DNMS"
+   }
+  ],
+  "updatedAt": "2025-10-16T17:16:31.143Z",
+  "createdAt": "2025-10-16T17:16:31.143Z"
+ },
+ {
+  "_id": "6a5dc1d74a30c9000766b31f",
+  "model": "custom",
+  "name": "Wetterstation Ickern",
+  "currentLocation": {
+   "type": "Point",
+   "coordinates": [
+    7.350599,
+    51.582856,
+    3.5
+   ],
+   "timestamp": "2026-07-20T06:36:07.362Z"
+  },
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "_id": "6a5dc1d74a30c9000766b320",
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-temperature-celsius",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "7"
+    }
+   },
+   {
+    "_id": "6a5dc1d74a30c9000766b321",
+    "title": "rel. Luftdruck",
+    "unit": "hPa",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-barometer",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "1037.6"
+    }
+   },
+   {
+    "_id": "6a5dc1d74a30c9000766b322",
+    "title": "Luftfeuchtigkeit",
+    "unit": "%",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-humidity",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "92"
+    }
+   },
+   {
+    "_id": "6a5dc1d74a30c9000766b323",
+    "title": "Solar Lux",
+    "unit": "lx",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-brightness",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "0"
+    }
+   },
+   {
+    "_id": "6a5dcc4f4a30c9000776728a",
+    "title": "Wingeschwindigkeit",
+    "unit": "km/h",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-particulate-matter",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "6.8"
+    }
+   },
+   {
+    "_id": "6a5dcc4f4a30c9000776728c",
+    "title": "Taupunkt",
+    "unit": "°C",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-thermometer",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "5.8"
+    }
+   },
+   {
+    "_id": "6a5dcc4f4a30c9000776728e",
+    "title": "Windboen",
+    "unit": "km/h",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-particulate-matter",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "10.1"
+    }
+   },
+   {
+    "_id": "6a5dcc4f4a30c90007767290",
+    "title": "Windrichtung",
+    "unit": "°",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-particulate-matter",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "72"
+    }
+   },
+   {
+    "_id": "6a5dcc4f4a30c90007767292",
+    "title": "UV-Index",
+    "unit": "UV Index",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-brightness",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "0"
+    }
+   },
+   {
+    "_id": "6a5dcdc34a30c90007788612",
+    "title": "Solarstrahlung",
+    "unit": "W/m²",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-brightness",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "0"
+    }
+   },
+   {
+    "_id": "6a5dcee04a30c900077a4a9a",
+    "title": "Niederschlag",
+    "unit": "mm",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-moisture",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "0"
+    }
+   },
+   {
+    "_id": "6a5dcee04a30c900077a4a9c",
+    "title": "Regenrate",
+    "unit": "mm/h",
+    "sensorType": "Ecowitt WS90",
+    "icon": "osem-moisture",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:15:00.293Z",
+     "value": "0"
+    }
+   }
+  ],
+  "updatedAt": "2026-12-04T19:15:00.313Z",
+  "createdAt": "2026-07-20T06:36:07.369Z",
+  "lastMeasurementAt": "2026-12-04T19:15:00.293Z"
+ },
+ {
+  "_id": "5b3e7f6f5dc1ec001be11cf1",
+  "createdAt": "2022-03-30T11:25:43.556Z",
+  "updatedAt": "2026-11-05T11:29:16.160Z",
+  "name": "U6B GTÜ SSH Bölling & Partner",
+  "currentLocation": {
+   "type": "Point",
+   "coordinates": [
+    7.569078,
+    51.994149
+   ],
+   "timestamp": "2018-07-06T10:14:38.261Z"
+  },
+  "grouptag": [
+   "Feinstaub"
+  ],
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "title": "PM10",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5b3e7f6f5dc1ec001be11cf6",
+    "lastMeasurement": {
+     "createdAt": "2026-11-05T11:29:16.145Z",
+     "value": "12.88"
+    }
+   },
+   {
+    "title": "PM2.5",
+    "unit": "µg/m³",
+    "sensorType": "SDS 011",
+    "icon": "osem-cloud",
+    "_id": "5b3e7f6f5dc1ec001be11cf5",
+    "lastMeasurement": {
+     "createdAt": "2026-11-05T11:29:16.145Z",
+     "value": "8.27"
+    }
+   },
+   {
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "BME280",
+    "icon": "osem-thermometer",
+    "_id": "5b3e7f6f5dc1ec001be11cf4",
+    "lastMeasurement": {
+     "createdAt": "2026-11-05T11:29:16.145Z",
+     "value": "12.76"
+    }
+   },
+   {
+    "title": "rel. Luftfeuchte",
+    "unit": "%",
+    "sensorType": "BME280",
+    "icon": "osem-humidity",
+    "_id": "5b3e7f6f5dc1ec001be11cf3",
+    "lastMeasurement": {
+     "createdAt": "2026-11-05T11:29:16.145Z",
+     "value": "100.00"
+    }
+   },
+   {
+    "title": "Luftdruck",
+    "unit": "Pa",
+    "sensorType": "BME280",
+    "icon": "osem-barometer",
+    "_id": "5b3e7f6f5dc1ec001be11cf2",
+    "lastMeasurement": {
+     "createdAt": "2026-11-05T11:29:16.145Z",
+     "value": "102096.53"
+    }
+   }
+  ],
+  "model": "luftdaten_sds011_bme280",
+  "lastMeasurementAt": "2026-11-05T11:29:16.145Z"
+ },
+ {
+  "_id": "60a13772a877b3001b90aa70",
+  "createdAt": "2022-03-30T11:25:43.938Z",
+  "updatedAt": "2026-12-04T19:12:03.120Z",
+  "name": "Mikroklima C-R 19",
+  "currentLocation": {
+   "timestamp": "2021-05-16T15:17:06.212Z",
+   "coordinates": [
+    7.32072,
+    51.55453,
+    75
+   ],
+   "type": "Point"
+  },
+  "grouptag": [
+   "Mikroklima C-R"
+  ],
+  "exposure": "outdoor",
+  "sensors": [
+   {
+    "icon": "osem-thermometer",
+    "title": "Temperatur",
+    "unit": "°C",
+    "sensorType": "HDC1080",
+    "_id": "60a13772a877b3001b90aa72",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:12:03.078Z",
+     "value": "7.09"
+    }
+   },
+   {
+    "icon": "osem-humidity",
+    "title": "Luftfeuchtigkeit",
+    "unit": "%",
+    "sensorType": "HDC1080",
+    "_id": "60a13772a877b3001b90aa71",
+    "lastMeasurement": {
+     "createdAt": "2026-12-04T19:12:03.081Z",
+     "value": "92.8"
+    }
+   }
+  ],
+  "model": "custom",
+  "lastMeasurementAt": "2026-12-04T19:12:03.081Z"
+ }
+]

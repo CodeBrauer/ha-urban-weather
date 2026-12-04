@@ -13,7 +13,7 @@
       },
       "network": {
         "title": "Messnetz",
-        "description": "Für diesen Ort sind Stationen mehrerer Klimamessnetze in Reichweite. Das nächstgelegene Messnetz ist vorausgewählt; die Entfernung bezieht sich auf seine nächste Station.",
+        "description": "Für diesen Ort sind Stationen dieser Klimamessnetze in Reichweite; die Entfernung bezieht sich jeweils auf die nächste Station. Das nächstgelegene städtische Messnetz ist vorausgewählt. Ein Crowdsourcing-Messnetz besteht aus privaten Stationen unterschiedlicher Qualität und wird nur verwendet, wenn du es auswählst.",
         "data": {
           "network": "Messnetz"
         }
@@ -61,6 +61,7 @@
     "error": {
       "outside_coverage": "Im Umkreis von 10 km gibt es keine Station.",
       "outside_network": "Im Umkreis von 10 km gibt es keine Station von {network}. Für ein anderes Messnetz füge den Ort als neuen Standort hinzu.",
+      "cannot_connect": "Die Stationsliste von {network} konnte für diesen Ort nicht geladen werden. Versuche es später erneut.",
       "no_station_selected": "Wähle mindestens eine Station.",
       "too_many_stations": "Wähle höchstens 6 Stationen.",
       "over_budget": "Zu viele API-Abfragen pro Stunde. Wähle weniger Stationen oder in den Optionen ein längeres Aktualisierungsintervall.",
@@ -128,7 +129,13 @@
     },
     "network_access": {
       "options": {
-        "unofficial": "**Inoffizielle Quelle:** Dieses Netzwerk veröffentlicht seine Werte ohne dokumentierte Schnittstelle oder angegebene Lizenz. Es kann ausfallen oder in einer späteren Version entfernt werden."
+        "unofficial": "**Inoffizielle Quelle:** Dieses Netzwerk veröffentlicht seine Werte ohne dokumentierte Schnittstelle oder angegebene Lizenz. Es kann ausfallen oder in einer späteren Version entfernt werden.",
+        "crowd_sourced": "**Crowdsourcing-Messnetz:** Die Stationen gehören Privatpersonen, Schulen und Projekten, ihr Standort wird nicht geprüft. Werte können in der Sonne zu hoch sein oder bei 100 % Luftfeuchte hängen bleiben. Wähle mehrere Stationen: Der Median und der Ausreißerfilter gleichen einen Teil davon aus."
+      }
+    },
+    "network_kind": {
+      "options": {
+        "crowd_sourced": "Crowdsourcing"
       }
     },
     "recommendation": {

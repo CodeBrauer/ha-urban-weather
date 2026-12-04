@@ -24,6 +24,7 @@ from .mannheim.reference import load_reference_data
 from .muenster import FEED as MUENSTER_FEED
 from .muenster import MUENSTER
 from .opendatasoft import OpendatasoftProvider
+from .opensensemap import OPENSENSEMAP, OpenSenseMapProvider
 from .stuttgart import FEED as STUTTGART_FEED
 from .stuttgart import STUTTGART
 from .zurich import FEED as ZURICH_FEED
@@ -34,7 +35,7 @@ if TYPE_CHECKING:
 
     from homeassistant.core import HomeAssistant
 
-    from custom_components.urban_weather.provider import Provider
+    from custom_components.urban_weather.provider import Area, Provider
 
 
 async def _async_create_mannheim(hass: HomeAssistant) -> Provider:
@@ -95,6 +96,20 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
 }
 
 
-async def async_create_provider(hass: HomeAssistant, network_id: str) -> Provider:
-    """Return the provider of a network (KeyError for an unknown id)."""
+async def _async_create_opensensemap(hass: HomeAssistant, area: Area) -> Provider:
+    return OpenSenseMapProvider(OPENSENSEMAP, area, async_get_clientsession(hass))
+
+
+# Networks not tied to a city: network id -> provider factory for one area.
+AREA_PROVIDERS: dict[str, Callable[[HomeAssistant, Area], Awaitable[Provider]]] = {
+    OPENSENSEMAP.id: _async_create_opensensemap,
+}
+
+
+async def async_create_provider(
+    hass: HomeAssistant, network_id: str, area: Area | None = None
+) -> Provider:
+    """Return the provider of a network or of an area (KeyError for an unknown id)."""
+    if area is not None:
+        return await AREA_PROVIDERS[network_id](hass, area)
     return await PROVIDERS[network_id](hass)

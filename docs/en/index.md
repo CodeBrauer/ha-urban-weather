@@ -1,7 +1,8 @@
 # Urban Weather (Stadtklima)
 
 Home Assistant integration for dense urban climate networks, starting with
-[Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Madrid and Helsinki](networks/index.md). It provides climate values for a location of
+[Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Madrid and Helsinki](networks/index.md),
+and the crowd-sourced [openSenseMap](networks/opensensemap.md). It provides climate values for a location of
 your choice: temperature, humidity, dew point, absolute humidity, apparent temperature, air
 pressure, global irradiance and wind.
 
@@ -43,6 +44,7 @@ usable in Home Assistant.
 | [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
 | [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
 | [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 sending) | Temperature | None per station (height for all: 3 m): [recommendation by distance](user/stations.md#networks-without-siting-data) |
+| [openSenseMap](networks/opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure (what each box measures) | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
 
 When you add a location, the integration uses the network with a station nearby. Details per
 network: [Supported networks](networks/index.md). Data sources and licences:
