@@ -30,8 +30,10 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
 )
+from homeassistant.helpers.translation import async_get_translations
 
 from .const import (
+    CONF_AREA,
     CONF_DEW_POINT_OFFSET,
     CONF_ENVIRONMENT,
     CONF_NETWORK,
@@ -51,7 +53,12 @@ from .const import (
     Environment,
 )
 from .geo import distance_m
-from .hub import ClimateHub, StationListUnavailableError, async_get_hub
+from .hub import (
+    ClimateHub,
+    StationListUnavailableError,
+    async_get_entry_hub,
+    async_get_hub,
+)
 from .map_view import (
     DATA_MAP,
     MAP_SELECTION,
@@ -59,8 +66,8 @@ from .map_view import (
     async_get_map_sessions,
     map_url,
 )
-from .provider import required
-from .providers import PROVIDERS
+from .provider import Area, required
+from .providers import AREA_PROVIDERS, PROVIDERS
 from .selection import StationSelection, format_distance
 from .stations import Station, nearest, networks_in_range
 
@@ -212,6 +219,16 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             reason="cannot_connect", description_placeholders={"host": hosts}
         )
 
+    async def _async_load_area(self, network_id: str, location: Location) -> None:
+        """Load the station list of an area network around a location, if any."""
+        area = Area.around(location.latitude, location.longitude)
+        hub = self._hubs[network_id] = await async_get_hub(self.hass, network_id, area)
+        try:
+            self._stations_by_network[network_id] = await hub.async_get_stations()
+        except StationListUnavailableError:
+            self._stations_by_network.pop(network_id, None)
+            LOGGER.debug("No station list from %s", hub.provider.network.host)
+
     def _use_network(self, network_id: str) -> None:
         self._hub = self._hubs[network_id]
         self._stations = self._stations_by_network[network_id]
@@ -227,6 +244,8 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             location = _parse_location(user_input)
+            for network_id in AREA_PROVIDERS:
+                await self._async_load_area(network_id, location)
             networks = networks_in_range(
                 self._stations_by_network, location.latitude, location.longitude
             )
@@ -237,7 +256,11 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_configured()
                 self._location = location
                 self._networks = networks
-                if len(networks) > 1:
+                crowd_sourced = any(
+                    self._hubs[network_id].provider.network.crowd_sourced
+                    for network_id, _ in networks
+                )
+                if len(networks) > 1 or crowd_sourced:
                     return await self.async_step_network()
                 self._use_network(networks[0][0])
                 return await self.async_step_environment()
@@ -256,25 +279,44 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_network(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Choose among the networks in range, the nearest pre-selected."""
+        """
+        Choose among the networks in range, the nearest pre-selected.
+
+        A crowd-sourced network is marked and never pre-selected, so it is only used
+        when chosen on purpose.
+        """
         if user_input is not None:
             self._use_network(user_input[CONF_NETWORK])
             return await self.async_step_environment()
         language = self.hass.config.language
-        options = [
-            SelectOptionDict(
-                value=network_id,
-                label=f"{self._hubs[network_id].provider.network.name} · "
-                f"{format_distance(distance, language)}",
-            )
-            for network_id, distance in self._networks
-        ]
+        translations = await async_get_translations(
+            self.hass, language, "selector", {DOMAIN}
+        )
+        crowd_sourced = translations.get(
+            f"component.{DOMAIN}.selector.network_kind.options.crowd_sourced", ""
+        )
+        options = []
+        for network_id, distance in self._networks:
+            network = self._hubs[network_id].provider.network
+            parts = [network.name, format_distance(distance, language)]
+            if network.crowd_sourced:
+                parts.append(crowd_sourced)
+            options.append(SelectOptionDict(value=network_id, label=" · ".join(parts)))
+        default = next(
+            (
+                network_id
+                for network_id, _ in self._networks
+                if not self._hubs[network_id].provider.network.crowd_sourced
+            ),
+            None,
+        )
         return self.async_show_form(
             step_id="network",
             data_schema=probatio.Schema(
                 {
                     probatio.Required(
-                        CONF_NETWORK, default=self._networks[0][0]
+                        CONF_NETWORK,
+                        **({"default": default} if default else {}),
                     ): SelectSelector(
                         SelectSelectorConfig(
                             options=options, mode=SelectSelectorMode.LIST
@@ -290,7 +332,18 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         """Move an existing location within its network."""
         entry = self._get_reconfigure_entry()
         network_id = entry.data[CONF_NETWORK]
-        if not self._stations_by_network and (
+        current = Location.from_data(entry.data)
+        if network_id in AREA_PROVIDERS:
+            if network_id not in self._hubs:
+                await self._async_load_area(network_id, current)
+                if network_id not in self._stations_by_network:
+                    return self.async_abort(
+                        reason="cannot_connect",
+                        description_placeholders={
+                            "host": self._hubs[network_id].provider.network.host
+                        },
+                    )
+        elif not self._stations_by_network and (
             abort := await self._async_load([network_id])
         ):
             return abort
@@ -305,6 +358,10 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             )
             if taken:
                 return self.async_abort(reason="already_configured")
+            if network_id in AREA_PROVIDERS:
+                await self._async_load_area(network_id, location)
+                self._hub = self._hubs[network_id]
+                self._stations = self._stations_by_network.get(network_id, [])
             if not networks_in_range(
                 {network_id: self._stations}, location.latitude, location.longitude
             ):
@@ -312,7 +369,6 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 self._location = location
                 return await self.async_step_environment()
-        current = Location.from_data(entry.data)
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=_location_schema(
@@ -434,10 +490,10 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
     def _async_finish(self, selected: list[str], wind: str) -> ConfigFlowResult:
         location = required(self._location)
         options = selected_options(required(self._selection), selected, wind)
-        data = {
-            **location.as_data(),
-            CONF_NETWORK: required(self._hub).provider.network.id,
-        }
+        hub = required(self._hub)
+        data = {**location.as_data(), CONF_NETWORK: hub.provider.network.id}
+        if hub.area:
+            data[CONF_AREA] = hub.area.as_data()
         if self.source == SOURCE_RECONFIGURE:
             entry = self._get_reconfigure_entry()
             return self.async_update_reload_and_abort(
@@ -485,7 +541,7 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
         """Show the current choice; the map is available via reconfigure."""
         entry = self.config_entry
         if self._selection is None:
-            hub = await async_get_hub(self.hass, entry.data[CONF_NETWORK])
+            hub = await async_get_entry_hub(self.hass, entry.data)
             try:
                 stations = await hub.async_get_stations()
             except StationListUnavailableError:

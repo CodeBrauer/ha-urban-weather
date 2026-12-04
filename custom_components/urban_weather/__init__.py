@@ -10,7 +10,11 @@ from homeassistant.helpers import issue_registry as ir
 
 from .const import CONF_NETWORK, CONF_TEMPERATURE_SENSORS, CONF_WIND_SENSOR, DOMAIN
 from .coordinator import ClimateCoordinator, UrbanWeatherConfigEntry
-from .hub import StationListUnavailableError, UnknownNetworkError, async_get_hub
+from .hub import (
+    StationListUnavailableError,
+    UnknownNetworkError,
+    async_get_entry_hub,
+)
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -22,14 +26,13 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: UrbanWeatherConfigEntry
 ) -> bool:
     """Set up a location from a config entry."""
-    network_id = str(entry.data.get(CONF_NETWORK))
     try:
-        hub = await async_get_hub(hass, network_id)
+        hub = await async_get_entry_hub(hass, entry.data)
     except UnknownNetworkError as err:
         raise ConfigEntryError(
             translation_domain=DOMAIN,
             translation_key="unknown_network",
-            translation_placeholders={"network": str(network_id)},
+            translation_placeholders={"network": str(entry.data.get(CONF_NETWORK))},
         ) from err
     try:
         await hub.async_get_stations()

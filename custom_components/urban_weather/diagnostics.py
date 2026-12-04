@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 
+from .const import CONF_AREA
 from .provider import required
 
 if TYPE_CHECKING:
@@ -15,7 +16,8 @@ if TYPE_CHECKING:
 
     from .coordinator import UrbanWeatherConfigEntry
 
-TO_REDACT = {CONF_LATITUDE, CONF_LONGITUDE}
+# The area centre is within a few kilometres of the location.
+TO_REDACT = {CONF_LATITUDE, CONF_LONGITUDE, CONF_AREA}
 
 
 async def async_get_config_entry_diagnostics(

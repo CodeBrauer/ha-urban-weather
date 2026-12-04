@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-from .const import MAX_MEASUREMENT_AGE
+from .const import AREA_GRID_DEG, AREA_RADIUS_M, MAX_MEASUREMENT_AGE
+from .geo import EARTH_RADIUS_M
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
@@ -62,6 +64,68 @@ class ApiSensor:
 
 
 @dataclass(frozen=True, slots=True)
+class Area:
+    """
+    The part of an area network (e.g. openSenseMap) that one hub reads.
+
+    A location's area is centred on the nearest point of a grid, so locations close
+    to each other share a hub and its requests. Its bounding box reaches
+    AREA_RADIUS_M beyond any location of the grid cell.
+    """
+
+    latitude: float
+    longitude: float
+
+    @classmethod
+    def around(cls, latitude: float, longitude: float) -> Area:
+        """Return the area of a location."""
+        return cls(_snap(latitude), _snap(longitude))
+
+    @classmethod
+    def from_data(cls, data: Any) -> Area | None:
+        """Return the area stored in a config entry ([latitude, longitude]), if any."""
+        if not isinstance(data, list | tuple) or len(data) != AREA_DATA_LENGTH:
+            return None
+        return cls(*(float(value) for value in data))
+
+    def as_data(self) -> list[float]:
+        """Return the area for the config entry data."""
+        return [self.latitude, self.longitude]
+
+    @property
+    def key(self) -> str:
+        """Return e.g. '51.50_7.45', part of the hub's storage key."""
+        return f"{self.latitude:.2f}_{self.longitude:.2f}"
+
+    def bbox(self) -> tuple[float, float, float, float]:
+        """Return (west, south, east, north) in degrees."""
+        half_cell = AREA_GRID_DEG / 2
+        # A degree of longitude is shortest at the cell edge towards the pole.
+        poleward = math.radians(abs(self.latitude) + half_cell)
+        half_lat = AREA_RADIUS_M / METRES_PER_DEGREE + half_cell
+        half_lon = AREA_RADIUS_M / (METRES_PER_DEGREE * math.cos(poleward)) + half_cell
+        return (
+            round(self.longitude - half_lon, 4),
+            round(self.latitude - half_lat, 4),
+            round(self.longitude + half_lon, 4),
+            round(self.latitude + half_lat, 4),
+        )
+
+    def contains(self, latitude: float, longitude: float) -> bool:
+        """Return True for a coordinate inside the bounding box."""
+        west, south, east, north = self.bbox()
+        return south <= latitude <= north and west <= longitude <= east
+
+
+METRES_PER_DEGREE = math.radians(EARTH_RADIUS_M)
+AREA_DATA_LENGTH = 2  # [latitude, longitude]
+
+
+def _snap(degrees: float) -> float:
+    return round(round(degrees / AREA_GRID_DEG) * AREA_GRID_DEG, 2)
+
+
+@dataclass(frozen=True, slots=True)
 class Measurement:
     """One timestamped set of values of a sensor."""
 
@@ -110,6 +174,8 @@ class Network:
     tiles: TileLayer
     # Older measurements are not used; a network that reports less often sets more.
     max_age: timedelta = MAX_MEASUREMENT_AGE
+    # Stations of private persons with uncontrolled siting; never pre-selected.
+    crowd_sourced: bool = False
 
     @property
     def measurements(self) -> frozenset[Field]:

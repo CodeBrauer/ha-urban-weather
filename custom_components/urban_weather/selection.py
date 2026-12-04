@@ -37,17 +37,17 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
     from .hub import ClimateHub
-    from .provider import Provider
 
 METRES_PER_KM = 1000
 
 
 def planned_requests_of_others(
-    hass: HomeAssistant, provider: Provider, exclude_entry_id: str | None
+    hass: HomeAssistant, hub: ClimateHub, exclude_entry_id: str | None
 ) -> int:
-    """Return planned requests per hour of the other enabled entries of the network."""
+    """Return planned requests per hour of the other enabled entries of the hub."""
+    provider = hub.provider
     total = 0
-    for entry in network_entries(hass, provider.network.id):
+    for entry in network_entries(hass, provider.network.id, hub.area):
         if entry.entry_id == exclude_entry_id:
             continue
         sensors = len(selected_sensor_ids(entry.options))
@@ -85,7 +85,7 @@ class StationSelection:
         self._stations = stations
         self.latitude, self.longitude, self.radius, environment = location
         self.min_interval = min_interval
-        self.others = planned_requests_of_others(hass, hub.provider, entry_id)
+        self.others = planned_requests_of_others(hass, hub, entry_id)
         self.recommendation: Recommendation | None = recommend(
             stations, self.latitude, self.longitude, environment, self.radius
         )
@@ -177,11 +177,14 @@ class StationSelection:
         return (self._translations or {}).get(key, str(option))
 
     def access_note(self) -> str:
-        """Return the note on an unofficial network, set apart from the text above."""
-        access = self._hub.provider.network.access
-        if access is NetworkAccess.OPEN:
-            return ""
-        return "\n\n" + self.translate("network_access", access)
+        """Return the notes on an unofficial or crowd-sourced network, set apart."""
+        network = self._hub.provider.network
+        notes = []
+        if network.access is not NetworkAccess.OPEN:
+            notes.append(self.translate("network_access", network.access))
+        if network.crowd_sourced:
+            notes.append(self.translate("network_access", "crowd_sourced"))
+        return "".join(f"\n\n{note}" for note in notes)
 
     def distance_text(self, station: Station) -> str:
         """Return e.g. '1,2 km ↗' (direction seen from the location)."""

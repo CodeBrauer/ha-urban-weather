@@ -4,7 +4,8 @@ Check that each network delivers fresh data and append the result to the status 
     PYTHONPATH=. .venv/bin/python scripts/health_check.py status/history.json
 
 Reads every network in PROVIDERS once with the integration's own provider code: the
-station list and the measurements of a few sensors. A network is
+station list and the measurements of a few sensors. Networks not tied to a city
+(AREA_PROVIDERS) are read in CHECKED_AREA. A network is
 
 - ok: stations parsed and most sampled sensors have a measurement within max_age;
 - degraded: reachable, but the data is stale (or there is nothing to sample);
@@ -34,13 +35,14 @@ from homeassistant.core import HomeAssistant
 from custom_components.urban_weather import providers
 from custom_components.urban_weather.provider import (
     ApiSensor,
+    Area,
     BulkProvider,
     Measurement,
     Provider,
     SensorNotFoundError,
     SensorProvider,
 )
-from custom_components.urban_weather.providers import PROVIDERS
+from custom_components.urban_weather.providers import AREA_PROVIDERS, PROVIDERS
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -55,6 +57,8 @@ BULK_SAMPLE = 20
 # Share of sampled sensors with fresh data below which a network counts as degraded.
 MIN_FRESH_SHARE = 0.5
 ERROR_LENGTH = 200
+# Münster: many boxes of area networks with fresh values.
+CHECKED_AREA = Area.around(51.96, 7.63)
 TIMEOUT = aiohttp.ClientTimeout(total=60)
 
 
@@ -158,9 +162,13 @@ async def async_check_all(now: datetime) -> dict[str, tuple[str, Result]]:
             with patch.object(
                 providers, "async_get_clientsession", return_value=session
             ):
-                for network_id, create in PROVIDERS.items():
-                    provider = await create(hass)
-                    results[network_id] = (
+                created = [await create(hass) for create in PROVIDERS.values()]
+                created += [
+                    await create_area(hass, CHECKED_AREA)
+                    for create_area in AREA_PROVIDERS.values()
+                ]
+                for provider in created:
+                    results[provider.network.id] = (
                         provider.network.name,
                         await async_check(provider, now),
                     )

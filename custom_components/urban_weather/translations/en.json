@@ -13,7 +13,7 @@
       },
       "network": {
         "title": "Network",
-        "description": "Stations of several climate networks are in range of this place. The nearest network is pre-selected; the distance is to its nearest station.",
+        "description": "Stations of these climate networks are in range of this place; the distance is to the nearest station of each. The nearest city network is pre-selected. A crowd-sourced network consists of private stations of varying quality and is only used when you choose it.",
         "data": {
           "network": "Network"
         }
@@ -128,7 +128,13 @@
     },
     "network_access": {
       "options": {
-        "unofficial": "**Unofficial source:** this network publishes its values without a documented interface or a stated licence. It may stop working or be removed in a later release."
+        "unofficial": "**Unofficial source:** this network publishes its values without a documented interface or a stated licence. It may stop working or be removed in a later release.",
+        "crowd_sourced": "**Crowd-sourced network:** the stations belong to private persons, schools and projects, and their siting is not checked. Values can read too high in the sun or stay at 100 % humidity. Choose several stations: the median and the outlier filter make up for part of it."
+      }
+    },
+    "network_kind": {
+      "options": {
+        "crowd_sourced": "crowd-sourced"
       }
     },
     "recommendation": {

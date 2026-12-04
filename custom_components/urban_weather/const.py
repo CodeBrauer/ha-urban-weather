@@ -26,6 +26,8 @@ STORAGE_KEY = f"{DOMAIN}.{{network}}.stations"
 # Config entry data
 CONF_NETWORK = "network"
 CONF_ENVIRONMENT = "environment"
+# Area of an area network (e.g. openSenseMap) as [latitude, longitude].
+CONF_AREA = "area"
 # Config entry options
 CONF_TEMPERATURE_SENSORS = "temperature_sensors"
 CONF_WIND_SENSOR = "wind_sensor"
@@ -48,6 +50,10 @@ CANDIDATE_STATIONS = 15
 MAP_CANDIDATE_STATIONS = 60
 WIND_CANDIDATE_STATIONS = 8
 MAX_COVERAGE_DISTANCE_M = 10_000
+
+# Areas of area networks: grid of the area centres, reach beyond the grid cell.
+AREA_GRID_DEG = 0.05
+AREA_RADIUS_M = 5000
 
 # Interactive station map (external step of the config flow)
 MAP_SESSION_TTL = timedelta(minutes=30)

@@ -40,7 +40,7 @@ def make_selection(
     """Return the selection for HOME (the hub is only needed for wind options)."""
     return StationSelection(
         hass,
-        MagicMock(provider=mannheim_provider()),
+        MagicMock(provider=mannheim_provider(), area=None),
         STATIONS if stations is None else stations,
         (*HOME, 3000.0, Environment.OPEN_BUILT),
         entry_id=entry_id,
