@@ -1,4 +1,4 @@
-<!-- source: 1931b8efbd9e3bb00881818cf1a7f6c59a7f2eef -->
+<!-- source: 888b4d26f7464c2c0fe66fa8fe00a3d8e71b1fa4 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
@@ -38,12 +38,12 @@ Home Assistant nutzbar.
 | [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 | [Smart Climate Luftklima Basel](networks/basel.md) | etwa 70 | Temperatur | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperatur und Luftfeuchte | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperatur und Luftfeuchte | Keine pro Station (Höhe für alle: meist 4,5 m): [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
+| [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine pro Station (Höhe für alle: meist Laternenmasten über 3 m): [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 | [Stadt Temperatur Münster](networks/muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 | [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 | [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 senden) | Temperatur | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
+| [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 senden) | Temperatur | Keine pro Station (Höhe für alle: 3 m): [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 
 Beim Hinzufügen eines Standorts nutzt die Integration das Messnetz mit einer Station in der
 Nähe. Details je Messnetz: [Unterstützte Messnetze](networks/index.md). Datenquellen und
