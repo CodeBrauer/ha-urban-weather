@@ -18,6 +18,10 @@ About 120 current stations across Dresden, densest in the centre, Neustadt and B
 about 260 sensors are installed, many of them inactive. All of them measure temperature and
 humidity; the network has no air pressure, irradiance or wind values.
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - The service holds hourly values, one feature per sensor, value and hour, since 2023. The

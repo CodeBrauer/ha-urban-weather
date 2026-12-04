@@ -1,4 +1,4 @@
-<!-- source: 611a7090a557a07c07c890a967ca8a7284ca709d -->
+<!-- source: 9c166b851e8089ab6ad9e138c9ca2494135652c1 -->
 # Stadtklimamessnetz Zürich
 
 | | |
@@ -17,6 +17,10 @@
 
 Mehr als 100 Stationen in ganz Zürich. Alle messen Temperatur und Luftfeuchte; Luftdruck,
 Globalstrahlung und Wind liefert das Messnetz nicht.
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 

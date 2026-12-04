@@ -1,4 +1,4 @@
-<!-- source: 8a59854e817512d292eb6d52d61ffccaebf820d4 -->
+<!-- source: 26d4d1698a49f3b5133e9c86b529ca10d4237528 -->
 # Stadtklima Stuttgart
 
 | | |
@@ -31,6 +31,10 @@ Uni Vaihingen liefert zurzeit keine Werte; die Integration lässt die Station au
 wieder welche liefert. Die Ebene enthält auch Niederschlag, Sonnenscheindauer, UV und
 Globalstrahlung, die die Integration nicht liest. Die Luftqualitätswerte der Station Amt für
 Umweltschutz sind nicht in der Ebene.
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 

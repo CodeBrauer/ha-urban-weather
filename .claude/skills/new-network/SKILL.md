@@ -47,7 +47,7 @@ A network is visible in many places. Work through every section; a section that 
 | Page | Change |
 |---|---|
 | `index.md` | Intro sentence naming the networks, row in "Supported networks" |
-| `networks/<city>.md` | New page from an existing one (overview table, coverage, data, limits, quirks); add it to `nav` in `mkdocs.yml` and `mkdocs.de.yml` and as a row in `networks/index.md` |
+| `networks/<id>.md` | New page from an existing one (overview table, coverage, a "Station map" section holding only the placeholder `<div class="station-map"></div>`, data, limits, quirks), named by the network id; add it under the cities in `nav` of `mkdocs.yml` and `mkdocs.de.yml` (alphabetical, city name as title) and as a row in `networks/index.md`. Then run `scripts/station_map.py` (see `AGENTS.md`) so the maps show the network, and give it a colour in `COLORS` of `docs/assets/station-map.js` that stays apart from its neighbours (the comment there names them); `scripts/check_docs.py` fails while a network of the map data has no page with the placeholder |
 | `data-sources.md` | Source and licence row, attribution sentence |
 | `user/api-limits.md` | Section for the network: limits, request model, budget |
 | `user/installation.md` | API host in the "Internet" requirement |

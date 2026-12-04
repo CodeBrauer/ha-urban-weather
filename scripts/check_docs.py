@@ -5,18 +5,21 @@ Check that the German documentation mirrors the English source.
     python3 scripts/check_docs.py --stamp docs/en/x.md  # translation is up to date
 
 Every page in docs/en/ needs a German page at the same path in docs/de/ with the same
-outline: headings, code blocks, tables, images and admonitions in the same order. The
+outline: headings, code blocks, tables, images and admonitions in the same order. Every
+network of the station map data needs a page networks/<id>.md that shows its map. The
 German page starts with a marker holding the git blob id of the English page it was
-translated from. For an outdated page the check prints the command that shows what
-changed in English since then; once the translation is updated, --stamp sets the marker
-to the current English page, stores that version in git (so the command also works
-before it is committed) and runs the check again.
+translated from, after the front matter if the page has one. For an outdated page the
+check prints the command that shows what changed in English since then; once the
+translation is updated, --stamp sets the marker to the current English page, stores
+that version in git (so the command also works before it is committed) and runs the
+check again.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -27,11 +30,14 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE_DIR = Path("docs/en")
 TRANSLATION_DIR = Path("docs/de")
 MARKER = re.compile(r"<!-- source: ([0-9a-f]{40}) -->\n")
+FRONT_MATTER = re.compile(r"---\n.*?\n---\n", re.DOTALL)
 FENCE = re.compile(r"\s*(`{3,}|~{3,})\s*([\w-]*)")
 HEADING = re.compile(r"(#{1,6})\s")
 TABLE_ROW = re.compile(r"\s*\|")
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
 ADMONITION = re.compile(r"\s*(?:!!!|\?\?\?\+?)\s*(\w+)")
+STATION_MAP_DATA = Path("docs/assets/stations.json")
+STATION_MAP = '<div class="station-map"></div>'
 
 type Outline = list[tuple[int, str]]
 
@@ -91,6 +97,13 @@ def compare(source: Outline, translation: Outline) -> str | None:
     return None
 
 
+def split_front_matter(text: str) -> tuple[str, str]:
+    """Return the front matter of a page (empty without one) and the rest."""
+    front_matter = FRONT_MATTER.match(text)
+    end = front_matter.end() if front_matter else 0
+    return text[:end], text[end:]
+
+
 def check_page(page: Path) -> list[str]:
     """Return the problems of one German page."""
     source_path, translation_path = SOURCE_DIR / page, TRANSLATION_DIR / page
@@ -99,7 +112,7 @@ def check_page(page: Path) -> list[str]:
     source = (ROOT / source_path).read_text(encoding="utf-8")
     translation = (ROOT / translation_path).read_text(encoding="utf-8")
     problems = []
-    marker = MARKER.match(translation)
+    marker = MARKER.match(split_front_matter(translation)[1])
     if not marker:
         problems.append(
             f"{translation_path}: no source marker, run --stamp {source_path} "
@@ -112,6 +125,20 @@ def check_page(page: Path) -> list[str]:
         )
     if difference := compare(outline(source), outline(translation)):
         problems.append(f"{translation_path}: structure differs, {difference}")
+    return problems
+
+
+def check_network_maps() -> list[str]:
+    """Return the networks of the station map data without a page showing their map."""
+    data = json.loads((ROOT / STATION_MAP_DATA).read_text(encoding="utf-8"))
+    problems = []
+    for network in data["networks"]:
+        for directory in (SOURCE_DIR, TRANSLATION_DIR):
+            page = directory / "networks" / f"{network['id']}.md"
+            if not (ROOT / page).exists():
+                problems.append(f"{page}: missing, network {network['id']} has no page")
+            elif STATION_MAP not in (ROOT / page).read_text(encoding="utf-8"):
+                problems.append(f"{page}: no station map, add {STATION_MAP}")
     return problems
 
 
@@ -131,6 +158,7 @@ def check() -> int:
     ]
     for page in sorted(sources):
         problems.extend(check_page(page))
+    problems.extend(check_network_maps())
     for problem in problems:
         print(problem)
     if problems:
@@ -143,9 +171,13 @@ def stamp(page: Path) -> None:
     """Record the current English page as the source of its translation."""
     source = (ROOT / SOURCE_DIR / page).read_text(encoding="utf-8")
     translation_path = ROOT / TRANSLATION_DIR / page
-    translation = MARKER.sub("", translation_path.read_text(encoding="utf-8"), count=1)
+    front_matter, translation = split_front_matter(
+        translation_path.read_text(encoding="utf-8")
+    )
+    translation = MARKER.sub("", translation, count=1)
     translation_path.write_text(
-        f"<!-- source: {blob_id(source)} -->\n{translation}", encoding="utf-8"
+        f"{front_matter}<!-- source: {blob_id(source)} -->\n{translation}",
+        encoding="utf-8",
     )
     if git := shutil.which("git"):
         subprocess.run(  # noqa: S603 - fixed git command, page text on stdin

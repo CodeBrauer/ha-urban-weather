@@ -1,4 +1,4 @@
-<!-- source: 4505478eb4db0d1d050e32e866f52954108cda59 -->
+<!-- source: 440cecf545ab4d66660ff0aaf07fd2174fe234a1 -->
 # Smart City Mannheim
 
 | | |
@@ -26,6 +26,10 @@ das Messnetz:
 
 Welche Werte eine Station liefert, ist unterschiedlich; Entitäten gibt es nur für Werte, die
 die gewählten Stationen messen (siehe [Entitäten](../user/entities.md)).
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 

@@ -1,4 +1,4 @@
-<!-- source: b94219dace7c28ba711748878de93bf00e04624a -->
+<!-- source: bb460ecf873cae35f97b83c34f0bca20ad9e8cb4 -->
 # Sensor City Karlsruhe
 
 | | |
@@ -18,6 +18,10 @@
 Etwa 90 Stationen in ganz Karlsruhe. Alle messen Temperatur und Luftfeuchte; Wind liefert das
 Messnetz nicht. Die Ebene enthält auch Luftdruck und Strahlung, die die Integration nicht
 liest.
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 

@@ -1,4 +1,4 @@
-<!-- source: 339fcb62a36c580ba26965328b505e9564cc1024 -->
+<!-- source: fe51e9450fe6051b71b69c7da41ac350ae62035b -->
 # Estaciones meteorológicas de Madrid
 
 | | |
@@ -18,6 +18,10 @@
 
 23 Stationen in der ganzen Stadt, die meisten an Luftmessstationen und Bezirksämtern (Juntas
 Municipales). 22 messen Temperatur, 20 auch Luftfeuchte; 10 messen Wind, 8 Globalstrahlung.
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 

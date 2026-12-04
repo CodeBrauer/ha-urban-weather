@@ -18,8 +18,8 @@
   border-radius: 0.4rem;
 }
 
-/* Station map (networks/map.md). */
-#network-map {
+/* Station maps (station-map.js). */
+.station-map {
   height: 32rem;
   border-radius: 0.4rem;
 }
@@ -43,9 +43,44 @@
   border-radius: 50%;
 }
 
+/* One circle per network with its station count, on the map of all networks. */
+.station-map-network {
+  background: none;
+  border: none;
+}
+
+.station-map-network span {
+  display: block;
+  min-width: 1.6rem;
+  padding: 0.2rem 0.3rem;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
 .station-map-sources {
   color: var(--md-default-fg-color--light);
-  font-size: 0.7rem;
+  font-size: 0.6rem;
+}
+
+/* .md-typeset: outweigh the list styles of the theme. */
+.md-typeset .station-map-sources p,
+.md-typeset .station-map-sources ul {
+  margin: 0.4em 0;
+}
+
+.md-typeset .station-map-sources li {
+  margin-bottom: 0;
+}
+
+.md-typeset .station-map-legend li {
+  margin: 0;
+  list-style: none;
 }
 
 /* Network status page (status.js): one row of daily bars per network. */

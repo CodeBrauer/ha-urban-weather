@@ -1,4 +1,4 @@
-<!-- source: 34f3fed1a948c7be2117030081c113c36ba5d355 -->
+<!-- source: b63ced8415e190fa11d2da28cf70624cda136c17 -->
 # Klimamessnetz Dortmund
 
 | | |
@@ -17,6 +17,10 @@
 
 76 Stationen in ganz Dortmund. Alle messen Temperatur und Luftfeuchte; etwa ein Drittel
 misst zusätzlich Luftdruck, Globalstrahlung und Wind (Geschwindigkeit, Böe und Richtung).
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 

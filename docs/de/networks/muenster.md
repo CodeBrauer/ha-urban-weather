@@ -1,4 +1,4 @@
-<!-- source: a2f1e409f9c3719528dce8b95593cbce3a7be1a8 -->
+<!-- source: 5d5ea7bfe18434f0df2a7f6464a1f3df300b522c -->
 # Stadt Temperatur Münster
 
 | | |
@@ -18,6 +18,10 @@
 Etwa 35 Stationen in ganz Münster, am dichtesten in der Altstadt. Sie messen Lufttemperatur und
 Luftfeuchte, außerdem Globetemperatur und eine Hitzewarnstufe, die die Integration nicht nutzt.
 Luftdruck, Strahlung und Wind liefert das Messnetz nicht.
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 
