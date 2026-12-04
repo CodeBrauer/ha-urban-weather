@@ -1,0 +1,197 @@
+{
+  "type": "FeatureCollection",
+  "numberMatched": 10,
+  "name": "wetterstationen_aktuell",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "device_id": "50613",
+        "device_name": "Stadt Temperatur 1001 Bahnhof",
+        "measurement_timestamp": "2026-12-01 19:10:00",
+        "flag_temperature": "00000",
+        "temperature": "5.1",
+        "flag_air_humidity": "0000",
+        "air_humidity": "73.5"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.634422779083251,
+          51.95694351196288
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "device_id": "50614",
+        "device_name": "Stadt Temperatur 1002 Promenade Süden",
+        "measurement_timestamp": "2026-12-01 19:10:00",
+        "flag_temperature": "00000",
+        "temperature": "4.9",
+        "flag_air_humidity": "0000",
+        "air_humidity": "75.1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.62284517288208,
+          51.95716476440429
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "device_id": "50615",
+        "device_name": "Stadt Temperatur 1003 Stubengasse",
+        "measurement_timestamp": "2026-12-01 19:10:00",
+        "flag_temperature": "00000",
+        "temperature": "5.3",
+        "flag_air_humidity": "0000",
+        "air_humidity": "74.9"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.629033088684082,
+          51.960060119628906
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "device_id": "50617",
+        "device_name": "Stadt Temperatur 1005 Ringoldsgasse",
+        "measurement_timestamp": "2026-12-01 19:10:00",
+        "flag_temperature": "00000",
+        "temperature": "5.4",
+        "flag_air_humidity": "0000",
+        "air_humidity": "74"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.63223123550415,
+          51.96134567260743
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "device_id": "50619",
+        "device_name": "Stadt Temperatur 1007 Bült",
+        "measurement_timestamp": "2026-12-01 19:10:00",
+        "flag_temperature": "00000",
+        "temperature": "5.1",
+        "flag_air_humidity": "0000",
+        "air_humidity": "75.2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.630539894104005,
+          51.96409606933593
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "device_id": "50620",
+        "device_name": "Stadt Temperatur 1008 Pferdegasse",
+        "measurement_timestamp": "2026-12-01 19:10:00",
+        "flag_temperature": "00000",
+        "temperature": "4.9",
+        "flag_air_humidity": "0000",
+        "air_humidity": "76.7"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.623869895935059,
+          51.961830139160156
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "device_id": "50622",
+        "device_name": "Stadt Temperatur 1010 Kreuzschanze",
+        "measurement_timestamp": "2026-12-01 19:10:00",
+        "flag_temperature": "00000",
+        "temperature": "4.9",
+        "flag_air_humidity": "0000",
+        "air_humidity": "77.2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.622251033782959,
+          51.96736526489259
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "device_id": "50623",
+        "device_name": "Stadt Temperatur 1011 Schlossgarten",
+        "measurement_timestamp": "2026-12-01 19:10:00",
+        "flag_temperature": "00000",
+        "temperature": "4.2",
+        "flag_air_humidity": "0000",
+        "air_humidity": "81"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.611701965332034,
+          51.9644660949707
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "device_id": "50639",
+        "device_name": "Stadt Temperatur 1027 Dyckburgstraße",
+        "measurement_timestamp": "2026-12-01 19:10:00",
+        "flag_temperature": "00000",
+        "temperature": "-0.1",
+        "flag_air_humidity": "10-0",
+        "air_humidity": "6553.5"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.67793607711792,
+          51.984172821044915
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "device_id": "61591",
+        "device_name": "Stadt Temperatur FMO",
+        "measurement_timestamp": "2026-12-01 19:10:00",
+        "flag_temperature": "-----",
+        "temperature": "",
+        "flag_air_humidity": "----",
+        "air_humidity": ""
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.701658248901368,
+          52.13458633422851
+        ]
+      }
+    }
+  ]
+}

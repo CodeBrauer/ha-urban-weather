@@ -1,4 +1,4 @@
-<!-- source: a908a3a5e98b07a0140139e9bdce3e8fe8313cc1 -->
+<!-- source: 24bba606f9fcbf856d20085481f6d8a0e37fa6de -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget; Standorte in einem Messnetz
@@ -9,7 +9,9 @@ Integration sendet, stehen auf der Seite des jeweiligen Messnetzes:
 [Smart Climate Luftklima Basel](../networks/basel.md#limits),
 [Stadtklimamessnetz Zürich](../networks/zurich.md#limits),
 [Sensor City Karlsruhe](../networks/karlsruhe.md#limits),
-[KLIPS Dresden](../networks/dresden.md#limits) und
+[KLIPS Dresden](../networks/dresden.md#limits),
+[Stadt Temperatur Münster](../networks/muenster.md#limits),
+[Stadtklima Stuttgart](../networks/stuttgart.md#limits) und
 [Estaciones meteorológicas de Madrid](../networks/madrid.md#limits). Diese Seite erklärt, wie das
 Budget die Zahl der Stationen begrenzt.
 
@@ -19,7 +21,7 @@ Integrationen in Home Assistant, Skripte oder Geräte, die dieselbe API nutzen, 
 ## Wie viele Stationen passen
 
 Die Summe der Abfragen aller aktivierten Standorte eines Messnetzes darf höchstens die
-geplanten Abfragen pro Stunde betragen (24 in Mannheim und Karlsruhe, 60 in Dortmund, Basel und Zürich, 12 in Dresden und Madrid). Wie viele Abfragen
+geplanten Abfragen pro Stunde betragen (24 in Mannheim, Karlsruhe und Münster, 60 in Dortmund, Basel und Zürich, 12 in Dresden, Stuttgart und Madrid). Wie viele Abfragen
 ein Standort braucht, hängt davon ab, wie das Messnetz seine Werte liefert.
 
 ### Eine Abfrage pro Station (Mannheim)
@@ -48,10 +50,10 @@ das Budget es zulässt.
 - Bei mehreren Standorten lässt jeder den anderen weniger Stationen oder ein längeres
   Intervall.
 
-### Eine Abfrage für alle Stationen (Dortmund, Basel, Zürich, Karlsruhe, Dresden, Madrid) { #eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden }
+### Eine Abfrage für alle Stationen (Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Madrid) { #eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster }
 
 Eine Abfrage liefert die Werte aller Stationen, die die Standorte nutzen. Die Anzahl der
-Stationen kostet also keine Abfragen. [Karlsruhe](../networks/karlsruhe.md), [Dresden](../networks/dresden.md) und [Madrid](../networks/madrid.md) funktionieren genauso:
+Stationen kostet also keine Abfragen. [Karlsruhe](../networks/karlsruhe.md), [Dresden](../networks/dresden.md), [Münster](../networks/muenster.md), [Stuttgart](../networks/stuttgart.md) und [Madrid](../networks/madrid.md) funktionieren genauso:
 
 ```text
 Abfragen pro Stunde = 60 / Aktualisierungsintervall in Minuten   (pro Standort)

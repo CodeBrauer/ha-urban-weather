@@ -21,6 +21,7 @@ from custom_components.urban_weather.provider import (
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Mapping
+    from zoneinfo import ZoneInfo
 
 # Sorts records without a time last.
 OLDEST = datetime.min.replace(tzinfo=UTC)
@@ -79,6 +80,17 @@ def parse_epoch_ms(value: Any) -> datetime | None:
         return datetime.fromtimestamp(value / 1000, UTC)
     except OverflowError, OSError, ValueError:
         return None
+
+
+def parse_local_time(value: datetime, zone: ZoneInfo) -> datetime:
+    """
+    Return a naive local time as aware datetime in `zone`.
+
+    When the clocks go back, a local time occurs twice: the earlier occurrence is used,
+    so the reading of a value does not change as time passes. A value of the second
+    hour looks an hour older than it is, never newer.
+    """
+    return value.replace(tzinfo=zone, fold=0)
 
 
 async def async_get_json(  # noqa: PLR0913

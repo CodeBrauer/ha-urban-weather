@@ -7,7 +7,9 @@ Both the station list and the measurements come from this one file, so a station
 its own sensor.
 
 The request can carry query parameters (an ArcGIS FeatureServer `query` or a WFS
-GetFeature URL), and a feed with times that are not ISO 8601 brings its own parser.
+GetFeature URL), and a feed with times that are not ISO 8601 brings its own parser. So
+does a feed with values that are not JSON numbers, in wide format only: the long format
+reads JSON numbers.
 
 A feed in long format has one feature per station, value and time: a property names
 the value (a key of the network's fields), another holds it. A feed that holds a time
@@ -16,10 +18,6 @@ series selects a window for each request, as it returns its whole history otherw
 A feed can leave out stations that fell silent: those whose newest value is older than
 `current_within` before the newest value of the payload. The cut is relative to the
 payload, not to now, as the hub also builds stations from a stored copy.
-
-Not covered yet, to be added with the network that needs it:
-
-- Values sent as strings (a value parser instead of `is_number`).
 """
 
 from __future__ import annotations
@@ -48,6 +46,10 @@ if TYPE_CHECKING:
 
     from custom_components.urban_weather.provider import Network
 
+# Key of a stored feature: value name -> time at which the feed last reported it, for
+# the values carried over from an earlier station list.
+CARRIED = "carried"
+
 # GeoJSON positions are [longitude, latitude].
 POSITION_LENGTH = 2
 
@@ -64,6 +66,17 @@ class TimeWindow:
     measurements: timedelta
 
 
+def number(properties: Mapping[str, Any], name: str) -> float | None:
+    """Return the property as float if it is a JSON number, else None."""
+    value = properties.get(name)
+    return float(value) if is_number(value) else None
+
+
+def accept_all(properties: Mapping[str, Any], name: str) -> bool:  # noqa: ARG001
+    """Return True: every value of a feature is used."""
+    return True
+
+
 @dataclass(frozen=True, slots=True)
 class GeoJsonFeed:
     """How to read a feed: its request, and the properties of a station and its time."""
@@ -78,6 +91,13 @@ class GeoJsonFeed:
     parse_time: Callable[[Any], datetime | None] = parse_timestamp
     # Turns the value of the name property (as text) into the name shown.
     parse_name: Callable[[str], str] = str.strip
+    # Wide format only: returns the value of a property (a key of the network's
+    # fields), else None.
+    parse_value: Callable[[Mapping[str, Any], str], float | None] = number
+    # Whether a value may be used as a measurement (False for a failed quality check).
+    # The stations a feed offers do not depend on it, so a value that fails for a while
+    # does not take the station out of the stored list.
+    accept_value: Callable[[Mapping[str, Any], str], bool] = accept_all
     # Long format only: the properties holding the name of a value (a key of the
     # network's fields) and the value itself.
     parameter: str | None = None
@@ -87,6 +107,10 @@ class GeoJsonFeed:
     # Stations whose newest value is older than this before the newest value of the
     # payload are left out of the station list; None keeps every station.
     current_within: timedelta | None = None
+    # How long the stored list remembers: a value a station stopped reporting, and a
+    # station missing from the feed, stay until they were last seen this long ago.
+    # None takes the fresh list as it is.
+    keep_known_for: timedelta | None = None
     # Long format only: a value missing at a station's newest time is taken from an
     # older time up to this much earlier; None fills nothing.
     fill_within: timedelta | None = None
@@ -132,6 +156,78 @@ def _station_id(properties: Mapping[str, Any], feed: GeoJsonFeed) -> str:
 
 def _time(feature: Mapping[str, Any], feed: GeoJsonFeed) -> datetime:
     return feed.parse_time(_properties(feature).get(feed.timestamp)) or OLDEST
+
+
+def _seen(feature: Mapping[str, Any], feed: GeoJsonFeed, name: str) -> Any:
+    """Return the time (as sent) at which the feed last reported a value."""
+    carried = feature.get(CARRIED)
+    if isinstance(carried, dict) and name in carried:
+        return carried[name]
+    return _properties(feature).get(feed.timestamp)
+
+
+def _seen_since(value: Any, feed: GeoJsonFeed, oldest: datetime) -> bool:
+    time = feed.parse_time(value)
+    return time is not None and time >= oldest
+
+
+def _carry(
+    feature: Mapping[str, Any],
+    old: Mapping[str, Any],
+    feed: GeoJsonFeed,
+    fields: Mapping[str, Field],
+    oldest: datetime,
+) -> dict[str, Any]:
+    """Return a feature with the recent values of the old one that it lacks."""
+    properties = dict(_properties(feature))
+    carried: dict[str, Any] = {}
+    for name in fields:
+        reported = feed.parse_value(properties, name) is not None
+        if reported or feed.parse_value(_properties(old), name) is None:
+            continue
+        value = _properties(old)[name]
+        seen = _seen(old, feed, name)
+        if _seen_since(seen, feed, oldest):
+            properties[name] = value
+            carried[name] = seen
+    merged = {**feature, "properties": properties}
+    merged.pop(CARRIED, None)
+    if carried:
+        merged[CARRIED] = carried
+    return merged
+
+
+def _merge_known(
+    previous: list[dict[str, Any]],
+    fresh: list[dict[str, Any]],
+    feed: GeoJsonFeed,
+    fields: Mapping[str, Field],
+    oldest: datetime,
+) -> list[dict[str, Any]]:
+    """
+    Return the fresh features with what the previous ones knew since `oldest`.
+
+    A value a feature lacks is taken from the previous one, noting when it was seen.
+    A previous station missing from the fresh features stays if it was seen since.
+    """
+    known = {_station_id(_properties(f), feed): f for f in previous}
+    merged = [
+        _carry(
+            f, known.pop(_station_id(_properties(f), feed), {}), feed, fields, oldest
+        )
+        for f in fresh
+    ]
+    for old in known.values():
+        if not _seen_since(_properties(old).get(feed.timestamp), feed, oldest):
+            continue
+        # Its own values are as old as the station; carried ones may be older.
+        own = {
+            name: value
+            for name, value in _properties(old).items()
+            if name not in old.get(CARRIED, {})
+        }
+        merged.append(_carry({**old, "properties": own}, old, feed, fields, oldest))
+    return merged
 
 
 def _newest_first(
@@ -214,7 +310,9 @@ def build_stations(
         if time != station_time and not _fills(feed, station_time, time):
             continue
         measured.setdefault(station_id, set()).update(
-            mapped for name, mapped in fields.items() if is_number(properties.get(name))
+            mapped
+            for name, mapped in fields.items()
+            if feed.parse_value(properties, name) is not None
         )
     for feature in ordered:
         properties = _properties(feature)
@@ -278,9 +376,10 @@ def parse_measurements(
         if not station_id or timestamp is None:
             continue
         values: dict[str, float] = {
-            mapped: float(properties[name])
+            mapped: value
             for name, mapped in fields.items()
-            if is_number(properties.get(name))
+            if (value := feed.parse_value(properties, name)) is not None
+            and feed.accept_value(properties, name)
         }
         newer = measurements.get(station_id)
         if newer is None:
@@ -326,6 +425,23 @@ class GeoJsonProvider(BulkProvider):
         # A time series is long; the stored list keeps what the stations need.
         features = await self._async_features(window.station_list)
         return {"features": _newest_features(features, self.feed)}
+
+    def merge_station_payloads(
+        self, previous: dict[str, Any] | None, fresh: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Add what the stored list knows to the fresh one, if the feed asks for it."""
+        keep_for = self.feed.keep_known_for
+        if keep_for is None or previous is None:
+            return fresh
+        return {
+            "features": _merge_known(
+                _features(previous.get("features")),
+                _features(fresh.get("features")),
+                self.feed,
+                self.network.fields,
+                dt_util.utcnow() - keep_for,
+            )
+        }
 
     def build_stations(self, payload: dict[str, Any]) -> list[Station]:
         """Turn the stored features into stations."""

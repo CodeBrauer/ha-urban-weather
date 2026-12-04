@@ -1,4 +1,4 @@
-<!-- source: c41262e8bf0c44704ca9188dc8f2d3151cc80a30 -->
+<!-- source: 339fcb62a36c580ba26965328b505e9564cc1024 -->
 # Estaciones meteorológicas de Madrid
 
 | | |
@@ -67,7 +67,7 @@ alle 15 Minuten für bis zu 3 Standorte.
 | Geplante Abfragen | Höchstens 12 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## Besonderheiten
 
