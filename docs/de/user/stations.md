@@ -1,4 +1,4 @@
-<!-- source: c47f2f3c79cc6127d5fb3692adfa8fa518c74ad1 -->
+<!-- source: f971effacc55b8268442fbbc4f43b00924665a27 -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -47,8 +47,11 @@ flowchart TD
 
 ## Messnetze ohne Standortdaten
 
-Alle Messnetze außer [Mannheim](../networks/mannheim.md) veröffentlichen keine Daten zu
-Umgebung oder Montage.
+Alle Messnetze außer [Mannheim](../networks/mannheim.md) veröffentlichen keine Standortdaten
+pro Station (Umgebung, Dach, Höhe). Manche nennen eine Montagehöhe für alle ihre Stationen:
+[Karlsruhe](../networks/karlsruhe.md) meist 4,5 m, [Dresden](../networks/dresden.md) meist
+an Laternenmasten über 3 m, [Helsinki](../networks/helsinki.md) 3 m. Da sie für jede Station
+gleich ist, ändert sie die Empfehlung nicht.
 
 - Die nächste Station im Umkreis von 1 km wird allein verwendet; sonst werden bis zu
   4 Stationen im Suchradius kombiniert.
