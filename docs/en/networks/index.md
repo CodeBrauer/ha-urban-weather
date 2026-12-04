@@ -15,6 +15,7 @@ Where the stations of all networks are: [Station map](map.md).
 | [Stadt Temperatur Münster](muenster.md) | about 35 | Temperature and humidity | None | WFS (GeoJSON) | `geo.stadt-muenster.de` |
 | [Stadtklima Stuttgart](stuttgart.md) (unofficial) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None | ArcGIS FeatureServer (GeoJSON) | `services-eu1.arcgis.com` |
 | [Estaciones meteorológicas de Madrid](madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None | Open data API (JSON) | `ciudadesabiertas.madrid.es` |
+| [FMI City Weather Helsinki](helsinki.md) (unofficial) | 31 (13 sending) | Temperature | None | FMI timeseries service | `opendata.fmi.fi` |
 
 Each network has its own [API limits](../user/api-limits.md) and request budget. Data
 sources and licences: [Data sources](../data-sources.md).

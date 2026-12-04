@@ -29,6 +29,7 @@ nav:
       - networks/muenster.md
       - networks/stuttgart.md
       - networks/madrid.md
+      - networks/helsinki.md
       - networks/status.md
   - Developer guide:
       - developer/architecture.md

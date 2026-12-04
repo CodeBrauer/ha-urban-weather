@@ -53,15 +53,19 @@ def test_image_names_every_city_and_the_counts(script: ModuleType) -> None:
     assert f">{len(NETWORK_IDS)} Messnetze<" in svg
     assert f">{script.station_count()} Stationen<" in svg
     last = list(script.CITIES.values())[-1].name
-    assert script.city_list().endswith(f" und {last}")
-    subtitle = script.wrap(f"Klimamessnetze in {script.city_list()}")
-    assert f">{subtitle[-1]}</text>" in svg, "the subtitle ends with the last city"
+    assert script.city_list().endswith(f" und {last}"), "ends with the last city"
+    for line in script.wrap(f"Klimamessnetze in {script.city_list()}"):
+        assert f">{line}</text>" in svg, "the subtitle, wrapped"
     assert svg.count('<path id="') == 4, "DE, AT, CH and LI"
 
 
 @pytest.mark.parametrize(
     ("stations", "expected"),
-    [([400, 76, 70, 100, 90, 120, 23], "800+"), ([400, 100], "500+"), ([450], "400+")],
+    [
+        ([400, 76, 70, 100, 90, 120, 23, 13], "800+"),
+        ([400, 100], "500+"),
+        ([450], "400+"),
+    ],
     ids=["current", "exact_hundreds", "rounded_down"],
 )
 def test_station_count(script: ModuleType, stations: list[int], expected: str) -> None:
@@ -101,6 +105,16 @@ def test_city_off_the_map_has_no_marker(script: ModuleType) -> None:
     assert ">2 Messnetze<" in svg, "counted"
     assert ">Paris</text>" not in svg, "no marker label"
     assert svg.count('r="5.5"') == 1, "one marker, for Basel"
+
+
+def test_city_on_the_edge_is_pinned_to_the_outline(script: ModuleType) -> None:
+    """A city marked `edge` is drawn at the nearest corner or side of the outline."""
+    paris = replace(script.CITIES["basel"], name="Paris", longitude=2.35, edge=True)
+    with patch.dict(script.CITIES, {"paris": paris}):
+        assert ">Paris</text>" in script.build_svg()
+    assert paris.position == script.project(script.LON_WEST, paris.latitude)
+    helsinki = script.CITIES["helsinki"]
+    assert helsinki.position == script.project(script.LON_EAST, script.LAT_NORTH)
 
 
 @pytest.mark.parametrize(

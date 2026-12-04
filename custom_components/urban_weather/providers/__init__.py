@@ -12,7 +12,10 @@ from .dortmund import DATASET as DORTMUND_DATASET
 from .dortmund import DORTMUND
 from .dresden import DRESDEN
 from .dresden import FEED as DRESDEN_FEED
+from .fmi import FmiProvider
 from .geojson import GeoJsonProvider
+from .helsinki import CITY as HELSINKI_CITY
+from .helsinki import HELSINKI
 from .karlsruhe import FEED as KARLSRUHE_FEED
 from .karlsruhe import KARLSRUHE
 from .madrid import MADRID, MadridProvider
@@ -73,6 +76,10 @@ async def _async_create_madrid(hass: HomeAssistant) -> Provider:
     return MadridProvider(MADRID, async_get_clientsession(hass))
 
 
+async def _async_create_helsinki(hass: HomeAssistant) -> Provider:
+    return FmiProvider(HELSINKI, HELSINKI_CITY, async_get_clientsession(hass))
+
+
 # Network id -> provider factory.
 PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     MANNHEIM.id: _async_create_mannheim,
@@ -84,6 +91,7 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     MUENSTER.id: _async_create_muenster,
     STUTTGART.id: _async_create_stuttgart,
     MADRID.id: _async_create_madrid,
+    HELSINKI.id: _async_create_helsinki,
 }
 
 

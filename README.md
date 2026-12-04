@@ -21,6 +21,7 @@ Supported networks:
 - [Stadt Temperatur Münster](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) (about 35 stations)
 - [Stadtklima Stuttgart](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu) (6 stations, unofficial)
 - [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 stations, hourly values)
+- [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 stations, 13 of them sending; temperature only; unofficial)
 
 The integration picks the station that represents your place best. If the nearest one does
 not fit (too far away, different surroundings, mounted on a roof), it combines several
@@ -167,7 +168,7 @@ Other scripts or devices that use the API from the same internet connection shar
 Dortmund has its own budget: one request returns all stations the Dortmund locations use,
 at most 60 per hour (the dataset reports a quota of 50,000 requests per day). Basel and
 Zürich work the same way with the same cap of 60 per hour (Basel reports a quota of 500,000
-requests per day, Zürich documents no limits); Karlsruhe too, with a cap of 30 per hour, Dresden and Madrid with hourly values and a cap of 24 per hour (12 planned), and Münster with a cap of 30 per hour (24 planned); Stuttgart like Dresden. Details:
+requests per day, Zürich documents no limits); Karlsruhe too, with a cap of 30 per hour, Dresden and Madrid with hourly values and a cap of 24 per hour (12 planned), Münster with a cap of 30 per hour (24 planned), and Helsinki with a cap of 12 per hour (6 planned; FMI allows 20,000 requests per day); Stuttgart like Dresden. Details:
 [API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## When data stops
@@ -209,6 +210,7 @@ actions:
 | Measurements, station list (Münster) | [Stadt Münster, Stadt Temperatur](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) | dl-de/by-2-0 |
 | Measurements, station list (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Not stated |
 | Measurements, station list (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) and [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
+| Measurements, station list (Helsinki) | [Finnish Meteorological Institute, city weather monitoring](https://climateguide.fi/articles/city-weather-monitoring), FMI open data | CC BY 4.0 |
 | Station siting metadata (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
 | Local Climate Zones | Demuzere et al. (2022), [Global map of LCZ](https://doi.org/10.5281/zenodo.6364594) | CC BY 4.0 |
 | District names | © OpenStreetMap contributors via Nominatim | ODbL 1.0 |
