@@ -18,7 +18,7 @@ Unterstützte Messnetze:
 - [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ Stationen)
 - [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (90+ Stationen, inoffiziell)
 - [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (etwa 120 Stationen, Stundenwerte)
-- [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (24 Stationen, Stundenwerte)
+- [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 Stationen, Stundenwerte)
 
 Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die nächste
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen

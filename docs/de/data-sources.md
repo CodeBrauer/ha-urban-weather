@@ -1,4 +1,4 @@
-<!-- source: 8f25ce7c345cde2cd6f875c082e42eb347a02829 -->
+<!-- source: 3b18c820782829a68df2976bf6b231ad3b1aa179 -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |

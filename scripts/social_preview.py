@@ -54,7 +54,7 @@ CITIES: dict[str, City] = {
     "zurich": City("Zürich", 47.3662, 8.5410, 100, label="right", label_dy=18),
     "basel": City("Basel", 47.5584, 7.5886, 70, label_dy=6),
     # Outside the outline of DE, AT and CH.
-    "madrid": City("Madrid", 40.4169, -3.7035, 24, on_map=False),
+    "madrid": City("Madrid", 40.4169, -3.7035, 23, on_map=False),
 }
 
 WIDTH, HEIGHT = 1280, 640

@@ -1,4 +1,4 @@
-<!-- source: 3c09f0a35cbfb5ffb5fb90bdc08a57457c9b367d -->
+<!-- source: c41262e8bf0c44704ca9188dc8f2d3151cc80a30 -->
 # Estaciones meteorológicas de Madrid
 
 | | |
@@ -16,8 +16,8 @@
 
 ## Abdeckung
 
-24 Stationen in der ganzen Stadt, die meisten an Luftmessstationen und Bezirksämtern (Juntas
-Municipales). 23 messen Temperatur, 21 auch Luftfeuchte; 10 messen Wind, 8 Globalstrahlung.
+23 Stationen in der ganzen Stadt, die meisten an Luftmessstationen und Bezirksämtern (Juntas
+Municipales). 22 messen Temperatur, 20 auch Luftfeuchte; 10 messen Wind, 8 Globalstrahlung.
 
 ## Daten
 
@@ -72,6 +72,8 @@ Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts
 ## Besonderheiten
 
 - Die Werte kommen als Text (`"12.5"`); die Integration wandelt sie um.
+- Die Datei enthält womöglich nur den aktuellen Tag. Dann kommt von kurz nach Mitternacht
+  bis etwa 01:20 Uhr kein neuer Wert, und die Entitäten behalten so lange ihre letzten Werte.
 - Der Luftdruck ist der Druck an der Station (etwa 950 hPa auf 600 bis 700 m), nicht auf
   Meereshöhe reduziert, und wird noch nicht genutzt.
 - Zwei Stationspaare teilen sich eine Position: J.M.D.Vallecas 1 und 2 (`112`, `113`) und

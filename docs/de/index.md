@@ -1,4 +1,4 @@
-<!-- source: 46cc60a826177deac9d33aa540cc69007a0b2208 -->
+<!-- source: 03096b6b5e7a9cf95efdaeae495466a7375792fc -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
@@ -40,7 +40,7 @@ Home Assistant nutzbar.
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 | [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperatur und Luftfeuchte | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 | [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 24 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
+| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 
 Beim Hinzufügen eines Standorts nutzt die Integration das Messnetz mit einer Station in der
 Nähe. Details je Messnetz: [Unterstützte Messnetze](networks/index.md). Datenquellen und

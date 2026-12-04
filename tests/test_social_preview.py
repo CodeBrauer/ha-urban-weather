@@ -61,7 +61,7 @@ def test_image_names_every_city_and_the_counts(script: ModuleType) -> None:
 
 @pytest.mark.parametrize(
     ("stations", "expected"),
-    [([400, 76, 70, 100, 90, 120, 24], "800+"), ([400, 100], "500+"), ([450], "400+")],
+    [([400, 76, 70, 100, 90, 120, 23], "800+"), ([400, 100], "500+"), ([450], "400+")],
     ids=["current", "exact_hundreds", "rounded_down"],
 )
 def test_station_count(script: ModuleType, stations: list[int], expected: str) -> None:

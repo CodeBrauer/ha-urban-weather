@@ -12,7 +12,7 @@ Where the stations of all networks are: [Station map](map.md).
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperature and humidity | None | GeoJSON file | `stadtklima-zuerich.ch` |
 | [Sensor City Karlsruhe](karlsruhe.md) (unofficial) | 90+ | Temperature and humidity | None | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
 | [KLIPS Dresden](dresden.md) | about 120 | Temperature and humidity (hourly) | None | WFS (GeoJSON) | `kommisdd.dresden.de` |
-| [Estaciones meteorológicas de Madrid](madrid.md) | 24 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None | Open data API (JSON) | `ciudadesabiertas.madrid.es` |
+| [Estaciones meteorológicas de Madrid](madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None | Open data API (JSON) | `ciudadesabiertas.madrid.es` |
 
 Each network has its own [API limits](../user/api-limits.md) and request budget. Data
 sources and licences: [Data sources](../data-sources.md).

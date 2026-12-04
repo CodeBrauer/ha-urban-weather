@@ -15,8 +15,8 @@
 
 ## Coverage
 
-24 stations across the city, most of them at the air quality stations and district offices
-(Juntas Municipales). 23 measure temperature, 21 also humidity; 10 measure wind, 8 global
+23 stations across the city, most of them at the air quality stations and district offices
+(Juntas Municipales). 22 measure temperature, 20 also humidity; 10 measure wind, 8 global
 irradiance.
 
 ## Data
@@ -71,6 +71,8 @@ One request returns all stations, so the number of stations costs nothing:
 ## Quirks
 
 - Values arrive as text (`"12.5"`); the integration converts them.
+- The file may hold only the current day. Then no new value arrives from shortly after
+  midnight until about 01:20, and the entities keep their last values in the meantime.
 - The air pressure is the pressure at the station (about 950 hPa at 600 to 700 m), not
   reduced to sea level, and is not used yet.
 - Two pairs of stations share one position: J.M.D.Vallecas 1 and 2 (`112`, `113`) and
