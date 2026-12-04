@@ -1,4 +1,4 @@
-<!-- source: d95727d91526db03ae444a40f367f60d0b87f412 -->
+<!-- source: b94219dace7c28ba711748878de93bf00e04624a -->
 # Sensor City Karlsruhe
 
 | | |
@@ -7,9 +7,9 @@
 | Messnetz | Sensor City, Lufttemperatursensoren |
 | Plattform | ArcGIS FeatureServer `Sensordaten_NodeRED`, [geoportal.karlsruhe.de](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) |
 | Endpunkt | `https://geoportal.karlsruhe.de/ags04/rest/services/Hosted/Sensordaten_NodeRED/FeatureServer/1/query` |
-| Zugriff | Öffentlich, kein Schlüssel; inoffiziell (keine Lizenz angegeben) |
-| Lizenz | Nicht angegeben |
-| Quellenangabe | Stadt Karlsruhe (Sensor City) |
+| Zugriff | Öffentlich, kein Schlüssel; inoffiziell (Schnittstelle des Dashboards, von der Stadt bis zu einer offiziellen Schnittstelle geduldet) |
+| Lizenz | dl-de/by-2-0 |
+| Quellenangabe | Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0 |
 | Kartenkacheln | basemap.de |
 | Messnetz-ID | `karlsruhe` |
 
@@ -35,7 +35,8 @@ liest.
 
 ## Limits
 
-Es sind keine Limits dokumentiert. Die Integration nutzt eine eigene Obergrenze, die unter
+Es sind keine Limits dokumentiert; die Stadt duldet die Schnittstelle bei moderater
+Abfragefrequenz, ohne Gewähr für Verfügbarkeit oder gleichbleibende Struktur. Die Integration nutzt eine eigene Obergrenze, die unter
 denen der anderen Messnetze liegt, die alle Stationen in einer Abfrage liefern.
 
 | Maßnahme | Wert |
@@ -53,3 +54,5 @@ Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts
 - Die Ebene enthält auch Boden-, Pegel- und Regensensoren; die Abfrage wählt die
   Lufttemperatursensoren (`beschreibung = 'Temperatur-Sensor'`).
 - Stationen ohne Temperaturwert bleiben außen vor.
+- Die meisten Sensoren hängen 4,5 m über dem Boden statt in den üblichen 2 m. Die Stadt
+  kalibriert sie nicht und prüft die Rohwerte nicht auf Plausibilität.

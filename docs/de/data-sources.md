@@ -1,4 +1,4 @@
-<!-- source: cd058d3d5307e10483ee72061610f32cba47a5b3 -->
+<!-- source: 887274e765ae4f1e483bef3f24f935593b47fb77 -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -7,7 +7,7 @@
 | Messwerte, Stationsliste (Dortmund) | [Stadt Dortmund, Klimasensoren - Aktuelle Messung](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/), Messnetz des Projekts Data2Resilience | dl-de/zero-2-0 |
 | Messwerte, Stationsliste (Basel) | [Kanton Basel-Stadt, Smart Climate Luftklima](https://data.bs.ch/explore/dataset/100009/) | CC BY 4.0 |
 | Messwerte, Stationsliste (Zürich) | [Stadt Zürich, Stadtklima Zürich](https://stadtklima-zuerich.ch/), Umwelt- und Gesundheitsschutz (UGZ) | CC0 |
-| Messwerte, Stationsliste (Karlsruhe) | [Stadt Karlsruhe, Sensor City / CityCLIM](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) | Nicht angegeben |
+| Messwerte, Stationsliste (Karlsruhe) | [Stadt Karlsruhe, Datensatz „Klimasensoren“](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Dresden) | [Landeshauptstadt Dresden, KLIPS-Temperatursensoren](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS), Umweltamt | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Münster) | [Stadt Münster, Stadt Temperatur](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Nicht angegeben |
@@ -24,12 +24,12 @@
 Details je Messnetz: [Unterstützte Messnetze](networks/index.md).
 
 Die Entitäten tragen die Quellenangabe ihres Messnetzes: *Smart City Mannheim GmbH,
-dl-de/by-2-0*, *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *Stadt Zürich (UGZ), CC0*, *Stadt Karlsruhe (Sensor City)*,
+dl-de/by-2-0*, *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *Stadt Zürich (UGZ), CC0*, *Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0*,
 *Landeshauptstadt Dresden (KLIPS sensor network), dl-de/by-2-0*, *Stadt Münster, dl-de/by-2-0*,
 *© Landeshauptstadt Stuttgart, Amt für Umweltschutz*, *Ayuntamiento de Madrid, CC BY 4.0 (datos.madrid.es)* oder
 *Finnish Meteorological Institute (FMI), CC BY 4.0*.
 
-Die Städte Karlsruhe und Stuttgart geben für ihre Daten keine Lizenz an.
+Die Stadt Stuttgart gibt für ihre Daten keine Lizenz an.
 
 Die Integration und diese Doku stehen unter der
 [MIT-Lizenz](https://github.com/CodeBrauer/ha-urban-weather/blob/main/LICENSE).
