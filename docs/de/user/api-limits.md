@@ -1,4 +1,4 @@
-<!-- source: bbb3c9ce2a3dc82fa7605c95e0c301f22492f0a9 -->
+<!-- source: ef3ec5b20a3eb30f176468a6223168f9a8b0496f -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget; Standorte in einem Messnetz
@@ -11,7 +11,7 @@ Integration sendet, stehen auf der Seite des jeweiligen Messnetzes:
 [Sensor City Karlsruhe](../networks/karlsruhe.md#limits),
 [KLIPS Dresden](../networks/dresden.md#limits),
 [Stadt Temperatur Münster](../networks/muenster.md#limits),
-[Stadtklima Stuttgart](../networks/stuttgart.md#limits) und
+[Stadtklima Stuttgart](../networks/stuttgart.md#limits),
 [Estaciones meteorológicas de Madrid](../networks/madrid.md#limits) und
 [FMI City Weather Helsinki](../networks/helsinki.md#limits). Diese Seite erklärt, wie das
 Budget die Zahl der Stationen begrenzt.

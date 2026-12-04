@@ -9,7 +9,7 @@ are on the page of each network: [Smart City Mannheim](../networks/mannheim.md#l
 [Sensor City Karlsruhe](../networks/karlsruhe.md#limits),
 [KLIPS Dresden](../networks/dresden.md#limits),
 [Stadt Temperatur Münster](../networks/muenster.md#limits),
-[Stadtklima Stuttgart](../networks/stuttgart.md#limits) and
+[Stadtklima Stuttgart](../networks/stuttgart.md#limits),
 [Estaciones meteorológicas de Madrid](../networks/madrid.md#limits) and
 [FMI City Weather Helsinki](../networks/helsinki.md#limits). This page explains how the budget
 limits the number of stations.
