@@ -61,6 +61,7 @@
     "error": {
       "outside_coverage": "There is no station within 10 km of this place.",
       "outside_network": "There is no station of {network} within 10 km of this place. To use another network, add the place as a new location.",
+      "cannot_connect": "The station list of {network} could not be loaded for this place. Try again later.",
       "no_station_selected": "Select at least one station.",
       "too_many_stations": "Select at most 6 stations.",
       "over_budget": "Too many API requests per hour. Select fewer stations or a longer update interval in the options.",

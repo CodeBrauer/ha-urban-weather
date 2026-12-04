@@ -219,7 +219,7 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             reason="cannot_connect", description_placeholders={"host": hosts}
         )
 
-    async def _async_load_area(self, network_id: str, location: Location) -> None:
+    async def _async_load_area(self, network_id: str, location: Location) -> bool:
         """Load the station list of an area network around a location, if any."""
         area = Area.around(location.latitude, location.longitude)
         hub = self._hubs[network_id] = await async_get_hub(self.hass, network_id, area)
@@ -228,6 +228,8 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         except StationListUnavailableError:
             self._stations_by_network.pop(network_id, None)
             LOGGER.debug("No station list from %s", hub.provider.network.host)
+            return False
+        return True
 
     def _use_network(self, network_id: str) -> None:
         self._hub = self._hubs[network_id]
@@ -333,21 +335,22 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         network_id = entry.data[CONF_NETWORK]
         current = Location.from_data(entry.data)
-        if network_id in AREA_PROVIDERS:
-            if network_id not in self._hubs:
-                await self._async_load_area(network_id, current)
-                if network_id not in self._stations_by_network:
-                    return self.async_abort(
-                        reason="cannot_connect",
-                        description_placeholders={
-                            "host": self._hubs[network_id].provider.network.host
-                        },
-                    )
+        area_network = network_id in AREA_PROVIDERS
+        if area_network:
+            if network_id not in self._hubs and not await self._async_load_area(
+                network_id, current
+            ):
+                return self.async_abort(
+                    reason="cannot_connect",
+                    description_placeholders={
+                        "host": self._hubs[network_id].provider.network.host
+                    },
+                )
         elif not self._stations_by_network and (
             abort := await self._async_load([network_id])
         ):
             return abort
-        self._use_network(network_id)
+        self._hub = self._hubs[network_id]
         errors: dict[str, str] = {}
         if user_input is not None:
             location = _parse_location(user_input)
@@ -358,15 +361,16 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             )
             if taken:
                 return self.async_abort(reason="already_configured")
-            if network_id in AREA_PROVIDERS:
-                await self._async_load_area(network_id, location)
-                self._hub = self._hubs[network_id]
-                self._stations = self._stations_by_network.get(network_id, [])
-            if not networks_in_range(
-                {network_id: self._stations}, location.latitude, location.longitude
+            if area_network and not await self._async_load_area(network_id, location):
+                errors["base"] = "cannot_connect"
+            elif not networks_in_range(
+                {network_id: self._stations_by_network[network_id]},
+                location.latitude,
+                location.longitude,
             ):
                 errors["base"] = "outside_network"
             else:
+                self._use_network(network_id)
                 self._location = location
                 return await self.async_step_environment()
         return self.async_show_form(

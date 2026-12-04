@@ -68,7 +68,7 @@ if TYPE_CHECKING:
     from collections.abc import Generator
 
     from freezegun.api import FrozenDateTimeFactory
-    from homeassistant.config_entries import ConfigEntry
+    from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers import entity_registry as er
     from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
@@ -171,6 +171,21 @@ def test_box_sensors_prefers_a_standard_title_with_a_measurement() -> None:
     }
     assert box_sensors(box)[Field.TEMPERATURE]["title"] == "Lufttemperatur"
     assert box_sensors({"sensors": None}) == {}
+
+
+def test_box_sensors_prefers_a_current_number_to_a_standard_title() -> None:
+    """A replaced or broken sensor with a standard title does not hide the other."""
+    current = {"createdAt": "2026-12-04T19:00:00Z", "value": "8.1"}
+    replaced = {"createdAt": "2021-03-01T12:00:00Z", "value": "4.2"}
+    broken = {"createdAt": "2026-12-04T19:00:00Z", "value": "nan?"}
+    for standard in (replaced, broken):
+        box = {
+            "sensors": [
+                {"title": "Temperatur", "unit": "°C", "lastMeasurement": standard},
+                {"title": "Temp BME280", "unit": "°C", "lastMeasurement": current},
+            ]
+        }
+        assert box_sensors(box)[Field.TEMPERATURE]["title"] == "Temp BME280", standard
 
 
 def test_station_payload_lists_fresh_boxes_of_the_area() -> None:
@@ -309,11 +324,15 @@ async def test_provider_rejects_an_unexpected_response(
         await provider.async_get_all_measurements([sensor])
 
 
-async def _add_location(hass: HomeAssistant, *home: float) -> ConfigEntry:
+async def _submit_location(hass: HomeAssistant, *home: float) -> ConfigFlowResult:
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
-    result = await configure(hass, result, location(*home))
+    return await configure(hass, result, location(*home))
+
+
+async def _add_location(hass: HomeAssistant, *home: float) -> ConfigEntry:
+    result = await _submit_location(hass, *home)
     assert result["step_id"] == "network", "a crowd-sourced network is never implied"
     with pytest.raises(probatio.Invalid):
         result["data_schema"]({})  # never pre-selected, so it must be chosen
@@ -377,10 +396,7 @@ async def test_city_network_stays_pre_selected(
     box["currentLocation"]["coordinates"] = [HOME[1], HOME[0]]
     aioclient_mock.get(OPENSENSEMAP.endpoint, json=[box])
     with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
-        result = await hass.config_entries.flow.async_init(
-            DOMAIN, context={"source": SOURCE_USER}
-        )
-        result = await configure(hass, result, location(*HOME))
+        result = await _submit_location(hass, *HOME)
     assert result["step_id"] == "network"
     assert result["data_schema"]({})[CONF_NETWORK] == MANNHEIM.id
     labels = [
@@ -414,6 +430,30 @@ async def test_reconfigure_moves_to_another_area(
     assert opensensemap.call_count >= 3, "station list of the new area"
 
 
+async def test_reconfigure_retries_an_unreachable_area(
+    hass: HomeAssistant,
+    opensensemap: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Without the new area's station list, the form says so and can be sent again."""
+    entry = await _add_location(hass, *OPENSENSEMAP_HOME)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
+    )
+    moved = location(51.53, 7.43)
+    opensensemap.clear_requests()
+    opensensemap.get(OPENSENSEMAP.endpoint, status=HTTPStatus.INTERNAL_SERVER_ERROR)
+    result = await configure(hass, result, moved)
+    assert result["errors"] == {"base": "cannot_connect"}
+    result = await configure(hass, result, moved)
+    assert result["errors"] == {"base": "cannot_connect"}, "no KeyError on a retry"
+    opensensemap.clear_requests()
+    opensensemap.get(OPENSENSEMAP.endpoint, json=opensensemap_boxes())
+    freezer.tick(timedelta(minutes=15))  # station list: 2 requests per 15 minutes
+    result = await configure(hass, result, moved)
+    assert result["step_id"] == "environment"
+
+
 async def test_options_flow_of_an_opensensemap_location(
     hass: HomeAssistant,
     opensensemap: AiohttpClientMocker,  # noqa: ARG001
@@ -433,10 +473,7 @@ async def test_unreachable_opensensemap(
     """Without its station list, openSenseMap is not offered and cannot be moved."""
     aioclient_mock.get(OPENSENSEMAP.endpoint, status=HTTPStatus.INTERNAL_SERVER_ERROR)
     with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
-        result = await hass.config_entries.flow.async_init(
-            DOMAIN, context={"source": SOURCE_USER}
-        )
-        result = await configure(hass, result, location(*OPENSENSEMAP_HOME))
+        result = await _submit_location(hass, *OPENSENSEMAP_HOME)
         assert result["errors"] == {"base": "outside_coverage"}
 
         entry = MockConfigEntry(

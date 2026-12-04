@@ -61,6 +61,7 @@
     "error": {
       "outside_coverage": "Im Umkreis von 10 km gibt es keine Station.",
       "outside_network": "Im Umkreis von 10 km gibt es keine Station von {network}. Für ein anderes Messnetz füge den Ort als neuen Standort hinzu.",
+      "cannot_connect": "Die Stationsliste von {network} konnte für diesen Ort nicht geladen werden. Versuche es später erneut.",
       "no_station_selected": "Wähle mindestens eine Station.",
       "too_many_stations": "Wähle höchstens 6 Stationen.",
       "over_budget": "Zu viele API-Abfragen pro Stunde. Wähle weniger Stationen oder in den Optionen ein längeres Aktualisierungsintervall.",

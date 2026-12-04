@@ -253,13 +253,38 @@ def _reading(sensor: Mapping[str, Any]) -> tuple[datetime, Any] | None:
     return (timestamp, last.get(VALUE)) if timestamp else None
 
 
-def box_sensors(box: Mapping[str, Any]) -> dict[Field, Mapping[str, Any]]:
-    """
-    Return the sensor of a box for each value it measures.
+def _measured_at(field: Field, sensor: Mapping[str, Any]) -> datetime | None:
+    """Return the time of the sensor's last value, if that value is a number."""
+    reading = _reading(sensor)
+    if reading is None or _value(field, reading[1]) is None:
+        return None
+    return reading[0]
 
-    Of several sensors for one value, one with a measurement and a standard title
-    wins, otherwise the first.
+
+def _best_sensor(field: Field, sensors: list[Mapping[str, Any]]) -> Mapping[str, Any]:
     """
+    Return the sensor to use of several for one value.
+
+    A numeric value wins, then one measured with the box's newest (a replaced
+    sensor keeps its old value), then a standard title, otherwise the first.
+    """
+    newest = max(filter(None, (_measured_at(field, s) for s in sensors)), default=None)
+
+    def rank(sensor: Mapping[str, Any]) -> tuple[bool, bool, bool]:
+        measured = _measured_at(field, sensor)
+        return (
+            measured is None,
+            newest is not None
+            and measured is not None
+            and newest - measured > MAX_VALUE_SPREAD,
+            normalise_title(sensor[TITLE]) not in STANDARD_TITLES,
+        )
+
+    return min(sensors, key=rank)
+
+
+def box_sensors(box: Mapping[str, Any]) -> dict[Field, Mapping[str, Any]]:
+    """Return the sensor of a box for each value it measures."""
     candidates: dict[Field, list[Mapping[str, Any]]] = {}
     sensors = box.get(SENSORS)
     for sensor in sensors if isinstance(sensors, list) else []:
@@ -268,14 +293,7 @@ def box_sensors(box: Mapping[str, Any]) -> dict[Field, Mapping[str, Any]]:
         ):
             candidates.setdefault(field, []).append(sensor)
     return {
-        field: min(
-            sensors,
-            key=lambda s: (
-                _reading(s) is None,
-                normalise_title(s[TITLE]) not in STANDARD_TITLES,
-            ),
-        )
-        for field, sensors in candidates.items()
+        field: _best_sensor(field, sensors) for field, sensors in candidates.items()
     }
 
 
