@@ -20,17 +20,18 @@ nav:
   - Networks:
       - networks/index.md
       - networks/map.md
-      - networks/mannheim.md
-      - networks/dortmund.md
-      - networks/basel.md
-      - networks/zurich.md
-      - networks/karlsruhe.md
-      - networks/dresden.md
-      - networks/muenster.md
-      - networks/stuttgart.md
-      - networks/madrid.md
-      - networks/helsinki.md
       - networks/status.md
+      - Cities:
+          - Basel: networks/basel.md
+          - Dortmund: networks/dortmund.md
+          - Dresden: networks/dresden.md
+          - Helsinki: networks/helsinki.md
+          - Karlsruhe: networks/karlsruhe.md
+          - Madrid: networks/madrid.md
+          - Mannheim: networks/mannheim.md
+          - Münster: networks/muenster.md
+          - Stuttgart: networks/stuttgart.md
+          - Zürich: networks/zurich.md
   - Developer guide:
       - developer/architecture.md
       - developer/data-flow.md
