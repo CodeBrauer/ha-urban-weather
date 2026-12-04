@@ -1,4 +1,4 @@
-<!-- source: 32f658e92f84f748d8b77afe354711d799e07cee -->
+<!-- source: c8f08cfde6765a867e504a25607f90f302bed7a2 -->
 # FMI City Weather Helsinki
 
 | | |
@@ -51,7 +51,7 @@ eine Aktualisierung alle 5 Minuten.
 | Geplante Abfragen | Höchstens 6 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## Besonderheiten
 

@@ -20,7 +20,11 @@ from .karlsruhe import FEED as KARLSRUHE_FEED
 from .karlsruhe import KARLSRUHE
 from .mannheim import MANNHEIM, MannheimProvider
 from .mannheim.reference import load_reference_data
+from .muenster import FEED as MUENSTER_FEED
+from .muenster import MUENSTER
 from .opendatasoft import OpendatasoftProvider
+from .stuttgart import FEED as STUTTGART_FEED
+from .stuttgart import STUTTGART
 from .zurich import FEED as ZURICH_FEED
 from .zurich import ZURICH
 
@@ -59,6 +63,14 @@ async def _async_create_dresden(hass: HomeAssistant) -> Provider:
     return GeoJsonProvider(DRESDEN, DRESDEN_FEED, async_get_clientsession(hass))
 
 
+async def _async_create_muenster(hass: HomeAssistant) -> Provider:
+    return GeoJsonProvider(MUENSTER, MUENSTER_FEED, async_get_clientsession(hass))
+
+
+async def _async_create_stuttgart(hass: HomeAssistant) -> Provider:
+    return GeoJsonProvider(STUTTGART, STUTTGART_FEED, async_get_clientsession(hass))
+
+
 async def _async_create_helsinki(hass: HomeAssistant) -> Provider:
     return FmiProvider(HELSINKI, HELSINKI_CITY, async_get_clientsession(hass))
 
@@ -71,6 +83,8 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     ZURICH.id: _async_create_zurich,
     KARLSRUHE.id: _async_create_karlsruhe,
     DRESDEN.id: _async_create_dresden,
+    MUENSTER.id: _async_create_muenster,
+    STUTTGART.id: _async_create_stuttgart,
     HELSINKI.id: _async_create_helsinki,
 }
 

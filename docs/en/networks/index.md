@@ -12,6 +12,8 @@ Where the stations of all networks are: [Station map](map.md).
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperature and humidity | None | GeoJSON file | `stadtklima-zuerich.ch` |
 | [Sensor City Karlsruhe](karlsruhe.md) (unofficial) | 90+ | Temperature and humidity | None | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
 | [KLIPS Dresden](dresden.md) | about 120 | Temperature and humidity (hourly) | None | WFS (GeoJSON) | `kommisdd.dresden.de` |
+| [Stadt Temperatur Münster](muenster.md) | about 35 | Temperature and humidity | None | WFS (GeoJSON) | `geo.stadt-muenster.de` |
+| [Stadtklima Stuttgart](stuttgart.md) (unofficial) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None | ArcGIS FeatureServer (GeoJSON) | `services-eu1.arcgis.com` |
 | [FMI City Weather Helsinki](helsinki.md) (unofficial) | 31 (13 sending) | Temperature | None | FMI timeseries service | `opendata.fmi.fi` |
 
 Each network has its own [API limits](../user/api-limits.md) and request budget. Data
