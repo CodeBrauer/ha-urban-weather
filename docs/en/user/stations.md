@@ -44,7 +44,7 @@ flowchart TD
 
 ## Networks without siting data
 
-Some networks, such as [Dortmund](../networks/dortmund.md), [Zürich](../networks/zurich.md), [Karlsruhe](../networks/karlsruhe.md), [Dresden](../networks/dresden.md) and [Stuttgart](../networks/stuttgart.md), publish no surroundings or
+Some networks, such as [Dortmund](../networks/dortmund.md), [Zürich](../networks/zurich.md), [Karlsruhe](../networks/karlsruhe.md), [Dresden](../networks/dresden.md), [Stuttgart](../networks/stuttgart.md) and [Madrid](../networks/madrid.md), publish no surroundings or
 mounting data.
 
 - The nearest station within 1 km is used on its own; otherwise up to 4 stations within the

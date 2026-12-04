@@ -20,7 +20,7 @@ from custom_components.urban_weather.provider import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Awaitable, Callable, Mapping
     from zoneinfo import ZoneInfo
 
 # Sorts records without a time last.
@@ -110,6 +110,49 @@ async def async_get_json(  # noqa: PLR0913
     or ApiError.
     """
     try:
+        return await _async_get(
+            session,
+            url,
+            label,
+            lambda response: response.json(content_type=None),
+            params=params,
+            headers=headers,
+            not_found=not_found,
+        )
+    except ValueError as err:
+        msg = f"Invalid JSON for {label}"
+        raise ApiError(msg) from err
+
+
+async def async_get_text(
+    session: aiohttp.ClientSession, url: str, label: str, encoding: str
+) -> str:
+    """
+    Return the body of a GET request as text in a known encoding.
+
+    Raises ApiRateLimitError, ApiConnectionError or ApiError like `async_get_json`.
+    """
+    try:
+        return await _async_get(
+            session, url, label, lambda response: response.text(encoding)
+        )
+    except ValueError as err:
+        msg = f"Invalid {encoding} text for {label}"
+        raise ApiError(msg) from err
+
+
+async def _async_get[T](  # noqa: PLR0913
+    session: aiohttp.ClientSession,
+    url: str,
+    label: str,
+    read: Callable[[aiohttp.ClientResponse], Awaitable[T]],
+    *,
+    params: Mapping[str, str] | None = None,
+    headers: Mapping[str, str] | None = None,
+    not_found: type[ApiError] | None = None,
+) -> T:
+    """Return the body of a GET request as `read` decodes it (errors as above)."""
+    try:
         async with session.get(
             url,
             params=params,
@@ -123,13 +166,10 @@ async def async_get_json(  # noqa: PLR0913
             if response.status >= HTTP_BAD_REQUEST:
                 msg = f"HTTP {response.status} for {label}"
                 raise ApiError(msg)
-            return await response.json(content_type=None)
+            return await read(response)
     except (aiohttp.ClientError, TimeoutError) as err:
         msg = f"Error fetching {label}: {err}"
         raise ApiConnectionError(msg) from err
-    except ValueError as err:
-        msg = f"Invalid JSON for {label}"
-        raise ApiError(msg) from err
 
 
 def retry_after(headers: Mapping[str, str]) -> float:

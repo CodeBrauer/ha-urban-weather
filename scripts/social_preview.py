@@ -41,6 +41,8 @@ class City:
     # Side of the marker the name is written on, and its vertical offset.
     label: Literal["left", "right"] = "left"
     label_dy: int = 5
+    # False for a city outside the outline: named and counted, but without a marker.
+    on_map: bool = True
 
 
 # Network id -> city, in the order of the subtitle.
@@ -53,6 +55,8 @@ CITIES: dict[str, City] = {
     "stuttgart": City("Stuttgart", 48.7784, 9.1800, 6, label="right"),
     "zurich": City("Zürich", 47.3662, 8.5410, 100, label="right", label_dy=18),
     "basel": City("Basel", 47.5584, 7.5886, 70, label_dy=6),
+    # Outside the outline of DE, AT and CH.
+    "madrid": City("Madrid", 40.4169, -3.7035, 23, on_map=False),
 }
 
 WIDTH, HEIGHT = 1280, 640
@@ -108,9 +112,14 @@ def outline_paths() -> list[str]:
     return paths
 
 
+def map_cities() -> list[City]:
+    """Return the cities drawn on the map."""
+    return [city for city in CITIES.values() if city.on_map]
+
+
 def check_cities() -> None:
     """Fail for a city outside the outline, which would be drawn off the map."""
-    for city in CITIES.values():
+    for city in map_cities():
         if not (
             LON_WEST <= city.longitude <= LON_EAST
             and LAT_SOUTH <= city.latitude <= LAT_NORTH
@@ -213,7 +222,7 @@ def map_block() -> list[str]:
             'stroke-dasharray="2 5" stroke-linecap="round">'
         ),
     ]
-    for city in CITIES.values():
+    for city in map_cities():
         x, y = project(city.longitude, city.latitude)
         dx, dy = x - hub_x, y - hub_y
         control_x = (hub_x + x) / 2 - dy * BEND
@@ -226,7 +235,7 @@ def map_block() -> list[str]:
         "</g>",
         f'<g font-family="{FONT}" font-size="17" font-weight="500" fill="#E6F2FD">',
     ]
-    for city in CITIES.values():
+    for city in map_cities():
         x, y = project(city.longitude, city.latitude)
         right = city.label == "right"
         label_x = x + LABEL_GAP if right else x - LABEL_GAP

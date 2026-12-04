@@ -1,8 +1,8 @@
-<!-- source: c96565768a2edadd5b19ea9fde1d33da0de9e128 -->
+<!-- source: 05dcdae5fc1264ec8274c405bef77e5969b30371 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
-[Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster und Stuttgart](networks/index.md). Sie liefert Klimawerte für einen Ort deiner
+[Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart und Madrid](networks/index.md). Sie liefert Klimawerte für einen Ort deiner
 Wahl: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck,
 Globalstrahlung und Wind.
 
@@ -42,6 +42,7 @@ Home Assistant nutzbar.
 | [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 | [Stadt Temperatur Münster](networks/muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 | [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
+| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
 
 Beim Hinzufügen eines Standorts nutzt die Integration das Messnetz mit einer Station in der
 Nähe. Details je Messnetz: [Unterstützte Messnetze](networks/index.md). Datenquellen und

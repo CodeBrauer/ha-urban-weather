@@ -8,8 +8,9 @@ are on the page of each network: [Smart City Mannheim](../networks/mannheim.md#l
 [Stadtklimamessnetz Zürich](../networks/zurich.md#limits),
 [Sensor City Karlsruhe](../networks/karlsruhe.md#limits),
 [KLIPS Dresden](../networks/dresden.md#limits),
-[Stadt Temperatur Münster](../networks/muenster.md#limits) and
-[Stadtklima Stuttgart](../networks/stuttgart.md#limits). This page explains how the budget
+[Stadt Temperatur Münster](../networks/muenster.md#limits),
+[Stadtklima Stuttgart](../networks/stuttgart.md#limits) and
+[Estaciones meteorológicas de Madrid](../networks/madrid.md#limits). This page explains how the budget
 limits the number of stations.
 
 The limits apply to everything behind your internet connection (public IP address): other
@@ -18,7 +19,7 @@ Home Assistant integrations, scripts or devices that use the same API share them
 ## How many stations fit
 
 The sum of the requests of all enabled locations of a network must stay at or below its
-planned requests per hour (24 in Mannheim, Karlsruhe and Münster, 60 in Dortmund, Basel and Zürich, 12 in Dresden and Stuttgart). How many requests a location needs
+planned requests per hour (24 in Mannheim, Karlsruhe and Münster, 60 in Dortmund, Basel and Zürich, 12 in Dresden, Stuttgart and Madrid). How many requests a location needs
 depends on how the network delivers its values.
 
 ### One request per station (Mannheim)
@@ -46,10 +47,10 @@ Bold: the interval chosen automatically for a single location (the shortest of 1
 - With several locations, each one leaves fewer stations or a longer interval for the
   others.
 
-### One request for all stations (Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart) { #one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster }
+### One request for all stations (Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Madrid) { #one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster }
 
 One request returns the values of all stations the locations use, so the number of stations
-costs no requests. [Karlsruhe](../networks/karlsruhe.md), [Dresden](../networks/dresden.md), [Münster](../networks/muenster.md) and [Stuttgart](../networks/stuttgart.md) work the same:
+costs no requests. [Karlsruhe](../networks/karlsruhe.md), [Dresden](../networks/dresden.md), [Münster](../networks/muenster.md), [Stuttgart](../networks/stuttgart.md) and [Madrid](../networks/madrid.md) work the same:
 
 ```text
 requests per hour = 60 / update interval in minutes   (per location)
