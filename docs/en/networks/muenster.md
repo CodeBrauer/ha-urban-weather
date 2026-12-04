@@ -18,6 +18,10 @@ About 35 stations across Münster, densest in the old town. They measure air tem
 humidity, and globe temperature and a heat warning level, which the integration does not use.
 The network has no air pressure, irradiance or wind values.
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - New values arrive every 10 minutes; all stations share the same measurement time.

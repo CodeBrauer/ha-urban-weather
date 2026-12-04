@@ -19,6 +19,10 @@
 (Juntas Municipales). 22 measure temperature, 20 also humidity; 10 measure wind, 8 global
 irradiance.
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - The live file holds hourly values: one record per station, quantity and day, with a value

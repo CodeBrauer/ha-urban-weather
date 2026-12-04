@@ -18,6 +18,10 @@
 values. The integration offers temperature only; the network has no air pressure,
 irradiance or wind values.
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - The timeseries service returns rows of station id, UTC time and values, every 5 minutes

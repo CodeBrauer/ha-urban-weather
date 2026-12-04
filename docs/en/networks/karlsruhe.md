@@ -18,6 +18,10 @@ About 90 stations across Karlsruhe. All of them measure temperature and humidity
 has no wind values. The layer also holds air pressure and irradiance, which the integration
 does not read.
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - Layer 1 of the service holds the latest values of each sensor, one feature per sensor. The

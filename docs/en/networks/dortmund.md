@@ -17,6 +17,10 @@
 76 stations across Dortmund. All of them measure temperature and humidity; about a third
 also measure air pressure, global irradiance and wind (speed, gust and direction).
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - The dataset holds one record per sensor with its latest measurement. New values arrive

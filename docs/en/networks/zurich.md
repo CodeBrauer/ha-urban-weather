@@ -17,6 +17,10 @@
 More than 100 stations across Zürich. All of them measure temperature and humidity; the network has
 no air pressure, irradiance or wind values.
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - The file is a GeoJSON FeatureCollection with one point per measuring point and its latest

@@ -1,4 +1,4 @@
-<!-- source: c8f08cfde6765a867e504a25607f90f302bed7a2 -->
+<!-- source: fe0c76ca8ae20b7c01ff65087b16c70afde267ab -->
 # FMI City Weather Helsinki
 
 | | |
@@ -18,6 +18,10 @@
 31 Stationen in ganz Helsinki, die Sensoren hängen in 3 m Höhe; am 01.12.2026 sendeten nur 13
 davon Werte. Die Integration bietet nur die Temperatur an; Luftdruck, Strahlung und Wind
 liefert das Messnetz nicht.
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 

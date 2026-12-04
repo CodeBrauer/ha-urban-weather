@@ -31,6 +31,10 @@ layer also holds precipitation, sunshine duration, UV and global radiation, whic
 integration does not read. The air quality values of the Amt für Umweltschutz station are not
 in the layer.
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - Layer 0 of the service holds the latest values of each station, one feature per station.
