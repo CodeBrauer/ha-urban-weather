@@ -8,7 +8,7 @@
 | Endpoint | `https://geoportal.karlsruhe.de/ags04/rest/services/Hosted/Sensordaten_NodeRED/FeatureServer/1/query` |
 | Access | Public, no key; unofficial (interface of the dashboard, tolerated by the city until an official interface is available) |
 | Licence | dl-de/by-2-0 |
-| Attribution | Datensatz „Klimasensoren“, Stadt Karlsruhe, dl-de/by-2-0 |
+| Attribution | Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0 |
 | Map tiles | basemap.de |
 | Network id | `karlsruhe` |
 

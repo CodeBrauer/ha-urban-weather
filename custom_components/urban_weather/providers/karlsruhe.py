@@ -54,7 +54,11 @@ KARLSRUHE = Network(
         "Sensordaten_NodeRED/FeatureServer/1/query"
     ),
     fields=FIELDS,
-    attribution="Datensatz „Klimasensoren“, Stadt Karlsruhe, dl-de/by-2-0",
+    # The citation the city asks for (Stadt Karlsruhe, "Hinweise zur Datennutzung").
+    attribution=(
+        "Datensatz „Klimasensoren“, Stadt Karlsruhe "
+        "(https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0"
+    ),
     access=NetworkAccess.UNOFFICIAL,
     limits=RequestLimits(
         measurements=MEASUREMENT_LIMITS,

@@ -1,4 +1,4 @@
-<!-- source: 9a5ab52325eda0a9d6ae2c9cd0f52f430ee10bdc -->
+<!-- source: b94219dace7c28ba711748878de93bf00e04624a -->
 # Sensor City Karlsruhe
 
 | | |
@@ -9,7 +9,7 @@
 | Endpunkt | `https://geoportal.karlsruhe.de/ags04/rest/services/Hosted/Sensordaten_NodeRED/FeatureServer/1/query` |
 | Zugriff | Öffentlich, kein Schlüssel; inoffiziell (Schnittstelle des Dashboards, von der Stadt bis zu einer offiziellen Schnittstelle geduldet) |
 | Lizenz | dl-de/by-2-0 |
-| Quellenangabe | Datensatz „Klimasensoren“, Stadt Karlsruhe, dl-de/by-2-0 |
+| Quellenangabe | Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0 |
 | Kartenkacheln | basemap.de |
 | Messnetz-ID | `karlsruhe` |
 
