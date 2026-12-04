@@ -7,7 +7,9 @@ Both the station list and the measurements come from this one file, so a station
 its own sensor.
 
 The request can carry query parameters (an ArcGIS FeatureServer `query` or a WFS
-GetFeature URL), and a feed with times that are not ISO 8601 brings its own parser.
+GetFeature URL), and a feed with times that are not ISO 8601 brings its own parser. So
+does a feed with values that are not JSON numbers, in wide format only: the long format
+reads JSON numbers.
 
 A feed in long format has one feature per station, value and time: a property names
 the value (a key of the network's fields), another holds it. A feed that holds a time
@@ -16,10 +18,6 @@ series selects a window for each request, as it returns its whole history otherw
 A feed can leave out stations that fell silent: those whose newest value is older than
 `current_within` before the newest value of the payload. The cut is relative to the
 payload, not to now, as the hub also builds stations from a stored copy.
-
-Not covered yet, to be added with the network that needs it:
-
-- Values sent as strings (a value parser instead of `is_number`).
 """
 
 from __future__ import annotations
@@ -68,6 +66,17 @@ class TimeWindow:
     measurements: timedelta
 
 
+def number(properties: Mapping[str, Any], name: str) -> float | None:
+    """Return the property as float if it is a JSON number, else None."""
+    value = properties.get(name)
+    return float(value) if is_number(value) else None
+
+
+def accept_all(properties: Mapping[str, Any], name: str) -> bool:  # noqa: ARG001
+    """Return True: every value of a feature is used."""
+    return True
+
+
 @dataclass(frozen=True, slots=True)
 class GeoJsonFeed:
     """How to read a feed: its request, and the properties of a station and its time."""
@@ -82,6 +91,13 @@ class GeoJsonFeed:
     parse_time: Callable[[Any], datetime | None] = parse_timestamp
     # Turns the value of the name property (as text) into the name shown.
     parse_name: Callable[[str], str] = str.strip
+    # Wide format only: returns the value of a property (a key of the network's
+    # fields), else None.
+    parse_value: Callable[[Mapping[str, Any], str], float | None] = number
+    # Whether a value may be used as a measurement (False for a failed quality check).
+    # The stations a feed offers do not depend on it, so a value that fails for a while
+    # does not take the station out of the stored list.
+    accept_value: Callable[[Mapping[str, Any], str], bool] = accept_all
     # Long format only: the properties holding the name of a value (a key of the
     # network's fields) and the value itself.
     parameter: str | None = None
@@ -166,9 +182,10 @@ def _carry(
     properties = dict(_properties(feature))
     carried: dict[str, Any] = {}
     for name in fields:
-        value = _properties(old).get(name)
-        if is_number(properties.get(name)) or not is_number(value):
+        reported = feed.parse_value(properties, name) is not None
+        if reported or feed.parse_value(_properties(old), name) is None:
             continue
+        value = _properties(old)[name]
         seen = _seen(old, feed, name)
         if _seen_since(seen, feed, oldest):
             properties[name] = value
@@ -293,7 +310,9 @@ def build_stations(
         if time != station_time and not _fills(feed, station_time, time):
             continue
         measured.setdefault(station_id, set()).update(
-            mapped for name, mapped in fields.items() if is_number(properties.get(name))
+            mapped
+            for name, mapped in fields.items()
+            if feed.parse_value(properties, name) is not None
         )
     for feature in ordered:
         properties = _properties(feature)
@@ -357,9 +376,10 @@ def parse_measurements(
         if not station_id or timestamp is None:
             continue
         values: dict[str, float] = {
-            mapped: float(properties[name])
+            mapped: value
             for name, mapped in fields.items()
-            if is_number(properties.get(name))
+            if (value := feed.parse_value(properties, name)) is not None
+            and feed.accept_value(properties, name)
         }
         newer = measurements.get(station_id)
         if newer is None:
