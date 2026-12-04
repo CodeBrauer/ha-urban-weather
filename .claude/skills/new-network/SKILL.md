@@ -69,7 +69,7 @@ Screenshots only change when their motif should show the new network (`scripts/s
 
 Done by the person you work for, or with their approval:
 
-- GitHub repository description ("Supported: …") and a topic with the city name.
+- GitHub repository description ("Supported: …") and a topic with the city name, lowercase ASCII (`muenster`, `zurich`). GitHub allows at most 20 topics: when they are full, the cities with the fewest inhabitants lose their topic first, so the topics name the largest cities.
 - Social preview image: the Social preview workflow renders it on each release and comments a link on the `Network: …` issues referenced in the release notes (kept 7 days; run it manually with the issue number to get it earlier). Upload the PNG under Settings → Social preview; GitHub has no API for it.
 - Close the network issue with the release.
 
