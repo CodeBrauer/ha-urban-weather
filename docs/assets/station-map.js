@@ -119,9 +119,12 @@
       label.style.color = textColorOn(color);
       const tooltip = element("div");
       for (const member of members) tooltip.append(element("div", null, member.network.name));
-      L.marker(bounds.getCenter(), {
-        icon: L.divIcon({ className: "station-map-network", html: label, iconSize: null }),
-      })
+      // The label is set as text once the empty icon element exists, so no markup is built.
+      const marker = L.marker(bounds.getCenter(), {
+        icon: L.divIcon({ className: "station-map-network", iconSize: null }),
+      });
+      marker
+        .on("add", () => marker.getElement().replaceChildren(label))
         .bindTooltip(tooltip)
         .on("click", () => map.fitBounds(bounds, { padding: [20, 20] }))
         .addTo(layer);
