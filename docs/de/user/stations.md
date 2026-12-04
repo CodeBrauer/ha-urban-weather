@@ -1,4 +1,4 @@
-<!-- source: f971effacc55b8268442fbbc4f43b00924665a27 -->
+<!-- source: 6feb53a85c5ffb58e36862886e6c6a11b9ca5d07 -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -51,7 +51,8 @@ Alle Messnetze außer [Mannheim](../networks/mannheim.md) veröffentlichen keine
 pro Station (Umgebung, Dach, Höhe). Manche nennen eine Montagehöhe für alle ihre Stationen:
 [Karlsruhe](../networks/karlsruhe.md) meist 4,5 m, [Dresden](../networks/dresden.md) meist
 an Laternenmasten über 3 m, [Helsinki](../networks/helsinki.md) 3 m. Da sie für jede Station
-gleich ist, ändert sie die Empfehlung nicht.
+gleich ist, ändert sie die Empfehlung nicht. Die Boxen von [openSenseMap](../networks/opensensemap.md)
+sind private Stationen, deren Standort niemand prüft; wähle mehrere davon.
 
 - Die nächste Station im Umkreis von 1 km wird allein verwendet; sonst werden bis zu
   4 Stationen im Suchradius kombiniert.

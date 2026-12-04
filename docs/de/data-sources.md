@@ -1,4 +1,4 @@
-<!-- source: 887274e765ae4f1e483bef3f24f935593b47fb77 -->
+<!-- source: 43e240d0fc3cc7040825ef7822993f1942d8f315 -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -13,6 +13,7 @@
 | Messwerte, Stationsliste (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Nicht angegeben |
 | Messwerte, Stationsliste (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) und [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
 | Messwerte, Stationsliste (Helsinki) | [Finnisches Meteorologisches Institut, Stadtwetter-Messnetz](https://climateguide.fi/articles/city-weather-monitoring), FMI Open Data | CC BY 4.0 |
+| Messwerte, Stationsliste (openSenseMap) | [openSenseMap](https://opensensemap.org), Projekt senseBox | PDDL 1.0 |
 | Metadaten der Stationsstandorte (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
 | Lokale Klimazonen | Demuzere et al. (2022), [Global map of LCZ](https://doi.org/10.5281/zenodo.6364594) | CC BY 4.0 |
 | Stadtteilnamen | © OpenStreetMap-Mitwirkende über Nominatim | ODbL 1.0 |
@@ -26,8 +27,9 @@ Details je Messnetz: [Unterstützte Messnetze](networks/index.md).
 Die Entitäten tragen die Quellenangabe ihres Messnetzes: *Smart City Mannheim GmbH,
 dl-de/by-2-0*, *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *Stadt Zürich (UGZ), CC0*, *Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0*,
 *Landeshauptstadt Dresden (KLIPS sensor network), dl-de/by-2-0*, *Stadt Münster, dl-de/by-2-0*,
-*© Landeshauptstadt Stuttgart, Amt für Umweltschutz*, *Ayuntamiento de Madrid, CC BY 4.0 (datos.madrid.es)* oder
-*Finnish Meteorological Institute (FMI), CC BY 4.0*.
+*© Landeshauptstadt Stuttgart, Amt für Umweltschutz*, *Ayuntamiento de Madrid, CC BY 4.0 (datos.madrid.es)*,
+*Finnish Meteorological Institute (FMI), CC BY 4.0* oder *openSenseMap (opensensemap.org), PDDL 1.0*
+(die PDDL verlangt keine Namensnennung; sie erfolgt trotzdem).
 
 Die Stadt Stuttgart gibt für ihre Daten keine Lizenz an.
 

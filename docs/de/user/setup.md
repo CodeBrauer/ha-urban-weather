@@ -1,4 +1,4 @@
-<!-- source: 09a535786205e1dc7dd01addfdf88a1400a05ba0 -->
+<!-- source: d01dfd44a4ee6cc154e36bafc8e33c4f9dfcf980 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -49,6 +49,9 @@ höchstens 10 km.
   Messnetz der Standort nutzt. Jedes Messnetz steht mit der Entfernung zu seiner nächsten
   Station in der Liste; das nächstgelegene ist vorausgewählt. Ist nur ein Messnetz in
   Reichweite, entfällt dieser Schritt.
+- Ein Crowdsourcing-Messnetz ([openSenseMap](../networks/opensensemap.md)) ist als solches
+  gekennzeichnet, nie vorausgewählt und wird immer abgefragt, auch wenn es als einziges in
+  Reichweite ist.
 
 ## 2. Umgebung
 

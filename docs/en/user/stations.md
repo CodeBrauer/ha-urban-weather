@@ -48,7 +48,8 @@ All networks except [Mannheim](../networks/mannheim.md) publish no siting data p
 (surroundings, roof, height). Some state one mounting height for all their stations:
 [Karlsruhe](../networks/karlsruhe.md) mostly 4.5 m, [Dresden](../networks/dresden.md) mostly
 on lamp posts above 3 m, [Helsinki](../networks/helsinki.md) 3 m. As it is the same for every station,
-it does not change the recommendation.
+it does not change the recommendation. The boxes of [openSenseMap](../networks/opensensemap.md)
+are private stations whose siting nobody checks; choose several of them.
 
 - The nearest station within 1 km is used on its own; otherwise up to 4 stations within the
   search radius are combined.

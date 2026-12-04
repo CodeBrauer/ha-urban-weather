@@ -2,6 +2,8 @@
 
 The integration reads urban climate networks of cities. A network is a set of stations
 across a city that measure temperature and more, published without a login. When you add a location, the integration uses the network with a station nearby.
+[openSenseMap](opensensemap.md) is not tied to a city: its crowd-sourced boxes are used
+only when you choose them.
 Where the stations of all networks are: [Station map](map.md).
 
 | Network | Stations | Values | Siting data | Platform | Endpoint |
@@ -16,6 +18,7 @@ Where the stations of all networks are: [Station map](map.md).
 | [Stadtklima Stuttgart](stuttgart.md) (unofficial) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None | ArcGIS FeatureServer (GeoJSON) | `services-eu1.arcgis.com` |
 | [Estaciones meteorológicas de Madrid](madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None | Open data API (JSON) | `ciudadesabiertas.madrid.es` |
 | [FMI City Weather Helsinki](helsinki.md) (unofficial) | 31 (13 sending) | Temperature | None per station; height for all: 3 m | FMI timeseries service | `opendata.fmi.fi` |
+| [openSenseMap](opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure (what each box measures) | None | openSenseMap API | `api.opensensemap.org` |
 
 Each network has its own [API limits](../user/api-limits.md) and request budget. Data
 sources and licences: [Data sources](../data-sources.md).
