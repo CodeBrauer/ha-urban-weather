@@ -106,6 +106,11 @@ MUENSTER_HOME = (51.9625, 7.6256)
 MUENSTER_NOW = datetime(2026, 12, 1, 18, 20, tzinfo=UTC)
 MUENSTER_NEAREST = "50620"  # 1008 Pferdegasse, 140 m
 
+# Stuttgart, Schlossplatz; stuttgart.json was exported at 2026-12-01 18:55 UTC.
+STUTTGART_HOME = (48.7784, 9.1800)
+STUTTGART_NOW = datetime(2026, 12, 1, 18, 55, tzinfo=UTC)
+STUTTGART_NEAREST = "SZ"  # Schwabenzentrum, 600 m
+
 
 def sensors_payload() -> dict[str, Any]:
     """
@@ -156,6 +161,16 @@ def karlsruhe_geojson() -> dict[str, Any]:
     `crs` is dropped.
     """
     return json.loads((FIXTURES / "karlsruhe.json").read_text("utf-8"))
+
+
+def stuttgart_geojson() -> dict[str, Any]:
+    """
+    Return the real query response of layer 0 of Stuttgart of 2026-12-01.
+
+    The request of `providers/stuttgart.py` with all fields (`outFields=*`), untrimmed:
+    the 6 stations of the layer. Vaihingen (VAI) sends only null values.
+    """
+    return json.loads((FIXTURES / "stuttgart.json").read_text("utf-8"))
 
 
 def dresden_geojson() -> dict[str, Any]:

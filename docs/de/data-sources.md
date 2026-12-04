@@ -1,4 +1,4 @@
-<!-- source: ef2bab43c261434db5e1b69d44f68f9fabca7cef -->
+<!-- source: 5b510085f4ba1d578cdfbcf731be0be8e5c5432b -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -10,6 +10,7 @@
 | Messwerte, Stationsliste (Karlsruhe) | [Stadt Karlsruhe, Sensor City / CityCLIM](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) | Nicht angegeben |
 | Messwerte, Stationsliste (Dresden) | [Landeshauptstadt Dresden, KLIPS-Temperatursensoren](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS), Umweltamt | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Münster) | [Stadt Münster, Stadt Temperatur](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) | dl-de/by-2-0 |
+| Messwerte, Stationsliste (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Nicht angegeben |
 | Metadaten der Stationsstandorte (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
 | Lokale Klimazonen | Demuzere et al. (2022), [Global map of LCZ](https://doi.org/10.5281/zenodo.6364594) | CC BY 4.0 |
 | Stadtteilnamen | © OpenStreetMap-Mitwirkende über Nominatim | ODbL 1.0 |
@@ -22,9 +23,9 @@ Details je Messnetz: [Unterstützte Messnetze](networks/index.md).
 
 Die Entitäten tragen die Quellenangabe ihres Messnetzes: *Smart City Mannheim GmbH,
 dl-de/by-2-0*, *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *Stadt Zürich (UGZ), CC0*, *Stadt Karlsruhe (Sensor City)*,
-*Landeshauptstadt Dresden (KLIPS sensor network), dl-de/by-2-0* oder *Stadt Münster, dl-de/by-2-0*.
+*Landeshauptstadt Dresden (KLIPS sensor network), dl-de/by-2-0*, *Stadt Münster, dl-de/by-2-0* oder *© Landeshauptstadt Stuttgart, Amt für Umweltschutz*.
 
-Die Stadt Karlsruhe gibt für die Sensor-City-Daten keine Lizenz an.
+Die Städte Karlsruhe und Stuttgart geben für ihre Daten keine Lizenz an.
 
 Die Integration und diese Doku stehen unter der
 [MIT-Lizenz](https://github.com/CodeBrauer/ha-urban-weather/blob/main/LICENSE).
