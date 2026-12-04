@@ -1,4 +1,4 @@
-<!-- source: f9dda10a1971ce9a0fa46f22896476d91cadbd4f -->
+<!-- source: 08d9c821c12a7bbc624ceeb99fa2d00613063e7c -->
 # Unterstützte Messnetze
 
 Die Integration liest Stadtklima-Messnetze von Städten. Ein Messnetz ist eine Reihe von
@@ -12,9 +12,12 @@ Wo die Stationen aller Messnetze liegen: [Stationskarte](map.md).
 | [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine | Opendatasoft | `open-data.dortmund.de` |
 | [Smart Climate Luftklima Basel](basel.md) | etwa 70 | Temperatur | Keine | Opendatasoft | `data.bs.ch` |
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `stadtklima-zuerich.ch` |
-| [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | 90+ | Temperatur und Luftfeuchte | Keine | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
-| [KLIPS Dresden](dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine | WFS (GeoJSON) | `kommisdd.dresden.de` |
+| [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | 90+ | Temperatur und Luftfeuchte | Keine pro Station; Höhe für alle: meist 4,5 m | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
+| [KLIPS Dresden](dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine pro Station; Höhe für alle: meist Laternenmasten über 3 m | WFS (GeoJSON) | `kommisdd.dresden.de` |
 | [Stadt Temperatur Münster](muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine | WFS (GeoJSON) | `geo.stadt-muenster.de` |
+| [Stadtklima Stuttgart](stuttgart.md) (inoffiziell) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine | ArcGIS FeatureServer (GeoJSON) | `services-eu1.arcgis.com` |
+| [Estaciones meteorológicas de Madrid](madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine | Open-Data-API (JSON) | `ciudadesabiertas.madrid.es` |
+| [FMI City Weather Helsinki](helsinki.md) (inoffiziell) | 31 (13 senden) | Temperatur | Keine pro Station; Höhe für alle: 3 m | FMI-Timeseries-Dienst | `opendata.fmi.fi` |
 
 Jedes Messnetz hat eigene [API-Limits](../user/api-limits.md) und ein eigenes Abfrage-Budget.
 Datenquellen und Lizenzen: [Datenquellen](../data-sources.md).

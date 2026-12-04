@@ -180,6 +180,7 @@ class ClimateHub:
             if fetched_at is None or now - fetched_at >= SENSOR_LIST_MAX_AGE:
                 fresh = await self._async_fetch_sensor_list()
                 if fresh is not None:
+                    fresh = self.provider.merge_station_payloads(payload, fresh)
                     payload, fetched_at = fresh, now
             if payload is None:
                 msg = "Station list not available"

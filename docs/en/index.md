@@ -1,7 +1,7 @@
 # Urban Weather (Stadtklima)
 
 Home Assistant integration for dense urban climate networks, starting with
-[Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden and Münster](networks/index.md). It provides climate values for a location of
+[Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Madrid and Helsinki](networks/index.md). It provides climate values for a location of
 your choice: temperature, humidity, dew point, absolute humidity, apparent temperature, air
 pressure, global irradiance and wind.
 
@@ -37,9 +37,12 @@ usable in Home Assistant.
 | [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; about a third also air pressure, global irradiance and wind | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
 | [Smart Climate Luftklima Basel](networks/basel.md) | about 70 | Temperature | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperature and humidity | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperature and humidity | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [KLIPS Dresden](networks/dresden.md) | about 120 | Temperature and humidity (hourly) | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperature and humidity | None per station (height for all: mostly 4.5 m): [recommendation by distance](user/stations.md#networks-without-siting-data) |
+| [KLIPS Dresden](networks/dresden.md) | about 120 | Temperature and humidity (hourly) | None per station (height for all: mostly lamp posts above 3 m): [recommendation by distance](user/stations.md#networks-without-siting-data) |
 | [Stadt Temperatur Münster](networks/muenster.md) | about 35 | Temperature and humidity | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
+| [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
+| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
+| [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 sending) | Temperature | None per station (height for all: 3 m): [recommendation by distance](user/stations.md#networks-without-siting-data) |
 
 When you add a location, the integration uses the network with a station nearby. Details per
 network: [Supported networks](networks/index.md). Data sources and licences:

@@ -1,0 +1,185 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": 1,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.17820275584931,
+          48.7727899746628
+        ]
+      },
+      "properties": {
+        "Zeit": "20261201195000",
+        "Sensor": "SZ",
+        "Temperatur": 5,
+        "Taupunkt": 1.6,
+        "Feuchtigke": 78.3,
+        "Luftdruck": 998,
+        "Regen": 0,
+        "Windge": null,
+        "Windboe": null,
+        "Windrich": null,
+        "Sonnenst": null,
+        "UV_Str": null,
+        "Sonnenz": null,
+        "NAME": "Schwabenzentrum",
+        "ADRESSE": "Eberhardstra\u00dfe 39",
+        "Abk": "SZ",
+        "OBJECTID": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 2,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.18707269319334,
+          48.7744949391674
+        ]
+      },
+      "properties": {
+        "Zeit": "20261201195000",
+        "Sensor": "AfU",
+        "Temperatur": 4.7,
+        "Taupunkt": 2,
+        "Feuchtigke": 82.7,
+        "Luftdruck": 996.1,
+        "Regen": 0,
+        "Windge": 1.1,
+        "Windboe": 1.2,
+        "Windrich": 170.9,
+        "Sonnenst": null,
+        "UV_Str": null,
+        "Sonnenz": 0,
+        "NAME": "Amt fuer Umweltschutz",
+        "ADRESSE": "Gaisburgstra\u00dfe 4",
+        "Abk": "AfU",
+        "OBJECTID": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 3,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.21991923928412,
+          48.797248117867
+        ]
+      },
+      "properties": {
+        "Zeit": "20261201195000",
+        "Sensor": "FWBC",
+        "Temperatur": 4.9,
+        "Taupunkt": 1.8,
+        "Feuchtigke": 80.4,
+        "Luftdruck": 1001.3,
+        "Regen": null,
+        "Windge": 1.1,
+        "Windboe": 1.1,
+        "Windrich": 80.7,
+        "Sonnenst": null,
+        "UV_Str": null,
+        "Sonnenz": null,
+        "NAME": "Feuerwache Bad Cannstatt",
+        "ADRESSE": "Mercedesstra\u00dfe 35",
+        "Abk": "FWBC",
+        "OBJECTID": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 4,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.22140864939389,
+          48.7377330776254
+        ]
+      },
+      "properties": {
+        "Zeit": "20261201195000",
+        "Sensor": "GSG",
+        "Temperatur": 3.3,
+        "Taupunkt": 1.3,
+        "Feuchtigke": 86.6,
+        "Luftdruck": 977.7,
+        "Regen": 0,
+        "Windge": 0.8,
+        "Windboe": 0.8,
+        "Windrich": 185.2,
+        "Sonnenst": null,
+        "UV_Str": null,
+        "Sonnenz": null,
+        "NAME": "Geschwister Scholl Gymnasium Sillenbuch",
+        "ADRESSE": "Richard-Schmid-Stra\u00dfe 25",
+        "Abk": "GSG",
+        "OBJECTID": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 5,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.24179136239931,
+          48.8456336395844
+        ]
+      },
+      "properties": {
+        "Zeit": "20261201195000",
+        "Sensor": "HKM",
+        "Temperatur": 4.8,
+        "Taupunkt": 3.2,
+        "Feuchtigke": 89.8,
+        "Luftdruck": 1004.8,
+        "Regen": null,
+        "Windge": null,
+        "Windboe": null,
+        "Windrich": null,
+        "Sonnenst": null,
+        "UV_Str": null,
+        "Sonnenz": null,
+        "NAME": "HKW Muehlhausen",
+        "ADRESSE": "Aldinger Stra\u00dfe 196",
+        "Abk": "HKM",
+        "OBJECTID": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 6,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.10471973460319,
+          48.7445518940635
+        ]
+      },
+      "properties": {
+        "Zeit": "20261201195000",
+        "Sensor": "VAI",
+        "Temperatur": null,
+        "Taupunkt": null,
+        "Feuchtigke": null,
+        "Luftdruck": null,
+        "Regen": null,
+        "Windge": null,
+        "Windboe": null,
+        "Windrich": null,
+        "Sonnenst": null,
+        "UV_Str": null,
+        "Sonnenz": null,
+        "NAME": "Uni Stuttgart Vaihingen",
+        "ADRESSE": "Pfaffenwaldring 55",
+        "Abk": "VAI",
+        "OBJECTID": 6
+      }
+    }
+  ]
+}

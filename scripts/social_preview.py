@@ -6,8 +6,9 @@ Write the social preview image of the repository (1280 x 640) as SVG.
 
 The image shows the outline of Germany, Austria and Switzerland with a marker per
 supported city, the logo in the middle connected to the cities, and the counts of
-networks and stations. A new network needs an entry in CITIES;
-tests/test_social_preview.py checks it against PROVIDERS. Upload the PNG under
+networks and stations. A city outside the outline is pinned to its edge. A new
+network needs an entry in CITIES; tests/test_social_preview.py checks it against
+PROVIDERS. Upload the PNG under
 Settings -> Social preview (GitHub has no API for it). The workflow
 social-preview.yml renders it on each release.
 """
@@ -41,6 +42,20 @@ class City:
     # Side of the marker the name is written on, and its vertical offset.
     label: Literal["left", "right"] = "left"
     label_dy: int = 5
+    # False for a city outside the outline: named and counted, but without a marker.
+    on_map: bool = True
+    # Outside the outline: drawn at the nearest point of its edge.
+    edge: bool = False
+
+    @property
+    def position(self) -> tuple[float, float]:
+        """Return the image position of the marker."""
+        if not self.edge:
+            return project(self.longitude, self.latitude)
+        return project(
+            min(max(self.longitude, LON_WEST), LON_EAST),
+            min(max(self.latitude, LAT_SOUTH), LAT_NORTH),
+        )
 
 
 # Network id -> city, in the order of the subtitle.
@@ -50,8 +65,12 @@ CITIES: dict[str, City] = {
     "karlsruhe": City("Karlsruhe", 49.0093, 8.4037, 90, label_dy=9),
     "dresden": City("Dresden", 51.0505, 13.7383, 120, label="right"),
     "muenster": City("Münster", 51.9625, 7.6256, 35, label_dy=1),
+    "stuttgart": City("Stuttgart", 48.7784, 9.1800, 6, label="right"),
     "zurich": City("Zürich", 47.3662, 8.5410, 100, label="right", label_dy=18),
     "basel": City("Basel", 47.5584, 7.5886, 70, label_dy=6),
+    # Outside the outline of DE, AT and CH.
+    "madrid": City("Madrid", 40.4169, -3.7035, 23, on_map=False),
+    "helsinki": City("Helsinki", 60.1690, 24.9320, 13, label_dy=6, edge=True),
 }
 
 WIDTH, HEIGHT = 1280, 640
@@ -107,10 +126,15 @@ def outline_paths() -> list[str]:
     return paths
 
 
+def map_cities() -> list[City]:
+    """Return the cities drawn on the map."""
+    return [city for city in CITIES.values() if city.on_map]
+
+
 def check_cities() -> None:
     """Fail for a city outside the outline, which would be drawn off the map."""
-    for city in CITIES.values():
-        if not (
+    for city in map_cities():
+        if not city.edge and not (
             LON_WEST <= city.longitude <= LON_EAST
             and LAT_SOUTH <= city.latitude <= LAT_NORTH
         ):
@@ -212,8 +236,8 @@ def map_block() -> list[str]:
             'stroke-dasharray="2 5" stroke-linecap="round">'
         ),
     ]
-    for city in CITIES.values():
-        x, y = project(city.longitude, city.latitude)
+    for city in map_cities():
+        x, y = city.position
         dx, dy = x - hub_x, y - hub_y
         control_x = (hub_x + x) / 2 - dy * BEND
         control_y = (hub_y + y) / 2 + dx * BEND
@@ -225,8 +249,8 @@ def map_block() -> list[str]:
         "</g>",
         f'<g font-family="{FONT}" font-size="17" font-weight="500" fill="#E6F2FD">',
     ]
-    for city in CITIES.values():
-        x, y = project(city.longitude, city.latitude)
+    for city in map_cities():
+        x, y = city.position
         right = city.label == "right"
         label_x = x + LABEL_GAP if right else x - LABEL_GAP
         out += [
