@@ -3,7 +3,7 @@
 
 | | |
 |---|---|
-| Betreiber | Projekt senseBox (Universität Münster, openSenseLab); die Stationen gehören Privatpersonen, Schulen und Projekten |
+| Betreiber | openSenseLab gGmbH, Münster ([Impressum](https://opensensemap.org/imprint)); openSenseMap ist im Projekt senseBox der Universität Münster entstanden. Die Stationen gehören Privatpersonen, Schulen und Projekten |
 | Messnetz | [openSenseMap](https://opensensemap.org), Crowdsourcing, an keine Stadt gebunden |
 | Plattform | openSenseMap-API |
 | Endpunkt | `https://api.opensensemap.org/boxes` |

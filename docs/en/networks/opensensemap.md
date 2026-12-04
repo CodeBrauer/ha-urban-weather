@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Operator | senseBox project (Universität Münster, openSenseLab); the stations belong to private persons, schools and projects |
+| Operator | openSenseLab gGmbH, Münster ([imprint](https://opensensemap.org/imprint)); openSenseMap originated in the senseBox project of the University of Münster. The stations belong to private persons, schools and projects |
 | Network | [openSenseMap](https://opensensemap.org), crowd-sourced, not tied to a city |
 | Platform | openSenseMap API |
 | Endpoint | `https://api.opensensemap.org/boxes` |
