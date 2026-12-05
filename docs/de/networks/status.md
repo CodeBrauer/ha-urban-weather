@@ -1,10 +1,11 @@
-<!-- source: 474367e5f7ddc05c0e4b989910c2ff9e09400f36 -->
+<!-- source: 54c9e79755cb52a270fd3c292cf2d1806b01ea0c -->
 # Status der Messnetze
 
-Alle sechs Stunden liest ein [Workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml)
-die Stationsliste jedes Messnetzes und eine Stichprobe von Messwerten. Jeder Balken ist ein
-Tag (seine schlechteste Prüfung); der Prozentwert ist der Anteil der Prüfungen ohne Störung
-in den letzten 30 Tagen.
+Alle sechs Stunden startet ein externer Zeitplaner einen [Workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml),
+der die Stationsliste jedes Messnetzes und eine Stichprobe von Messwerten liest. Karlsruhe
+wird über einen Proxy des Maintainers gelesen, weil sein Server den Runnern von GitHub nicht
+antwortet. Jeder Balken ist ein Tag (seine schlechteste Prüfung); der Prozentwert ist der
+Anteil der Prüfungen ohne Störung in den letzten 30 Tagen.
 
 <div id="status-history"
   data-history="https://raw.githubusercontent.com/CodeBrauer/ha-urban-weather/status-data/history.json"

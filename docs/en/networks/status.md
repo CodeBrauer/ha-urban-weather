@@ -1,8 +1,10 @@
 # Network status
 
-Every six hours a [workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml)
-reads each network's station list and a sample of measurements. Each bar is one day (its
-worst check); the percentage is the share of operational checks in the last 30 days.
+Every six hours an external scheduler starts a [workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml)
+that reads each network's station list and a sample of measurements. Karlsruhe is read
+through a proxy run by the maintainer, because its server does not answer GitHub's runners.
+Each bar is one day (its worst check); the percentage is the share of operational checks in
+the last 30 days.
 
 <div id="status-history"
   data-history="https://raw.githubusercontent.com/CodeBrauer/ha-urban-weather/status-data/history.json"

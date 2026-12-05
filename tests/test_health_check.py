@@ -19,7 +19,7 @@ from custom_components.urban_weather.provider import (
     Provider,
     SensorNotFoundError,
 )
-from custom_components.urban_weather.providers import AREA_PROVIDERS
+from custom_components.urban_weather.providers import AREA_PROVIDERS, PROVIDERS
 from custom_components.urban_weather.providers.geojson import GeoJsonProvider
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
 from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
@@ -41,8 +41,9 @@ if TYPE_CHECKING:
 
 SCRIPT = Path(__file__).parent.parent / "scripts" / "health_check.py"
 MAX_AGE = timedelta(minutes=40)
-# Taken before the autouse fixture `only_mannheim` removes it for each test.
+# Taken before the autouse fixture `only_mannheim` removes them for each test.
 CREATE_OPENSENSEMAP = AREA_PROVIDERS[OPENSENSEMAP.id]
+CREATE_ZURICH = PROVIDERS[ZURICH.id]
 
 
 @pytest.fixture(scope="module")
@@ -202,6 +203,55 @@ async def test_check_all_builds_every_provider(script: ModuleType) -> None:
     }
     area_provider = check.call_args_list[-1].args[0]
     assert area_provider.area == script.CHECKED_AREA
+
+
+async def test_check_all_reads_the_override(
+    script: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The override is read instead of the endpoint and is redacted in errors."""
+    override = "https://proxy.example/secret/query"
+    monkeypatch.setenv("HEALTH_CHECK_ENDPOINT_ZURICH", override)
+    endpoints = []
+
+    async def check(provider: Provider, _now: object) -> object:
+        endpoints.append(provider.network.endpoint)
+        return script.Result(
+            script.Status.DOWN,
+            error=f"ApiConnectionError: Error fetching {override}?f=json: "
+            "Cannot connect to host proxy.example:443",
+        )
+
+    with (
+        patch.dict(PROVIDERS, {ZURICH.id: CREATE_ZURICH}),
+        patch.object(script, "async_check", check),
+    ):
+        results = await script.async_check_all(MEASURED_AT)
+    assert endpoints == [MANNHEIM.endpoint, override]
+    name, result = results[ZURICH.id]
+    assert name == ZURICH.name
+    assert result.error == (
+        f"ApiConnectionError: Error fetching {ZURICH.endpoint}?f=json: "
+        f"Cannot connect to host {ZURICH.host}:443"
+    )
+    assert "secret" not in result.error
+    assert results[MANNHEIM.id][1].error.startswith(
+        f"ApiConnectionError: Error fetching {override}"
+    ), "a network without an override keeps its error unchanged"
+
+
+@pytest.mark.parametrize("value", ["", "  "], ids=["empty", "blank"])
+def test_empty_override_is_ignored(
+    script: ModuleType, monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    """An unset repository secret arrives as an empty variable."""
+    monkeypatch.setenv("HEALTH_CHECK_ENDPOINT_KARLSRUHE", value)
+    assert script.endpoint_override("karlsruhe") is None
+
+
+def test_redact_keeps_a_result_without_error(script: ModuleType) -> None:
+    """Only an error is rewritten."""
+    result = script.Result(script.Status.OK, 10)
+    assert script.redact(result, ZURICH, "https://proxy.example/x") is result
 
 
 @pytest.mark.parametrize(
