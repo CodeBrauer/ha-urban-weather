@@ -1,4 +1,4 @@
-<!-- source: 92520ca74013f0524d4a5ed4e31f1a95e4bb4a66 -->
+<!-- source: fa262ddca2e4d5706993720586e990c44ec02f29 -->
 # Aggregation
 
 `aggregation.py` macht aus den letzten Messungen der gewählten Stationen eine `Estimate`.
@@ -35,11 +35,21 @@ Messung versucht.
 | Böen (3 s, 1 s) | 0 bis 80 m/s |
 | Richtungen | 0 bis 360° |
 
-## Ausreißer
+## Ausreißer { #ausreisser }
 
 Ab `OUTLIER_MIN_STATIONS` Stationen werden Stationen, deren Temperatur um mehr als
 `OUTLIER_MAX_DEVIATION_K` vom Median abweicht, bei allen Werten weggelassen. Sie stehen im
 Attribut `dropped_outliers`.
+
+Stationen aus einem anderen Messnetz
+([openSenseMap-Boxen eines Stadt-Standorts](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes))
+werden stattdessen an den eigenen Stationen des Standorts geprüft. Ab einer eigenen Station
+wird eine hinzugefügte Station weggelassen, die mehr als `OUTLIER_MAX_DEVIATION_K` vom Median
+der eigenen Stationen abweicht; die eigenen Stationen werden wie oben untereinander gefiltert,
+hinzugefügte Stationen können sie also nie überstimmen. Ohne eigene Messungen werden die
+hinzugefügten Stationen untereinander gefiltert. Die Stationen, die die Prüfung bestehen,
+zählen gleich. Von Anfang an gleich gezählt, ergäben zwei Stadtstationen mit 10 °C und zwei
+Boxen mit 13 °C 11,5 °C ohne einen einzigen Ausreißer.
 
 ## Luftfeuchte
 
@@ -79,7 +89,7 @@ Sie braucht Luftfeuchte und Wind; ohne Windstation gibt es keine gefühlte Tempe
   verschattet sind. Die Zahl der Stationen mit Strahlung wird für den Wetterzustand
   mitgeführt.
 - Wind wird nie gemittelt: Geschwindigkeit, Richtung und Böe kommen von der einen
-  Windstation. Die Böe ist die 3-Sekunden-Böe, oder die 1-Sekunden-Böe, wenn eine Station
+  Windstation aus dem eigenen Messnetz des Standorts. Die Böe ist die 3-Sekunden-Böe, oder die 1-Sekunden-Böe, wenn eine Station
   nur diese hat.
 
 ## Wetterzustand

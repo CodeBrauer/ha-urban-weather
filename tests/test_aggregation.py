@@ -31,6 +31,7 @@ def make_reading(  # noqa: PLR0913
     distance_m: float = 0.0,
     timestamp: datetime = NOW,
     extra: dict[str, float] | None = None,
+    reference: bool = True,
 ) -> StationReading:
     """Return a station reading; None values are left out like missing API fields."""
     values = {Field.TEMPERATURE: temperature, Field.HUMIDITY: humidity, **(extra or {})}
@@ -38,7 +39,13 @@ def make_reading(  # noqa: PLR0913
         code,
         distance_m,
         Measurement(timestamp, {k: v for k, v in values.items() if v is not None}),
+        reference=reference,
     )
+
+
+def added(code: str, temperature: float) -> StationReading:
+    """Return a reading of a station added from another network (not a reference)."""
+    return make_reading(code, temperature, reference=False)
 
 
 def measurement(minutes_ago: int, values: dict[str, float]) -> Measurement:
@@ -214,6 +221,56 @@ def test_estimate_keeps_outliers_below_four_stations() -> None:
     assert result.dropped == []
     assert result.temperature == 10.0
     assert result.spread == 10.0
+
+
+def test_added_stations_are_checked_against_the_own_stations() -> None:
+    """
+    Two boxes 3 K warmer than two city stations are dropped.
+
+    With all four counted alike, the median would be 1.5 K too warm and no station
+    would deviate more than 2.5 K from it.
+    """
+    readings = [
+        make_reading("a", 10.0),
+        make_reading("b", 10.4),
+        added("box1", 13.2),
+        added("box2", 13.4),
+    ]
+    result = estimate(readings, None, 0.0)
+    assert [r.code for r in result.dropped] == ["box1", "box2"]
+    assert result.temperature == pytest.approx(10.2)
+
+
+def test_one_own_station_is_enough_as_reference() -> None:
+    """A single city station judges the boxes, below four stations in total too."""
+    result = estimate([make_reading("a", 10.0), added("box", 13.0)], None, 0.0)
+    assert [r.code for r in result.dropped] == ["box"]
+    assert result.temperature == 10.0
+
+
+def test_added_stations_never_outvote_the_own_stations() -> None:
+    """Four boxes agreeing with each other do not drop the city station."""
+    readings = [make_reading("a", 10.0)] + [added(f"box{i}", 14.0) for i in range(4)]
+    result = estimate(readings, None, 0.0)
+    assert [r.code for r in result.used] == ["a"]
+    assert len(result.dropped) == 4
+
+
+def test_added_stations_within_the_limit_count_like_own_stations() -> None:
+    """A box within 2.5 K of the city stations enters the median like them."""
+    readings = [make_reading("a", 10.0), make_reading("b", 10.4), added("box", 12.0)]
+    result = estimate(readings, None, 0.0)
+    assert result.dropped == []
+    assert result.temperature == 10.4
+
+
+def test_added_stations_alone_are_filtered_among_themselves() -> None:
+    """Without city readings the boxes are filtered like a network of their own."""
+    readings = [added("box1", 10.0), added("box2", 10.5), added("box3", 11.0)]
+    result = estimate([*readings, added("box4", 20.0)], None, 0.0)
+    assert [r.code for r in result.dropped] == ["box4"]
+    result = estimate([*readings[:2], added("box4", 20.0)], None, 0.0)
+    assert result.dropped == [], "fewer than 4 boxes are not filtered"
 
 
 def test_estimate_derives_humidity_from_median_dew_point() -> None:

@@ -111,6 +111,9 @@ class StationReading:
     code: str
     distance_m: float
     measurement: Measurement
+    # False for a station added from another network (e.g. an openSenseMap box to a
+    # city network location): it is checked against the location's own stations.
+    reference: bool = True
 
     def get(self, key: Field) -> float | None:
         """Return a value of this reading."""
@@ -147,16 +150,36 @@ class Estimate:
     dropped: list[StationReading] = field(default_factory=list)
 
 
+def _outliers(
+    readings: list[StationReading], reference: list[StationReading]
+) -> list[StationReading]:
+    """Return the readings too far from the median temperature of the reference."""
+    median = statistics.median(r.temperature for r in reference)
+    return [
+        r for r in readings if abs(r.temperature - median) > OUTLIER_MAX_DEVIATION_K
+    ]
+
+
 def _drop_outliers(
     readings: list[StationReading],
 ) -> tuple[list[StationReading], list[StationReading]]:
-    if len(readings) < OUTLIER_MIN_STATIONS:
-        return readings, []
-    median = statistics.median(r.temperature for r in readings)
-    kept = [
-        r for r in readings if abs(r.temperature - median) <= OUTLIER_MAX_DEVIATION_K
-    ]
-    return kept, [r for r in readings if r not in kept]
+    """
+    Split readings into kept and dropped ones.
+
+    The location's own stations are filtered among themselves from
+    OUTLIER_MIN_STATIONS on. Added stations are checked against the kept own
+    stations from one on, so they never outvote them; without own readings they are
+    filtered among themselves.
+    """
+    own = [r for r in readings if r.reference]
+    added = [r for r in readings if not r.reference]
+    dropped = _outliers(own, own) if len(own) >= OUTLIER_MIN_STATIONS else []
+    kept_own = [r for r in own if r not in dropped]
+    if kept_own:
+        dropped += _outliers(added, kept_own)
+    elif len(added) >= OUTLIER_MIN_STATIONS:
+        dropped += _outliers(added, added)
+    return [r for r in readings if r not in dropped], dropped
 
 
 def _median(readings: list[StationReading], key: Field) -> float | None:
@@ -172,7 +195,8 @@ def estimate(
     """
     Combine station readings.
 
-    Temperature is the median of all stations. Humidity is derived from the median
+    Temperature is the median of all stations left after the outlier filter (see
+    _drop_outliers). Humidity is derived from the median
     dew point (optionally corrected) because averaging relative humidity across
     stations with different temperatures is physically wrong. Irradiance uses the
     maximum because street-level sensors are often shaded.

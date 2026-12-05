@@ -21,6 +21,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.urban_weather.const import (
     CONF_DEW_POINT_OFFSET,
     CONF_ENVIRONMENT,
+    CONF_EXTRA_NETWORK,
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
@@ -109,6 +110,7 @@ async def test_user_flow_accepts_recommendation(hass: HomeAssistant) -> None:
     assert result["options"] == {
         CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR],
         CONF_WIND_SENSOR: NEAREST_WIND_SENSOR,
+        CONF_EXTRA_NETWORK: None,
         CONF_SCAN_INTERVAL: 15,
         CONF_DEW_POINT_OFFSET: 0.0,
     }
@@ -439,6 +441,7 @@ async def test_options_change_stations_and_offset(
     assert entry.options == {
         CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR, SECOND_SENSOR],
         CONF_WIND_SENSOR: NEAREST_WIND_SENSOR,
+        CONF_EXTRA_NETWORK: None,
         CONF_SCAN_INTERVAL: 10,
         CONF_DEW_POINT_OFFSET: -1.3,
     }

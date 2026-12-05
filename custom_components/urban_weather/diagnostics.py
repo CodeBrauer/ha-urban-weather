@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
     from .coordinator import UrbanWeatherConfigEntry
+    from .stations import Station
 
 # The area centre is within a few kilometres of the location.
 TO_REDACT = {CONF_LATITUDE, CONF_LONGITUDE, CONF_AREA}
@@ -28,25 +29,22 @@ async def async_get_config_entry_diagnostics(
     coordinator = entry.runtime_data
     data = coordinator.data
     network = coordinator.hub.provider.network
+    extra = coordinator.extra
     return {
         "network": {"id": network.id, "access": network.access},
         "entry": {
             "data": async_redact_data(entry.data, TO_REDACT),
-            "options": dict(entry.options),
+            # The area of added stations is redacted like the location's own.
+            "options": async_redact_data(entry.options, TO_REDACT),
         },
-        "stations": [
-            {
-                "code": station.code,
-                "district": station.district,
-                "lcz": station.lcz,
-                "lcz_source": station.lcz_source,
-                "zone": station.zone,
-                "height_above_ground": station.height_above_ground,
-                "temperature_sensor": required(station.temperature_sensor).name,
-                "parameters": sorted(required(station.temperature_sensor).parameters),
-            }
-            for station in coordinator.stations
-        ],
+        "stations": [_station(station) for station in coordinator.stations],
+        "extra_network": {
+            "id": extra.hub.provider.network.id,
+            "stations": [_station(station) for station in extra.stations],
+            "hub": extra.hub.diagnostics(),
+        }
+        if extra
+        else None,
         "wind_station": coordinator.wind_station.code
         if coordinator.wind_station
         else None,
@@ -66,4 +64,18 @@ async def async_get_config_entry_diagnostics(
             for reading in (data.used + data.dropped if data else [])
         ],
         "hub": coordinator.hub.diagnostics(),
+    }
+
+
+def _station(station: Station) -> dict[str, Any]:
+    sensor = required(station.temperature_sensor)
+    return {
+        "code": station.code,
+        "district": station.district,
+        "lcz": station.lcz,
+        "lcz_source": station.lcz_source,
+        "zone": station.zone,
+        "height_above_ground": station.height_above_ground,
+        "temperature_sensor": sensor.name,
+        "parameters": sorted(sensor.parameters),
     }

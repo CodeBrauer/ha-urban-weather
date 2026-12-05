@@ -8,8 +8,9 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.components.repairs import RepairsFlow
 from homeassistant.helpers import issue_registry as ir
 
-from .config_flow import Location, selected_options
+from .config_flow import async_entry_selection, selected_options
 from .const import (
+    CONF_EXTRA_SENSORS,
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
@@ -21,7 +22,6 @@ from .const import (
 )
 from .hub import StationListUnavailableError, async_get_entry_hub
 from .provider import required
-from .selection import StationSelection
 
 if TYPE_CHECKING:
     from homeassistant.components.repairs import RepairsFlowResult
@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
     from .provider import ApiSensor
+    from .selection import StationSelection
     from .stations import Station
 
 
@@ -70,6 +71,7 @@ class StationRepairFlow(RepairsFlow):
         self._sensor_id = sensor_id
         self._entry: ConfigEntry | None = None
         self._selection: StationSelection | None = None
+        self._extra_selected: list[str] = []
 
     async def async_step_init(
         self,
@@ -87,18 +89,19 @@ class StationRepairFlow(RepairsFlow):
                 reason="cannot_connect",
                 description_placeholders={"host": hub.provider.network.host},
             )
-        selection = self._selection = StationSelection(
+        selection, self._extra_selected = await async_entry_selection(
             self.hass,
+            self._entry,
             hub,
             without_sensor(stations, self._sensor_id),
-            Location.from_data(self._entry.data).as_tuple(),
-            self._entry_id,
             self._entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN),
+            exclude=self._sensor_id,
         )
+        self._selection = selection
         # A suggestion is applied or kept as a whole. Keeping some stations from a
         # list would bring the same suggestion back with the next update.
         options = ["list"] if self._sensor_id else ["keep"]
-        if selection.recommendation_fits():
+        if selection.recommendation_fits(self._extra_selected):
             options.insert(0, "accept")
         return self.async_show_menu(
             step_id="init",
@@ -108,6 +111,7 @@ class StationRepairFlow(RepairsFlow):
                 **await selection.async_placeholders(
                     selection.recommended_sensor_ids(),
                     selection.recommended_wind_sensor_id(),
+                    extra_selected=self._extra_selected,
                 ),
             },
         )
@@ -119,7 +123,9 @@ class StationRepairFlow(RepairsFlow):
         """Use the recommendation without the sensor."""
         selection = required(self._selection)
         return self._async_save(
-            selection.recommended_sensor_ids(), selection.recommended_wind_sensor_id()
+            selection.recommended_sensor_ids(),
+            selection.recommended_wind_sensor_id(),
+            self._extra_selected,
         )
 
     async def async_step_keep(
@@ -148,29 +154,43 @@ class StationRepairFlow(RepairsFlow):
         wind = options.get(CONF_WIND_SENSOR) or NO_WIND_SENSOR
         if wind == self._sensor_id:
             wind = selection.recommended_wind_sensor_id()
+        extra_selected = self._extra_selected
         errors: dict[str, str] = {}
         if user_input is not None:
             selected = list(user_input[CONF_TEMPERATURE_SENSORS])
             wind = user_input[CONF_WIND_SENSOR]
-            errors = selection.validate(selected, wind)
+            extra_selected = list(user_input.get(CONF_EXTRA_SENSORS, []))
+            errors = selection.validate(selected, wind, extra_selected=extra_selected)
             if not errors:
-                return self._async_save(selected, wind)
+                return self._async_save(selected, wind, extra_selected)
         return self.async_show_form(
             step_id="list",
-            data_schema=await selection.async_list_schema(selected, wind),
+            data_schema=await selection.async_list_schema(
+                selected, wind, extra_selected=extra_selected
+            ),
             errors=errors,
-            description_placeholders=await selection.async_placeholders(selected, wind),
+            description_placeholders=await selection.async_placeholders(
+                selected, wind, extra_selected=extra_selected
+            ),
             last_step=True,
         )
 
-    def _async_save(self, selected: list[str], wind: str) -> RepairsFlowResult:
+    def _async_save(
+        self, selected: list[str], wind: str, extra_selected: list[str]
+    ) -> RepairsFlowResult:
         """Store the new stations and reload; finishing deletes the issue."""
         entry = required(self._entry)
         self.hass.config_entries.async_update_entry(
             entry,
             options={
                 **entry.options,
-                **selected_options(required(self._selection), selected, wind),
+                **selected_options(
+                    required(self._selection),
+                    selected,
+                    wind,
+                    extra_selected,
+                    entry.options,
+                ),
             },
         )
         self.hass.config_entries.async_schedule_reload(entry.entry_id)

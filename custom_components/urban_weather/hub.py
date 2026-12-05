@@ -14,6 +14,7 @@ from homeassistant.util.hass_dict import HassKey
 
 from .const import (
     CONF_AREA,
+    CONF_EXTRA_NETWORK,
     CONF_NETWORK,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
@@ -117,6 +118,35 @@ def selected_sensor_ids(options: Mapping[str, Any]) -> list[str]:
     """Return the temperature sensors and the wind sensor a location polls."""
     wind = options.get(CONF_WIND_SENSOR)
     return [*options.get(CONF_TEMPERATURE_SENSORS, []), *([wind] if wind else [])]
+
+
+@dataclass(frozen=True, slots=True)
+class ExtraNetwork:
+    """Stations of an area network (e.g. openSenseMap) added to a city location."""
+
+    network_id: str
+    area: Area
+    sensor_ids: tuple[str, ...]
+
+    @classmethod
+    def from_options(cls, options: Mapping[str, Any]) -> ExtraNetwork | None:
+        """Return the extra stations of a location's options, None without any."""
+        extra = options.get(CONF_EXTRA_NETWORK)
+        if not isinstance(extra, dict):
+            return None
+        area = Area.from_data(extra.get(CONF_AREA))
+        sensor_ids = tuple(extra.get(CONF_TEMPERATURE_SENSORS) or ())
+        if area is None or not sensor_ids:
+            return None
+        return cls(str(extra.get(CONF_NETWORK)), area, sensor_ids)
+
+    def as_options(self) -> dict[str, Any]:
+        """Return the value of CONF_EXTRA_NETWORK."""
+        return {
+            CONF_NETWORK: self.network_id,
+            CONF_AREA: self.area.as_data(),
+            CONF_TEMPERATURE_SENSORS: list(self.sensor_ids),
+        }
 
 
 def track_first_seen(
@@ -300,13 +330,13 @@ class ClimateHub:
         return {s: fetched.get(s, []) for s in sensor_ids}
 
     def _sensor_ids_in_use(self) -> set[str]:
-        """Return the sensors of all enabled locations of the network, set up or not."""
+        """Return the sensors all enabled locations poll from the hub, set up or not."""
         return {
             sensor_id
-            for entry in network_entries(
+            for _, sensor_ids in hub_entries(
                 self._hass, self.provider.network.id, self.area
             )
-            for sensor_id in selected_sensor_ids(entry.options)
+            for sensor_id in sensor_ids
         }
 
     def _log_rate_limit(self, retry_after: float) -> None:
@@ -346,6 +376,33 @@ def network_entries(
         and entry.data.get(CONF_NETWORK) == network_id
         and Area.from_data(entry.data.get(CONF_AREA)) == area
     ]
+
+
+def hub_entries(
+    hass: HomeAssistant, network_id: str, area: Area | None = None
+) -> list[tuple[ConfigEntry, list[str]]]:
+    """
+    Return the enabled locations that poll a hub, with the sensors they poll.
+
+    These are the locations of the network or area, and for an area also the city
+    network locations that added stations of it.
+    """
+    result = [
+        (entry, selected_sensor_ids(entry.options))
+        for entry in network_entries(hass, network_id, area)
+    ]
+    if area is None:
+        return result
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        extra = ExtraNetwork.from_options(entry.options)
+        if (
+            not entry.disabled_by
+            and extra
+            and extra.network_id == network_id
+            and extra.area == area
+        ):
+            result.append((entry, list(extra.sensor_ids)))
+    return result
 
 
 def hub_key(network_id: str, area: Area | None) -> str:

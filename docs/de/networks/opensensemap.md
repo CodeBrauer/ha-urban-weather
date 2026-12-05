@@ -1,4 +1,4 @@
-<!-- source: 3666b80184a76c9e3ba39a4026ab6182b82fe48b -->
+<!-- source: 56e29c87ae087e80e56bd162433e4585b1aed86b -->
 # openSenseMap
 
 | | |
@@ -43,6 +43,26 @@ hängen, bis sie getrocknet sind. Deshalb:
   trotzdem in den Taupunkt ihrer Box ein; mit mehreren Boxen hält der Median ihren Einfluss
   klein.
 
+## Boxen an einem Standort eines städtischen Messnetzes
+
+Ein Standort eines städtischen Messnetzes kann Boxen in seiner Nähe als zusätzliche
+Stationen hinzunehmen, zum Beispiel kombiniert ein Standort in Ilvesheim die Mannheimer
+Stationen mit Boxen in Ilvesheim. Die Boxen werden neben den Stationen des Messnetzes in der
+Liste und auf der Karte (bei der Einrichtung und mit *Neu konfigurieren*) und unter
+*Konfigurieren* angeboten. Sie werden nie vorausgewählt, und *Empfehlung übernehmen* fügt
+keine hinzu.
+
+- Die Stationen des Messnetzes sind die Referenz: Eine Box, deren Temperatur um mehr als
+  2,5 K von ihrem Median abweicht, wird weggelassen, unabhängig von der Zahl der Stationen.
+  Boxen, die die Prüfung bestehen, zählen wie die Stationen des Messnetzes, siehe
+  [Aggregation](../developer/aggregation.md#ausreisser).
+- Wind kommt nur vom Messnetz.
+- Die Boxen kommen wie bei einem openSenseMap-Standort aus dem Gebiet des Standorts und
+  zählen gegen das Budget dieses Gebiets, siehe [API-Limits](../user/api-limits.md).
+- Quellenangabe und Gerätemodell nennen beide Messnetze.
+- Eine Box, die nichts mehr sendet oder aus der Stationsliste verschwindet, löst dieselben
+  Reparaturhinweise aus wie eine Station des Messnetzes.
+
 ## Daten
 
 - Eine Abfrage liefert alle Outdoor-Boxen eines Gebiets (`exposure=outdoor`) mit dem
@@ -53,7 +73,8 @@ hängen, bis sie getrocknet sind. Deshalb:
   werden auch bei einem größeren Suchradius nicht gelesen: Ein größeres Gebiet würde jede
   Abfrage in dichten Gegenden deutlich größer machen.
 - Damit die Einrichtung zeigen kann, ob Boxen in Reichweite sind, liest sie das Gebiet jedes
-  eingegebenen Orts, bevor du ein Messnetz wählst. Die Abfrage enthält nur den Rahmen des
+  eingegebenen Orts, bevor du ein Messnetz wählst; *Konfigurieren* eines Standorts eines
+  städtischen Messnetzes liest sein Gebiet ebenfalls. Die Abfrage enthält nur den Rahmen des
   Gebiets, nicht den Ort selbst.
 - Jede Box ist eine eigene Station; ihr `station_code` ist die Box-Id, der Name der, den ihr
   Besitzer gewählt hat. Die Stationsliste wird einmal am Tag pro Gebiet aktualisiert.

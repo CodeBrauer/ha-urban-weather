@@ -73,6 +73,10 @@ The step shows the recommendation, why it was chosen and the resulting update in
 | **Choose on the interactive map** | Opens the map in a new window. Click stations to select or deselect them and pick a wind station. After *Save* the setup continues by itself. |
 | **Choose from a list** | Shows the 15 nearest stations, the recommendation pre-selected, and a list of wind stations. |
 
+If openSenseMap has boxes near a location of a city network, the list and the map offer them
+as well, never pre-selected:
+[added to a city network location](../networks/opensensemap.md#added-to-a-city-network-location).
+
 Labels such as `444 m ↙ · Seckenheim (2507LH096) · open built-up · recommended` show the
 distance and direction seen from your location, the district, the station code, the
 surroundings and flags (*roof/high point*, *recommended*).
@@ -81,7 +85,8 @@ surroundings and flags (*roof/high point*, *recommended*).
 
 - Shows up to 60 stations around the location, numbered by distance, with the search radius.
   The legend explains the markers: selected, recommended, other station, roof or high point
-  and your location.
+  and your location. Added openSenseMap boxes are square, in their own colour, and numbered
+  after the network's stations.
 - Only allows as many stations as fit the API budget and shows the update interval live.
 - The link is only valid for this setup and for 30 minutes. If it expired, start the setup
   again.
@@ -109,6 +114,7 @@ the API budget. New values arrive every 10 minutes with 10–20 minutes delay an
 |---|---|
 | Stations for temperature and humidity | Up to 6 stations; the maximum shown follows from the API budget at the chosen interval. |
 | Station for wind | One station or none. Wind is not averaged. |
+| Added openSenseMap stations | Only for a city network with boxes nearby: up to 6 boxes, combined with the network's stations as reference ([details](../networks/opensensemap.md#added-to-a-city-network-location)). |
 | Update interval | 10, 15, 20 or 30 minutes, as long as the API budget allows it. |
 | Dew point correction | −3.0 to +3.0 K, added to the dew point before humidity is calculated, for stations that read too humid or too dry. Mannheim: see [its quirks](../networks/mannheim.md#quirks). |
 
@@ -126,7 +132,8 @@ no longer provided become unavailable and can be deleted.
 *Reconfigure* on the integration entry asks for the new location and then for the
 surroundings and stations again. This is also the way to the interactive map for an existing
 location, because Home Assistant does not reliably show external windows in options
-dialogs. Your other options, such as the dew point correction, stay.
+dialogs. Your other options, such as the dew point correction, stay, and so do added
+openSenseMap boxes that the new place's area still lists.
 
 A location stays in its network: the new place needs a station of that network within
 10 km. For another network, add the place as a new location.

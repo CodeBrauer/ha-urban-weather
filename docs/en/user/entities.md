@@ -33,7 +33,7 @@ How the stations are combined is described in [Aggregation](../developer/aggrega
 
 | Attribute | Content |
 |---|---|
-| `stations` | Per station code: `temperature`, `humidity` (only if stations measure it), `distance_km` and `timestamp` of the reading used |
+| `stations` | Per station code (box id for added openSenseMap boxes): `temperature`, `humidity` (only if stations measure it), `distance_km` and `timestamp` of the reading used |
 | `dropped_outliers` | Codes of stations left out as outliers |
 | `humidity_uncorrected` | Humidity without the dew point correction (only if stations measure humidity) |
 

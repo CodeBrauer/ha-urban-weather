@@ -22,7 +22,7 @@ Unterstützte Messnetze:
 - [Stadtklima Stuttgart](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu) (6 Stationen, inoffiziell)
 - [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 Stationen, Stundenwerte)
 - [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 Stationen, davon 13 sendend; nur Temperatur; inoffiziell)
-- [openSenseMap](https://opensensemap.org) (Crowdsourcing-Boxen von Privatpersonen, Schulen und Projekten, an keine Stadt gebunden; nur genutzt, wenn du es auswählst)
+- [openSenseMap](https://opensensemap.org) (Crowdsourcing-Boxen von Privatpersonen, Schulen und Projekten, an keine Stadt gebunden; nur genutzt, wenn du es auswählst, als eigener Standort oder als Boxen, die du einem Standort eines städtischen Messnetzes hinzufügst)
 
 Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die nächste
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen
@@ -56,7 +56,9 @@ Home Assistant nutzbar.
   lässt nur so viele Stationen zu, wie ins API-Budget passen, und zeigt das resultierende
   Aktualisierungsintervall live an.
 - **Eine Station oder eine Kombination**: Median mehrerer Stationen ohne Ausreißer; die
-  Luftfeuchte wird über den Median-Taupunkt berechnet.
+  Luftfeuchte wird über den Median-Taupunkt berechnet. Ein Standort eines städtischen
+  Messnetzes kann openSenseMap-Boxen in der Nähe hinzunehmen; die Stationen des Messnetzes
+  dienen ihnen als Referenz.
 - **Sensoren**: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur,
   Luftdruck\*, Globalstrahlung\*, Windgeschwindigkeit, Böe und Windrichtung (\*wenn die
   gewählten Stationen sie messen), dazu Diagnose-Sensoren (verwendete Stationen,
