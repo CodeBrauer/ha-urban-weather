@@ -14,20 +14,28 @@ station list and the measurements of a few sensors. Networks not tied to a city
 The history (JSON, the last HISTORY_DAYS days per network) feeds the status page of the
 docs site; .github/workflows/health.yml runs this script and stores the file on the
 status-data branch. Exits with 1 if a network is down, so the run fails and notifies.
+
+A network can be read through another URL, for example a proxy, when its server does
+not answer the machine running the check: HEALTH_CHECK_ENDPOINT_<NETWORK ID> (e.g.
+HEALTH_CHECK_ENDPOINT_KARLSRUHE) replaces its endpoint. Errors are stored and printed
+with the real endpoint, so the replacement never appears in the history. Only providers
+that read the endpoint per request support it, not Mannheim's API client.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 import tempfile
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 import aiohttp
 from homeassistant.core import HomeAssistant
@@ -47,6 +55,7 @@ from custom_components.urban_weather.providers import AREA_PROVIDERS, PROVIDERS
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
+    from custom_components.urban_weather.provider import Network
     from custom_components.urban_weather.stations import Station
 
 HISTORY_DAYS = 90
@@ -60,6 +69,7 @@ ERROR_LENGTH = 200
 # Münster: many boxes of area networks with fresh values.
 CHECKED_AREA = Area.around(51.96, 7.63)
 TIMEOUT = aiohttp.ClientTimeout(total=60)
+ENDPOINT_OVERRIDE_PREFIX = "HEALTH_CHECK_ENDPOINT_"
 
 
 class Status(StrEnum):
@@ -80,6 +90,24 @@ class Result:
     fresh: int = 0
     newest_age: int | None = None  # minutes
     error: str | None = None
+
+
+def endpoint_override(network_id: str) -> str | None:
+    """Return the URL to read a network from instead of its endpoint, if set."""
+    return (
+        os.environ.get(ENDPOINT_OVERRIDE_PREFIX + network_id.upper(), "").strip()
+        or None
+    )
+
+
+def redact(result: Result, network: Network, override: str) -> Result:
+    """Replace the override, and its host, with the real endpoint in the error."""
+    if not result.error:
+        return result
+    error = result.error.replace(override, network.endpoint)
+    if host := urlsplit(override).hostname:
+        error = error.replace(host, network.host)
+    return replace(result, error=error)
 
 
 def sample(stations: Sequence[Station], count: int) -> list[ApiSensor]:
@@ -168,10 +196,13 @@ async def async_check_all(now: datetime) -> dict[str, tuple[str, Result]]:
                     for create_area in AREA_PROVIDERS.values()
                 ]
                 for provider in created:
-                    results[provider.network.id] = (
-                        provider.network.name,
-                        await async_check(provider, now),
-                    )
+                    network = provider.network
+                    if override := endpoint_override(network.id):
+                        provider.network = replace(network, endpoint=override)
+                    result = await async_check(provider, now)
+                    if override:
+                        result = redact(result, network, override)
+                    results[network.id] = (network.name, result)
         await hass.async_stop(force=True)
     return results
 
