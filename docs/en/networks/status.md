@@ -17,7 +17,7 @@ is the share of checks of the last 30 days that were operational.
 |---|---|
 | Operational | The station list loads and at least half of the sampled stations have a current measurement. |
 | Stale data | The network responds, but most sampled stations have no current measurement. |
-| Outage | The request fails, or the response can no longer be read by the integration. |
+| Outage | The request fails, or the response can no longer be read by the integration, in three checks a minute apart. |
 | No recent check | The last check is more than 12 hours old: the check itself did not run, so the state of the network is unknown. |
 
 An outage here is a problem of the source, not of your installation. What the integration

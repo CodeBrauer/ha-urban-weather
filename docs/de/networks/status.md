@@ -1,4 +1,4 @@
-<!-- source: 71f793045201cc3c0f3a85abb5bfac28f64a45ae -->
+<!-- source: 396a585d2be406a76f39e51d63609fc4093d4d5c -->
 # Status der Messnetze
 
 Alle sechs Stunden startet ein externer Zeitplaner einen [GitHub-Actions-Workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml),
@@ -19,7 +19,7 @@ letzten 30 Tage ohne Störung.
 |---|---|
 | In Betrieb | Die Stationsliste lädt, und mindestens die Hälfte der geprüften Stationen hat einen aktuellen Messwert. |
 | Veraltete Daten | Das Messnetz antwortet, aber die meisten geprüften Stationen haben keinen aktuellen Messwert. |
-| Ausfall | Die Anfrage schlägt fehl, oder die Integration kann die Antwort nicht mehr lesen. |
+| Ausfall | Die Anfrage schlägt fehl, oder die Integration kann die Antwort nicht mehr lesen, und zwar bei drei Prüfungen im Abstand von einer Minute. |
 | Keine aktuelle Prüfung | Die letzte Prüfung ist älter als 12 Stunden: Die Prüfung selbst lief nicht, der Zustand des Messnetzes ist also unbekannt. |
 
 Ein Ausfall hier ist ein Problem der Quelle, nicht deiner Installation. Was die Integration

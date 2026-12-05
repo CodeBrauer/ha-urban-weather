@@ -9,7 +9,8 @@ station list and the measurements of a few sensors. Networks not tied to a city
 
 - ok: stations parsed and most sampled sensors have a measurement within max_age;
 - degraded: reachable, but the data is stale (or there is nothing to sample);
-- down: the request fails or the response cannot be parsed.
+- down: the request fails or the response cannot be parsed, in each of CHECK_ATTEMPTS
+  checks RETRY_DELAY_S apart (a single failure can be a blip of the source).
 
 The history (JSON, the last HISTORY_DAYS days per network) feeds the status page of the
 docs site; .github/workflows/health.yml runs this script and stores the file on the
@@ -70,6 +71,8 @@ ERROR_LENGTH = 200
 CHECKED_AREA = Area.around(51.96, 7.63)
 TIMEOUT = aiohttp.ClientTimeout(total=60)
 ENDPOINT_OVERRIDE_PREFIX = "HEALTH_CHECK_ENDPOINT_"
+CHECK_ATTEMPTS = 3
+RETRY_DELAY_S = 60
 
 
 class Status(StrEnum):
@@ -179,6 +182,22 @@ async def async_check(provider: Provider, now: datetime) -> Result:
     )
 
 
+async def async_check_with_retry(provider: Provider, now: datetime) -> Result:
+    """Check one network; repeat the check while it is down, up to CHECK_ATTEMPTS."""
+    result = await async_check(provider, now)
+    for attempt in range(2, CHECK_ATTEMPTS + 1):
+        if result.status is not Status.DOWN:
+            break
+        # Without the error: it may contain an endpoint override.
+        print(
+            f"{provider.network.id}: down, attempt {attempt} of {CHECK_ATTEMPTS} "
+            f"in {RETRY_DELAY_S} s"
+        )
+        await asyncio.sleep(RETRY_DELAY_S)
+        result = await async_check(provider, now)
+    return result
+
+
 async def async_check_all(now: datetime) -> dict[str, tuple[str, Result]]:
     """Return the name and result of every network."""
     results = {}
@@ -199,7 +218,7 @@ async def async_check_all(now: datetime) -> dict[str, tuple[str, Result]]:
                     network = provider.network
                     if override := endpoint_override(network.id):
                         provider.network = replace(network, endpoint=override)
-                    result = await async_check(provider, now)
+                    result = await async_check_with_retry(provider, now)
                     if override:
                         result = redact(result, network, override)
                     results[network.id] = (network.name, result)
