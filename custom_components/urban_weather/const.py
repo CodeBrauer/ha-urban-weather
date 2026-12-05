@@ -33,6 +33,11 @@ CONF_TEMPERATURE_SENSORS = "temperature_sensors"
 CONF_WIND_SENSOR = "wind_sensor"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_DEW_POINT_OFFSET = "dew_point_offset"
+# Stations of an area network added to a city network's location, as
+# {CONF_NETWORK: id, CONF_AREA: [latitude, longitude], CONF_TEMPERATURE_SENSORS: [...]}.
+CONF_EXTRA_NETWORK = "extra_network"
+# Form field of these stations in the station forms and on the map page.
+CONF_EXTRA_SENSORS = "extra_sensors"
 
 NO_WIND_SENSOR = "none"
 SCAN_INTERVAL_CHOICES_MIN = (10, 15, 20, 30)

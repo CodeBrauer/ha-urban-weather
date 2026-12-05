@@ -24,6 +24,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
 from .const import (
+    CONF_EXTRA_SENSORS,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
@@ -160,9 +161,10 @@ class MapView(HomeAssistantView):
             data = await request.json()
             selected = [str(item) for item in data[CONF_TEMPERATURE_SENSORS]]
             wind = str(data[CONF_WIND_SENSOR])
-        except ValueError, KeyError, TypeError:
+            extra = [str(item) for item in data.get(CONF_EXTRA_SENSORS, [])]
+        except ValueError, KeyError, TypeError, AttributeError:
             return self.json({"error": "invalid"}, HTTPStatus.BAD_REQUEST)
-        if errors := session.selection.validate(selected, wind):
+        if errors := session.selection.validate(selected, wind, extra_selected=extra):
             return self.json(
                 {"error": next(iter(errors.values()))}, HTTPStatus.BAD_REQUEST
             )
@@ -173,6 +175,7 @@ class MapView(HomeAssistantView):
                     MAP_SELECTION: {
                         CONF_TEMPERATURE_SENSORS: selected,
                         CONF_WIND_SENSOR: wind,
+                        CONF_EXTRA_SENSORS: extra,
                     }
                 },
             )

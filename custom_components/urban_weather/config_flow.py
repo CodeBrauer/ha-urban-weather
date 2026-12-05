@@ -36,6 +36,8 @@ from .const import (
     CONF_AREA,
     CONF_DEW_POINT_OFFSET,
     CONF_ENVIRONMENT,
+    CONF_EXTRA_NETWORK,
+    CONF_EXTRA_SENSORS,
     CONF_NETWORK,
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
@@ -55,6 +57,7 @@ from .const import (
 from .geo import distance_m
 from .hub import (
     ClimateHub,
+    ExtraNetwork,
     StationListUnavailableError,
     async_get_entry_hub,
     async_get_hub,
@@ -68,11 +71,13 @@ from .map_view import (
 )
 from .provider import Area, required
 from .providers import AREA_PROVIDERS, PROVIDERS
-from .selection import StationSelection, format_distance
+from .selection import StationSelection, async_extra_stations, format_distance
 from .stations import Station, nearest, networks_in_range
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
+
+    from homeassistant.core import HomeAssistant
 
 HOME_MATCH_RADIUS_M = 100
 DEFAULT_ENVIRONMENT = Environment.OPEN_BUILT
@@ -155,22 +160,87 @@ def detected_environment(hub: ClimateHub, location: Location) -> Environment:
     return LCZ_ENVIRONMENT.get(lcz, DEFAULT_ENVIRONMENT) if lcz else DEFAULT_ENVIRONMENT
 
 
-def _station_options(selected: list[str], wind: str) -> dict[str, Any]:
+def _station_options(
+    selected: list[str], wind: str, extra: dict[str, Any] | None
+) -> dict[str, Any]:
     return {
         CONF_TEMPERATURE_SENSORS: list(selected),
         CONF_WIND_SENSOR: None if wind == NO_WIND_SENSOR else wind,
+        CONF_EXTRA_NETWORK: extra,
     }
+
+
+def extra_option(
+    selection: StationSelection,
+    extra_selected: list[str],
+    current: Mapping[str, Any] | None,
+) -> dict[str, Any] | None:
+    """
+    Return the CONF_EXTRA_NETWORK option for the chosen added stations.
+
+    Without the area's station list nothing could be chosen, so the current added
+    stations of an existing location stay as they are.
+    """
+    if selection.extra or current is None:
+        return selection.extra_option(extra_selected)
+    return current.get(CONF_EXTRA_NETWORK)
 
 
 def selected_options(
-    selection: StationSelection, selected: list[str], wind: str
+    selection: StationSelection,
+    selected: list[str],
+    wind: str,
+    extra_selected: list[str] | None = None,
+    current: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Return the options for a station choice with the shortest fitting interval."""
-    interval = selection.fitting_interval(len(selected), wind)
+    """
+    Return the options for a station choice with the shortest fitting interval.
+
+    `current` are the options of an existing location.
+    """
+    extra_selected = extra_selected or []
+    interval = selection.fitting_interval(len(selected), wind, len(extra_selected))
     return {
-        **_station_options(selected, wind),
+        **_station_options(
+            selected, wind, extra_option(selection, extra_selected, current)
+        ),
         CONF_SCAN_INTERVAL: interval or SCAN_INTERVAL_CHOICES_MIN[-1],
     }
+
+
+async def async_entry_selection(  # noqa: PLR0913
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    hub: ClimateHub,
+    stations: list[Station],
+    min_interval: int,
+    *,
+    exclude: str | None = None,
+) -> tuple[StationSelection, list[str]]:
+    """
+    Return the selection of a location and its added stations still listed.
+
+    An added station with the sensor id `exclude` is left out.
+    """
+    location = Location.from_data(entry.data)
+    extra = await async_extra_stations(
+        hass, hub.provider.network.id, location.latitude, location.longitude
+    )
+    if extra and exclude:
+        extra.stations = [
+            s for s in extra.stations if s.temperature_sensor_id != exclude
+        ]
+    selection = StationSelection(
+        hass,
+        hub,
+        stations,
+        location.as_tuple(),
+        entry.entry_id,
+        min_interval,
+        extra,
+    )
+    current = ExtraNetwork.from_options(entry.options)
+    return selection, selection.known_extra(current.sensor_ids if current else ())
 
 
 class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -187,6 +257,7 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         self._stations: list[Station] = []
         self._location: Location | None = None
         self._selection: StationSelection | None = None
+        self._extra_selected: list[str] = []
         self._map_choice: dict[str, Any] | None = None
 
     @staticmethod
@@ -396,18 +467,29 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             location.environment = Environment(user_input[CONF_ENVIRONMENT])
             entry_id, min_interval = None, DEFAULT_SCAN_INTERVAL_MIN
+            current_extra: Iterable[str] = ()
             if self.source == SOURCE_RECONFIGURE:
                 entry = self._get_reconfigure_entry()
                 entry_id = entry.entry_id
                 min_interval = entry.options.get(CONF_SCAN_INTERVAL, min_interval)
-            self._selection = StationSelection(
+                if extra := ExtraNetwork.from_options(entry.options):
+                    current_extra = extra.sensor_ids
+            selection = self._selection = StationSelection(
                 self.hass,
                 hub,
                 self._stations,
                 location.as_tuple(),
                 entry_id,
                 min_interval,
+                await async_extra_stations(
+                    self.hass,
+                    hub.provider.network.id,
+                    location.latitude,
+                    location.longitude,
+                ),
             )
+            # A moved location keeps the added stations its new area still lists.
+            self._extra_selected = selection.known_extra(current_extra)
             return await self.async_step_stations()
         return self.async_show_form(
             step_id="environment",
@@ -429,6 +511,7 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders=await selection.async_placeholders(
                 selection.recommended_sensor_ids(),
                 selection.recommended_wind_sensor_id(),
+                extra_selected=self._extra_selected,
             ),
         )
 
@@ -439,7 +522,9 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         """Use the recommendation as is."""
         selection = required(self._selection)
         return self._async_finish(
-            selection.recommended_sensor_ids(), selection.recommended_wind_sensor_id()
+            selection.recommended_sensor_ids(),
+            selection.recommended_wind_sensor_id(),
+            self._extra_selected,
         )
 
     async def async_step_map(
@@ -451,7 +536,9 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_external_step_done(next_step_id="map_done")
         selection = required(self._selection)
         payload = await selection.async_map_payload(
-            selection.recommended_sensor_ids(), selection.recommended_wind_sensor_id()
+            selection.recommended_sensor_ids(),
+            selection.recommended_wind_sensor_id(),
+            self._extra_selected,
         )
         sessions = await async_get_map_sessions(self.hass)
         url = map_url(self.hass, sessions.create(self.flow_id, selection, payload))
@@ -466,7 +553,9 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         """Create or update the entry with the stations chosen on the map."""
         choice = required(self._map_choice)
         return self._async_finish(
-            choice[CONF_TEMPERATURE_SENSORS], choice[CONF_WIND_SENSOR]
+            choice[CONF_TEMPERATURE_SENSORS],
+            choice[CONF_WIND_SENSOR],
+            choice[CONF_EXTRA_SENSORS],
         )
 
     async def async_step_list(
@@ -476,24 +565,39 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         selection = required(self._selection)
         selected = selection.recommended_sensor_ids()
         wind = selection.recommended_wind_sensor_id()
+        extra_selected = self._extra_selected
         errors: dict[str, str] = {}
         if user_input is not None:
             selected = list(user_input[CONF_TEMPERATURE_SENSORS])
             wind = user_input[CONF_WIND_SENSOR]
-            errors = selection.validate(selected, wind)
+            extra_selected = list(user_input.get(CONF_EXTRA_SENSORS, []))
+            errors = selection.validate(selected, wind, extra_selected=extra_selected)
             if not errors:
-                return self._async_finish(selected, wind)
+                return self._async_finish(selected, wind, extra_selected)
         return self.async_show_form(
             step_id="list",
-            data_schema=await selection.async_list_schema(selected, wind),
+            data_schema=await selection.async_list_schema(
+                selected, wind, extra_selected=extra_selected
+            ),
             errors=errors,
-            description_placeholders=await selection.async_placeholders(selected, wind),
+            description_placeholders=await selection.async_placeholders(
+                selected, wind, extra_selected=extra_selected
+            ),
             last_step=True,
         )
 
-    def _async_finish(self, selected: list[str], wind: str) -> ConfigFlowResult:
+    def _async_finish(
+        self, selected: list[str], wind: str, extra_selected: list[str]
+    ) -> ConfigFlowResult:
         location = required(self._location)
-        options = selected_options(required(self._selection), selected, wind)
+        current = (
+            self._get_reconfigure_entry().options
+            if self.source == SOURCE_RECONFIGURE
+            else None
+        )
+        options = selected_options(
+            required(self._selection), selected, wind, extra_selected, current
+        )
         hub = required(self._hub)
         data = {**location.as_data(), CONF_NETWORK: hub.provider.network.id}
         if hub.area:
@@ -538,6 +642,7 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
     def __init__(self) -> None:
         """Initialize the flow state."""
         self._selection: StationSelection | None = None
+        self._extra_selected: list[str] = []
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -553,18 +658,14 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
                     reason="cannot_connect",
                     description_placeholders={"host": hub.provider.network.host},
                 )
-            self._selection = StationSelection(
-                self.hass,
-                hub,
-                stations,
-                Location.from_data(entry.data).as_tuple(),
-                entry.entry_id,
-                min_interval=min(SCAN_INTERVAL_CHOICES_MIN),
+            self._selection, self._extra_selected = await async_entry_selection(
+                self.hass, entry, hub, stations, min(SCAN_INTERVAL_CHOICES_MIN)
             )
         selection = self._selection
         options = entry.options
         selected = list(options.get(CONF_TEMPERATURE_SENSORS, []))
         wind = options.get(CONF_WIND_SENSOR) or NO_WIND_SENSOR
+        extra_selected = self._extra_selected
         interval = int(options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN))
         offset = float(options.get(CONF_DEW_POINT_OFFSET, DEFAULT_DEW_POINT_OFFSET_K))
         errors: dict[str, str] = {}
@@ -573,16 +674,18 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
             wind = user_input[CONF_WIND_SENSOR]
             interval = int(user_input[CONF_SCAN_INTERVAL])
             offset = float(user_input[CONF_DEW_POINT_OFFSET])
-            errors = selection.validate(selected, wind, interval)
+            extra_selected = list(user_input.get(CONF_EXTRA_SENSORS, []))
+            errors = selection.validate(selected, wind, interval, extra_selected)
             if not errors:
+                extra = extra_option(selection, extra_selected, options)
                 return self.async_create_entry(
                     data={
-                        **_station_options(selected, wind),
+                        **_station_options(selected, wind, extra),
                         CONF_SCAN_INTERVAL: interval,
                         CONF_DEW_POINT_OFFSET: round(offset, 1),
                     }
                 )
-        extra = {
+        fields = {
             probatio.Required(
                 CONF_SCAN_INTERVAL, default=str(interval)
             ): SelectSelector(
@@ -606,9 +709,11 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
         }
         return self.async_show_form(
             step_id="init",
-            data_schema=await selection.async_list_schema(selected, wind, extra),
+            data_schema=await selection.async_list_schema(
+                selected, wind, fields, extra_selected
+            ),
             errors=errors,
             description_placeholders=await selection.async_placeholders(
-                selected, wind, interval
+                selected, wind, interval, extra_selected
             ),
         )

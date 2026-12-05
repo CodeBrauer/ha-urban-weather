@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Stations",
-        "description": "{recommendation}\n\n{recommended_list}\n\nWith this choice the location is updated every {interval} min ({planned} of at most {budget} API requests per hour; the API limit of {api_limit} per hour applies per internet connection).{access_note}",
+        "description": "{recommendation}\n\n{recommended_list}\n\nWith this choice the location is updated every {interval} min ({planned} of at most {budget} API requests per hour; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}{access_note}",
         "menu_options": {
           "accept": "Use the recommendation",
           "map": "Choose on the interactive map",
@@ -47,14 +47,16 @@
       },
       "list": {
         "title": "Stations",
-        "description": "{recommendation}\n\nThe recommendation is pre-selected. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).",
+        "description": "{recommendation}\n\nThe recommendation is pre-selected. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}",
         "data": {
           "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
-          "wind_sensor": "Station for wind"
+          "wind_sensor": "Station for wind",
+          "extra_sensors": "Added {extra_network} stations (crowd-sourced)"
         },
         "data_description": {
           "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
-          "wind_sensor": "Wind is not averaged; pick one station."
+          "wind_sensor": "Wind is not averaged; pick one station.",
+          "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
         }
       }
     },
@@ -77,18 +79,20 @@
     "step": {
       "init": {
         "title": "Stations and settings",
-        "description": "{recommendation}\n\nPlanned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).\n\nTo choose stations on the interactive map, use *Reconfigure* in the integration's menu.",
+        "description": "{recommendation}\n\nPlanned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}\n\nTo choose stations on the interactive map, use *Reconfigure* in the integration's menu.",
         "data": {
           "temperature_sensors": "Stations for temperature and humidity (at most {max_stations} at {interval} min)",
           "wind_sensor": "Station for wind",
           "scan_interval": "Update interval",
-          "dew_point_offset": "Dew point correction"
+          "dew_point_offset": "Dew point correction",
+          "extra_sensors": "Added {extra_network} stations (crowd-sourced)"
         },
         "data_description": {
           "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
           "wind_sensor": "Wind is not averaged; pick one station.",
           "scan_interval": "New values arrive every 10 minutes with 10-20 minutes delay.",
-          "dew_point_offset": "Added to the dew point before humidity is calculated. Use it if the stations read too humid or too dry compared with a reference station, such as one of the DWD."
+          "dew_point_offset": "Added to the dew point before humidity is calculated. Use it if the stations read too humid or too dry compared with a reference station, such as one of the DWD.",
+          "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
         }
       }
     },
@@ -167,7 +171,16 @@
         "legend_recommended": "recommended",
         "legend_other": "other station",
         "legend_elevated": "roof or high point",
-        "legend_home": "your location"
+        "legend_home": "your location",
+        "extra_station": "{network}, crowd-sourced",
+        "extra_counter": "{count} of at most {max} {network} stations",
+        "extra_budget": "{network}: {requests} of {budget} requests per hour",
+        "legend_extra": "{network} station (crowd-sourced)"
+      }
+    },
+    "budget": {
+      "options": {
+        "extra": "**{network} stations nearby** can be added; they are never pre-selected. {network}: {planned} of at most {budget} API requests per hour, shared with locations nearby."
       }
     }
   },
@@ -237,14 +250,16 @@
           },
           "list": {
             "title": "Stations",
-            "description": "{recommendation}\n\nThe current stations are pre-selected, without the one that sends no data. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).",
+            "description": "{recommendation}\n\nThe current stations are pre-selected, without the one that sends no data. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}",
             "data": {
               "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
-              "wind_sensor": "Station for wind"
+              "wind_sensor": "Station for wind",
+              "extra_sensors": "Added {extra_network} stations (crowd-sourced)"
             },
             "data_description": {
               "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
-              "wind_sensor": "Wind is not averaged; pick one station."
+              "wind_sensor": "Wind is not averaged; pick one station.",
+              "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
             }
           }
         },
@@ -274,14 +289,16 @@
           },
           "list": {
             "title": "Stations",
-            "description": "{recommendation}\n\nThe current stations are pre-selected, without the removed one. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).",
+            "description": "{recommendation}\n\nThe current stations are pre-selected, without the removed one. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}",
             "data": {
               "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
-              "wind_sensor": "Station for wind"
+              "wind_sensor": "Station for wind",
+              "extra_sensors": "Added {extra_network} stations (crowd-sourced)"
             },
             "data_description": {
               "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
-              "wind_sensor": "Wind is not averaged; pick one station."
+              "wind_sensor": "Wind is not averaged; pick one station.",
+              "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
             }
           }
         },

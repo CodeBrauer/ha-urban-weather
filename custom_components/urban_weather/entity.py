@@ -18,14 +18,14 @@ class UrbanWeatherEntity(CoordinatorEntity[ClimateCoordinator]):
         """Attach the entity to the config entry's device."""
         super().__init__(coordinator)
         entry = coordinator.config_entry
-        network = coordinator.hub.provider.network
-        self._attr_attribution = network.attribution
+        networks = coordinator.networks
+        self._attr_attribution = "; ".join(n.attribution for n in networks)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
-            manufacturer=network.operator,
-            model=network.name,
+            manufacturer=networks[0].operator,
+            model=" + ".join(n.name for n in networks),
             entry_type=DeviceEntryType.SERVICE,
             configuration_url=REPOSITORY_URL,
         )
