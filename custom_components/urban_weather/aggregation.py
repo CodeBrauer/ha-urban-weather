@@ -28,9 +28,9 @@ KELVIN_OFFSET = 273.15
 MAX_HUMIDITY = 100.0
 
 PLAUSIBLE_RANGES: dict[str, tuple[float, float]] = {
-    Field.TEMPERATURE: (-30.0, 45.0),
-    Field.MIN_TEMPERATURE: (-30.0, 45.0),
-    Field.MAX_TEMPERATURE: (-30.0, 45.0),
+    Field.TEMPERATURE: (-45.0, 55.0),
+    Field.MIN_TEMPERATURE: (-45.0, 55.0),
+    Field.MAX_TEMPERATURE: (-45.0, 55.0),
     Field.HUMIDITY: (1.0, 100.0),
     Field.PRESSURE: (850.0, 1100.0),
     Field.IRRADIANCE: (0.0, 1500.0),

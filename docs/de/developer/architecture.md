@@ -1,4 +1,4 @@
-<!-- source: fecd98e207e1bf195c5bec6d5953d03fe2d0b63d -->
+<!-- source: 63b741bf9711a86a4b92e736df0722b5e708a58c -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -10,8 +10,8 @@ Arbeit daran (Befehle, Tests, Commits, Versionierung) stehen in
 ```mermaid
 flowchart TB
     subgraph External[Extern]
-        API[(Klima-API<br>api.smartmannheim.de)]
-        Tiles[(basemap.de-Kacheln)]
+        API[(API des Messnetzes)]
+        Tiles[(Kartenkacheln)]
     end
     subgraph HA[Home Assistant]
         subgraph HubBox[ClimateHub, einer pro Messnetz]
@@ -19,9 +19,9 @@ flowchart TB
             Cache[Messwert-Cache]
             List[Stationsliste<br>Store + erstes Auftauchen]
         end
-        subgraph ProviderBox[MannheimProvider]
-            Client[MannheimClimateApi]
-            Ref[ReferenceData<br>Katalog, LCZ, Stadtteile]
+        subgraph ProviderBox[Provider, einer pro API-Typ]
+            Client[HTTP-Client + Parsing]
+            Ref[ReferenceData<br>optionale Standortdaten]
         end
         Store[(.storage/<br>urban_weather.network.stations)]
         subgraph Entry[Pro Config Entry]
@@ -46,18 +46,30 @@ flowchart TB
     Browser --> Tiles
 ```
 
+Provider, einer pro API-Typ:
+
 | Modul | Aufgabe |
 |---|---|
 | `provider.py` | Interface `Provider`, Konfiguration `Network`, gemeinsame Typen (`ApiSensor`, `Measurement`, `Area`) und Fehlertypen (`ApiRateLimitError`, `SensorNotFoundError`, …) |
 | `providers/` | `PROVIDERS` (Messnetz-Id → Provider-Factory), `AREA_PROVIDERS` (Messnetze ohne feste Stadt: Messnetz-Id → Provider-Factory für ein Gebiet), `async_create_provider()`, ein Paket pro Messnetz |
 | `providers/mannheim/` | Messnetz `MANNHEIM` und `MannheimProvider`: HTTP-Client für `/sensors` und `/measurements/{id}` (`api.py`), Gruppieren der Sensoren zu Stationen (`stations.py`), mitgelieferter Metadatenkatalog, LCZ-Raster und Stadtteilnamen (`reference.py`, `data/`) |
-| `providers/opendatasoft.py`, `providers/geojson.py` | Generische Provider für eine Plattform: `OpendatasoftProvider` (Dortmund, Basel) und `GeoJsonProvider` (Zürich; Karlsruhe über die Abfrageparameter eines ArcGIS FeatureServer; Dresden, ein WFS im Langformat mit einem Zeitfenster pro Abfrage; Münster, ein WFS mit Werten als Text; Stuttgart, ein ArcGIS FeatureServer mit lokalen Zeiten als Text); ein Messnetz darauf besteht aus der Konfiguration von Datensatz oder Feed und einem `Network` in `providers/<city>.py` |
+| `providers/opendatasoft.py`, `providers/geojson.py` | Generische Provider für eine Plattform: `OpendatasoftProvider` (Dortmund, Basel) und `GeoJsonProvider` (Zürich, Karlsruhe, Dresden, Münster, Stuttgart: Dateien, Abfragen eines ArcGIS FeatureServer und WFS). Ein Messnetz darauf ist Konfiguration mit einem `Network` in `providers/<city>.py` |
 | `providers/madrid.py` | `MadridProvider` für Madrid: eine JSON-Datei im Breitformat (ein Wert und ein Gültigkeitskennzeichen pro Stunde des Tages), Positionen aus einer Stationsliste als CSV |
 | `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki ist eine `FmiCity` mit einem `Network` in `providers/helsinki.py` |
 | `providers/opensensemap.py` | Messnetz `OPENSENSEMAP` und `OpenSenseMapProvider`: die Outdoor-Boxen eines Gebiets mit ihren neuesten Werten in einer Abfrage; Werte erkannt an Einheit und Titel (`classify()`) |
+
+Kern, unabhängig vom Messnetz:
+
+| Modul | Aufgabe |
+|---|---|
 | `hub.py` | `ClimateHub`, einer pro Messnetz oder pro Gebiet eines Messnetzes in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): Rate-Limiter, Messwert-Cache, Stationsliste mit gespeicherter Kopie und Zeitpunkt des ersten Auftauchens |
 | `stations.py` | `Station`, `recommend()`, `networks_in_range()` |
 | `selection.py` | `StationSelection`: Empfehlung, Abfrage-Budget und Beschriftungen, gemeinsam für alle Flows und die Karte |
+
+Flows und Entitäten:
+
+| Modul | Aufgabe |
+|---|---|
 | `config_flow.py` | Config Flow (Standort, Messnetz, Umgebung, Stationen), Reconfigure, Options Flow |
 | `map_view.py`, `www/` | Kartenseite als externer Schritt des Config Flows |
 | `coordinator.py` | `ClimateCoordinator`: Abfragen, Nachholen, gehaltene Werte, Reparaturhinweise |
@@ -95,16 +107,23 @@ daraus die Stationen. Seine Basisklasse legt das Abfragemodell für Messwerte fe
 Stationsauswahl und Kartenseite planen mit `requests_per_refresh()`, der Hub fragt je nach
 Basisklasse ab ([Abfragen und API-Zugriff](data-flow.md)).
 
+### Messnetze pro Gebiet
+
 Ein Messnetz ohne feste Stadt (openSenseMap) wird pro `Area` gelesen: das Gebiet um den
 nächsten Punkt eines Rasters von `AREA_GRID_DEG`, das `AREA_RADIUS_M` über jeden Standort
-seiner Rasterzelle hinausreicht. Jedes Gebiet hat einen eigenen Hub, also eigene Limits,
-eigenes Budget, eigenen Cache und eine eigene gespeicherte Stationsliste
-(`urban_weather.<network>_<latitude>_<longitude>.stations`); Standorte in einer Rasterzelle
-teilen sie. Der Config Flow lädt die Stationsliste des Gebiets, sobald der Standort feststeht. Ein Standort eines städtischen Messnetzes kann Stationen eines
-Gebiets-Messnetzes hinzunehmen (Option `extra_network`): Der Coordinator liest dann neben
-seinem eigenen Hub auch den Hub dieses Gebiets, und dessen Sammelabfrage und Budget
-berücksichtigen sie (`hub_entries()`). Referenzdaten sind optional: Ohne sie geben `lcz()` und `district()` `None` zurück, und der
-Flow nimmt `DEFAULT_ENVIRONMENT` und den `area` des Messnetzes.
+seiner Rasterzelle hinausreicht.
+
+- Jedes Gebiet hat einen eigenen Hub: Limits, Budget, Cache und gespeicherte Stationsliste
+  (`urban_weather.<network>_<latitude>_<longitude>.stations`) teilen sich nur die Standorte
+  einer Rasterzelle.
+- Ein Standort eines städtischen Messnetzes kann Stationen eines Gebiets-Messnetzes
+  hinzunehmen (Option `extra_network`). Der Coordinator liest dann neben seinem eigenen Hub
+  auch den Hub dieses Gebiets, und dessen Sammelabfrage und Budget berücksichtigen sie
+  (`hub_entries()`).
+
+!!! note "Referenzdaten sind optional"
+    Ohne sie geben `lcz()` und `district()` `None` zurück, und der Flow nimmt
+    `DEFAULT_ENVIRONMENT` und den `area` des Messnetzes.
 
 ## Einrichten eines Standorts
 
@@ -149,7 +168,7 @@ sequenceDiagram
     Flow->>Map: MapSessions.create(flow, selection, payload)
     Flow-->>Browser: externer Schritt mit /api/urban_weather/map/{token}
     Browser->>Map: GET Seite (Payload eingebettet)
-    Browser->>Browser: Leaflet-Karte, Kacheln von basemap.de
+    Browser->>Browser: Leaflet-Karte, Kacheln des Messnetzes
     Browser->>Map: POST Stationen und Windstation
     Map->>Map: StationSelection.validate()
     Map->>Flow: async_configure(map_selection)

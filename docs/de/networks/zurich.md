@@ -1,4 +1,4 @@
-<!-- source: 9c166b851e8089ab6ad9e138c9ca2494135652c1 -->
+<!-- source: 93c1428ca85a607031896edb14bea899820f0208 -->
 # Stadtklimamessnetz Zürich
 
 | | |
@@ -27,11 +27,7 @@ Globalstrahlung und Wind liefert das Messnetz nicht.
 - Die Datei ist eine GeoJSON-FeatureCollection mit einem Punkt pro Messpunkt und dessen
   letzten Werten.
 - Jeder Messpunkt ist eine eigene Station; seine `location_id` ist der Stationscode.
-- Stationsliste und Messwerte kommen aus derselben Datei und kosten je eine Abfrage; die
-  Zahl der Stationen kostet also keine Abfragen.
-- Die Datei enthält keine Standortdaten. Die Stationsempfehlung arbeitet allein nach
-  Entfernung, siehe
-  [Messnetze ohne Standortdaten](../user/stations.md#messnetze-ohne-standortdaten).
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
@@ -46,7 +42,7 @@ Integration nutzt dieselbe Obergrenze wie für Dortmund.
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
 

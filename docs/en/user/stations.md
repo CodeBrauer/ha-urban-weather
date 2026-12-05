@@ -6,13 +6,12 @@ the best one for your place.
 
 ## Stations
 
-A station is a place with one or more sensor modules: temperature and humidity, often air
-pressure and irradiance, and on some masts wind. Modules within 15 m of each other count as
-one station. Each station has:
+A station is a place with one or more sensors. In a network with siting data, each station
+has:
 
 | Property | Source |
 |---|---|
-| Code, e.g. `0101-046` | Sensor names of the API |
+| Code | Station or sensor names of the API |
 | District | OpenStreetMap |
 | Surroundings | Local Climate Zone from the city's metadata catalogue, otherwise from the global LCZ map |
 | Roof or high point | Mounting zone and height above ground from the metadata catalogue |
@@ -22,60 +21,46 @@ Details: [Stations and reference data](../developer/reference-data.md).
 ## How the recommendation works
 
 ```mermaid
-flowchart TD
-    All[Temperature stations<br>sorted by distance] --> Street[Leave out stations<br>on roofs and high points]
-    Street --> Near{Nearest station at most 1 km away<br>and same surroundings?}
-    Near -- yes --> Single[Use it on its own]
-    Near -- no --> Radius[Stations within the search radius,<br>the 4 nearest if there are none]
-    Radius --> Order[Same surroundings first,<br>then the closest others]
-    Order --> Combine[Combine up to 4 stations]
+flowchart LR
+    All[Temperature stations<br>by distance] --> Street[Leave out roofs<br>and high points]
+    Street --> Near{Nearest within 1 km,<br>same surroundings?}
+    Near -- yes --> Single[Use it alone]
+    Near -- no --> Combine[Combine up to 4,<br>same surroundings first]
 ```
 
-- Stations on roofs or high points measure other temperatures than at street level and are
-  not recommended for temperature. You can still select them yourself; they are marked
-  *roof/high point*.
-- The wind station is the nearest station with a wind sensor, wherever it is mounted.
-- The reason is shown with the recommendation: the nearest station fits, is too far away
-  or has other surroundings.
-- In a [network without siting data](#networks-without-siting-data) distance alone decides.
-- *Use the recommendation* is not offered if it does not fit the [API budget](api-limits.md),
-  for example because other locations already use most of it. Choose fewer stations from the
-  map or the list then.
+- Stations on roofs or high points read differently from street level and are not
+  recommended for temperature. You can still select them (marked *roof/high point*).
+- Combined stations come from the search radius, or are the 4 nearest if none is in it.
+- The wind station is the nearest station with a wind sensor.
+- The setup shows the reason: the nearest station fits, is too far away or has other
+  surroundings.
+- If the recommendation does not fit the [API budget](api-limits.md), choose fewer stations
+  from the map or the list.
 
 ## Networks without siting data
 
-All networks except [Mannheim](../networks/mannheim.md) publish no siting data per station
-(surroundings, roof, height). Some state one mounting height for all their stations:
-[Karlsruhe](../networks/karlsruhe.md) mostly 4.5 m, [Dresden](../networks/dresden.md) mostly
-on lamp posts above 3 m, [Helsinki](../networks/helsinki.md) 3 m. As it is the same for every station,
-it does not change the recommendation. The boxes of [openSenseMap](../networks/opensensemap.md)
-are private stations whose siting nobody checks; choose several of them.
+Most networks publish no siting data per station (surroundings, roof, height); the
+[network table](../networks/index.md) shows which. There, distance alone decides: the nearest
+station within 1 km is used on its own, otherwise up to 4 stations within the search radius
+are combined. The surroundings you confirm are kept but do not change the recommendation.
 
-- The nearest station within 1 km is used on its own; otherwise up to 4 stations within the
-  search radius are combined.
-- The surroundings you confirm during setup are kept with the location but do not change the
-  recommendation.
+[openSenseMap](../networks/opensensemap.md) boxes are private stations whose siting nobody
+checks; choose several of them.
 
 ## Choosing yourself
 
-- **One station** gives exactly its values, including short local effects.
-- **Several stations** give their median, which is steadier and closer to the typical value
-  of the area. With 4 or more stations, outliers are left out.
+- One station gives exactly its values, including short local effects.
+- Several stations give their median, which is steadier. With 4 or more, outliers are left
+  out.
 - At most 6 stations per location; how many fit depends on the API budget.
-- **Boxes of [openSenseMap](../networks/opensensemap.md#added-to-a-city-network-location)**
-  can be added to a location of a city network, up to 6. The network's stations serve as
-  their reference.
+- Up to 6 [openSenseMap boxes](../networks/opensensemap.md#added-to-a-city-network-location)
+  can be added to a city network location.
 
 ## New stations
 
-The city adds stations from time to time. When the daily station list contains stations
-that are new within the last 30 days and part of the current recommendation for a location,
-a repair issue suggests the new recommendation.
-
-- The selection only changes if you apply the suggestion, because other stations change the
-  values (jumps in long-term statistics) and the API budget.
-- If you keep your stations, the suggestion is ignored. It only comes back for a different
-  suggestion.
-- No suggestion appears if the recommendation would not fit the API budget.
+When a station added in the last 30 days becomes part of a location's recommendation, a
+repair issue suggests the new recommendation. Your selection changes only if you apply it,
+since other stations shift the values and the API budget. If you keep your stations, the same
+suggestion does not come back.
 
 See [Repairs and troubleshooting](troubleshooting.md#new-stations-nearby).

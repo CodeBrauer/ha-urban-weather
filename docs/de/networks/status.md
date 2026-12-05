@@ -1,13 +1,11 @@
-<!-- source: 71f793045201cc3c0f3a85abb5bfac28f64a45ae -->
+<!-- source: 54c9e79755cb52a270fd3c292cf2d1806b01ea0c -->
 # Status der Messnetze
 
-Alle sechs Stunden startet ein externer Zeitplaner einen [GitHub-Actions-Workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml),
-der jedes Messnetz mit dem Code der Integration liest: die Stationsliste und die neuesten
-Messwerte einer Stichprobe von Stationen. Karlsruhe wird über einen Proxy des Maintainers
-gelesen, weil sein Server den Runnern von GitHub nicht antwortet. Jeder Balken ist ein
-Tag und zeigt die schlechteste Prüfung dieses Tages; mit der Maus über einem Balken
-siehst du die einzelnen Prüfungen. Der Prozentwert ist der Anteil der Prüfungen der
-letzten 30 Tage ohne Störung.
+Alle sechs Stunden startet ein externer Zeitplaner einen [Workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml),
+der die Stationsliste jedes Messnetzes und eine Stichprobe von Messwerten liest. Karlsruhe
+wird über einen Proxy des Maintainers gelesen, weil sein Server den Runnern von GitHub nicht
+antwortet. Jeder Balken ist ein Tag (seine schlechteste Prüfung); der Prozentwert ist der
+Anteil der Prüfungen ohne Störung in den letzten 30 Tagen.
 
 <div id="status-history"
   data-history="https://raw.githubusercontent.com/CodeBrauer/ha-urban-weather/status-data/history.json"
@@ -22,5 +20,5 @@ letzten 30 Tage ohne Störung.
 | Ausfall | Die Anfrage schlägt fehl, oder die Integration kann die Antwort nicht mehr lesen. |
 | Keine aktuelle Prüfung | Die letzte Prüfung ist älter als 12 Stunden: Die Prüfung selbst lief nicht, der Zustand des Messnetzes ist also unbekannt. |
 
-Ein Ausfall hier ist ein Problem der Quelle, nicht deiner Installation. Was die Integration
-in der Zwischenzeit tut, steht unter [API-Ausfall oder Rate-Limit](../user/troubleshooting.md#api-ausfall-oder-rate-limit).
+Ein Ausfall hier ist ein Problem der Quelle, nicht deiner Installation:
+[was die Integration in der Zwischenzeit tut](../user/troubleshooting.md#api-ausfall-oder-rate-limit).

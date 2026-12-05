@@ -2,8 +2,7 @@
 
 ## Repair issues
 
-Problems you can fix appear under *Settings → System → Repairs*. Each issue has a *Fix*
-button that leads through the solution.
+Problems you can fix appear under *Settings → System → Repairs*, each with a *Fix* button.
 
 | Issue | When | Fix |
 |---|---|---|
@@ -11,9 +10,8 @@ button that leads through the solution.
 | Station *X* no longer exists | The API no longer knows a selected station | Use the recommendation without this station, or choose from a list |
 | New stations near *location* | New stations are part of the recommendation, for 30 days after they appeared | Use the recommendation, or keep your stations |
 
-While a station is missing, the other selected stations are still used. A broken station's
-issue disappears by itself when the station delivers data again or when you no longer use
-it. *Use the recommendation* is only offered if it fits the [API budget](api-limits.md).
+Meanwhile the other selected stations are still used. The issue disappears by itself when
+the station delivers data again or you no longer use it.
 
 ```mermaid
 stateDiagram-v2
@@ -49,40 +47,32 @@ stateDiagram-v2
     Applied --> [*]
 ```
 
-Keeping your stations moves the issue to the ignored repairs, where you can still find it.
-The same suggestion is not shown again.
+Keeping your stations moves the issue to the ignored repairs.
 
 ## API outage or rate limit
 
-There is no repair issue for this, because there is nothing you can fix:
+There is no repair issue for this, as there is nothing to fix. Skipped stations are fetched
+again shortly after; the entities keep their last values for 60 minutes, then become
+unavailable until data arrives ([details](entities.md#when-values-are-missing)).
 
-1. Stations whose requests were skipped are fetched again shortly afterwards.
-2. Without current data the entities keep their last values until the last measurement is
-   60 minutes old, or three update intervals if that is longer.
-3. Then the entities become unavailable until data arrives again.
+A rate limit is logged once as a warning. If it happens often, something else on your
+internet connection probably uses the API too; select fewer stations or a longer interval.
+Outages of a network itself show on the [network status](../networks/status.md) page.
 
-A rate limit is logged once as a warning. If it happens often, other devices or scripts on
-your internet connection probably use the API too; select fewer stations or a longer
-interval.
-
-Whether a network itself has an outage is shown on the [network status](../networks/status.md)
-page.
-
-Automations can react to an outage, for example with a push notification to your phone.
-Adjust the entity and the notification service to your installation:
+An automation can notify you of an outage:
 
 ```yaml
-alias: "Klimamessnetz: no temperature"
+alias: "Urban Weather: no temperature"
 triggers:
   - trigger: state
-    entity_id: sensor.seckenheim_temperature
+    entity_id: sensor.home_temperature
     to: unavailable
     for:
       minutes: 30
 actions:
   - action: notify.mobile_app_my_phone
     data:
-      message: No temperature from Klimamessnetz Mannheim for 30 minutes.
+      message: No outdoor temperature for 30 minutes.
 ```
 
 ## Messages
@@ -100,11 +90,9 @@ actions:
 
 ## Diagnostics and logs
 
-- *Download diagnostics* on the integration entry contains the selected stations, the latest
-  readings, the combined values and the state of the request budget. The coordinates of the
-  location are removed.
-- For details, enable *debug logging* on the integration entry, or permanently in
-  `configuration.yaml`:
+- *Download diagnostics* on the integration entry: stations, readings, combined values and
+  request budget, without the location's coordinates.
+- *Enable debug logging* on the integration entry, or permanently in `configuration.yaml`:
 
 ```yaml
 logger:

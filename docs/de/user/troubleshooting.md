@@ -1,10 +1,10 @@
-<!-- source: ef328e69840313173798829b3985f19cd41b69a1 -->
+<!-- source: 799f797f2b1944eb6a9ed44a9ef8370ccff14ad5 -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
 
-Probleme, die du beheben kannst, erscheinen unter *Einstellungen → System → Reparaturen*.
-Jeder Hinweis hat einen Button *Beheben*, der durch die Lösung führt.
+Probleme, die du beheben kannst, erscheinen unter *Einstellungen → System → Reparaturen*,
+jeweils mit einem Button *Beheben*.
 
 | Hinweis | Wann | Lösung |
 |---|---|---|
@@ -12,10 +12,8 @@ Jeder Hinweis hat einen Button *Beheben*, der durch die Lösung führt.
 | Station *X* gibt es nicht mehr | Die API kennt eine gewählte Station nicht mehr | Empfehlung ohne diese Station übernehmen oder aus einer Liste auswählen |
 | Neue Stationen bei *Standort* | Neue Stationen gehören zur Empfehlung, 30 Tage lang nach ihrem Erscheinen | Empfehlung übernehmen oder bisherige Stationen behalten |
 
-Solange eine Station fehlt, werden die übrigen gewählten Stationen weiter verwendet. Der
-Hinweis zu einer ausgefallenen Station verschwindet von selbst, wenn sie wieder Daten
-liefert oder du sie nicht mehr verwendest. *Empfehlung übernehmen* wird nur angeboten, wenn
-sie ins [API-Budget](api-limits.md) passt.
+Solange werden die übrigen gewählten Stationen weiter verwendet. Der Hinweis verschwindet von
+selbst, wenn die Station wieder Daten liefert oder du sie nicht mehr verwendest.
 
 ```mermaid
 stateDiagram-v2
@@ -51,40 +49,34 @@ stateDiagram-v2
     Applied --> [*]
 ```
 
-Behältst du deine Stationen, wandert der Hinweis zu den ignorierten Reparaturen, wo du ihn
-weiterhin findest. Derselbe Vorschlag wird nicht noch einmal angezeigt.
+Behältst du deine Stationen, wandert der Hinweis zu den ignorierten Reparaturen.
 
 ## API-Ausfall oder Rate-Limit
 
-Dafür gibt es keinen Reparaturhinweis, weil du nichts beheben kannst:
+Dafür gibt es keinen Reparaturhinweis, weil es nichts zu beheben gibt. Übersprungene
+Stationen werden kurz danach erneut abgefragt; die Entitäten behalten ihre letzten Werte
+60 Minuten lang und sind danach nicht verfügbar, bis wieder Daten kommen
+([Details](entities.md#wenn-werte-fehlen)).
 
-1. Stationen, deren Abfragen übersprungen wurden, werden kurz danach erneut abgefragt.
-2. Ohne aktuelle Daten behalten die Entitäten ihre letzten Werte, bis die letzte Messung
-   60 Minuten alt ist, oder drei Aktualisierungsintervalle, wenn das länger ist.
-3. Danach sind die Entitäten nicht verfügbar, bis wieder Daten kommen.
-
-Ein Rate-Limit wird einmal als Warnung protokolliert. Passiert das oft, nutzen
-wahrscheinlich andere Geräte oder Skripte an deinem Internetanschluss die API ebenfalls;
-wähle weniger Stationen oder ein längeres Intervall.
-
-Ob ein Messnetz selbst ausgefallen ist, zeigt die Seite
+Ein Rate-Limit wird einmal als Warnung protokolliert. Passiert das oft, nutzt wahrscheinlich
+noch etwas anderes an deinem Internetanschluss die API; wähle weniger Stationen oder ein
+längeres Intervall. Ausfälle eines Messnetzes selbst zeigt die Seite
 [Status der Messnetze](../networks/status.md).
 
-Automationen können auf einen Ausfall reagieren, zum Beispiel mit einer Push-Nachricht aufs
-Handy. Passe Entität und Benachrichtigungsdienst an deine Installation an:
+Eine Automation kann dich bei einem Ausfall benachrichtigen:
 
 ```yaml
-alias: "Klimamessnetz: keine Temperatur"
+alias: "Urban Weather: keine Temperatur"
 triggers:
   - trigger: state
-    entity_id: sensor.seckenheim_temperatur
+    entity_id: sensor.home_temperatur
     to: unavailable
     for:
       minutes: 30
 actions:
   - action: notify.mobile_app_mein_handy
     data:
-      message: Seit 30 Minuten keine Temperatur vom Klimamessnetz Mannheim.
+      message: Seit 30 Minuten keine Außentemperatur.
 ```
 
 ## Meldungen
@@ -102,11 +94,10 @@ actions:
 
 ## Diagnose und Logs
 
-- *Diagnose herunterladen* am Integrationseintrag enthält die gewählten Stationen, die
-  letzten Messungen, die kombinierten Werte und den Zustand des Abfrage-Budgets. Die
-  Koordinaten des Standorts werden entfernt.
-- Für Details aktivierst du am Integrationseintrag die *Debug-Protokollierung*, oder dauerhaft
-  in der `configuration.yaml`:
+- *Diagnose herunterladen* am Integrationseintrag: Stationen, Messungen, kombinierte Werte und
+  Abfrage-Budget, ohne die Koordinaten des Standorts.
+- *Debug-Protokollierung aktivieren* am Integrationseintrag, oder dauerhaft in der
+  `configuration.yaml`:
 
 ```yaml
 logger:

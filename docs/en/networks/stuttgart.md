@@ -26,10 +26,8 @@ Not every station has every sensor:
 | Temperature, humidity, dew point, air pressure | All except Uni Vaihingen |
 | Wind speed, gust and direction | Amt für Umweltschutz, Feuerwache Bad Cannstatt, Sillenbuch |
 
-Uni Vaihingen sends no values at the moment; the integration leaves it out until it does. The
-layer also holds precipitation, sunshine duration, UV and global radiation, which the
-integration does not read. The air quality values of the Amt für Umweltschutz station are not
-in the layer.
+Uni Vaihingen sends no values at the moment and is left out until it does. Precipitation,
+sunshine duration, UV and global radiation are in the layer but not read yet.
 
 ## Station map
 
@@ -43,10 +41,7 @@ in the layer.
   code, the name is the one of the city.
 - The stations measure every 10 minutes, the values are uploaded hourly. The time of a
   measurement is a text like `20261201195000` in local time.
-- The station list and the measurements come from the same query, so each costs one request
-  and the number of stations costs no requests.
-- The layer has no siting data. The station recommendation works by distance only, see
-  [Networks without siting data](../user/stations.md#networks-without-siting-data).
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits
 
@@ -61,7 +56,7 @@ cap of its own: one refresh every 15 minutes for up to 3 locations.
 | Requests planned | At most 12 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
 
 ## Quirks
 

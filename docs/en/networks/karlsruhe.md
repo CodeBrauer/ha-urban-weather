@@ -30,10 +30,7 @@ does not read.
   label of the city (for example `173 - Schlossplatz 3 (Kreuzung Kronenstraße)`).
 - Sensors report every few minutes. The time of a measurement is given in milliseconds since
   the epoch (UTC).
-- The station list and the measurements come from the same query, so each costs one request
-  and the number of stations costs no requests.
-- The layer has no siting data. The station recommendation works by distance only, see
-  [Networks without siting data](../user/stations.md#networks-without-siting-data).
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits
 
@@ -49,7 +46,7 @@ other networks that deliver all stations in one request.
 | Requests planned | At most 24 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
 
 ## Quirks
 

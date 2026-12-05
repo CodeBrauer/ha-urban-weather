@@ -1,10 +1,14 @@
+---
+hide:
+  - navigation
+  - toc
+---
 # Supported networks
 
-The integration reads urban climate networks of cities. A network is a set of stations
-across a city that measure temperature and more, published without a login. When you add a location, the integration uses the network with a station nearby.
-[openSenseMap](opensensemap.md) is not tied to a city: its crowd-sourced boxes are used
-only when you choose them.
-Where the stations of all networks are: [Station map](map.md).
+A network is a set of stations across a city, published without a login. A location uses
+the network with a station nearby. [openSenseMap](opensensemap.md) is not tied to a city;
+its crowd-sourced boxes are used only when you choose them. All stations on one map:
+[Station map](map.md).
 
 | Network | Stations | Values | Siting data | Platform | Endpoint |
 |---|---|---|---|---|---|
@@ -20,34 +24,18 @@ Where the stations of all networks are: [Station map](map.md).
 | [FMI City Weather Helsinki](helsinki.md) (unofficial) | 31 (13 sending) | Temperature | None per station; height for all: 3 m | FMI timeseries service | `opendata.fmi.fi` |
 | [openSenseMap](opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure (what each box measures) | None | openSenseMap API | `api.opensensemap.org` |
 
-Each network has its own [API limits](../user/api-limits.md) and request budget. Data
-sources and licences: [Data sources](../data-sources.md).
+Licences: [Data sources](../data-sources.md).
 
 ## Open and unofficial networks
 
-Open networks publish their values through a documented interface under a licence that
-allows reuse. Unofficial networks lack one of the two: they are read through the interface
-behind the operator's own page, or the operator states no licence. When you add a location
-in an unofficial network, the station step says so. An unofficial network can stop working
-when its source changes and is removed when its operator asks; unlike other removals, this
-can happen in a minor release.
-
-## What a network page covers
-
-| Section | Content |
-|---|---|
-| Overview | Operator, platform, endpoint, licence and attribution |
-| Coverage | Where the stations are and what they measure |
-| Data | How often new values arrive, how stations are formed, units |
-| Limits | Request limits and budget |
-| Quirks | Unusual data the integration handles |
+Open networks publish through a documented interface under a licence that allows reuse.
+Unofficial networks lack one of the two; the setup says so. They can stop working when their
+source changes and are removed when their operator asks, also in a minor release.
 
 ## Request a network
 
 Cities and networks that are planned or researched are tracked as
 [issues titled "Network: ..."](https://github.com/CodeBrauer/ha-urban-weather/issues?q=is%3Aissue%20%22Network%3A%22%20in%3Atitle).
-A network can be supported when it has live values (updated at least hourly), stations across
-the city and access without a login, and its operator does not forbid automated access or
-reuse. Per update, the integration loads at most what the operator's own page loads for one
-refresh, and no more often. To propose one, use the
+A network needs live values (at least hourly), stations across the city, access without a
+login, and an operator who does not forbid automated access or reuse. Propose one with the
 [network proposal form](https://github.com/CodeBrauer/ha-urban-weather/issues/new?template=new_network.yml).

@@ -1,4 +1,4 @@
-<!-- source: 9d3ee9fa96431db13aa4f7697f3318ee548b9949 -->
+<!-- source: f8124a7233cb367b4eeb0b9e236b08bda418dac7 -->
 # Upgrade von 0.2.x
 
 Bis 0.2.x hieß die Integration *Klimamessnetz Mannheim* mit der Domain `mannheim_climate`. Ab
@@ -44,7 +44,7 @@ Bricht es ab, machst du mit den Schritten von Option B weiter; die JSON-Datei en
 
 *Einstellungen → Geräte & Dienste → Klimamessnetz Mannheim*, für jeden Standort:
 
-- die Entitäts-IDs, die du verwendest (Reiter *Entitäten*), zum Beispiel `sensor.ilvesheim_temperatur`,
+- die Entitäts-IDs, die du verwendest (Reiter *Entitäten*), zum Beispiel `sensor.garten_temperatur`,
 - Stationen, Aktualisierungsintervall und Taupunkt-Korrektur (*Konfigurieren*).
 
 ### 2. Alte Standorte löschen

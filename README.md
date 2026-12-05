@@ -77,18 +77,9 @@ usable in Home Assistant.
 
 ## Related integration
 
-[Smart City Mannheim](https://github.com/smartmannheim/smartmannheim) (domain
-`smartmannheim_klima`, in HACS as "Smart City Mannheim") uses the same climate API. This
-project is unofficial and independent of it.
-
-| | Urban Weather (Stadtklima) (this repository) | Smart City Mannheim |
-|---|---|---|
-| Approach | One location, values that represent it best: a fitting station or a combination | Pick individual sensors, values per station |
-| Choosing stations | Recommendation by distance, surroundings and mounting height; interactive map | Search by sensor code or street, list sorted by distance |
-| Additional values | Absolute humidity, apparent temperature, weather entity | Pollen, air quality, DWD station Mannheim |
-
-Both can be installed side by side but share the API limit per internet connection
-(30 requests per hour). If you use both, keep the number of stations small.
+[Smart City Mannheim](https://github.com/smartmannheim/smartmannheim) uses the same API as the
+Mannheim network; both can run side by side but share its limit. This project is unofficial
+and independent of it. Comparison: [Smart City Mannheim](https://codebrauer.github.io/ha-urban-weather/networks/mannheim/#related-integration).
 
 ## Installation
 
@@ -147,31 +138,18 @@ keep your stations, it only comes back for a different suggestion.
 
 ## API limits
 
-The [Klima API](https://api.smartmannheim.de/doc) is public and needs no key. Its documented
-limit is **30 measurement requests per hour per internet connection** (and a few station
-list requests). In practice the API also limits short bursts (about 5 requests per 2 minutes)
-and answers `429` with a `Retry-After` header.
+The APIs are public and need no key. Each network has its own limits; the integration stays
+well below them:
 
-The integration therefore:
-
-- refreshes the station list at most once a day and caches it on disk,
-- caches measurements for 9 minutes and shares them between locations,
-- sends at most 4 requests per 2 minutes and 30 per hour, and fetches skipped stations
-  shortly afterwards,
-- plans at most 24 requests per hour for all locations together and picks the update
-  interval accordingly (default 15 minutes; values arrive every 10 minutes with
-  10–20 minutes delay anyway),
-- keeps the last values during a `429` or an API outage until the last measurement is
-  60 minutes old (or three update intervals or 1.5 times the maximum age of the network, if that is longer); only then do the entities
+- station lists are refreshed at most once a day and stored on disk,
+- measurements are cached for 9 minutes and shared between locations,
+- every network has a planned request budget for all its locations together, and the update
+  interval follows from it (default 15 minutes),
+- during a rate limit or an outage the last values stay for 60 minutes, then the entities
   become unavailable.
 
-Other scripts or devices that use the API from the same internet connection share the limit.
-
-Dortmund has its own budget: one request returns all stations the Dortmund locations use,
-at most 60 per hour (the dataset reports a quota of 50,000 requests per day). Basel and
-Zürich work the same way with the same cap of 60 per hour (Basel reports a quota of 500,000
-requests per day, Zürich documents no limits); Karlsruhe too, with a cap of 30 per hour, Dresden and Madrid with hourly values and a cap of 24 per hour (12 planned), Münster with a cap of 30 per hour (24 planned), and Helsinki with a cap of 12 per hour (6 planned; FMI allows 20,000 requests per day); Stuttgart like Dresden. openSenseMap documents no limits; it has a cap of 12 per hour (6 planned) per area of about 15 × 15 km, which locations close to each other share. Details:
-[API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
+Other scripts or devices on the same internet connection share the limits. Numbers per
+network: [API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/).
 
 ## When data stops
 
@@ -181,22 +159,20 @@ requests per day, Zürich documents no limits); Karlsruhe too, with a cap of 30 
 - During an API outage the last values stay (see above), then the entities become
   unavailable. There is no repair issue for this, because there is nothing you can fix.
 
-Automations that use the temperature can react to an outage, for example with a push
-notification to your phone. Adjust the entity and the notification service to your
-installation:
+An automation can notify you of an outage:
 
 ```yaml
-alias: "Klimamessnetz: no temperature"
+alias: "Urban Weather: no temperature"
 triggers:
   - trigger: state
-    entity_id: sensor.seckenheim_temperature
+    entity_id: sensor.home_temperature
     to: unavailable
     for:
       minutes: 30
 actions:
   - action: notify.mobile_app_my_phone
     data:
-      message: No temperature from Klimamessnetz Mannheim for 30 minutes.
+      message: No outdoor temperature for 30 minutes.
 ```
 
 ## Data sources and licences
