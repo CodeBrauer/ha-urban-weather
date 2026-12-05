@@ -1,4 +1,4 @@
-<!-- source: d23ae4bc4dffc262ae53cb7b99dd8b24b8c3cc49 -->
+<!-- source: fecd98e207e1bf195c5bec6d5953d03fe2d0b63d -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -100,7 +100,10 @@ nächsten Punkt eines Rasters von `AREA_GRID_DEG`, das `AREA_RADIUS_M` über jed
 seiner Rasterzelle hinausreicht. Jedes Gebiet hat einen eigenen Hub, also eigene Limits,
 eigenes Budget, eigenen Cache und eine eigene gespeicherte Stationsliste
 (`urban_weather.<network>_<latitude>_<longitude>.stations`); Standorte in einer Rasterzelle
-teilen sie. Der Config Flow lädt die Stationsliste des Gebiets, sobald der Standort feststeht. Referenzdaten sind optional: Ohne sie geben `lcz()` und `district()` `None` zurück, und der
+teilen sie. Der Config Flow lädt die Stationsliste des Gebiets, sobald der Standort feststeht. Ein Standort eines städtischen Messnetzes kann Stationen eines
+Gebiets-Messnetzes hinzunehmen (Option `extra_network`): Der Coordinator liest dann neben
+seinem eigenen Hub auch den Hub dieses Gebiets, und dessen Sammelabfrage und Budget
+berücksichtigen sie (`hub_entries()`). Referenzdaten sind optional: Ohne sie geben `lcz()` und `district()` `None` zurück, und der
 Flow nimmt `DEFAULT_ENVIRONMENT` und den `area` des Messnetzes.
 
 ## Einrichten eines Standorts
@@ -181,6 +184,7 @@ sequenceDiagram
 | | `wind_sensor` | API-Sensor-ID der Windstation oder `null` |
 | | `scan_interval` | Aktualisierungsintervall in Minuten (`SCAN_INTERVAL_CHOICES_MIN`) |
 | | `dew_point_offset` | Taupunkt-Korrektur in K |
+| | `extra_network` | Nur bei einem städtischen Messnetz, optional: hinzugefügte Stationen eines Gebiets-Messnetzes als `{"network", "area", "temperature_sensors"}` (`ExtraNetwork`), oder `null` |
 
 Entitäten haben die Unique ID `{entry_id}_{key}` (`key` der Entity Description, `weather`
 für die Wetter-Entität) und gehören zu einem Dienst-Gerät pro Eintrag. Ab 1.0.0 sind

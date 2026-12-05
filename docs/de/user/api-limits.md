@@ -1,4 +1,4 @@
-<!-- source: dcffaaf03addfd1a8403864f4b975dc1a57ff570 -->
+<!-- source: 48f417f4a6fc837f9e38d28a961dcfa722e2a6b6 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget; Standorte in einem Messnetz
@@ -16,7 +16,10 @@ Integration sendet, stehen auf der Seite des jeweiligen Messnetzes:
 [FMI City Weather Helsinki](../networks/helsinki.md#limits) und
 [openSenseMap](../networks/opensensemap.md#limits). Diese Seite erklärt, wie das
 Budget die Zahl der Stationen begrenzt. openSenseMap hat seine Limits und sein Budget pro
-Gebiet: Standorte in verschiedenen Gebieten teilen sie nicht.
+Gebiet: Standorte in verschiedenen Gebieten teilen sie nicht. Boxen, die
+[zu einem Standort eines städtischen Messnetzes hinzugefügt](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes) sind,
+zählen ebenfalls gegen das Budget ihres Gebiets; das Aktualisierungsintervall des Standorts
+muss in beide Budgets passen.
 
 Die Limits gelten für alles hinter deinem Internetanschluss (öffentliche IP-Adresse): Andere
 Integrationen in Home Assistant, Skripte oder Geräte, die dieselbe API nutzen, teilen sie sich.

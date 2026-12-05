@@ -98,7 +98,9 @@ point of a grid of `AREA_GRID_DEG`, reaching `AREA_RADIUS_M` beyond any location
 cell. Each area has its own hub, so its limits, budget, cache and stored station list
 (`urban_weather.<network>_<latitude>_<longitude>.stations`) are separate; locations in one
 grid cell share them. The config flow loads the area's station list once the location is
-known. Reference data is optional: without it, `lcz()` and `district()` return `None` and the flow falls back to
+known. A location of a city network can add stations of an area network (`extra_network`
+option): the coordinator then reads that area's hub next to its own, and the hub's bulk
+request and budget include them (`hub_entries()`). Reference data is optional: without it, `lcz()` and `district()` return `None` and the flow falls back to
 `DEFAULT_ENVIRONMENT` and the network's `area`.
 
 ## Setting up a location
@@ -178,6 +180,7 @@ sequenceDiagram
 | | `wind_sensor` | API sensor id of the wind station or `null` |
 | | `scan_interval` | Update interval in minutes (`SCAN_INTERVAL_CHOICES_MIN`) |
 | | `dew_point_offset` | Dew point correction in K |
+| | `extra_network` | Only for a city network, optional: stations added from an area network as `{"network", "area", "temperature_sensors"}` (`ExtraNetwork`), or `null` |
 
 Entities have the unique id `{entry_id}_{key}` (`key` of the entity description, `weather`
 for the weather entity) and belong to one service device per entry. From 1.0.0 on, entity

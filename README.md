@@ -22,7 +22,7 @@ Supported networks:
 - [Stadtklima Stuttgart](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu) (6 stations, unofficial)
 - [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 stations, hourly values)
 - [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 stations, 13 of them sending; temperature only; unofficial)
-- [openSenseMap](https://opensensemap.org) (crowd-sourced boxes of private persons, schools and projects, not tied to a city; only used when you choose it)
+- [openSenseMap](https://opensensemap.org) (crowd-sourced boxes of private persons, schools and projects, not tied to a city; only used when you choose it, as a location of its own or as boxes added to a location of a city network)
 
 The integration picks the station that represents your place best. If the nearest one does
 not fit (too far away, different surroundings, mounted on a roof), it combines several
@@ -55,7 +55,8 @@ usable in Home Assistant.
 - **Interactive station map**: zoom, click stations, pick a wind station. The map only allows
   as many stations as fit the API budget and shows the resulting update interval live.
 - **One station or a combination**: the median of several stations, outliers removed;
-  humidity is derived from the median dew point.
+  humidity is derived from the median dew point. A location of a city network can add
+  openSenseMap boxes nearby; the network's stations serve as their reference.
 - **Sensors**: temperature, humidity, dew point, absolute humidity, apparent temperature,
   air pressure*, global irradiance*, wind speed, gust and direction (*if the selected
   stations measure it), plus diagnostic sensors (stations used, temperature spread, last

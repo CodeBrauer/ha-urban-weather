@@ -14,7 +14,10 @@ are on the page of each network: [Smart City Mannheim](../networks/mannheim.md#l
 [FMI City Weather Helsinki](../networks/helsinki.md#limits) and
 [openSenseMap](../networks/opensensemap.md#limits). This page explains how the budget
 limits the number of stations. openSenseMap has its limits and budget per area: locations
-in different areas do not share them.
+in different areas do not share them. Boxes
+[added to a city network location](../networks/opensensemap.md#added-to-a-city-network-location)
+count against the budget of their area too; the location's update interval must fit both
+budgets.
 
 The limits apply to everything behind your internet connection (public IP address): other
 Home Assistant integrations, scripts or devices that use the same API share them.

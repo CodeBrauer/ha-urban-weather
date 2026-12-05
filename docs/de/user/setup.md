@@ -1,4 +1,4 @@
-<!-- source: d01dfd44a4ee6cc154e36bafc8e33c4f9dfcf980 -->
+<!-- source: 6f4cd6729d3f73a3ff0f9e946f60a102733c5082 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -79,6 +79,10 @@ Aktualisierungsintervall.
 | **Auf der interaktiven Karte auswählen** | Öffnet die Karte in einem neuen Fenster. Klicke Stationen an, um sie aus- oder abzuwählen, und wähle eine Windstation. Nach *Speichern* geht die Einrichtung von selbst weiter. |
 | **Aus einer Liste auswählen** | Zeigt die 15 nächsten Stationen, die Empfehlung vorausgewählt, und eine Liste der Windstationen. |
 
+Hat openSenseMap Boxen in der Nähe eines Standorts eines städtischen Messnetzes, bieten Liste
+und Karte sie ebenfalls an, nie vorausgewählt:
+[Boxen an einem Standort eines städtischen Messnetzes](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes).
+
 Beschriftungen wie `444 m ↙ · Seckenheim (2507LH096) · locker bebaut · empfohlen` zeigen
 Entfernung und Richtung von deinem Standort aus, den Stadtteil, den Stationscode, die
 Umgebung und Kennzeichen (*Dach/Hochpunkt*, *empfohlen*).
@@ -87,7 +91,8 @@ Umgebung und Kennzeichen (*Dach/Hochpunkt*, *empfohlen*).
 
 - Zeigt bis zu 60 Stationen um den Standort, nach Entfernung nummeriert, mit dem Suchradius.
   Die Legende erklärt die Markierungen: ausgewählt, empfohlen, weitere Station, Dach oder
-  Hochpunkt und dein Standort.
+  Hochpunkt und dein Standort. Hinzugefügte openSenseMap-Boxen sind eckig, in eigener Farbe
+  und nach den Stationen des Messnetzes nummeriert.
 - Lässt nur so viele Stationen zu, wie ins API-Budget passen, und zeigt das
   Aktualisierungsintervall live an.
 - Der Link gilt nur für diese Einrichtung und 30 Minuten lang. Ist er abgelaufen, starte die
@@ -117,6 +122,7 @@ Minuten Verzögerung.
 |---|---|
 | Stationen für Temperatur und Luftfeuchte | Bis zu 6 Stationen; das angezeigte Maximum ergibt sich aus dem API-Budget beim gewählten Intervall. |
 | Station für Wind | Eine Station oder keine. Wind wird nicht gemittelt. |
+| Hinzugefügte openSenseMap-Stationen | Nur bei einem städtischen Messnetz mit Boxen in der Nähe: bis zu 6 Boxen, kombiniert mit den Stationen des Messnetzes als Referenz ([Details](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)). |
 | Aktualisierungsintervall | 10, 15, 20 oder 30 Minuten, soweit das API-Budget es zulässt. |
 | Taupunkt-Korrektur | −3,0 bis +3,0 K, wird vor der Berechnung der Luftfeuchte auf den Taupunkt addiert, für Stationen, die zu feucht oder zu trocken messen. Mannheim: siehe [Besonderheiten](../networks/mannheim.md#besonderheiten). |
 
@@ -134,7 +140,8 @@ nicht mehr bereitgestellt werden, nicht verfügbar und lassen sich löschen.
 *Neu konfigurieren* am Integrationseintrag fragt nach dem neuen Standort und danach erneut
 nach Umgebung und Stationen. Das ist auch der Weg zur interaktiven Karte für einen
 bestehenden Standort, weil Home Assistant externe Fenster in Options-Dialogen nicht
-zuverlässig anzeigt. Deine übrigen Optionen, etwa die Taupunkt-Korrektur, bleiben erhalten.
+zuverlässig anzeigt. Deine übrigen Optionen, etwa die Taupunkt-Korrektur, bleiben erhalten,
+ebenso hinzugefügte openSenseMap-Boxen, die das Gebiet des neuen Orts noch listet.
 
 Ein Standort bleibt in seinem Messnetz: Am neuen Ort muss eine Station dieses Messnetzes im
 Umkreis von 10 km liegen. Für ein anderes Messnetz füge den Ort als neuen Standort hinzu.

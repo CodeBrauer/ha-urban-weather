@@ -62,6 +62,9 @@ are private stations whose siting nobody checks; choose several of them.
 - **Several stations** give their median, which is steadier and closer to the typical value
   of the area. With 4 or more stations, outliers are left out.
 - At most 6 stations per location; how many fit depends on the API budget.
+- **Boxes of [openSenseMap](../networks/opensensemap.md#added-to-a-city-network-location)**
+  can be added to a location of a city network, up to 6. The network's stations serve as
+  their reference.
 
 ## New stations
 

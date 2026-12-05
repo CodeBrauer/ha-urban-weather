@@ -1,4 +1,4 @@
-<!-- source: f1e719bbb765e93451da2eba142a00c666918a6f -->
+<!-- source: 380f6974d27c5a903aa459c2f268b55fde2922bd -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Gemessen wird alle 10 Minuten, die
@@ -35,7 +35,7 @@ Wie die Stationen kombiniert werden, beschreibt [Aggregation](../developer/aggre
 
 | Attribut | Inhalt |
 |---|---|
-| `stations` | Pro Stationscode: `temperature`, `humidity` (nur wenn die Stationen sie messen), `distance_km` und `timestamp` der verwendeten Messung |
+| `stations` | Pro Stationscode (Box-Id bei hinzugefügten openSenseMap-Boxen): `temperature`, `humidity` (nur wenn die Stationen sie messen), `distance_km` und `timestamp` der verwendeten Messung |
 | `dropped_outliers` | Codes der Stationen, die als Ausreißer verworfen wurden |
 | `humidity_uncorrected` | Luftfeuchte ohne Taupunkt-Korrektur (nur wenn die Stationen Luftfeuchte messen) |
 

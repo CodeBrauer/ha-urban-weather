@@ -41,6 +41,24 @@ there until they dry. Because of this:
   [Aggregation](../developer/aggregation.md). A humidity stuck at 100 % still enters the
   dew point of its box; with several boxes the median keeps its effect small.
 
+## Added to a city network location
+
+A location of a city network can add boxes near it as extra stations, for example a location
+in Ilvesheim combines the Mannheim stations with boxes in Ilvesheim. The boxes are offered
+next to the network's stations in the list and on the map (during setup and with
+*Reconfigure*) and in *Configure*. They are never pre-selected, and *Use the recommendation*
+adds none.
+
+- The network's stations are the reference: a box whose temperature differs from their
+  median by more than 2.5 K is left out, whatever the number of stations. Boxes that pass
+  count like the network's stations, see [Aggregation](../developer/aggregation.md#outliers).
+- Wind comes from the network only.
+- The boxes come from the location's area like for an openSenseMap location and count
+  against the budget of that area, see [API limits](../user/api-limits.md).
+- Attribution and device model name both networks.
+- A box that stops sending or leaves the station list raises the same repair issues as a
+  station of the network.
+
 ## Data
 
 - One request returns all outdoor boxes of an area (`exposure=outdoor`) with the latest
@@ -50,8 +68,8 @@ there until they dry. Because of this:
   station list and its requests. Boxes further away are not read, even with a larger
   search radius: a larger area would make each request much bigger in dense regions.
 - To show whether boxes are in range, the setup reads the area of every place you enter,
-  before you choose a network. The request contains only the area's bounding box, not the
-  place itself.
+  before you choose a network; *Configure* of a city network location reads its area too.
+  The request contains only the area's bounding box, not the place itself.
 - A box is a station of its own; its `station_code` is the box id, the name the one its
   owner chose. The station list is refreshed once a day per area.
 - Sensor titles are free text, so a value is recognised by its unit first (°C, %, Pa,
