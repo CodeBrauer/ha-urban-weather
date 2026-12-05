@@ -215,6 +215,9 @@
       },
       "last_measurement": {
         "name": "Letzte Messung"
+      },
+      "station_temperature": {
+        "name": "Temperatur {station}"
       }
     }
   },

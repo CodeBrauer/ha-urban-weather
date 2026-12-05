@@ -116,6 +116,14 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         return self.extra.stations if self.extra else []
 
     @property
+    def temperature_stations(self) -> list[tuple[ClimateHub, Station]]:
+        """The temperature stations, each with the hub it is read from."""
+        stations = [(self.hub, station) for station in self.stations]
+        if self.extra:
+            stations += [(self.extra.hub, station) for station in self.extra.stations]
+        return stations
+
+    @property
     def sensors(self) -> list[ApiSensor]:
         """All API sensors this entry polls."""
         sensors = [
@@ -224,9 +232,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         self._deferred_wait = 0.0
         readings: list[StationReading] = []
         failed = 0
-        stations = [(self.hub, station) for station in self.stations]
-        if self.extra:
-            stations += [(self.extra.hub, station) for station in self.extra.stations]
+        stations = self.temperature_stations
         for hub, station in stations:
             sensor = required(station.temperature_sensor)
             latest = await self._async_latest(hub, station, sensor, now)

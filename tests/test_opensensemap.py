@@ -660,6 +660,12 @@ async def test_city_location_adds_boxes_in_the_options(
     assert temperature.attributes[ATTR_ATTRIBUTION] == (
         f"{MANNHEIM.attribution}; {OPENSENSEMAP.attribution}"
     )
+    warm = states[f"station_{OPENSENSEMAP.id}_{OPENSENSEMAP_WARM}"]
+    assert float(warm.state) == pytest.approx(22.86), "an outlier keeps its value"
+    assert warm.attributes["used"] is False
+    assert states[f"station_{OPENSENSEMAP.id}_{BOX_PRESSURE}"].attributes["used"]
+    assert states[f"station_{MANNHEIM.id}_{CATALOG_SENSOR}"].attributes["used"]
+    assert f"station_{MANNHEIM.id}_{NEAREST_SENSOR}" not in states, "deselected"
     assert float(states["pressure"].state) == pytest.approx(1022.38, abs=0.01)
     [device] = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
     assert device.model == f"{MANNHEIM.name} + openSenseMap"
