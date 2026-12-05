@@ -1,4 +1,4 @@
-<!-- source: fa262ddca2e4d5706993720586e990c44ec02f29 -->
+<!-- source: 1f481183e3b36bd341a4fbbe109375b2a08bec62 -->
 # Aggregation
 
 `aggregation.py` macht aus den letzten Messungen der gewählten Stationen eine `Estimate`.
@@ -27,7 +27,7 @@ Messung versucht.
 
 | Feld | Bereich |
 |---|---|
-| Temperatur, Minimum, Maximum | −30 bis 45 °C |
+| Temperatur, Minimum, Maximum | −45 bis 55 °C |
 | Luftfeuchte | 1 bis 100 % |
 | Luftdruck | 850 bis 1100 hPa |
 | Strahlung | 0 bis 1500 W/m² |
@@ -43,13 +43,18 @@ Attribut `dropped_outliers`.
 
 Stationen aus einem anderen Messnetz
 ([openSenseMap-Boxen eines Stadt-Standorts](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes))
-werden stattdessen an den eigenen Stationen des Standorts geprüft. Ab einer eigenen Station
-wird eine hinzugefügte Station weggelassen, die mehr als `OUTLIER_MAX_DEVIATION_K` vom Median
-der eigenen Stationen abweicht; die eigenen Stationen werden wie oben untereinander gefiltert,
-hinzugefügte Stationen können sie also nie überstimmen. Ohne eigene Messungen werden die
-hinzugefügten Stationen untereinander gefiltert. Die Stationen, die die Prüfung bestehen,
-zählen gleich. Von Anfang an gleich gezählt, ergäben zwei Stadtstationen mit 10 °C und zwei
-Boxen mit 13 °C 11,5 °C ohne einen einzigen Ausreißer.
+werden stattdessen an den eigenen Stationen des Standorts geprüft:
+
+- Ab einer eigenen Station wird eine hinzugefügte Station weggelassen, die mehr als
+  `OUTLIER_MAX_DEVIATION_K` vom Median der eigenen Stationen abweicht. Die eigenen Stationen
+  werden wie oben untereinander gefiltert, hinzugefügte Stationen können sie also nie
+  überstimmen.
+- Ohne eigene Messungen werden die hinzugefügten Stationen untereinander gefiltert.
+- Die Stationen, die die Prüfung bestehen, zählen gleich.
+
+!!! note "Warum nicht von Anfang an gleich zählen"
+    Zwei Stadtstationen mit 10 °C und zwei Boxen mit 13 °C ergäben 11,5 °C ohne einen
+    einzigen Ausreißer.
 
 ## Luftfeuchte
 
@@ -89,8 +94,8 @@ Sie braucht Luftfeuchte und Wind; ohne Windstation gibt es keine gefühlte Tempe
   verschattet sind. Die Zahl der Stationen mit Strahlung wird für den Wetterzustand
   mitgeführt.
 - Wind wird nie gemittelt: Geschwindigkeit, Richtung und Böe kommen von der einen
-  Windstation aus dem eigenen Messnetz des Standorts. Die Böe ist die 3-Sekunden-Böe, oder die 1-Sekunden-Böe, wenn eine Station
-  nur diese hat.
+  Windstation aus dem eigenen Messnetz des Standorts. Die Böe ist die 3-Sekunden-Böe, oder
+  die 1-Sekunden-Böe, wenn eine Station nur diese hat.
 
 ## Wetterzustand
 

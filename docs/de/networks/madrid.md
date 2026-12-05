@@ -1,4 +1,4 @@
-<!-- source: fe51e9450fe6051b71b69c7da41ac350ae62035b -->
+<!-- source: ae5a82e8b3f636f27f98737dd683fc632d8a4393 -->
 # Estaciones meteorológicas de Madrid
 
 | | |
@@ -31,21 +31,16 @@ Municipales). 22 messen Temperatur, 20 auch Luftfeuchte; 10 messen Wind, 8 Globa
   `N`. Die Integration nutzt die neueste gültige Stunde jeder Station.
 - `Hnn` ist der Mittelwert der Stunde, die um nn endet, in Ortszeit (Europe/Madrid): `H18` ist
   17:00 bis 18:00 Uhr. `H24` endet um Mitternacht.
-- Die Datei wird alle 20 Minuten aktualisiert; die neueste Stunde erscheint 15 bis 35 Minuten
-  nach ihrem Ende, der neueste Wert ist also bis zu etwa zwei Stunden alt. Ein Messwert gilt
-  3 Stunden statt der üblichen 40 Minuten.
-- Die Werte sind Echtzeitdaten, vom Betreiber nicht validiert.
+- Die Datei wird alle 20 Minuten aktualisiert; eine Stunde erscheint 15 bis 35 Minuten nach
+  ihrem Ende, der neueste Wert kann also etwa zwei Stunden alt sein. Ein Messwert gilt
+  3 Stunden. Der Betreiber validiert die Werte nicht.
 - Positionen und Namen kommen aus der Stationsliste des Datensatzes
   [„Meteorología. Estaciones de control“](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones)
   (eine CSV), verknüpft über den Stationscode. Eine Station gehört nur mit Datensätzen in der
   Live-Datei zur Stationsliste: Die CSV führt auch Stationen, die nichts senden.
 - Jede Station ist eine eigene Station; ihr Kurzcode (zum Beispiel `110`) ist der
   Stationscode, der Name ihr Standort (zum Beispiel `J.M.D.Centro`).
-- Eine Abfrage der Live-Datei liefert alle Stationen; die Zahl der Stationen kostet also keine
-  Abfragen.
-- Das Messnetz hat keine Standortdaten. Die Stationsempfehlung arbeitet allein nach
-  Entfernung, siehe
-  [Messnetze ohne Standortdaten](../user/stations.md#messnetze-ohne-standortdaten).
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 | Messgröße (`MAGNITUD`) | Einheit | Genutzt als |
 |---|---|---|
@@ -71,7 +66,7 @@ alle 15 Minuten für bis zu 3 Standorte.
 | Geplante Abfragen | Höchstens 12 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
 

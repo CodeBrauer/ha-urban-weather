@@ -1,9 +1,9 @@
-<!-- source: 272bb1960cfe8fad9b0ba2309ef49671575176da -->
+<!-- source: 6b83733640d74ebfc6ca18cab8a903c16e76a1ca -->
 # Abfragen und API-Zugriff
 
-Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die Limits des Messnetzes
-(`RequestLimits`, für Mannheim in `providers/mannheim/`) bilden die Limits der API pro IP
-nach; [API-Limits](../user/api-limits.md) erklärt sie für Nutzer.
+Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
+im Provider-Modul jedes Messnetzes bilden die Limits der API pro IP nach; für Nutzer stehen
+sie unter [API-Limits](../user/api-limits.md).
 
 ## Aktualisierungszyklus
 
@@ -57,7 +57,7 @@ sequenceDiagram
 
 `RateLimiter` merkt sich die Zeitpunkte der letzten Abfragen und prüft gleitende Fenster:
 
-| Limiter | Fenster (Mannheim) |
+| Limiter | Fenster (Beispiel: Mannheim) |
 |---|---|
 | Messwerte | 4 pro 120 s, 30 pro 3600 s (`MEASUREMENT_LIMITS`) |
 | Stationsliste | 2 pro 900 s, 4 pro 3600 s (`SENSOR_LIST_LIMITS`) |
@@ -91,7 +91,7 @@ flowchart TD
     Build[build_stations] --> Return
 ```
 
-Die gespeicherte Kopie (`.storage/urban_weather.sensors`) enthält den rohen Payload, den
+Die gespeicherte Kopie (`.storage/urban_weather.<network>.stations`) enthält den rohen Payload, den
 Abrufzeitpunkt und für jeden Sensor, wann er zum ersten Mal auftauchte. Beim ersten Abruf
 ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein
 Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den

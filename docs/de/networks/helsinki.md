@@ -1,4 +1,4 @@
-<!-- source: fe0c76ca8ae20b7c01ff65087b16c70afde267ab -->
+<!-- source: bdd6bf6fc848a5b931c2e10902b99ae2f7f2e770 -->
 # FMI City Weather Helsinki
 
 | | |
@@ -35,11 +35,7 @@ liefert das Messnetz nicht.
   diese. Eine Station, die verstummt, bleibt noch 3 Tage nach ihrem letzten Wert gelistet.
 - Jede Station ist eine eigene Station; ihr `station_code` ist der Stationscode, der Name ist
   der finnische (zum Beispiel `Kamppi`).
-- Eine Abfrage liefert die Werte aller Stationen, die die Standorte nutzen (die letzten
-  30 Minuten); die Zahl der Stationen kostet also keine Abfragen.
-- Die Marker-Datei enthält keine Standortdaten. Die Stationsempfehlung arbeitet allein nach
-  Entfernung, siehe
-  [Messnetze ohne Standortdaten](../user/stations.md#messnetze-ohne-standortdaten).
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
@@ -55,7 +51,7 @@ eine Aktualisierung alle 5 Minuten.
 | Geplante Abfragen | Höchstens 6 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
 

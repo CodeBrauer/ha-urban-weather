@@ -18,6 +18,11 @@
   border-radius: 0.4rem;
 }
 
+/* Keys, ids and hostnames in tables stay on one line. */
+.md-typeset td code {
+  white-space: nowrap;
+}
+
 /* Station maps (station-map.js). */
 .station-map {
   height: 32rem;

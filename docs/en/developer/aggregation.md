@@ -25,7 +25,7 @@ ranges are dropped; if nothing is left, the next older measurement is tried.
 
 | Field | Range |
 |---|---|
-| Temperature, minimum, maximum | −30 to 45 °C |
+| Temperature, minimum, maximum | −45 to 55 °C |
 | Humidity | 1 to 100 % |
 | Pressure | 850 to 1100 hPa |
 | Irradiance | 0 to 1500 W/m² |
@@ -41,12 +41,17 @@ the `dropped_outliers` attribute.
 
 Stations added from another network
 ([openSenseMap boxes of a city location](../networks/opensensemap.md#added-to-a-city-network-location))
-are checked against the location's own stations instead. From one own station on, an added
-station further than `OUTLIER_MAX_DEVIATION_K` from the median of the own stations is left
-out; the own stations are filtered among themselves as above, so added stations never
-outvote them. Without own readings, the added stations are filtered among themselves. The
-stations that pass count alike. Counted alike from the start, two city stations at 10 °C and
-two boxes at 13 °C would give 11.5 °C without any outlier.
+are checked against the location's own stations instead:
+
+- From one own station on, an added station further than `OUTLIER_MAX_DEVIATION_K` from the
+  median of the own stations is left out. The own stations are filtered among themselves as
+  above, so added stations never outvote them.
+- Without own readings, the added stations are filtered among themselves.
+- The stations that pass count alike.
+
+!!! note "Why not count them alike from the start"
+    Two city stations at 10 °C and two boxes at 13 °C would give 11.5 °C without any
+    outlier.
 
 ## Humidity
 
@@ -85,8 +90,8 @@ It needs humidity and wind; without a wind station there is no apparent temperat
 - Irradiance uses the maximum of the stations, because street-level sensors are often
   shaded. The number of stations with irradiance is kept for the weather condition.
 - Wind is never averaged: speed, direction and gust come from the one wind station of the
-  location's own network. The gust
-  is the 3-second gust, or the 1-second gust if a station only has that.
+  location's own network. The gust is the 3-second gust, or the 1-second gust if a station
+  only has that.
 
 ## Weather condition
 

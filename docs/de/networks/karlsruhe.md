@@ -1,4 +1,4 @@
-<!-- source: bb460ecf873cae35f97b83c34f0bca20ad9e8cb4 -->
+<!-- source: 4b51b980455907079c4b1f2ae23c8f36dc830d6d -->
 # Sensor City Karlsruhe
 
 | | |
@@ -31,11 +31,7 @@ liest.
   die Bezeichnung der Stadt (zum Beispiel `173 - Schlossplatz 3 (Kreuzung Kronenstraße)`).
 - Die Sensoren melden alle paar Minuten. Der Zeitpunkt einer Messung ist in Millisekunden seit
   der Epoche (UTC) angegeben.
-- Stationsliste und Messwerte kommen aus derselben Abfrage und kosten je eine Abfrage; die
-  Zahl der Stationen kostet also keine Abfragen.
-- Die Ebene enthält keine Standortdaten. Die Stationsempfehlung arbeitet allein nach
-  Entfernung, siehe
-  [Messnetze ohne Standortdaten](../user/stations.md#messnetze-ohne-standortdaten).
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
@@ -51,7 +47,7 @@ denen der anderen Messnetze liegt, die alle Stationen in einer Abfrage liefern.
 | Geplante Abfragen | Höchstens 24 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
 

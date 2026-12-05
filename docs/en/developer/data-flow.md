@@ -1,8 +1,8 @@
 # Polling and API access
 
-All API access goes through the `ClimateHub` of the network (`hub.py`). The limits of the network
-(`RequestLimits`, for Mannheim in `providers/mannheim/`) mirror the API's per-IP limits;
-[API limits](../user/api-limits.md) explains them for users.
+All API access goes through the `ClimateHub` of the network (`hub.py`). The `RequestLimits`
+in each network's provider module mirror the API's per-IP limits; users read about them in
+[API limits](../user/api-limits.md).
 
 ## Update cycle
 
@@ -55,7 +55,7 @@ sequenceDiagram
 
 `RateLimiter` keeps the timestamps of recent requests and checks sliding windows:
 
-| Limiter | Windows (Mannheim) |
+| Limiter | Windows (example: Mannheim) |
 |---|---|
 | Measurements | 4 per 120 s, 30 per 3600 s (`MEASUREMENT_LIMITS`) |
 | Station list | 2 per 900 s, 4 per 3600 s (`SENSOR_LIST_LIMITS`) |
@@ -89,7 +89,7 @@ flowchart TD
     Build[build_stations] --> Return
 ```
 
-The stored copy (`.storage/urban_weather.sensors`) holds the raw payload, the fetch time
+The stored copy (`.storage/urban_weather.<network>.stations`) holds the raw payload, the fetch time
 and the time each sensor first appeared. On the first fetch without history all sensors
 count as known, so only sensors added later are new. A sensor is new for
 `NEW_STATION_PERIOD`. Before it is saved, the provider can merge the fresh payload with the

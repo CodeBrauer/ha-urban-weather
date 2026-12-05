@@ -1,10 +1,9 @@
-<!-- source: 1d43d16b6841cde14e0795815e1710ce80868998 -->
+<!-- source: 970737df8e11c91aabff940f0abd75d54c7eba2c -->
 # Felder
 
 Ein Netz ordnet seine eigenen Feldnamen den `Field`-Werten der Integration (`const.py`) zu,
-in den `fields` seines `Network`. Diese Seite listet Einheit, Entität und Kombinationsregel
-jedes Werts, den die Integration nutzt oder plant, damit alle Netze einen Wert gleich
-abbilden.
+in den `fields` seines `Network`. Einheiten, Entitäten und Kombinationsregeln unten gelten
+für jedes Netz, damit alle einen Wert gleich abbilden.
 
 ## Regeln
 
@@ -30,9 +29,7 @@ abbilden.
 | `WIND_GUST`, `WIND_GUST_1S` | m/s | Windböe (`wind_speed`) | Windstation |
 | `WIND_DIRECTION`, `WIND_GUST_DIRECTION` | ° | Windrichtung, Böenrichtung (`wind_direction`) | Windstation |
 
-Wie die Stationen kombiniert werden, die Plausibilitätsbereiche und die berechneten Werte
-(Taupunkt, absolute Luftfeuchtigkeit, gefühlte Temperatur) beschreibt
-[Aggregation](aggregation.md).
+Kombination, Plausibilitätsbereiche und berechnete Werte: [Aggregation](aggregation.md).
 
 ## Geplante Felder
 

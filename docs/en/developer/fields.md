@@ -1,9 +1,8 @@
 # Fields
 
 A network maps its own field names to the `Field` values of the integration (`const.py`),
-in the `fields` of its `Network`. This page lists the units, entities and combination rules
-of every value the integration uses or plans to use, so all networks map a value the same
-way.
+in the `fields` of its `Network`. Units, entities and combination rules below apply to every
+network, so all of them map a value the same way.
 
 ## Rules
 
@@ -29,8 +28,7 @@ way.
 | `WIND_GUST`, `WIND_GUST_1S` | m/s | Wind gust (`wind_speed`) | Wind station |
 | `WIND_DIRECTION`, `WIND_GUST_DIRECTION` | ° | Wind direction, gust direction (`wind_direction`) | Wind station |
 
-How the stations are combined, the plausible ranges and the calculated values (dew point,
-absolute humidity, apparent temperature) are described in [Aggregation](aggregation.md).
+Combination, plausible ranges and calculated values: [Aggregation](aggregation.md).
 
 ## Planned fields
 

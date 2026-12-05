@@ -27,10 +27,7 @@ The network has no air pressure, irradiance or wind values.
 - New values arrive every 10 minutes; all stations share the same measurement time.
 - Each station is a station on its own; its `device_id` is the station code, the name is its
   number and place (for example `1008 Pferdegasse`).
-- The station list and the measurements come from the same feature type, so each costs one
-  request and the number of stations costs no requests.
-- The service has no siting data. The station recommendation works by distance only, see
-  [Networks without siting data](../user/stations.md#networks-without-siting-data).
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits
 
@@ -45,7 +42,7 @@ cap of its own: one refresh every 10 minutes for up to 4 locations.
 | Requests planned | At most 24 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
 
 ## Quirks
 

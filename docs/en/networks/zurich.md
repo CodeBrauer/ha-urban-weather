@@ -26,10 +26,7 @@ no air pressure, irradiance or wind values.
 - The file is a GeoJSON FeatureCollection with one point per measuring point and its latest
   values.
 - Each measuring point is a station on its own; its `location_id` is the station code.
-- The station list and the measurements come from the same file, so each costs one request
-  and the number of stations costs no requests.
-- The file has no siting data. The station recommendation works by distance only, see
-  [Networks without siting data](../user/stations.md#networks-without-siting-data).
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits
 
@@ -44,7 +41,7 @@ applies the same cap as for Dortmund.
 | Requests planned | At most 60 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
 
 ## Quirks
 
