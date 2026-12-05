@@ -4,10 +4,13 @@ name: Health check
 # and appends the result to history.json on the status-data branch, which the status
 # page of the docs site loads. The run fails if a network is down. Each run costs 2-4
 # requests per network, from GitHub's runners (not the maintainer's IP).
+#
+# An external scheduler run by the maintainer starts it every 6 hours through
+# workflow_dispatch: GitHub's scheduled runs started up to ~21 hours late or not at all.
+# Karlsruhe is read through a proxy run by the maintainer (repository secret), because
+# its server does not answer GitHub's runners; errors name the real endpoint.
 
 on:
-  schedule:
-    - cron: "23 */6 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -50,6 +53,8 @@ jobs:
           fi
 
       - name: Check the networks
+        env:
+          HEALTH_CHECK_ENDPOINT_KARLSRUHE: ${{ secrets.HEALTH_CHECK_ENDPOINT_KARLSRUHE }}
         run: PYTHONPATH=. python3 scripts/health_check.py status/history.json
 
       - name: Store the history
