@@ -122,6 +122,8 @@ class StationSelection:
         self.latitude, self.longitude, self.radius, environment = location
         self.min_interval = min_interval
         self.others = planned_requests_of_others(hass, hub, entry_id)
+        # False if the area's station list could not be loaded (unlike an empty list).
+        self.extra_listed = extra is not None
         # Offered only if the area has stations; never part of the recommendation.
         self.extra = extra if extra and extra.stations else None
         self.extra_others = (
@@ -254,10 +256,12 @@ class StationSelection:
         station = self.recommendation.wind_station if self.recommendation else None
         return station.wind_sensor_id if station else NO_WIND_SENSOR
 
-    def recommendation_fits(self) -> bool:
-        """Return True if the recommendation can be used within the budget."""
+    def recommendation_fits(self, extra_selected: list[str] | None = None) -> bool:
+        """Return True if the recommendation (with these added stations) fits."""
         return bool(self.recommendation) and not self.validate(
-            self.recommended_sensor_ids(), self.recommended_wind_sensor_id()
+            self.recommended_sensor_ids(),
+            self.recommended_wind_sensor_id(),
+            extra_selected=extra_selected,
         )
 
     # Presentation

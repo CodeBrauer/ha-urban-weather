@@ -181,7 +181,7 @@ def extra_option(
     Without the area's station list nothing could be chosen, so the current added
     stations of an existing location stay as they are.
     """
-    if selection.extra or current is None:
+    if selection.extra_listed or current is None:
         return selection.extra_option(extra_selected)
     return current.get(CONF_EXTRA_NETWORK)
 
@@ -503,7 +503,7 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         """Offer the recommendation, the interactive map or the list."""
         selection = required(self._selection)
         options = ["map", "list"]
-        if selection.recommendation_fits():
+        if selection.recommendation_fits(self._extra_selected):
             options.insert(0, "accept")
         return self.async_show_menu(
             step_id="stations",

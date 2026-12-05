@@ -101,7 +101,7 @@ class StationRepairFlow(RepairsFlow):
         # A suggestion is applied or kept as a whole. Keeping some stations from a
         # list would bring the same suggestion back with the next update.
         options = ["list"] if self._sensor_id else ["keep"]
-        if selection.recommendation_fits():
+        if selection.recommendation_fits(self._extra_selected):
             options.insert(0, "accept")
         return self.async_show_menu(
             step_id="init",

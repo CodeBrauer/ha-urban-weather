@@ -26,6 +26,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.urban_weather.config_flow import (
+    async_entry_selection,
+    extra_option,
+)
 from custom_components.urban_weather.const import (
     AREA_RADIUS_M,
     CONF_AREA,
@@ -38,6 +42,7 @@ from custom_components.urban_weather.const import (
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
+    MAX_SELECTED_STATIONS,
     NO_WIND_SENSOR,
     STORAGE_KEY,
     Environment,
@@ -51,6 +56,7 @@ from custom_components.urban_weather.geo import distance_m
 from custom_components.urban_weather.hub import (
     ExtraNetwork,
     UnknownNetworkError,
+    async_get_entry_hub,
     async_get_hub,
     hub_entries,
     hub_key,
@@ -712,6 +718,53 @@ async def test_boxes_share_the_budget_of_their_area(
     assert entry.options[CONF_EXTRA_NETWORK] is None
 
 
+async def test_moved_location_offers_no_recommendation_over_the_area_budget(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
+) -> None:
+    """The recommendation is not offered if the kept boxes exceed the area budget."""
+    MockConfigEntry(
+        domain=DOMAIN,
+        data={**HOME_DATA, CONF_NETWORK: OPENSENSEMAP.id, CONF_AREA: [49.45, 8.55]},
+        options={
+            CONF_TEMPERATURE_SENSORS: [BOX_COOL],
+            CONF_WIND_SENSOR: None,
+            CONF_SCAN_INTERVAL: 10,  # 6 requests per hour, the whole budget
+        },
+    ).add_to_hass(hass)
+    entry = add_home_entry(hass, **with_boxes(BOX_PRESSURE))
+    result = await entry.start_reconfigure_flow(hass)
+    result = await configure(hass, result, location(*HOME))
+    result = await configure(hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT})
+    assert result["menu_options"] == ["map", "list"]
+
+
+async def test_more_boxes_than_allowed(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,
+) -> None:
+    """At most MAX_SELECTED_STATIONS boxes can be added."""
+    boxes = boxes_near_home()
+    for number in range(MAX_SELECTED_STATIONS):
+        box = copy.deepcopy(boxes[1])
+        box["_id"] = f"{number:024x}"
+        boxes.append(box)
+    boxes_at_home.clear_requests()
+    boxes_at_home.get(OPENSENSEMAP.endpoint, json=boxes)
+    result = await _city_location_at_stations_menu(hass)
+    result = await configure(hass, result, {"next_step_id": "list"})
+    result = await configure(
+        hass,
+        result,
+        {
+            CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR],
+            CONF_WIND_SENSOR: NO_WIND_SENSOR,
+            CONF_EXTRA_SENSORS: [BOX_COOL, *(box["_id"] for box in boxes[-6:])],
+        },
+    )
+    assert result["errors"] == {CONF_EXTRA_SENSORS: "too_many_stations"}
+
+
 async def _city_location_at_stations_menu(hass: HomeAssistant) -> ConfigFlowResult:
     result = await _submit_location(hass, *HOME)
     result = await configure(hass, result, {CONF_NETWORK: MANNHEIM.id})
@@ -833,6 +886,22 @@ async def test_removed_box_is_repaired(
         BOX_PRESSURE,
     ]
     assert issue_registry.async_get_issue(DOMAIN, issue) is None
+
+
+async def test_repair_removes_the_last_box(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,
+) -> None:
+    """Fixing the only box the area lists removes it instead of keeping it."""
+    boxes_at_home.clear_requests()
+    boxes_at_home.get(OPENSENSEMAP.endpoint, json=boxes_near_home()[1:2])
+    entry = add_home_entry(hass, **with_boxes(BOX_COOL))
+    hub = await async_get_entry_hub(hass, entry.data)
+    selection, extra_selected = await async_entry_selection(
+        hass, entry, hub, await hub.async_get_stations(), 15, exclude=BOX_COOL
+    )
+    assert extra_selected == []
+    assert extra_option(selection, extra_selected, entry.options) is None
 
 
 async def test_boxes_without_their_station_list(
