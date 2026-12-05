@@ -39,6 +39,20 @@ With at least `OUTLIER_MIN_STATIONS` stations, stations whose temperature differ
 median by more than `OUTLIER_MAX_DEVIATION_K` are left out of all values. They are listed in
 the `dropped_outliers` attribute.
 
+The filter drops one station at a time: the station furthest from the median is left out
+and the median is computed again, until all remaining stations are within
+`OUTLIER_MAX_DEVIATION_K`. So a station far off cannot shift the median that decides about
+the others.
+
+- Stations equally far from the median are left out together.
+- Fewer than half of the stations are ever left out: a step that would leave out half or
+  more is not taken, and `temperature_spread` shows the disagreement.
+
+!!! example "Why one at a time"
+    Five boxes at 4.10, 4.41, 7.50, 8.21 and 17.78 °C have a median of 7.50 °C, pulled up by
+    the 17.78 °C box; judged against it, the two cool boxes would be left out as well. One at
+    a time, only the 17.78 °C box is left out, and the four others give 5.96 °C.
+
 Stations added from another network
 ([openSenseMap boxes of a city location](../networks/opensensemap.md#added-to-a-city-network-location))
 are checked against the location's own stations instead:
