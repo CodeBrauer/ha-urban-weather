@@ -23,8 +23,9 @@ from homeassistant.const import (
 )
 from homeassistant.helpers import entity_registry as er
 
-from .const import Field
+from .const import CONF_TEMPERATURE_SENSORS, Field
 from .entity import UrbanWeatherEntity
+from .hub import ExtraNetwork
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -36,7 +37,6 @@ if TYPE_CHECKING:
     from .aggregation import Estimate, StationReading
     from .coordinator import ClimateCoordinator, UrbanWeatherConfigEntry
     from .hub import ClimateHub
-    from .provider import Network
     from .stations import Station
 
 PARALLEL_UPDATES = 0
@@ -225,9 +225,24 @@ STATION_TEMPERATURE = SensorEntityDescription(
 )
 
 
-def station_key(network: Network, station: Station) -> str:
-    """Return the key of a station's sensor; the network keeps codes apart."""
-    return f"{STATION_KEY_PREFIX}_{network.id}_{station.code}"
+def station_key(network_id: str, sensor_id: str) -> str:
+    """Return the key of a station's sensor by the id of its temperature sensor."""
+    return f"{STATION_KEY_PREFIX}_{network_id}_{sensor_id}"
+
+
+def _selected_station_keys(coordinator: ClimateCoordinator) -> set[str]:
+    """Return the keys of all selected stations, also of those not listed right now."""
+    options = coordinator.config_entry.options
+    selected = [
+        (coordinator.hub.provider.network.id, options.get(CONF_TEMPERATURE_SENSORS, []))
+    ]
+    if extra := ExtraNetwork.from_options(options):
+        selected.append((extra.network_id, list(extra.sensor_ids)))
+    return {
+        station_key(network_id, sensor_id)
+        for network_id, sensor_ids in selected
+        for sensor_id in sensor_ids
+    }
 
 
 async def async_setup_entry(
@@ -241,7 +256,7 @@ async def async_setup_entry(
         StationTemperatureSensor(coordinator, hub, station)
         for hub, station in coordinator.temperature_stations
     ]
-    _remove_deselected_stations(hass, entry, station_sensors)
+    _remove_deselected_stations(hass, entry)
     async_add_entities(
         [
             *(
@@ -255,16 +270,21 @@ async def async_setup_entry(
 
 
 def _remove_deselected_stations(
-    hass: HomeAssistant,
-    entry: UrbanWeatherConfigEntry,
-    station_sensors: list[StationTemperatureSensor],
+    hass: HomeAssistant, entry: UrbanWeatherConfigEntry
 ) -> None:
-    """Remove the sensors of stations that are no longer selected from the registry."""
+    """
+    Remove the sensors of stations that are no longer selected from the registry.
+
+    A selected station missing from the station list keeps its registry entry, so
+    its sensor comes back with its customisations when the station does.
+    """
     registry = er.async_get(hass)
     prefix = f"{entry.entry_id}_{STATION_KEY_PREFIX}_"
-    current = {sensor.unique_id for sensor in station_sensors}
+    keep = {
+        f"{entry.entry_id}_{key}" for key in _selected_station_keys(entry.runtime_data)
+    }
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if entity.unique_id.startswith(prefix) and entity.unique_id not in current:
+        if entity.unique_id.startswith(prefix) and entity.unique_id not in keep:
             registry.async_remove(entity.entity_id)
 
 
@@ -320,7 +340,10 @@ class StationTemperatureSensor(UrbanWeatherEntity, SensorEntity):
         self, coordinator: ClimateCoordinator, hub: ClimateHub, station: Station
     ) -> None:
         """Set up the sensor of a station read from this hub."""
-        super().__init__(coordinator, station_key(hub.provider.network, station))
+        super().__init__(
+            coordinator,
+            station_key(hub.provider.network.id, station.temperature_sensor_id),
+        )
         self._station = station
         # Codes are unique within a network: the location's own or the added one.
         self._reference = hub is coordinator.hub
