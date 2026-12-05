@@ -4,7 +4,9 @@
 
 **English** · [Deutsch](README.de.md) · [Documentation](https://codebrauer.github.io/ha-urban-weather/)
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
+[![Codacy coverage](https://app.codacy.com/project/badge/Coverage/07138bad942d41b39ab46b6f3760580e)](https://app.codacy.com/gh/CodeBrauer/ha-urban-weather/coverage)
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/07138bad942d41b39ab46b6f3760580e)](https://app.codacy.com/gh/CodeBrauer/ha-urban-weather/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
 Climate values for your location from dense urban climate networks: temperature, humidity,
 dew point, absolute humidity, apparent temperature, air pressure, global irradiance and wind.
@@ -14,7 +16,13 @@ Supported networks:
 - [Klimamessnetz Dortmund](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/) (76 stations)
 - [Smart Climate Luftklima Basel](https://data.bs.ch/explore/dataset/100009/) (about 70 stations)
 - [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ stations)
-- [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (90+ stations)
+- [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (90+ stations, unofficial)
+- [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (about 120 stations, hourly values)
+- [Stadt Temperatur Münster](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) (about 35 stations)
+- [Stadtklima Stuttgart](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu) (6 stations, unofficial)
+- [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 stations, hourly values)
+- [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 stations, 13 of them sending; temperature only; unofficial)
+- [openSenseMap](https://opensensemap.org) (crowd-sourced boxes of private persons, schools and projects, not tied to a city; only used when you choose it, as a location of its own or as boxes added to a location of a city network)
 
 The integration picks the station that represents your place best. If the nearest one does
 not fit (too far away, different surroundings, mounted on a roof), it combines several
@@ -47,12 +55,13 @@ usable in Home Assistant.
 - **Interactive station map**: zoom, click stations, pick a wind station. The map only allows
   as many stations as fit the API budget and shows the resulting update interval live.
 - **One station or a combination**: the median of several stations, outliers removed;
-  humidity is derived from the median dew point.
+  humidity is derived from the median dew point. A location of a city network can add
+  openSenseMap boxes nearby; the network's stations serve as their reference.
 - **Sensors**: temperature, humidity, dew point, absolute humidity, apparent temperature,
   air pressure*, global irradiance*, wind speed, gust and direction (*if the selected
   stations measure it), plus diagnostic sensors (stations used, temperature spread, last
-  measurement). Disabled by default: minimum and maximum temperature of the last
-  10-minute interval and the gust direction.
+  measurement, the temperature of each station). Disabled by default: minimum and maximum
+  temperature of the last 10-minute interval and the gust direction.
 - **Weather entity** with all current values. The condition (sunny / partly cloudy /
   cloudy) is estimated from irradiance during the day when at least 3 stations deliver it;
   the network has no cloud or rain sensors, so it stays unknown at night.
@@ -161,8 +170,8 @@ Other scripts or devices that use the API from the same internet connection shar
 Dortmund has its own budget: one request returns all stations the Dortmund locations use,
 at most 60 per hour (the dataset reports a quota of 50,000 requests per day). Basel and
 Zürich work the same way with the same cap of 60 per hour (Basel reports a quota of 500,000
-requests per day, Zürich documents no limits); Karlsruhe too, with a cap of 30 per hour. Details:
-[API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe).
+requests per day, Zürich documents no limits); Karlsruhe too, with a cap of 30 per hour, Dresden and Madrid with hourly values and a cap of 24 per hour (12 planned), Münster with a cap of 30 per hour (24 planned), and Helsinki with a cap of 12 per hour (6 planned; FMI allows 20,000 requests per day); Stuttgart like Dresden. openSenseMap documents no limits; it has a cap of 12 per hour (6 planned) per area of about 15 × 15 km, which locations close to each other share. Details:
+[API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## When data stops
 
@@ -198,12 +207,19 @@ actions:
 | Measurements, station list (Dortmund) | [Stadt Dortmund, Klimasensoren - Aktuelle Messung](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/), network of the project Data2Resilience | dl-de/zero-2-0 |
 | Measurements, station list (Basel) | [Kanton Basel-Stadt, Smart Climate Luftklima](https://data.bs.ch/explore/dataset/100009/) | CC BY 4.0 |
 | Measurements, station list (Zürich) | [Stadt Zürich, Stadtklima Zürich](https://stadtklima-zuerich.ch/), Umwelt- und Gesundheitsschutz (UGZ) | CC0 |
-| Measurements, station list (Karlsruhe) | [Stadt Karlsruhe, Sensor City / CityCLIM](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) | Not stated |
+| Measurements, station list (Karlsruhe) | [Stadt Karlsruhe, Datensatz „Klimasensoren“](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) | dl-de/by-2-0 |
+| Measurements, station list (Dresden) | [Landeshauptstadt Dresden, KLIPS temperature sensors](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS), Umweltamt | dl-de/by-2-0 |
+| Measurements, station list (Münster) | [Stadt Münster, Stadt Temperatur](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) | dl-de/by-2-0 |
+| Measurements, station list (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Not stated |
+| Measurements, station list (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) and [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
+| Measurements, station list (Helsinki) | [Finnish Meteorological Institute, city weather monitoring](https://climateguide.fi/articles/city-weather-monitoring), FMI open data | CC BY 4.0 |
+| Measurements, station list (openSenseMap) | [openSenseMap](https://opensensemap.org), openSenseLab gGmbH | PDDL 1.0 |
 | Station siting metadata (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
 | Local Climate Zones | Demuzere et al. (2022), [Global map of LCZ](https://doi.org/10.5281/zenodo.6364594) | CC BY 4.0 |
 | District names | © OpenStreetMap contributors via Nominatim | ODbL 1.0 |
 | Map tiles of the station map (Germany) | [basemap.de](https://basemap.de/) / BKG | CC BY 4.0 |
 | Map tiles of the station map (Switzerland) | [osm.ch](https://osm.ch/), © OpenStreetMap contributors | ODbL 1.0 |
+| Map tiles of the station map (other countries) | [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors | ODbL 1.0 |
 | Map library (bundled) | [Leaflet 1.9.4](https://leafletjs.com/) | BSD-2-Clause |
 
 The static reference files in `custom_components/urban_weather/providers/mannheim/data/`
@@ -212,10 +228,14 @@ header).
 
 ## Development
 
+Contributions are welcome: see [CONTRIBUTING](.github/CONTRIBUTING.md), the
+[Code of Conduct](.github/CODE_OF_CONDUCT.md), the [security policy](.github/SECURITY.md)
+and the [accessibility statement](.github/ACCESSIBILITY.md).
+
 ```bash
 scripts/setup      # creates .venv with Home Assistant (uv)
 scripts/develop    # starts Home Assistant on http://localhost:8123 with this integration
-scripts/lint       # ruff format + check
+scripts/lint       # ruff format + check, mypy
 scripts/test       # pytest (arguments are passed on, e.g. -k recommend)
 ```
 

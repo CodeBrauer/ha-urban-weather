@@ -37,9 +37,9 @@ absolute humidity, apparent temperature) are described in [Aggregation](aggregat
 | `Field` | Unit | Entity (device class) | Combined | Planned with |
 |---|---|---|---|---|
 | `PRECIPITATION` | mm/h | Precipitation intensity (`precipitation_intensity`) | Median | Basel, Dortmund ([#103](https://github.com/CodeBrauer/ha-urban-weather/issues/103)) |
-| `ILLUMINANCE` | lx | Illuminance (`illuminance`) | Maximum | openSenseMap ([#66](https://github.com/CodeBrauer/ha-urban-weather/issues/66)) |
-| `PM1` | µg/m³ | PM1 (`pm1`) | Median | sensor.community ([#65](https://github.com/CodeBrauer/ha-urban-weather/issues/65)) |
-| `PM25` | µg/m³ | PM2.5 (`pm25`) | Median | openSenseMap, sensor.community, Wien ([#64](https://github.com/CodeBrauer/ha-urban-weather/issues/64)) |
+| `ILLUMINANCE` | lx | Illuminance (`illuminance`) | Maximum | openSenseMap ([#160](https://github.com/CodeBrauer/ha-urban-weather/issues/160)) |
+| `PM1` | µg/m³ | PM1 (`pm1`) | Median | openSenseMap ([#160](https://github.com/CodeBrauer/ha-urban-weather/issues/160)), sensor.community ([#65](https://github.com/CodeBrauer/ha-urban-weather/issues/65)) |
+| `PM25` | µg/m³ | PM2.5 (`pm25`) | Median | openSenseMap ([#160](https://github.com/CodeBrauer/ha-urban-weather/issues/160)), sensor.community, Wien ([#64](https://github.com/CodeBrauer/ha-urban-weather/issues/64)) |
 | `PM10` | µg/m³ | PM10 (`pm10`) | Median | openSenseMap, sensor.community, Wien |
 | `NITROGEN_DIOXIDE` | µg/m³ | Nitrogen dioxide (`nitrogen_dioxide`) | Median | Wien |
 | `OZONE` | µg/m³ | Ozone (`ozone`), also on the weather entity | Median | Wien |

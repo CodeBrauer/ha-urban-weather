@@ -14,7 +14,7 @@ A network is visible in many places. Work through every section; a section that 
 
 ## 1. Preconditions
 
-- A `Network: <City> (<CC>)` issue (template `.github/ISSUE_TEMPLATE/new_network.yml`) with access, licence, freshness and limits researched. Criteria: live values at least hourly, a licence that allows reuse, stations across the city, no login.
+- A `Network: <City> (<CC>)` issue (template `.github/ISSUE_TEMPLATE/new_network.yml`) whose checklist is complete: 12 points, the same for every network issue and defined in epic #33; the issue list shows the progress ("9 of 12"). Criteria: live values at least hourly, stations across the city, no login, automated access and reuse not forbidden, and the traffic rule of #33 (per update at most what the operator's page loads for one refresh, an HTML page only below 100 KB).
 - The limits and the planned budget are agreed in that issue before any code ("The network APIs are shared, rate-limited resources" in `AGENTS.md`). Explore the API with a few manual requests only.
 
 ## 2. Code
@@ -27,6 +27,7 @@ A network is visible in many places. Work through every section; a section that 
   - `endpoint`: its host appears in error messages.
   - `fields`: only the values the network measures; entities follow from them. Units and combination rules: `docs/en/developer/fields.md`; a planned value gets its `Field` member as described there.
   - `attribution`: operator and licence, as in the data sources table.
+  - `access`: `NetworkAccess.OPEN` for a documented interface with a licence that allows reuse, otherwise `NetworkAccess.UNOFFICIAL`; the issue gets the `access: unofficial` label and the docs mark the network as unofficial.
   - `limits`: `RequestLimits` from the documented limits, planned budget below them.
   - `tiles`: `BASEMAP_DE`, `OSM_CH` or `OPENSTREETMAP`; a new layer goes to `providers/common.py`.
 - **Registry:** a factory in `PROVIDERS` (`providers/__init__.py`).
@@ -36,7 +37,7 @@ A network is visible in many places. Work through every section; a section that 
 ## 3. Tests
 
 - A trimmed real response in `tests/fixtures/<city>.json`. Its source, date and trim filter go in the loader's docstring in `tests/common.py`, next to the test location constants (`DORTMUND_HOME`, `DORTMUND_NOW`, ...).
-- `tests/test_<module>.py` for a new provider module, otherwise extend the existing file.
+- `tests/test_<module>.py` for a new provider module. A network configuring a generic provider extends that provider's test file, or gets its own `tests/test_<city>.py` when that file grows too large.
 - Cover parsing and units, grouping sensors into stations, replaced or stale sensors, `requests_per_refresh()`, and the recommendation (without siting data: nearest station only).
 
 ## 4. Documentation
@@ -46,7 +47,7 @@ A network is visible in many places. Work through every section; a section that 
 | Page | Change |
 |---|---|
 | `index.md` | Intro sentence naming the networks, row in "Supported networks" |
-| `networks/<city>.md` | New page from an existing one (overview table, coverage, data, limits, quirks); add it to `nav` in `mkdocs.yml` and `mkdocs.de.yml` and as a row in `networks/index.md` |
+| `networks/<id>.md` | New page from an existing one (overview table, coverage, a "Station map" section holding only the placeholder `<div class="station-map"></div>`, data, limits, quirks), named by the network id; add it under the cities in `nav` of `mkdocs.yml` and `mkdocs.de.yml` (alphabetical, city name as title) and as a row in `networks/index.md`. Then run `scripts/station_map.py` (see `AGENTS.md`) so the maps show the network, and give it a colour in `COLORS` of `docs/assets/station-map.js` that stays apart from its neighbours (the comment there names them); `scripts/check_docs.py` fails while a network of the map data has no page with the placeholder |
 | `data-sources.md` | Source and licence row, attribution sentence |
 | `user/api-limits.md` | Section for the network: limits, request model, budget |
 | `user/installation.md` | API host in the "Internet" requirement |
@@ -62,13 +63,14 @@ Screenshots only change when their motif should show the new network (`scripts/s
 - `README.md` and `README.de.md`: list of supported networks (with station count), data sources and licences.
 - `AGENTS.md`: intro, layout table (new provider files), the API section (host and limits), test fixtures.
 - `mkdocs.base.yml`: `site_description`.
+- `scripts/social_preview.py`: the city in `CITIES` (centre as `<CITY>_HOME` in `tests/common.py`, rounded station count, label side). `tests/test_social_preview.py` fails without it. Preview: `python3 scripts/social_preview.py /tmp/preview.svg && rsvg-convert -w 1280 /tmp/preview.svg -o /tmp/preview.png`.
 
 ## 6. Outside the code
 
 Done by the person you work for, or with their approval:
 
-- GitHub repository description ("Supported: …") and a topic with the city name.
-- Social preview image (Settings → Social preview): it names the networks and the station count. Keep text inside the area the repository card shows (about y 75–560 of 1280×640).
+- GitHub repository description ("Supported: …") and a topic with the city name, lowercase ASCII (`muenster`, `zurich`). GitHub allows at most 20 topics: when they are full, the cities with the fewest inhabitants lose their topic first, so the topics name the largest cities.
+- Social preview image: the Social preview workflow renders it on each release and comments a link on the `Network: …` issues referenced in the release notes (kept 7 days; run it manually with the issue number to get it earlier). Upload the PNG under Settings → Social preview; GitHub has no API for it.
 - Close the network issue with the release.
 
 ## 7. Release

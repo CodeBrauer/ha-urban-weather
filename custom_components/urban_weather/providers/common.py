@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeGuard
 
 import aiohttp
 
@@ -20,7 +20,8 @@ from custom_components.urban_weather.provider import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Awaitable, Callable, Mapping
+    from zoneinfo import ZoneInfo
 
 # Sorts records without a time last.
 OLDEST = datetime.min.replace(tzinfo=UTC)
@@ -53,7 +54,7 @@ OPENSTREETMAP = TileLayer(
 )
 
 
-def is_number(value: Any) -> bool:
+def is_number(value: Any) -> TypeGuard[float]:
     """Return True for a finite int or float (not a bool)."""
     return (
         isinstance(value, int | float)
@@ -81,12 +82,24 @@ def parse_epoch_ms(value: Any) -> datetime | None:
         return None
 
 
-async def async_get_json(
+def parse_local_time(value: datetime, zone: ZoneInfo) -> datetime:
+    """
+    Return a naive local time as aware datetime in `zone`.
+
+    When the clocks go back, a local time occurs twice: the earlier occurrence is used,
+    so the reading of a value does not change as time passes. A value of the second
+    hour looks an hour older than it is, never newer.
+    """
+    return value.replace(tzinfo=zone, fold=0)
+
+
+async def async_get_json(  # noqa: PLR0913
     session: aiohttp.ClientSession,
     url: str,
     label: str,
     *,
     params: Mapping[str, str] | None = None,
+    headers: Mapping[str, str] | None = None,
     not_found: type[ApiError] | None = None,
 ) -> Any:
     """
@@ -97,8 +110,54 @@ async def async_get_json(
     or ApiError.
     """
     try:
+        return await _async_get(
+            session,
+            url,
+            label,
+            lambda response: response.json(content_type=None),
+            params=params,
+            headers=headers,
+            not_found=not_found,
+        )
+    except ValueError as err:
+        msg = f"Invalid JSON for {label}"
+        raise ApiError(msg) from err
+
+
+async def async_get_text(
+    session: aiohttp.ClientSession, url: str, label: str, encoding: str
+) -> str:
+    """
+    Return the body of a GET request as text in a known encoding.
+
+    Raises ApiRateLimitError, ApiConnectionError or ApiError like `async_get_json`.
+    """
+    try:
+        return await _async_get(
+            session, url, label, lambda response: response.text(encoding)
+        )
+    except ValueError as err:
+        msg = f"Invalid {encoding} text for {label}"
+        raise ApiError(msg) from err
+
+
+async def _async_get[T](  # noqa: PLR0913
+    session: aiohttp.ClientSession,
+    url: str,
+    label: str,
+    read: Callable[[aiohttp.ClientResponse], Awaitable[T]],
+    *,
+    params: Mapping[str, str] | None = None,
+    headers: Mapping[str, str] | None = None,
+    not_found: type[ApiError] | None = None,
+) -> T:
+    """Return the body of a GET request as `read` decodes it (errors as above)."""
+    try:
         async with session.get(
-            url, params=params, timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_S)
+            url,
+            params=params,
+            headers=headers,
+            timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_S),
         ) as response:
             if response.status == HTTP_TOO_MANY_REQUESTS:
                 raise ApiRateLimitError(retry_after(response.headers))
@@ -107,13 +166,10 @@ async def async_get_json(
             if response.status >= HTTP_BAD_REQUEST:
                 msg = f"HTTP {response.status} for {label}"
                 raise ApiError(msg)
-            return await response.json(content_type=None)
+            return await read(response)
     except (aiohttp.ClientError, TimeoutError) as err:
         msg = f"Error fetching {label}: {err}"
         raise ApiConnectionError(msg) from err
-    except ValueError as err:
-        msg = f"Invalid JSON for {label}"
-        raise ApiError(msg) from err
 
 
 def retry_after(headers: Mapping[str, str]) -> float:

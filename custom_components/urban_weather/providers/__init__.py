@@ -10,12 +10,23 @@ from .basel import BASEL
 from .basel import DATASET as BASEL_DATASET
 from .dortmund import DATASET as DORTMUND_DATASET
 from .dortmund import DORTMUND
+from .dresden import DRESDEN
+from .dresden import FEED as DRESDEN_FEED
+from .fmi import FmiProvider
 from .geojson import GeoJsonProvider
+from .helsinki import CITY as HELSINKI_CITY
+from .helsinki import HELSINKI
 from .karlsruhe import FEED as KARLSRUHE_FEED
 from .karlsruhe import KARLSRUHE
+from .madrid import MADRID, MadridProvider
 from .mannheim import MANNHEIM, MannheimProvider
 from .mannheim.reference import load_reference_data
+from .muenster import FEED as MUENSTER_FEED
+from .muenster import MUENSTER
 from .opendatasoft import OpendatasoftProvider
+from .opensensemap import OPENSENSEMAP, OpenSenseMapProvider
+from .stuttgart import FEED as STUTTGART_FEED
+from .stuttgart import STUTTGART
 from .zurich import FEED as ZURICH_FEED
 from .zurich import ZURICH
 
@@ -24,7 +35,7 @@ if TYPE_CHECKING:
 
     from homeassistant.core import HomeAssistant
 
-    from custom_components.urban_weather.provider import Provider
+    from custom_components.urban_weather.provider import Area, Provider
 
 
 async def _async_create_mannheim(hass: HomeAssistant) -> Provider:
@@ -50,6 +61,26 @@ async def _async_create_karlsruhe(hass: HomeAssistant) -> Provider:
     return GeoJsonProvider(KARLSRUHE, KARLSRUHE_FEED, async_get_clientsession(hass))
 
 
+async def _async_create_dresden(hass: HomeAssistant) -> Provider:
+    return GeoJsonProvider(DRESDEN, DRESDEN_FEED, async_get_clientsession(hass))
+
+
+async def _async_create_muenster(hass: HomeAssistant) -> Provider:
+    return GeoJsonProvider(MUENSTER, MUENSTER_FEED, async_get_clientsession(hass))
+
+
+async def _async_create_stuttgart(hass: HomeAssistant) -> Provider:
+    return GeoJsonProvider(STUTTGART, STUTTGART_FEED, async_get_clientsession(hass))
+
+
+async def _async_create_madrid(hass: HomeAssistant) -> Provider:
+    return MadridProvider(MADRID, async_get_clientsession(hass))
+
+
+async def _async_create_helsinki(hass: HomeAssistant) -> Provider:
+    return FmiProvider(HELSINKI, HELSINKI_CITY, async_get_clientsession(hass))
+
+
 # Network id -> provider factory.
 PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     MANNHEIM.id: _async_create_mannheim,
@@ -57,9 +88,28 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     BASEL.id: _async_create_basel,
     ZURICH.id: _async_create_zurich,
     KARLSRUHE.id: _async_create_karlsruhe,
+    DRESDEN.id: _async_create_dresden,
+    MUENSTER.id: _async_create_muenster,
+    STUTTGART.id: _async_create_stuttgart,
+    MADRID.id: _async_create_madrid,
+    HELSINKI.id: _async_create_helsinki,
 }
 
 
-async def async_create_provider(hass: HomeAssistant, network_id: str) -> Provider:
-    """Return the provider of a network (KeyError for an unknown id)."""
+async def _async_create_opensensemap(hass: HomeAssistant, area: Area) -> Provider:
+    return OpenSenseMapProvider(OPENSENSEMAP, area, async_get_clientsession(hass))
+
+
+# Networks not tied to a city: network id -> provider factory for one area.
+AREA_PROVIDERS: dict[str, Callable[[HomeAssistant, Area], Awaitable[Provider]]] = {
+    OPENSENSEMAP.id: _async_create_opensensemap,
+}
+
+
+async def async_create_provider(
+    hass: HomeAssistant, network_id: str, area: Area | None = None
+) -> Provider:
+    """Return the provider of a network or of an area (KeyError for an unknown id)."""
+    if area is not None:
+        return await AREA_PROVIDERS[network_id](hass, area)
     return await PROVIDERS[network_id](hass)

@@ -96,6 +96,37 @@ KARLSRUHE_NEAREST = (
     "836952e2-1e16-4f5c-864f-471e0c6995f9"  # 173 - Schlossplatz 3, 316 m
 )
 
+# Dresden, Altmarkt; dresden.json was exported at 2026-11-26 22:30 UTC.
+DRESDEN_HOME = (51.0505, 13.7383)
+DRESDEN_NOW = datetime(2026, 11, 26, 22, 35, tzinfo=UTC)
+DRESDEN_NEAREST = "492"  # Postplatz (DVB), 299 m
+
+# Münster, Prinzipalmarkt; muenster.json was exported at 2026-12-01 18:16 UTC.
+MUENSTER_HOME = (51.9625, 7.6256)
+MUENSTER_NOW = datetime(2026, 12, 1, 18, 20, tzinfo=UTC)
+MUENSTER_NEAREST = "50620"  # 1008 Pferdegasse, 140 m
+
+# Stuttgart, Schlossplatz; stuttgart.json was exported at 2026-12-01 18:55 UTC.
+STUTTGART_HOME = (48.7784, 9.1800)
+STUTTGART_NOW = datetime(2026, 12, 1, 18, 55, tzinfo=UTC)
+STUTTGART_NEAREST = "SZ"  # Schwabenzentrum, 600 m
+
+# Madrid, Puerta del Sol; madrid.json was exported at 2026-12-01 19:16 CET.
+MADRID_HOME = (40.4169, -3.7035)
+MADRID_NOW = datetime(2026, 12, 1, 18, 20, tzinfo=UTC)
+MADRID_NEAREST = "110"  # J.M.D.Centro, 634 m
+
+# Helsinki, Kamppi; helsinki.json was exported at 2026-12-01 18:15 UTC.
+HELSINKI_HOME = (60.1690, 24.9320)
+HELSINKI_NOW = datetime(2026, 12, 1, 18, 15, tzinfo=UTC)
+HELSINKI_NEAREST = "1402089089"  # Kamppi (9119), 167 m
+
+# Dortmund, east of the centre; opensensemap.json was fetched at 2026-12-04 19:18 UTC.
+OPENSENSEMAP_HOME = (51.5136, 7.48)
+OPENSENSEMAP_NOW = datetime(2026, 12, 4, 19, 20, tzinfo=UTC)
+OPENSENSEMAP_NEAREST = "591216ec51d3460011ec8174"  # Wessel Garten, 4.7 km
+OPENSENSEMAP_WARM = "5fc61bc54ad906001b14daeb"  # Feinstaub, 22.86 °C, 5.2 km
+
 
 def sensors_payload() -> dict[str, Any]:
     """
@@ -146,6 +177,90 @@ def karlsruhe_geojson() -> dict[str, Any]:
     `crs` is dropped.
     """
     return json.loads((FIXTURES / "karlsruhe.json").read_text("utf-8"))
+
+
+def stuttgart_geojson() -> dict[str, Any]:
+    """
+    Return the real query response of layer 0 of Stuttgart of 2026-12-01.
+
+    The request of `providers/stuttgart.py` with all fields (`outFields=*`), untrimmed:
+    the 6 stations of the layer. Vaihingen (VAI) sends only null values.
+    """
+    return json.loads((FIXTURES / "stuttgart.json").read_text("utf-8"))
+
+
+def dresden_geojson() -> dict[str, Any]:
+    """
+    Return the real WFS response of the KLIPS layer of Dresden of 2026-11-26.
+
+    The request of `providers/dresden.py` with the station list window (values after
+    2026-11-25 23:30 CET), trimmed to the two newest hours of 9 of 168 stations: the 6
+    within 600 m of DRESDEN_HOME (491 and 223 with `status: U`, 223 two hours behind),
+    167 (silent since 06:00), 280 (humidity 0.0) and 550 (no geometry).
+    """
+    return json.loads((FIXTURES / "dresden.json").read_text("utf-8"))
+
+
+def muenster_geojson() -> dict[str, Any]:
+    """
+    Return the real WFS response of `wetterstationen_aktuell` of Münster of 2026-12-01.
+
+    The request of `providers/muenster.py`, trimmed to 10 of 37 stations: the 8
+    within 1 km of MUENSTER_HOME, 50639 (humidity 6553.5 with a failed flag) and
+    61591 (FMO, no values); only the properties the provider reads, `numberMatched`
+    adjusted.
+    """
+    return json.loads((FIXTURES / "muenster.json").read_text("utf-8"))
+
+
+def madrid_live() -> dict[str, Any]:
+    """
+    Return the real live file of Madrid of 2026-12-01 19:16 CET.
+
+    `meteo_tiemporeal.json?pageSize=5000`, trimmed to the 20 records of 8 of 25
+    stations: the 4 within 2 km of MADRID_HOME with records (4, 8, 109, 110), 24 (all
+    quantities), 104 (wind only), 112 (an hour behind) and 113 (silent since 11:00);
+    `contentMD5` is dropped and the record counts are adjusted.
+    """
+    return json.loads((FIXTURES / "madrid.json").read_text("utf-8"))
+
+
+def madrid_station_csv() -> str:
+    """
+    Return the real station CSV of Madrid of 2026-12-01 (dataset 300360).
+
+    Trimmed to the stations of madrid.json plus 35 (Plaza del Carmen, 258 m from
+    MADRID_HOME), which has no record in the live file; CRLF line ends as served.
+    """
+    return (FIXTURES / "madrid_stations.csv").read_bytes().decode("utf-8")
+
+
+def helsinki_responses() -> dict[str, Any]:
+    """
+    Return the real station list and timeseries response of Helsinki of 2026-12-01.
+
+    `markers`: city4-markers.json of the FMI map app, trimmed to the 7 entries within
+    2.6 km of HELSINKI_HOME (Kaisaniemi of producer `opendata` with id 0, Töölönlahti
+    and Hietaniemi silent). `timeseries`: the measurement request of
+    `providers/fmi.py` (`precision=double`, 60 minutes, all 31 stations) trimmed to
+    the rows of these stations from 17:40 on.
+    """
+    return json.loads((FIXTURES / "helsinki.json").read_text("utf-8"))
+
+
+def opensensemap_boxes() -> list[dict[str, Any]]:
+    """
+    Return a real /boxes response of openSenseMap of 2026-12-04.
+
+    The request of `providers/opensensemap.py` for the bbox `7.30,51.43,7.65,51.60`
+    (`exposure=outdoor&full=true`), trimmed to 12 of 66 boxes. Inside the area of
+    OPENSENSEMAP_HOME: 4 with values of the last minutes (OPENSENSEMAP_WARM reads
+    13 K above the others), one silent since October (Pa labelled hPa) and one without
+    temperature. Outside: 5 with fresh values, among them an Ecowitt station with sea
+    level pressure, dew point and wind in km/h, and one listed 54 km away (it was in
+    the bbox once). `description` and `image` removed.
+    """
+    return json.loads((FIXTURES / "opensensemap.json").read_text("utf-8"))
 
 
 def mannheim_provider(network: Network = MANNHEIM) -> MannheimProvider:

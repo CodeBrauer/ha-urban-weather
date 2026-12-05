@@ -19,6 +19,10 @@ Germany and France. Many are mounted on street lamps. All of them measure temper
 network has no humidity, so there is no dew point or apparent temperature. Precipitation
 is published too, but not used yet.
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - The dataset is a time series, not one record per sensor: each sensor reports about once an
@@ -48,7 +52,7 @@ limits are documented.
 | Requests planned | At most 60 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## Quirks
 

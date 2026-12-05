@@ -6,9 +6,9 @@
 | Network | Sensor City, air temperature sensors |
 | Platform | ArcGIS FeatureServer `Sensordaten_NodeRED`, [geoportal.karlsruhe.de](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) |
 | Endpoint | `https://geoportal.karlsruhe.de/ags04/rest/services/Hosted/Sensordaten_NodeRED/FeatureServer/1/query` |
-| Access | Public, no key |
-| Licence | Not stated |
-| Attribution | Stadt Karlsruhe (Sensor City) |
+| Access | Public, no key; unofficial (interface of the dashboard, tolerated by the city until an official interface is available) |
+| Licence | dl-de/by-2-0 |
+| Attribution | Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0 |
 | Map tiles | basemap.de |
 | Network id | `karlsruhe` |
 
@@ -17,6 +17,10 @@
 About 90 stations across Karlsruhe. All of them measure temperature and humidity; the network
 has no wind values. The layer also holds air pressure and irradiance, which the integration
 does not read.
+
+## Station map
+
+<div class="station-map"></div>
 
 ## Data
 
@@ -33,7 +37,8 @@ does not read.
 
 ## Limits
 
-No limits are documented. The integration applies a cap of its own, below the caps of the
+No limits are documented; the city tolerates the interface at a moderate request rate,
+without a guarantee of availability or a stable structure. The integration applies a cap of its own, below the caps of the
 other networks that deliver all stations in one request.
 
 | Measure | Value |
@@ -44,10 +49,12 @@ other networks that deliver all stations in one request.
 | Requests planned | At most 24 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## Quirks
 
 - The layer also holds soil, water level and rain sensors; the query selects the air
   temperature sensors (`beschreibung = 'Temperatur-Sensor'`).
 - Stations without a temperature value are left out.
+- Most sensors are mounted 4.5 m above ground, not at the usual 2 m. The city does not
+  calibrate them or check the raw values for plausibility.

@@ -32,8 +32,8 @@ from .const import (
     STATION_OFFLINE_AFTER,
     Field,
 )
-from .hub import RequestDeferredError, StationListUnavailableError
-from .provider import ApiError, SensorNotFoundError
+from .hub import ExtraNetwork, RequestDeferredError, StationListUnavailableError
+from .provider import ApiError, SensorNotFoundError, required
 from .selection import StationSelection
 
 if TYPE_CHECKING:
@@ -42,7 +42,8 @@ if TYPE_CHECKING:
     from homeassistant.core import CALLBACK_TYPE, HomeAssistant
 
     from .hub import ClimateHub
-    from .provider import ApiSensor, Measurement
+    from .provider import ApiSensor, Measurement, Network
+    from .selection import ExtraStations
     from .stations import Station
 
 type UrbanWeatherConfigEntry = ConfigEntry[ClimateCoordinator]
@@ -58,15 +59,20 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
 
     config_entry: UrbanWeatherConfigEntry
 
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         hass: HomeAssistant,
         entry: UrbanWeatherConfigEntry,
         hub: ClimateHub,
         stations: list[Station],
         wind_station: Station | None,
+        extra: ExtraStations | None = None,
     ) -> None:
-        """Remember the stations; offline detection starts counting now."""
+        """
+        Remember the stations; offline detection starts counting now.
+
+        `extra` are the stations added from an area network, read from its hub.
+        """
         interval = timedelta(
             minutes=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN)
         )
@@ -85,6 +91,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         self.hub = hub
         self.stations = stations
         self.wind_station = wind_station
+        self.extra = extra
         self._latitude = entry.data[CONF_LATITUDE]
         self._longitude = entry.data[CONF_LONGITUDE]
         self._dew_point_offset = entry.options.get(
@@ -98,9 +105,32 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         self._catch_up_unsub: CALLBACK_TYPE | None = None
 
     @property
+    def networks(self) -> list[Network]:
+        """The network of the location, then the network of its added stations."""
+        hubs = [self.hub, *([self.extra.hub] if self.extra else [])]
+        return [hub.provider.network for hub in hubs]
+
+    @property
+    def extra_stations(self) -> list[Station]:
+        """The stations added from an area network."""
+        return self.extra.stations if self.extra else []
+
+    @property
+    def temperature_stations(self) -> list[tuple[ClimateHub, Station]]:
+        """The temperature stations, each with the hub it is read from."""
+        stations = [(self.hub, station) for station in self.stations]
+        if self.extra:
+            stations += [(self.extra.hub, station) for station in self.extra.stations]
+        return stations
+
+    @property
     def sensors(self) -> list[ApiSensor]:
         """All API sensors this entry polls."""
-        sensors = [s.temperature_sensor for s in self.stations if s.temperature_sensor]
+        sensors = [
+            s.temperature_sensor
+            for s in (*self.stations, *self.extra_stations)
+            if s.temperature_sensor
+        ]
         if self.wind_station and self.wind_station.wind_sensor:
             sensors.append(self.wind_station.wind_sensor)
         return sensors
@@ -116,22 +146,30 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
     async def _async_setup(self) -> None:
         """Sync the repair issues with the selection and the station list."""
         options = self.config_entry.options
-        selected = [
+        own = [
             *options.get(CONF_TEMPERATURE_SENSORS, []),
             options.get(CONF_WIND_SENSOR),
         ]
+        extra = ExtraNetwork.from_options(options)
+        selected = [(self.hub, own)]
+        if self.extra and extra:
+            selected.append((self.extra.hub, list(extra.sensor_ids)))
+        all_selected = [sensor_id for _, ids in selected for sensor_id in ids]
         for issue in list(ir.async_get(self.hass).issues.values()):
             data = issue.data or {}
             if (
                 issue.domain == DOMAIN
                 and data.get(ISSUE_ENTRY_ID) == self.config_entry.entry_id
-                and data.get(ISSUE_SENSOR_ID) not in (*selected, None)
+                and data.get(ISSUE_SENSOR_ID) not in (*all_selected, None)
             ):
                 ir.async_delete_issue(self.hass, DOMAIN, issue.issue_id)
-        for sensor_id in selected:
-            if sensor_id and self.hub.station_for_sensor(sensor_id) is None:
-                # The old station name is gone with the list, only the id is left.
-                self._set_issue("station_removed", sensor_id, sensor_id, active=True)
+        for hub, sensor_ids in selected:
+            for sensor_id in sensor_ids:
+                if sensor_id and hub.station_for_sensor(sensor_id) is None:
+                    # The old station name is gone with the list, only the id is left.
+                    self._set_issue(
+                        "station_removed", sensor_id, sensor_id, active=True
+                    )
 
     async def _async_suggest_new_stations(self) -> None:
         """Suggest the recommendation if it contains recently added stations."""
@@ -171,7 +209,9 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
                 ir.async_delete_issue(self.hass, DOMAIN, issue)
         if not new:
             return
-        labels = dict.fromkeys(self.hub.station_for_sensor(s).label for s in new)
+        labels = dict.fromkeys(
+            required(self.hub.station_for_sensor(s)).label for s in new
+        )
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -192,20 +232,27 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         self._deferred_wait = 0.0
         readings: list[StationReading] = []
         failed = 0
-        for station in self.stations:
-            sensor = station.temperature_sensor
-            latest = await self._async_latest(station, sensor, now)
+        stations = self.temperature_stations
+        for hub, station in stations:
+            sensor = required(station.temperature_sensor)
+            latest = await self._async_latest(hub, station, sensor, now)
             if latest is None:
                 failed += 1
                 continue
             readings.append(
-                StationReading(station.code, self.distance_to(station), latest)
+                StationReading(
+                    station.code,
+                    self.distance_to(station),
+                    latest,
+                    reference=hub is self.hub,
+                )
             )
 
+        # Wind is not combined, it comes from the location's own network only.
         wind = None
         if self.wind_station and self.wind_station.wind_sensor:
             wind = await self._async_latest(
-                self.wind_station, self.wind_station.wind_sensor, now
+                self.hub, self.wind_station, self.wind_station.wind_sensor, now
             )
 
         if self._deferred_wait:
@@ -227,9 +274,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
                 translation_domain=DOMAIN, translation_key="no_recent_data"
             )
         if failed:
-            LOGGER.debug(
-                "%s of %s stations without recent data", failed, len(self.stations)
-            )
+            LOGGER.debug("%s of %s stations without recent data", failed, len(stations))
         return estimate(readings, wind, self._dew_point_offset)
 
     def _last_values_recent(self, now: datetime) -> bool:
@@ -238,22 +283,22 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         return last is not None and now - last <= self._keep_values_for
 
     async def _async_latest(
-        self, station: Station, sensor: ApiSensor, now: datetime
+        self, hub: ClimateHub, station: Station, sensor: ApiSensor, now: datetime
     ) -> Measurement | None:
         label = f"{station.label} / {sensor.name}"
         try:
-            measurements = await self.hub.async_get_measurements(sensor.id)
+            measurements = await hub.async_get_measurements(sensor.id)
         except RequestDeferredError as err:
             # Use what we have now, fetch the rest once the budget allows it.
             self._deferred_wait = max(self._deferred_wait, err.wait)
-            measurements = self.hub.cached_measurements(sensor.id)
+            measurements = hub.cached_measurements(sensor.id)
         except SensorNotFoundError:
             self._set_issue("station_removed", sensor.id, label, active=True)
             return None
         except ApiError as err:
             LOGGER.debug("Fetching %s failed: %s", sensor.name, err)
             return None
-        latest = latest_valid(measurements, now, self.hub.provider.network.max_age)
+        latest = latest_valid(measurements, now, hub.provider.network.max_age)
         if latest:
             self._last_seen[sensor.id] = now
         offline = now - self._last_seen[sensor.id] > STATION_OFFLINE_AFTER

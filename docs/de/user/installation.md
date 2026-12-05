@@ -1,4 +1,4 @@
-<!-- source: 080b20bea07b40da5d221c17a9e2a31b7b45e66e -->
+<!-- source: f70005f8ceea91a2c7c66ba1ef48c82cacea1e9d -->
 # Installation
 
 ## Voraussetzungen
@@ -8,7 +8,7 @@
 | Home Assistant | 2026.9 oder neuer |
 | HACS | 2.0.5 oder neuer (nur für die Installation über HACS) |
 | Internet | Zugriff auf die API deines Messnetzes aus Home Assistant, den Endpunkt nennt die [Messnetz-Seite](../networks/index.md) |
-| Browser | Zugriff auf `sgx.geodatenzentrum.de` (basemap.de, Deutschland) oder `tile.osm.ch` (osm.ch, Schweiz) für die Kartenkacheln der Stationskarte |
+| Browser | Zugriff auf `sgx.geodatenzentrum.de` (basemap.de, Deutschland), `tile.osm.ch` (osm.ch, Schweiz) oder `tile.openstreetmap.org` (andere Länder) für die Kartenkacheln der Stationskarte |
 
 Die APIs sind öffentlich und brauchen weder Konto noch Schlüssel.
 

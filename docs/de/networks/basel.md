@@ -1,4 +1,4 @@
-<!-- source: 7e69d3bdd27c0fad5eaf01aab2c58674ee07256e -->
+<!-- source: ee2dd93c9dc1a148affe5fe4025dde7b5fef16de -->
 # Smart Climate Luftklima Basel
 
 | | |
@@ -19,6 +19,10 @@ Etwa 70 aktive Stationen in Basel und Umgebung; einige liegen jenseits der Grenz
 Deutschland und Frankreich. Viele hängen an Straßenlaternen. Alle messen Temperatur. Das
 Messnetz hat keine Luftfeuchte, also gibt es keinen Taupunkt und keine gefühlte Temperatur.
 Niederschlag wird ebenfalls veröffentlicht, aber noch nicht genutzt.
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 
@@ -49,7 +53,7 @@ weitere Limits sind nicht dokumentiert.
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## Besonderheiten
 

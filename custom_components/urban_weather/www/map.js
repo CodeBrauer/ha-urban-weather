@@ -1,12 +1,22 @@
 /* Interactive station selection for the Urban Weather config flow. */
+/* global L -- Leaflet, loaded by map.html from www/leaflet/ */
 (() => {
   "use strict";
 
   const INITIAL_VIEW_STATIONS = 12;
   const config = JSON.parse(document.getElementById("config").textContent);
   const budget = config.budget;
-  const stations = new Map(config.stations.map((station) => [station.id, station]));
-  const selected = new Set(config.selected.filter((id) => stations.has(id)));
+  // Stations added from another network (e.g. openSenseMap boxes) have their own
+  // budget and limit; keys keep their ids apart from the network's own.
+  const extraBudget = budget.extra;
+  const key = (station) => `${station.extra ? "extra" : "own"}:${station.id}`;
+  const stations = new Map(config.stations.map((station) => [key(station), station]));
+  const selected = new Set(
+    [
+      ...config.selected.map((id) => `own:${id}`),
+      ...config.extra_selected.map((id) => `extra:${id}`),
+    ].filter((k) => stations.has(k)),
+  );
   const markers = new Map();
   let wind = config.wind;
   let saved = false;
@@ -17,18 +27,24 @@
       name in values ? String(values[name]) : match,
     );
 
+  const selectedOf = (extra) =>
+    [...selected].map((k) => stations.get(k)).filter((station) => station.extra === extra);
+  const ownCount = () => selectedOf(false).length;
+  const extraCount = () => selectedOf(true).length;
+
   // Same budget rules as StationSelection in selection.py; the cost per refresh
   // comes from the provider (budget.requests), indexed by the number of sensors.
+  const perHour = (requests, interval) => Math.round(((requests ?? Infinity) * 60) / interval);
   const requestsPerHour = (count, interval) =>
-    Math.round(
-      ((budget.requests[count + (wind === budget.no_wind ? 0 : 1)] ?? Infinity) * 60) /
-        interval,
-    );
-  const fittingInterval = (count) =>
+    perHour(budget.requests[count + (wind === budget.no_wind ? 0 : 1)], interval);
+  const extraRequestsPerHour = (count, interval) =>
+    perHour(extraBudget.requests[count], interval) + extraBudget.others;
+  const fits = (count, extra, interval) =>
+    requestsPerHour(count, interval) + budget.others <= budget.per_hour &&
+    (extra === 0 || extraRequestsPerHour(extra, interval) <= extraBudget.per_hour);
+  const fittingInterval = (count, extra = extraCount()) =>
     budget.intervals.find(
-      (interval) =>
-        interval >= budget.min_interval &&
-        requestsPerHour(count, interval) + budget.others <= budget.per_hour,
+      (interval) => interval >= budget.min_interval && fits(count, extra, interval),
     ) ?? null;
   const maxStations = () => {
     let best = 0;
@@ -37,6 +53,14 @@
     }
     return best;
   };
+  const maxExtra = () => {
+    let best = 0;
+    for (let count = 1; extraBudget && count <= extraBudget.max_stations; count += 1) {
+      if (fittingInterval(Math.max(ownCount(), 1), count) !== null) best = count;
+    }
+    return best;
+  };
+  const limitOf = (station) => (station.extra ? maxExtra() : maxStations());
 
   const element = (tag, className, content) => {
     const node = document.createElement(tag);
@@ -49,6 +73,7 @@
     [
       station.distance,
       station.environment,
+      station.extra ? text("extra_station", { network: extraBudget.name }) : null,
       station.elevated ? text("elevated") : null,
       station.recommended ? text("legend_recommended") : null,
     ]
@@ -57,8 +82,9 @@
 
   const stationIcon = (station) => {
     const classes = ["station"];
-    if (selected.has(station.id)) classes.push("selected");
-    else if (selected.size >= maxStations()) classes.push("locked");
+    if (station.extra) classes.push("extra");
+    if (selected.has(key(station))) classes.push("selected");
+    else if (selectedOf(station.extra).length >= limitOf(station)) classes.push("locked");
     if (station.recommended) classes.push("recommended");
     if (station.elevated) classes.push("elevated");
     return L.divIcon({
@@ -81,15 +107,16 @@
     status.classList.toggle("error", isError);
   };
 
-  const toggle = (id) => {
+  const toggle = (k) => {
     if (saved) return;
-    if (selected.has(id)) {
-      selected.delete(id);
-    } else if (selected.size >= maxStations()) {
-      showStatus(text("limit_reached", { max: maxStations() }), true);
+    const station = stations.get(k);
+    if (selected.has(k)) {
+      selected.delete(k);
+    } else if (selectedOf(station.extra).length >= limitOf(station)) {
+      showStatus(text("limit_reached", { max: limitOf(station) }), true);
       return;
     } else {
-      selected.add(id);
+      selected.add(k);
     }
     showStatus("");
     render();
@@ -99,11 +126,13 @@
     const list = $("selected");
     list.replaceChildren();
     [...selected]
-      .map((id) => stations.get(id))
+      .map((k) => stations.get(k))
       .sort((a, b) => a.number - b.number)
       .forEach((station) => {
         const item = element("li");
-        item.append(element("span", "number", String(station.number)));
+        item.append(
+          element("span", station.extra ? "number extra" : "number", String(station.number)),
+        );
         const body = element("div", "text");
         body.append(element("div", null, station.label));
         body.append(element("div", "muted", details(station)));
@@ -111,34 +140,54 @@
         const remove = element("button", null, "×");
         remove.type = "button";
         remove.title = text("remove");
-        remove.addEventListener("click", () => toggle(station.id));
+        remove.addEventListener("click", () => toggle(key(station)));
         item.append(remove);
         list.append(item);
       });
   };
 
   const render = () => {
-    markers.forEach((marker, id) => {
-      marker.setIcon(stationIcon(stations.get(id)));
-      marker.setZIndexOffset(selected.has(id) ? 1000 : 0);
+    markers.forEach((marker, k) => {
+      marker.setIcon(stationIcon(stations.get(k)));
+      marker.setZIndexOffset(selected.has(k) ? 1000 : 0);
     });
+    const own = ownCount();
+    const extra = extraCount();
     const max = maxStations();
-    const interval = fittingInterval(selected.size);
-    $("counter").textContent = text("counter", { count: selected.size, max });
+    const interval = fittingInterval(own);
+    const counters = [text("counter", { count: own, max })];
+    if (extraBudget) {
+      counters.push(
+        text("extra_counter", { count: extra, max: maxExtra(), network: extraBudget.name }),
+      );
+    }
+    $("counter").textContent = counters.join(" · ");
     renderList();
-    if (selected.size > max || interval === null) {
+    const overBudget = own > max || interval === null;
+    if (overBudget) {
       $("budget").textContent = text("over_budget");
-    } else if (selected.size) {
-      $("budget").textContent = text("budget", {
-        interval,
-        requests: requestsPerHour(selected.size, interval) + budget.others,
-        budget: budget.per_hour,
-      });
+    } else if (own) {
+      const parts = [
+        text("budget", {
+          interval,
+          requests: requestsPerHour(own, interval) + budget.others,
+          budget: budget.per_hour,
+        }),
+      ];
+      if (extra) {
+        parts.push(
+          text("extra_budget", {
+            network: extraBudget.name,
+            requests: extraRequestsPerHour(extra, interval),
+            budget: extraBudget.per_hour,
+          }),
+        );
+      }
+      $("budget").textContent = parts.join(" · ");
     } else {
       $("budget").textContent = text("none_selected");
     }
-    $("submit").disabled =
-      saved || selected.size === 0 || selected.size > max || interval === null;
+    $("submit").disabled = saved || own === 0 || overBudget;
   };
 
   const submit = async () => {
@@ -148,7 +197,11 @@
       const response = await fetch(window.location.pathname, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ temperature_sensors: [...selected], wind_sensor: wind }),
+        body: JSON.stringify({
+          temperature_sensors: selectedOf(false).map((station) => station.id),
+          wind_sensor: wind,
+          extra_sensors: selectedOf(true).map((station) => station.id),
+        }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || response.status);
@@ -168,13 +221,14 @@
       ["station recommended", "legend_recommended"],
       ["station", "legend_other"],
       ["station elevated", "legend_elevated"],
+      ...(extraBudget ? [["station extra", "legend_extra"]] : []),
       ["home", "legend_home"],
     ];
     const legend = $("legend");
-    entries.forEach(([className, key]) => {
+    entries.forEach(([className, textKey]) => {
       const item = element("li");
       item.append(element("span", className));
-      item.append(element("span", null, text(key)));
+      item.append(element("span", null, text(textKey, { network: extraBudget?.name })));
       legend.append(item);
     });
   };
@@ -225,14 +279,16 @@
         riseOnHover: true,
       });
       marker.bindTooltip(tooltip(station), { direction: "top", offset: [0, -14] });
-      marker.on("click", () => toggle(station.id));
+      marker.on("click", () => toggle(key(station)));
       marker.addTo(map);
-      markers.set(station.id, marker);
+      markers.set(key(station), marker);
     });
     // Start close enough to tell nearby markers apart; the radius may be cut off.
     const bounds = L.latLngBounds([config.home, config.home]);
     config.stations
-      .filter((station) => station.number <= INITIAL_VIEW_STATIONS || selected.has(station.id))
+      .filter(
+        (station) => station.number <= INITIAL_VIEW_STATIONS || selected.has(key(station)),
+      )
       .forEach((station) => bounds.extend([station.lat, station.lon]));
     map.fitBounds(bounds, { padding: [40, 40] });
   };

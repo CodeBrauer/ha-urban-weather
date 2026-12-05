@@ -26,11 +26,18 @@ STORAGE_KEY = f"{DOMAIN}.{{network}}.stations"
 # Config entry data
 CONF_NETWORK = "network"
 CONF_ENVIRONMENT = "environment"
+# Area of an area network (e.g. openSenseMap) as [latitude, longitude].
+CONF_AREA = "area"
 # Config entry options
 CONF_TEMPERATURE_SENSORS = "temperature_sensors"
 CONF_WIND_SENSOR = "wind_sensor"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_DEW_POINT_OFFSET = "dew_point_offset"
+# Stations of an area network added to a city network's location, as
+# {CONF_NETWORK: id, CONF_AREA: [latitude, longitude], CONF_TEMPERATURE_SENSORS: [...]}.
+CONF_EXTRA_NETWORK = "extra_network"
+# Form field of these stations in the station forms and on the map page.
+CONF_EXTRA_SENSORS = "extra_sensors"
 
 NO_WIND_SENSOR = "none"
 SCAN_INTERVAL_CHOICES_MIN = (10, 15, 20, 30)
@@ -48,6 +55,10 @@ CANDIDATE_STATIONS = 15
 MAP_CANDIDATE_STATIONS = 60
 WIND_CANDIDATE_STATIONS = 8
 MAX_COVERAGE_DISTANCE_M = 10_000
+
+# Areas of area networks: grid of the area centres, reach beyond the grid cell.
+AREA_GRID_DEG = 0.05
+AREA_RADIUS_M = 5000
 
 # Interactive station map (external step of the config flow)
 MAP_SESSION_TTL = timedelta(minutes=30)
@@ -102,6 +113,15 @@ class MountZone(StrEnum):
     STREET = "street"
     ROOF = "roof"
     HIGH_POINT = "high_point"
+
+
+class NetworkAccess(StrEnum):
+    """How a network publishes its data; unofficial networks are marked in the UI."""
+
+    # Documented interface and a licence that allows reuse.
+    OPEN = "open"
+    # Undocumented interface or no stated licence; may break or be removed.
+    UNOFFICIAL = "unofficial"
 
 
 class Field(StrEnum):

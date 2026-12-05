@@ -47,11 +47,14 @@ flowchart TB
 
 | Module | Responsibility |
 |---|---|
-| `provider.py` | `Provider` interface, `Network` configuration, shared types (`ApiSensor`, `Measurement`) and error types (`ApiRateLimitError`, `SensorNotFoundError`, ...) |
-| `providers/` | `PROVIDERS` (network id → provider factory), `async_create_provider()`, one package per network |
+| `provider.py` | `Provider` interface, `Network` configuration, shared types (`ApiSensor`, `Measurement`, `Area`) and error types (`ApiRateLimitError`, `SensorNotFoundError`, ...) |
+| `providers/` | `PROVIDERS` (network id → provider factory), `AREA_PROVIDERS` (networks not tied to a city: network id → provider factory for an area), `async_create_provider()`, one package per network |
 | `providers/mannheim/` | `MANNHEIM` network and `MannheimProvider`: HTTP client for `/sensors` and `/measurements/{id}` (`api.py`), grouping sensors into stations (`stations.py`), bundled metadata catalogue, LCZ grid and district names (`reference.py`, `data/`) |
-| `providers/opendatasoft.py`, `providers/geojson.py` | Generic providers for a platform: `OpendatasoftProvider` (Dortmund, Basel) and `GeoJsonProvider` (Zürich, and Karlsruhe through the query parameters of an ArcGIS FeatureServer); a network on it is a dataset or feed configuration with a `Network` in `providers/<city>.py` |
-| `hub.py` | `ClimateHub`, one per network (`async_get_hub()`): rate limiters, measurement cache, station list with stored copy and first-seen times |
+| `providers/opendatasoft.py`, `providers/geojson.py` | Generic providers for a platform: `OpendatasoftProvider` (Dortmund, Basel) and `GeoJsonProvider` (Zürich; Karlsruhe through the query parameters of an ArcGIS FeatureServer; Dresden, a WFS in long format with a time window per request; Münster, a WFS with values as text; Stuttgart, an ArcGIS FeatureServer with local times as text); a network on it is a dataset or feed configuration with a `Network` in `providers/<city>.py` |
+| `providers/madrid.py` | `MadridProvider` for Madrid: a JSON file in wide format (a value and validity flag per hour of the day), positions from a CSV station list |
+| `providers/fmi.py` | `FmiProvider` for FMI's SmartMet timeseries service: values of a city weather monitoring producer by station id, station list from FMI's map app; Helsinki is an `FmiCity` with a `Network` in `providers/helsinki.py` |
+| `providers/opensensemap.py` | `OPENSENSEMAP` network and `OpenSenseMapProvider`: the outdoor boxes of an area with their latest values in one request; values recognised by unit and title (`classify()`) |
+| `hub.py` | `ClimateHub`, one per network, or per area of a network in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): rate limiters, measurement cache, station list with stored copy and first-seen times |
 | `stations.py` | `Station`, `recommend()`, `networks_in_range()` |
 | `selection.py` | `StationSelection`: recommendation, request budget and labels, shared by all flows and the map |
 | `config_flow.py` | Config flow (location, network, surroundings, stations), reconfigure, options flow |
@@ -74,6 +77,8 @@ class implements one type of API; a network on that API is configuration (`Netwo
 | `endpoint`, `fields` | Base URL and field mapping: field names of the network to `Field` |
 | `limits` | `RequestLimits`: rate limiter windows, documented and planned requests per hour |
 | `attribution`, `name`, `operator` | Attribution and device info of the entities |
+| `access` | `NetworkAccess`: open, or unofficial (undocumented interface or no stated licence); an unofficial network gets a note in the station step |
+| `crowd_sourced` | Private stations with unchecked siting: marked and never pre-selected in the network step, a note in the station step |
 | `area` | Title of a location without a known district |
 | `tiles` | Background map of the station map page: `BASEMAP_DE` (Germany), `OSM_CH` (Switzerland) or `OPENSTREETMAP` as fallback, from `providers/common.py` |
 
@@ -86,7 +91,16 @@ from it. Its base class declares the request model for measurements:
 | `BulkProvider` | `async_get_all_measurements(sensors)`: all sensors in one request; the provider may filter it to the given sensors, e.g. by area | One, whatever the number of stations |
 
 Station selection and map page plan with `requests_per_refresh()`, the hub fetches by the
-base class ([Polling and API access](data-flow.md)). Reference data is optional: without it, `lcz()` and `district()` return `None` and the flow falls back to
+base class ([Polling and API access](data-flow.md)).
+
+A network not tied to a city (openSenseMap) is read per `Area`: the area around the nearest
+point of a grid of `AREA_GRID_DEG`, reaching `AREA_RADIUS_M` beyond any location of its grid
+cell. Each area has its own hub, so its limits, budget, cache and stored station list
+(`urban_weather.<network>_<latitude>_<longitude>.stations`) are separate; locations in one
+grid cell share them. The config flow loads the area's station list once the location is
+known. A location of a city network can add stations of an area network (`extra_network`
+option): the coordinator then reads that area's hub next to its own, and the hub's bulk
+request and budget include them (`hub_entries()`). Reference data is optional: without it, `lcz()` and `district()` return `None` and the flow falls back to
 `DEFAULT_ENVIRONMENT` and the network's `area`.
 
 ## Setting up a location
@@ -160,11 +174,13 @@ sequenceDiagram
 | `data` | `latitude`, `longitude` | Location |
 | | `radius` | Search radius in metres (`DEFAULT_SEARCH_RADIUS_M`, at most `MAX_SEARCH_RADIUS_M`) |
 | | `environment` | `dense`, `open_built`, `industrial` or `green` (`Environment`) |
-| | `network` | Network id (`Network.id`, key of `PROVIDERS`), fixed for the life of the entry |
+| | `network` | Network id (`Network.id`, key of `PROVIDERS` or `AREA_PROVIDERS`), fixed for the life of the entry |
+| | `area` | Only for a network in `AREA_PROVIDERS`: centre of the location's area as `[latitude, longitude]`; changes when reconfigure moves the location to another grid cell |
 | `options` | `temperature_sensors` | API sensor ids of the temperature stations |
 | | `wind_sensor` | API sensor id of the wind station or `null` |
 | | `scan_interval` | Update interval in minutes (`SCAN_INTERVAL_CHOICES_MIN`) |
 | | `dew_point_offset` | Dew point correction in K |
+| | `extra_network` | Only for a city network, optional: stations added from an area network as `{"network", "area", "temperature_sensors"}` (`ExtraNetwork`), or `null` |
 
 Entities have the unique id `{entry_id}_{key}` (`key` of the entity description, `weather`
 for the weather entity) and belong to one service device per entry. From 1.0.0 on, entity

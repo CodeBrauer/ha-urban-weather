@@ -19,11 +19,20 @@ nav:
       - user/troubleshooting.md
   - Networks:
       - networks/index.md
-      - networks/mannheim.md
-      - networks/dortmund.md
-      - networks/basel.md
-      - networks/zurich.md
-      - networks/karlsruhe.md
+      - networks/map.md
+      - networks/status.md
+      - Cities/networks:
+          - Basel: networks/basel.md
+          - Dortmund: networks/dortmund.md
+          - Dresden: networks/dresden.md
+          - Helsinki: networks/helsinki.md
+          - Karlsruhe: networks/karlsruhe.md
+          - Madrid: networks/madrid.md
+          - Mannheim: networks/mannheim.md
+          - Münster: networks/muenster.md
+          - openSenseMap: networks/opensensemap.md
+          - Stuttgart: networks/stuttgart.md
+          - Zürich: networks/zurich.md
   - Developer guide:
       - developer/architecture.md
       - developer/data-flow.md

@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents (and humans) working on this repository.
 
-Home Assistant custom integration `urban_weather` ("Urban Weather (Stadtklima)"). It combines stations of an urban climate network (Smart City Mannheim, Klimamessnetz Dortmund, Smart Climate Luftklima Basel, Stadtklimamessnetz Zürich, Sensor City Karlsruhe) into values for one location. The repository is public and installed by other people via HACS, so every release reaches real installations.
+Home Assistant custom integration `urban_weather` ("Urban Weather (Stadtklima)"). It combines stations of an urban climate network (Smart City Mannheim, Klimamessnetz Dortmund, Smart Climate Luftklima Basel, Stadtklimamessnetz Zürich, Sensor City Karlsruhe, KLIPS Dresden, Stadt Temperatur Münster, Stadtklima Stuttgart, Estaciones meteorológicas de Madrid, FMI City Weather Helsinki, or the crowd-sourced openSenseMap) into values for one location. The repository is public and installed by other people via HACS, so every release reaches real installations.
 
 ## Layout
 
@@ -13,8 +13,11 @@ Home Assistant custom integration `urban_weather` ("Urban Weather (Stadtklima)")
 | `providers/` | `PROVIDERS` registry; `common.py`: HTTP helpers and map tile layers shared by the providers |
 | `providers/mannheim/` | Mannheim provider: HTTP client and response parsing, sensors grouped into stations, siting metadata (`data/`) |
 | `providers/opendatasoft.py`, `providers/dortmund.py`, `providers/basel.py` | Generic Opendatasoft provider (all stations in one request; a time series is read with a window per request); the Dortmund and Basel networks as its configuration |
-| `providers/geojson.py`, `providers/zurich.py`, `providers/karlsruhe.py` | Generic GeoJSON provider (a file or query with a point per station, all stations in one request); the Zürich and Karlsruhe (ArcGIS FeatureServer query) networks as its configuration |
-| `hub.py` | One per network: rate limiter, measurement cache, station list (refreshed daily, stored copy as fallback) |
+| `providers/geojson.py`, `providers/zurich.py`, `providers/karlsruhe.py`, `providers/dresden.py`, `providers/muenster.py`, `providers/stuttgart.py` | Generic GeoJSON provider (a file or query with a point per station, all stations in one request; optionally long format, a time window per request and parsers for times and values); the Zürich, Karlsruhe and Stuttgart (ArcGIS FeatureServer queries), Dresden (WFS, long format, time window) and Münster (WFS, values as text with quality flags) networks as its configuration |
+| `providers/madrid.py` | Madrid provider: live JSON in wide format (a value and validity flag per hour of the day), positions from the station CSV of another dataset |
+| `providers/fmi.py`, `providers/helsinki.py` | FMI provider (SmartMet timeseries rows by station id, station list from FMI's map app, all stations in one request); the Helsinki network as its configuration |
+| `providers/opensensemap.py` | openSenseMap provider and network: not tied to a city, read per area (`Area`, `AREA_PROVIDERS`) with one hub each; values recognised by unit and title |
+| `hub.py` | One per network (per area for openSenseMap): rate limiter, measurement cache, station list (refreshed daily, stored copy as fallback) |
 | `stations.py` | Stations and station recommendation |
 | `aggregation.py` | Combining readings (median, outliers, dew point, apparent temperature) |
 | `selection.py` | Request budget and station presentation shared by the flows and the map |
@@ -30,13 +33,16 @@ Home Assistant custom integration `urban_weather` ("Urban Weather (Stadtklima)")
 ```bash
 scripts/setup      # .venv with Home Assistant (uv, Python 3.14)
 scripts/develop    # dev instance on http://localhost:8123
-scripts/lint       # ruff format + check (select = ALL), docs translation check
+scripts/lint       # ruff format + check (select = ALL), mypy (strict), docs translation check
 scripts/test       # pytest, arguments are passed through
 scripts/docs       # docs on http://localhost:8000 (`de`: German, `build`: check + strict build)
 uv run --no-project --with playwright python scripts/screenshots.py  # docs screenshots, needs scripts/develop
+python3 scripts/social_preview.py preview.svg  # social preview image (rendered by CI on each release)
+PYTHONPATH=. .venv/bin/python scripts/health_check.py history.json  # live check of all networks (run by CI every 6 hours)
+PYTHONPATH=. .venv/bin/python scripts/station_map.py docs/assets/stations.json  # station map of the docs (by hand, one request per network)
 ```
 
-Run `scripts/lint` and `scripts/test` before every push. CI runs lint, pytest, hassfest, HACS validation, the PR title check and, for docs changes, the strict docs build; all must pass.
+Run `scripts/lint` and `scripts/test` before every push. CI runs lint (Ruff, mypy), pytest (at least 95 % coverage), hassfest, HACS validation, the PR title check and, for docs changes, the strict docs build; all must pass.
 
 ## Language
 
@@ -57,7 +63,7 @@ For users of an integration, "breaking" means they have to act after updating:
 | MINOR | New entities, options or features; config entry change with migration (`async_migrate_entry`); higher minimum Home Assistant version (`hacs.json`) |
 | PATCH | Bug fixes, translations, docs, dependency updates without behaviour change |
 
-Before 1.0.0, breaking changes bump MINOR and are listed under "Breaking changes" in the release notes. From 1.0.0 on, entity ids, unique ids and the config entry format are stable.
+Before 1.0.0, breaking changes bump MINOR and are listed under "Breaking changes" in the release notes. From 1.0.0 on, entity ids, unique ids and the config entry format are stable. Unofficial networks (`NetworkAccess.UNOFFICIAL`) are excluded: removing one when its source disappears or its operator asks is MINOR, listed under "Breaking changes".
 
 Release steps: [`.claude/skills/release/SKILL.md`](.claude/skills/release/SKILL.md) (a Claude Code skill, readable as a runbook by any agent).
 
@@ -65,7 +71,7 @@ Release steps: [`.claude/skills/release/SKILL.md`](.claude/skills/release/SKILL.
 
 - Every PR that changes behaviour includes tests: new behaviour is covered, a bug fix comes with a test that fails without the fix. Docs- or CI-only PRs are exempt.
 - Tests may follow manual testing of new logic, but a PR is not marked ready for review without them.
-- Extend the existing `tests/test_<module>.py`; add a file only for a new module.
+- Tests of a behaviour go where similar behaviour is already tested, usually the existing `tests/test_<module>.py`. A file that grows too large can be split by topic (for example one file per network).
 - Reuse `tests/common.py` (test location `HOME`, sensor ids from the fixture, `add_home_entry`, `add_location`, `respond`, `make_station`) and the `api` fixture in `tests/conftest.py`, which replaces the `MannheimClimateApi` of the Mannheim provider.
 - Gotchas:
   - Fixtures that need a running event loop (`hass`-bound objects) must be `async def`.
@@ -77,9 +83,9 @@ Release steps: [`.claude/skills/release/SKILL.md`](.claude/skills/release/SKILL.
 
 ## The network APIs are shared, rate-limited resources
 
-- The limits of `api.smartmannheim.de` (Mannheim) and the daily quotas of `open-data.dortmund.de` (Dortmund) apply per public IP, shared with the maintainer's production Home Assistant. Never poll a live API in loops or scripts; a few manual requests for debugging at most. `stadtklima-zuerich.ch` (Zürich) and `geoportal.karlsruhe.de` (Karlsruhe) document no limits, but the same rule applies. `data.bs.ch` (Basel) reports a quota of 500,000 requests per day, the rule is the same.
-- Tests never call a live API (`pytest-socket` blocks it). Use the trimmed real responses in `tests/fixtures/` (`sensors.json` for Mannheim, `dortmund.json` for Dortmund, `basel.json` for Basel, `zurich.json` for Zürich, `karlsruhe.json` for Karlsruhe).
-- The client-side limits and the planned budget are the `RequestLimits` of each network (`MANNHEIM` in `providers/mannheim/`, `DORTMUND` in `providers/dortmund.py`, `BASEL` in `providers/basel.py`, `ZURICH` in `providers/zurich.py`, `KARLSRUHE` in `providers/karlsruhe.py`). Features that add requests must fit the planned budget, which `StationSelection` enforces. Discuss changes to the limits in an issue first.
+- The limits of `api.smartmannheim.de` (Mannheim) and the daily quotas of `open-data.dortmund.de` (Dortmund) apply per public IP, shared with the maintainer's production Home Assistant. Never poll a live API in loops or scripts; a few manual requests for debugging at most. The only scheduled reader is `.github/workflows/health.yml` (2-4 requests per network every 6 hours, from GitHub's runners). `stadtklima-zuerich.ch` (Zürich), `geoportal.karlsruhe.de` (Karlsruhe), `kommisdd.dresden.de` (Dresden), `geo.stadt-muenster.de` (Münster), `services-eu1.arcgis.com` (Stuttgart), `ciudadesabiertas.madrid.es` and `datos.madrid.es` (Madrid) document no limits, but the same rule applies. The Dresden WFS returns its whole history since 2023 (~330 MB) without a time filter: never send an unfiltered request. `data.bs.ch` (Basel) reports a quota of 500,000 requests per day, `opendata.fmi.fi` (Helsinki) 20,000 per day and 600 per 5 minutes; `api.opensensemap.org` (openSenseMap) documents no limits; the rule is the same.
+- Tests never call a live API (`pytest-socket` blocks it). Use the trimmed real responses in `tests/fixtures/` (`sensors.json` for Mannheim, `dortmund.json` for Dortmund, `basel.json` for Basel, `zurich.json` for Zürich, `karlsruhe.json` for Karlsruhe, `dresden.json` for Dresden, `muenster.json` for Münster, `stuttgart.json` for Stuttgart, `madrid.json` and `madrid_stations.csv` for Madrid, `helsinki.json` for Helsinki, `opensensemap.json` for openSenseMap).
+- The client-side limits and the planned budget are the `RequestLimits` of each network (`MANNHEIM` in `providers/mannheim/`, `DORTMUND` in `providers/dortmund.py`, `BASEL` in `providers/basel.py`, `ZURICH` in `providers/zurich.py`, `KARLSRUHE` in `providers/karlsruhe.py`, `DRESDEN` in `providers/dresden.py`, `MUENSTER` in `providers/muenster.py`, `STUTTGART` in `providers/stuttgart.py`, `MADRID` in `providers/madrid.py`, `HELSINKI` in `providers/helsinki.py`, `OPENSENSEMAP` in `providers/opensensemap.py`, per area). Features that add requests must fit the planned budget, which `StationSelection` enforces. Discuss changes to the limits in an issue first.
 
 ## Adding a network
 
@@ -97,8 +103,9 @@ A new network touches code, tests, both docs languages, the READMEs and the repo
 Do not edit these by hand:
 
 - `custom_components/urban_weather/providers/mannheim/data/*.json`: generated by `scripts/build_reference_data.py` (see its docstring).
+- `scripts/data/dach_outline.json`: simplified outline of DE, AT, CH and LI, generated once from Natural Earth (source in the file).
 - `www/leaflet/`: vendored Leaflet 1.9.4, verified against the npm sha512 (`SOURCE.txt`). Update only together with a new hash check and `SOURCE.txt`.
-- `tests/fixtures/sensors.json`, `tests/fixtures/dortmund.json`, `tests/fixtures/basel.json`, `tests/fixtures/zurich.json` and `tests/fixtures/karlsruhe.json`: trimmed API responses, source and filter in `tests/common.py`.
+- `tests/fixtures/sensors.json`, `tests/fixtures/dortmund.json`, `tests/fixtures/basel.json`, `tests/fixtures/zurich.json`, `tests/fixtures/karlsruhe.json`, `tests/fixtures/dresden.json`, `tests/fixtures/muenster.json`, `tests/fixtures/stuttgart.json`, `tests/fixtures/madrid.json`, `tests/fixtures/madrid_stations.csv`, `tests/fixtures/helsinki.json` and `tests/fixtures/opensensemap.json`: trimmed API responses, source and filter in `tests/common.py`.
 
 ## Dev instance
 

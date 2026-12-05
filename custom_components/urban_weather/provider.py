@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-from .const import MAX_MEASUREMENT_AGE
+from .const import AREA_GRID_DEG, AREA_RADIUS_M, MAX_MEASUREMENT_AGE
+from .geo import EARTH_RADIUS_M
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
     from datetime import datetime, timedelta
 
-    from .const import Field
+    from .const import Field, NetworkAccess
     from .stations import Station
 
 
@@ -38,6 +40,18 @@ class SensorNotFoundError(ApiError):
     """The sensor does not exist (any more)."""
 
 
+def required[T](value: T | None) -> T:
+    """
+    Return a value that the caller's state guarantees to be set.
+
+    Narrows the type for the type checker; a missing value is a bug, not bad input.
+    """
+    if value is None:
+        msg = "Required value is missing"
+        raise RuntimeError(msg)
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class ApiSensor:
     """A sensor as listed by the API."""
@@ -47,6 +61,68 @@ class ApiSensor:
     latitude: float
     longitude: float
     parameters: frozenset[str]
+
+
+@dataclass(frozen=True, slots=True)
+class Area:
+    """
+    The part of an area network (e.g. openSenseMap) that one hub reads.
+
+    A location's area is centred on the nearest point of a grid, so locations close
+    to each other share a hub and its requests. Its bounding box reaches
+    AREA_RADIUS_M beyond any location of the grid cell.
+    """
+
+    latitude: float
+    longitude: float
+
+    @classmethod
+    def around(cls, latitude: float, longitude: float) -> Area:
+        """Return the area of a location."""
+        return cls(_snap(latitude), _snap(longitude))
+
+    @classmethod
+    def from_data(cls, data: Any) -> Area | None:
+        """Return the area stored in a config entry ([latitude, longitude]), if any."""
+        if not isinstance(data, list | tuple) or len(data) != AREA_DATA_LENGTH:
+            return None
+        return cls(*(float(value) for value in data))
+
+    def as_data(self) -> list[float]:
+        """Return the area for the config entry data."""
+        return [self.latitude, self.longitude]
+
+    @property
+    def key(self) -> str:
+        """Return e.g. '51.50_7.45', part of the hub's storage key."""
+        return f"{self.latitude:.2f}_{self.longitude:.2f}"
+
+    def bbox(self) -> tuple[float, float, float, float]:
+        """Return (west, south, east, north) in degrees."""
+        half_cell = AREA_GRID_DEG / 2
+        # A degree of longitude is shortest at the cell edge towards the pole.
+        poleward = math.radians(abs(self.latitude) + half_cell)
+        half_lat = AREA_RADIUS_M / METRES_PER_DEGREE + half_cell
+        half_lon = AREA_RADIUS_M / (METRES_PER_DEGREE * math.cos(poleward)) + half_cell
+        return (
+            round(self.longitude - half_lon, 4),
+            round(self.latitude - half_lat, 4),
+            round(self.longitude + half_lon, 4),
+            round(self.latitude + half_lat, 4),
+        )
+
+    def contains(self, latitude: float, longitude: float) -> bool:
+        """Return True for a coordinate inside the bounding box."""
+        west, south, east, north = self.bbox()
+        return south <= latitude <= north and west <= longitude <= east
+
+
+METRES_PER_DEGREE = math.radians(EARTH_RADIUS_M)
+AREA_DATA_LENGTH = 2  # [latitude, longitude]
+
+
+def _snap(degrees: float) -> float:
+    return round(round(degrees / AREA_GRID_DEG) * AREA_GRID_DEG, 2)
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,10 +169,13 @@ class Network:
     # Field name of the network -> Field.
     fields: Mapping[str, Field]
     attribution: str
+    access: NetworkAccess
     limits: RequestLimits
     tiles: TileLayer
     # Older measurements are not used; a network that reports less often sets more.
     max_age: timedelta = MAX_MEASUREMENT_AGE
+    # Stations of private persons with uncontrolled siting; never pre-selected.
+    crowd_sourced: bool = False
 
     @property
     def measurements(self) -> frozenset[Field]:
@@ -128,6 +207,14 @@ class Provider(ABC):
     @abstractmethod
     def build_stations(self, payload: dict[str, Any]) -> list[Station]:
         """Return the stations of a raw station list (fresh or stored)."""
+
+    def merge_station_payloads(
+        self,
+        previous: dict[str, Any] | None,  # noqa: ARG002
+        fresh: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Return the raw station list to use after a refresh: the fresh one."""
+        return fresh
 
     @abstractmethod
     def requests_per_refresh(self, sensors: int) -> int:

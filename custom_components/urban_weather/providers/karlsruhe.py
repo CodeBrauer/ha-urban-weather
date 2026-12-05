@@ -9,7 +9,7 @@ temperature sensors.
 
 from __future__ import annotations
 
-from custom_components.urban_weather.const import Field
+from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import Network, RequestLimits
 
 from .common import BASEMAP_DE, parse_epoch_ms
@@ -34,9 +34,11 @@ FEED = GeoJsonFeed(
     parse_time=parse_epoch_ms,
 )
 
-# No limits are documented. The sensors report every few minutes and one request
-# returns all stations, so a few requests per hour are enough. The cap is the
-# integration's own, below the 60 per hour of the other bulk networks.
+# No limits are documented; the city tolerates this interface at a moderate request
+# rate until its official interface is available. The sensors report every few
+# minutes and one request returns all stations, so a few requests per hour are
+# enough. The cap is the integration's own, below the 60 per hour of the other bulk
+# networks.
 MEASUREMENT_LIMITS = ((2, 60), (30, 3600))
 STATION_LIST_LIMITS = ((2, 900), (4, 3600))
 PER_HOUR = 30
@@ -52,7 +54,12 @@ KARLSRUHE = Network(
         "Sensordaten_NodeRED/FeatureServer/1/query"
     ),
     fields=FIELDS,
-    attribution="Stadt Karlsruhe (Sensor City)",
+    # The citation the city asks for (Stadt Karlsruhe, "Hinweise zur Datennutzung").
+    attribution=(
+        "Datensatz „Klimasensoren“, Stadt Karlsruhe "
+        "(https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0"
+    ),
+    access=NetworkAccess.UNOFFICIAL,
     limits=RequestLimits(
         measurements=MEASUREMENT_LIMITS,
         station_list=STATION_LIST_LIMITS,

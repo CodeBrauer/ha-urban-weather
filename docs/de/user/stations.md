@@ -1,4 +1,4 @@
-<!-- source: d98b1f03f5e55c290965ed555a3f5424d71aace0 -->
+<!-- source: 859df06b06d891d38bc20bb7f2fb357adc013dab -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -47,8 +47,12 @@ flowchart TD
 
 ## Messnetze ohne Standortdaten
 
-Manche Messnetze, etwa [Dortmund](../networks/dortmund.md), [Zürich](../networks/zurich.md) und [Karlsruhe](../networks/karlsruhe.md), veröffentlichen keine Daten zu
-Umgebung oder Montage.
+Alle Messnetze außer [Mannheim](../networks/mannheim.md) veröffentlichen keine Standortdaten
+pro Station (Umgebung, Dach, Höhe). Manche nennen eine Montagehöhe für alle ihre Stationen:
+[Karlsruhe](../networks/karlsruhe.md) meist 4,5 m, [Dresden](../networks/dresden.md) meist
+an Laternenmasten über 3 m, [Helsinki](../networks/helsinki.md) 3 m. Da sie für jede Station
+gleich ist, ändert sie die Empfehlung nicht. Die Boxen von [openSenseMap](../networks/opensensemap.md)
+sind private Stationen, deren Standort niemand prüft; wähle mehrere davon.
 
 - Die nächste Station im Umkreis von 1 km wird allein verwendet; sonst werden bis zu
   4 Stationen im Suchradius kombiniert.
@@ -61,6 +65,9 @@ Umgebung oder Montage.
 - **Mehrere Stationen** liefern ihren Median, der ruhiger ist und näher am typischen Wert
   der Gegend liegt. Ab 4 Stationen werden Ausreißer verworfen.
 - Höchstens 6 Stationen pro Standort; wie viele passen, hängt vom API-Budget ab.
+- **Boxen von [openSenseMap](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)**
+  lassen sich zu einem Standort eines städtischen Messnetzes hinzufügen, bis zu 6. Die
+  Stationen des Messnetzes dienen ihnen als Referenz.
 
 ## Neue Stationen
 

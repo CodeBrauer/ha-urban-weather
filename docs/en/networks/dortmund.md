@@ -17,6 +17,10 @@
 76 stations across Dortmund. All of them measure temperature and humidity; about a third
 also measure air pressure, global irradiance and wind (speed, gust and direction).
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - The dataset holds one record per sensor with its latest measurement. New values arrive
@@ -41,7 +45,7 @@ limits are documented.
 | Requests planned | At most 60 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## Quirks
 

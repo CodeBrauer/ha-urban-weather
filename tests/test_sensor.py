@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from homeassistant.const import STATE_UNKNOWN
+from homeassistant.const import STATE_UNKNOWN, EntityCategory
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.urban_weather.const import (
@@ -18,12 +18,14 @@ from custom_components.urban_weather.const import (
 )
 from custom_components.urban_weather.provider import Measurement, SensorProvider
 from custom_components.urban_weather.providers import PROVIDERS
+from custom_components.urban_weather.providers.mannheim import MANNHEIM
 from custom_components.urban_weather.sensor import SENSORS
 
 from .common import (
     MEASURED_AT,
     NEAREST_SENSOR,
     NEAREST_WIND_SENSOR,
+    SECOND_SENSOR,
     add_home_entry,
     make_station,
     respond,
@@ -43,12 +45,14 @@ pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
 TEMPERATURE = {Field.TEMPERATURE: 20.0}
 TEMPERATURE_HUMIDITY = {**TEMPERATURE, Field.HUMIDITY: 50.0}
-DIAGNOSTIC = {"stations_used", "temperature_spread", "last_measurement"}
 HUMIDITY_SENSORS = {"humidity", "dew_point", "absolute_humidity"}
 WIND_SENSORS = {"wind_speed", "wind_gust", "wind_direction"}
 WEATHER_FROM_HUMIDITY = {"humidity", "dew_point"}
 # A sensor of the fake network without a wind sensor of its own.
 TEMPERATURE_SENSOR = "fake-t"
+FAKE_STATION = f"station_{FAKE_NETWORK.id}_{TEMPERATURE_SENSOR}"
+# The diagnostic sensors of a location with its only station.
+DIAGNOSTIC = {"stations_used", "temperature_spread", "last_measurement", FAKE_STATION}
 WIND_SENSOR = "fake-w"
 FULL_TEMPERATURE_VALUES = {
     Field.TEMPERATURE: 20.0,
@@ -230,6 +234,10 @@ async def test_attributes_name_only_what_is_measured(
         *(["humidity"] if humidity else []),
     }
     assert ("humidity_uncorrected" in attributes) is humidity
+    station = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry_id}_{FAKE_STATION}"
+    )
+    assert ("humidity" in hass.states.get(station).attributes) is humidity
 
 
 async def test_full_mannheim_set(
@@ -247,7 +255,10 @@ async def test_full_mannheim_set(
         },
     )
     assert await hass.config_entries.async_setup(entry.entry_id)
-    assert sensor_keys(entity_registry, entry.entry_id) == {s.key for s in SENSORS}
+    assert sensor_keys(entity_registry, entry.entry_id) == {
+        *(s.key for s in SENSORS),
+        f"station_{MANNHEIM.id}_{NEAREST_SENSOR}",
+    }, "a station sensor for the temperature station, none for the wind station"
     attributes = weather_attributes(hass, entity_registry, entry.entry_id)
     assert {
         "apparent_temperature",
@@ -258,3 +269,86 @@ async def test_full_mannheim_set(
         "wind_gust_speed",
         "wind_bearing",
     } <= attributes.keys()
+
+
+async def test_station_sensors_follow_the_selection(
+    hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
+) -> None:
+    """Each selected station gets a diagnostic sensor; deselected ones are removed."""
+    api.async_get_measurements.side_effect = respond(
+        {
+            NEAREST_SENSOR: {Field.TEMPERATURE: 12.0, Field.HUMIDITY: 60.0},
+            SECOND_SENSOR: {Field.TEMPERATURE: 13.0},
+        }
+    )
+    entry = add_home_entry(
+        hass, **{CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR, SECOND_SENSOR]}
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    nearest = f"{entry.entry_id}_station_{MANNHEIM.id}_{NEAREST_SENSOR}"
+    second = f"{entry.entry_id}_station_{MANNHEIM.id}_{SECOND_SENSOR}"
+    entity_id = entity_registry.async_get_entity_id("sensor", DOMAIN, nearest)
+    registry_entry = entity_registry.async_get(entity_id)
+    assert registry_entry.entity_category is EntityCategory.DIAGNOSTIC
+    assert registry_entry.disabled_by is None, "enabled by default"
+    state = hass.states.get(entity_id)
+    assert float(state.state) == 12.0
+    assert "Temperature" in state.name
+    assert "2507LH096" in state.name, "named after the station"
+    assert state.attributes["used"] is True
+    assert state.attributes["humidity"] == 60.0
+    assert state.attributes["distance_km"] == 0.44
+    assert entity_registry.async_get_entity_id("sensor", DOMAIN, second)
+
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR]}
+    )
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert entity_registry.async_get_entity_id("sensor", DOMAIN, nearest)
+    assert entity_registry.async_get_entity_id("sensor", DOMAIN, second) is None, (
+        "the sensor of a deselected station is removed from the registry"
+    )
+
+
+async def test_station_sensor_without_a_reading(
+    hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
+) -> None:
+    """A station without a current reading is unknown and not used."""
+    api.async_get_measurements.side_effect = respond(
+        {NEAREST_SENSOR: {Field.TEMPERATURE: 12.0}, SECOND_SENSOR: {}}
+    )
+    entry = add_home_entry(
+        hass, **{CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR, SECOND_SENSOR]}
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    entity_id = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_station_{MANNHEIM.id}_{SECOND_SENSOR}"
+    )
+    state = hass.states.get(entity_id)
+    assert state.state == STATE_UNKNOWN
+    assert state.attributes["used"] is False
+    assert state.attributes["timestamp"] is None
+
+
+async def test_station_missing_from_the_list_keeps_its_sensor(
+    hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
+) -> None:
+    """A selected station the station list lacks right now keeps its registry entry."""
+    api.async_get_measurements.side_effect = respond({NEAREST_SENSOR: TEMPERATURE})
+    entry = add_home_entry(
+        hass, **{CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR, "unlisted"]}
+    )
+    unlisted, deselected = (
+        entity_registry.async_get_or_create(
+            "sensor",
+            DOMAIN,
+            f"{entry.entry_id}_station_{MANNHEIM.id}_{sensor_id}",
+            config_entry=entry,
+        )
+        for sensor_id in ("unlisted", SECOND_SENSOR)
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert entity_registry.async_get(unlisted.entity_id), (
+        "the sensor of a selected station must survive while the list lacks it"
+    )
+    assert entity_registry.async_get(deselected.entity_id) is None

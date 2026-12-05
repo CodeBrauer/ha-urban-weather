@@ -26,6 +26,10 @@ measures:
 Which values a station delivers varies; entities only exist for values the selected stations
 measure (see [Entities](../user/entities.md)).
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - The API lists sensor modules, not stations. Modules within 15 m of each other form one

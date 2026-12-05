@@ -1,4 +1,4 @@
-<!-- source: 06d53c3e310dd70d1bd8a0babb3677467be14fe3 -->
+<!-- source: 9c166b851e8089ab6ad9e138c9ca2494135652c1 -->
 # Stadtklimamessnetz Zürich
 
 | | |
@@ -17,6 +17,10 @@
 
 Mehr als 100 Stationen in ganz Zürich. Alle messen Temperatur und Luftfeuchte; Luftdruck,
 Globalstrahlung und Wind liefert das Messnetz nicht.
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 
@@ -42,7 +46,7 @@ Integration nutzt dieselbe Obergrenze wie für Dortmund.
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## Besonderheiten
 

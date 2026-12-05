@@ -7,7 +7,7 @@ holds the latest air temperature and relative humidity of each measuring point.
 
 from __future__ import annotations
 
-from custom_components.urban_weather.const import Field
+from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import Network, RequestLimits
 
 from .common import OSM_CH
@@ -38,6 +38,7 @@ ZURICH = Network(
     endpoint="https://stadtklima-zuerich.ch/ogd/v1/measurements/latest.geojson",
     fields=FIELDS,
     attribution="Stadt Zürich (UGZ), CC0 (stadtklima-zuerich.ch)",
+    access=NetworkAccess.OPEN,
     limits=RequestLimits(
         measurements=MEASUREMENT_LIMITS,
         station_list=STATION_LIST_LIMITS,

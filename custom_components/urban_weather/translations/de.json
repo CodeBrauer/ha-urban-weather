@@ -13,7 +13,7 @@
       },
       "network": {
         "title": "Messnetz",
-        "description": "Für diesen Ort sind Stationen mehrerer Klimamessnetze in Reichweite. Das nächstgelegene Messnetz ist vorausgewählt; die Entfernung bezieht sich auf seine nächste Station.",
+        "description": "Für diesen Ort sind Stationen dieser Klimamessnetze in Reichweite; die Entfernung bezieht sich jeweils auf die nächste Station. Das nächstgelegene städtische Messnetz ist vorausgewählt. Ein Crowdsourcing-Messnetz besteht aus privaten Stationen unterschiedlicher Qualität und wird nur verwendet, wenn du es auswählst.",
         "data": {
           "network": "Messnetz"
         }
@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Stationen",
-        "description": "{recommendation}\n\n{recommended_list}\n\nMit dieser Auswahl wird alle {interval} min aktualisiert ({planned} von höchstens {budget} API-Abfragen pro Stunde; das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss).",
+        "description": "{recommendation}\n\n{recommended_list}\n\nMit dieser Auswahl wird alle {interval} min aktualisiert ({planned} von höchstens {budget} API-Abfragen pro Stunde; das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss).{extra_budget}{access_note}",
         "menu_options": {
           "accept": "Empfehlung übernehmen",
           "map": "Auf der interaktiven Karte auswählen",
@@ -47,20 +47,23 @@
       },
       "list": {
         "title": "Stationen",
-        "description": "{recommendation}\n\nDie Empfehlung ist vorausgewählt. Geplante API-Abfragen: {planned} pro Stunde bei einem Aktualisierungsintervall von {interval} min (höchstens {budget}; das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss).",
+        "description": "{recommendation}\n\nDie Empfehlung ist vorausgewählt. Geplante API-Abfragen: {planned} pro Stunde bei einem Aktualisierungsintervall von {interval} min (höchstens {budget}; das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss).{extra_budget}",
         "data": {
           "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
-          "wind_sensor": "Station für Wind"
+          "wind_sensor": "Station für Wind",
+          "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing)"
         },
         "data_description": {
           "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen). Das Maximum ergibt sich aus dem API-Budget.",
-          "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station."
+          "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station.",
+          "extra_sensors": "Stationen von Privatpersonen, Schulen und Projekten in der Nähe. Sie werden mit den Stationen des Messnetzes kombiniert, die als Referenz dienen: Eine Station, die mehr als 2,5 K von ihnen abweicht, wird verworfen."
         }
       }
     },
     "error": {
       "outside_coverage": "Im Umkreis von 10 km gibt es keine Station.",
       "outside_network": "Im Umkreis von 10 km gibt es keine Station von {network}. Für ein anderes Messnetz füge den Ort als neuen Standort hinzu.",
+      "cannot_connect": "Die Stationsliste von {network} konnte für diesen Ort nicht geladen werden. Versuche es später erneut.",
       "no_station_selected": "Wähle mindestens eine Station.",
       "too_many_stations": "Wähle höchstens 6 Stationen.",
       "over_budget": "Zu viele API-Abfragen pro Stunde. Wähle weniger Stationen oder in den Optionen ein längeres Aktualisierungsintervall.",
@@ -76,18 +79,20 @@
     "step": {
       "init": {
         "title": "Stationen und Einstellungen",
-        "description": "{recommendation}\n\nGeplante API-Abfragen: {planned} pro Stunde bei einem Aktualisierungsintervall von {interval} min (höchstens {budget}; das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss).\n\nUm Stationen auf der interaktiven Karte zu wählen, nutze *Neu konfigurieren* im Menü der Integration.",
+        "description": "{recommendation}\n\nGeplante API-Abfragen: {planned} pro Stunde bei einem Aktualisierungsintervall von {interval} min (höchstens {budget}; das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss).{extra_budget}\n\nUm Stationen auf der interaktiven Karte zu wählen, nutze *Neu konfigurieren* im Menü der Integration.",
         "data": {
           "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations} bei {interval} min)",
           "wind_sensor": "Station für Wind",
           "scan_interval": "Aktualisierungsintervall",
-          "dew_point_offset": "Taupunkt-Korrektur"
+          "dew_point_offset": "Taupunkt-Korrektur",
+          "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing)"
         },
         "data_description": {
           "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen). Das Maximum ergibt sich aus dem API-Budget.",
           "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station.",
           "scan_interval": "Neue Werte kommen alle 10 Minuten, mit 10–20 Minuten Verzögerung.",
-          "dew_point_offset": "Wird vor der Berechnung der Luftfeuchte auf den Taupunkt addiert. Nutze sie, wenn die Stationen im Vergleich mit einer Referenzstation, etwa des DWD, zu feucht oder zu trocken messen."
+          "dew_point_offset": "Wird vor der Berechnung der Luftfeuchte auf den Taupunkt addiert. Nutze sie, wenn die Stationen im Vergleich mit einer Referenzstation, etwa des DWD, zu feucht oder zu trocken messen.",
+          "extra_sensors": "Stationen von Privatpersonen, Schulen und Projekten in der Nähe. Sie werden mit den Stationen des Messnetzes kombiniert, die als Referenz dienen: Eine Station, die mehr als 2,5 K von ihnen abweicht, wird verworfen."
         }
       }
     },
@@ -126,6 +131,17 @@
         "no_wind": "keine Windstation"
       }
     },
+    "network_access": {
+      "options": {
+        "unofficial": "**Inoffizielle Quelle:** Dieses Netzwerk veröffentlicht seine Werte ohne dokumentierte Schnittstelle oder angegebene Lizenz. Es kann ausfallen oder in einer späteren Version entfernt werden.",
+        "crowd_sourced": "**Crowdsourcing-Messnetz:** Die Stationen gehören Privatpersonen, Schulen und Projekten, ihr Standort wird nicht geprüft. Werte können in der Sonne zu hoch sein oder bei 100 % Luftfeuchte hängen bleiben. Wähle mehrere Stationen: Der Median und der Ausreißerfilter gleichen einen Teil davon aus."
+      }
+    },
+    "network_kind": {
+      "options": {
+        "crowd_sourced": "Crowdsourcing"
+      }
+    },
     "recommendation": {
       "options": {
         "nearest_fits": "Die nächste Station **{station}** ({distance}) hat die gleiche Umgebung und wird allein verwendet.",
@@ -136,6 +152,7 @@
     },
     "map_page": {
       "options": {
+        "lang": "de",
         "title": "Stationen wählen",
         "hint": "Klicke auf eine Station, um sie aus- oder abzuwählen. Zoome hinein, wo Stationen dicht beieinander liegen.",
         "counter": "{count} von höchstens {max} Stationen gewählt",
@@ -154,7 +171,16 @@
         "legend_recommended": "empfohlen",
         "legend_other": "weitere Station",
         "legend_elevated": "Dach oder Hochpunkt",
-        "legend_home": "dein Standort"
+        "legend_home": "dein Standort",
+        "extra_station": "{network}, Crowdsourcing",
+        "extra_counter": "{count} von höchstens {max} {network}-Stationen",
+        "extra_budget": "{network}: {requests} von {budget} Abfragen pro Stunde",
+        "legend_extra": "{network}-Station (Crowdsourcing)"
+      }
+    },
+    "budget": {
+      "options": {
+        "extra": "**{network}-Stationen in der Nähe** lassen sich hinzufügen; sie werden nie vorausgewählt. {network}: {planned} von höchstens {budget} API-Abfragen pro Stunde, geteilt mit Orten in der Nähe."
       }
     }
   },
@@ -189,6 +215,9 @@
       },
       "last_measurement": {
         "name": "Letzte Messung"
+      },
+      "station_temperature": {
+        "name": "Temperatur {station}"
       }
     }
   },
@@ -224,14 +253,16 @@
           },
           "list": {
             "title": "Stationen",
-            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die ausgefallene. Geplante API-Abfragen: {planned} pro Stunde bei einem Aktualisierungsintervall von {interval} min (höchstens {budget}; das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss).",
+            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die ausgefallene. Geplante API-Abfragen: {planned} pro Stunde bei einem Aktualisierungsintervall von {interval} min (höchstens {budget}; das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss).{extra_budget}",
             "data": {
               "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
-              "wind_sensor": "Station für Wind"
+              "wind_sensor": "Station für Wind",
+              "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing)"
             },
             "data_description": {
               "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen). Das Maximum ergibt sich aus dem API-Budget.",
-              "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station."
+              "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station.",
+              "extra_sensors": "Stationen von Privatpersonen, Schulen und Projekten in der Nähe. Sie werden mit den Stationen des Messnetzes kombiniert, die als Referenz dienen: Eine Station, die mehr als 2,5 K von ihnen abweicht, wird verworfen."
             }
           }
         },
@@ -261,14 +292,16 @@
           },
           "list": {
             "title": "Stationen",
-            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die entfernte. Geplante API-Abfragen: {planned} pro Stunde bei einem Aktualisierungsintervall von {interval} min (höchstens {budget}; das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss).",
+            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die entfernte. Geplante API-Abfragen: {planned} pro Stunde bei einem Aktualisierungsintervall von {interval} min (höchstens {budget}; das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss).{extra_budget}",
             "data": {
               "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
-              "wind_sensor": "Station für Wind"
+              "wind_sensor": "Station für Wind",
+              "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing)"
             },
             "data_description": {
               "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen). Das Maximum ergibt sich aus dem API-Budget.",
-              "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station."
+              "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station.",
+              "extra_sensors": "Stationen von Privatpersonen, Schulen und Projekten in der Nähe. Sie werden mit den Stationen des Messnetzes kombiniert, die als Referenz dienen: Eine Station, die mehr als 2,5 K von ihnen abweicht, wird verworfen."
             }
           }
         },

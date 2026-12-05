@@ -1,4 +1,4 @@
-<!-- source: 9c1c939272f099262d9237024e6da10956a4ff79 -->
+<!-- source: 272bb1960cfe8fad9b0ba2309ef49671575176da -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die Limits des Messnetzes
@@ -83,7 +83,7 @@ flowchart TD
     Load --> Age{Gespeicherte Kopie jünger<br>als SENSOR_LIST_MAX_AGE?}
     Age -- ja --> Build
     Age -- nein --> Fetch{/sensors abrufen<br>im Rahmen des Limiters}
-    Fetch -- ok --> Save[Erstes Auftauchen aktualisieren,<br>Payload speichern]
+    Fetch -- ok --> Save[Mit der gespeicherten Kopie zusammenführen,<br>erstes Auftauchen aktualisieren, Payload speichern]
     Save --> Build
     Fetch -- fehlgeschlagen --> Stored{Gespeicherte Kopie<br>beliebigen Alters?}
     Stored -- ja --> Build
@@ -94,7 +94,9 @@ flowchart TD
 Die gespeicherte Kopie (`.storage/urban_weather.sensors`) enthält den rohen Payload, den
 Abrufzeitpunkt und für jeden Sensor, wann er zum ersten Mal auftauchte. Beim ersten Abruf
 ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein
-Sensor gilt `NEW_STATION_PERIOD` lang als neu.
+Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den
+frischen Payload mit dem gespeicherten zusammenführen (`merge_station_payloads()`); der
+FMI-Provider behält so Stationen, die erst kürzlich verstummt sind.
 
 ## Gehaltene Werte und Verfügbarkeit
 

@@ -1,4 +1,4 @@
-<!-- source: c64903c3d4a4cac0f2a64da294cb11a78272f4cb -->
+<!-- source: ef328e69840313173798829b3985f19cd41b69a1 -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
@@ -66,6 +66,9 @@ Dafür gibt es keinen Reparaturhinweis, weil du nichts beheben kannst:
 Ein Rate-Limit wird einmal als Warnung protokolliert. Passiert das oft, nutzen
 wahrscheinlich andere Geräte oder Skripte an deinem Internetanschluss die API ebenfalls;
 wähle weniger Stationen oder ein längeres Intervall.
+
+Ob ein Messnetz selbst ausgefallen ist, zeigt die Seite
+[Status der Messnetze](../networks/status.md).
 
 Automationen können auf einen Ausfall reagieren, zum Beispiel mit einer Push-Nachricht aufs
 Handy. Passe Entität und Benachrichtigungsdienst an deine Installation an:

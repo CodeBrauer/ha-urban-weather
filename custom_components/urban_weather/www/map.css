@@ -10,6 +10,7 @@
   --elevated: #e67e22;
   --home: #db3236;
   --error: #c5221f;
+  --extra: #8e5bb5;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -201,6 +202,16 @@ button#submit:disabled {
 
 .station.elevated {
   border-color: var(--elevated);
+}
+
+/* Stations added from another network: square, in their own colour. */
+.station.extra,
+#selected li .number.extra {
+  border-radius: 4px;
+}
+
+.station.extra:not(.selected) {
+  background: var(--extra);
 }
 
 .station.locked {

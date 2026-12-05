@@ -1,4 +1,4 @@
-<!-- source: 367a636bbf3c20fb9109b74ff0d391b1340ca95d -->
+<!-- source: bb460ecf873cae35f97b83c34f0bca20ad9e8cb4 -->
 # Sensor City Karlsruhe
 
 | | |
@@ -7,9 +7,9 @@
 | Messnetz | Sensor City, Lufttemperatursensoren |
 | Plattform | ArcGIS FeatureServer `Sensordaten_NodeRED`, [geoportal.karlsruhe.de](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) |
 | Endpunkt | `https://geoportal.karlsruhe.de/ags04/rest/services/Hosted/Sensordaten_NodeRED/FeatureServer/1/query` |
-| Zugriff | Öffentlich, kein Schlüssel |
-| Lizenz | Nicht angegeben |
-| Quellenangabe | Stadt Karlsruhe (Sensor City) |
+| Zugriff | Öffentlich, kein Schlüssel; inoffiziell (Schnittstelle des Dashboards, von der Stadt bis zu einer offiziellen Schnittstelle geduldet) |
+| Lizenz | dl-de/by-2-0 |
+| Quellenangabe | Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0 |
 | Kartenkacheln | basemap.de |
 | Messnetz-ID | `karlsruhe` |
 
@@ -18,6 +18,10 @@
 Etwa 90 Stationen in ganz Karlsruhe. Alle messen Temperatur und Luftfeuchte; Wind liefert das
 Messnetz nicht. Die Ebene enthält auch Luftdruck und Strahlung, die die Integration nicht
 liest.
+
+## Stationskarte
+
+<div class="station-map"></div>
 
 ## Daten
 
@@ -35,7 +39,8 @@ liest.
 
 ## Limits
 
-Es sind keine Limits dokumentiert. Die Integration nutzt eine eigene Obergrenze, die unter
+Es sind keine Limits dokumentiert; die Stadt duldet die Schnittstelle bei moderater
+Abfragefrequenz, ohne Gewähr für Verfügbarkeit oder gleichbleibende Struktur. Die Integration nutzt eine eigene Obergrenze, die unter
 denen der anderen Messnetze liegt, die alle Stationen in einer Abfrage liefern.
 
 | Maßnahme | Wert |
@@ -46,10 +51,12 @@ denen der anderen Messnetze liegt, die alle Stationen in einer Abfrage liefern.
 | Geplante Abfragen | Höchstens 24 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## Besonderheiten
 
 - Die Ebene enthält auch Boden-, Pegel- und Regensensoren; die Abfrage wählt die
   Lufttemperatursensoren (`beschreibung = 'Temperatur-Sensor'`).
 - Stationen ohne Temperaturwert bleiben außen vor.
+- Die meisten Sensoren hängen 4,5 m über dem Boden statt in den üblichen 2 m. Die Stadt
+  kalibriert sie nicht und prüft die Rohwerte nicht auf Plausibilität.

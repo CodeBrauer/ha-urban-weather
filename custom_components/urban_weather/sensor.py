@@ -21,9 +21,11 @@ from homeassistant.const import (
     UnitOfSpeed,
     UnitOfTemperature,
 )
+from homeassistant.helpers import entity_registry as er
 
-from .const import Field
+from .const import CONF_TEMPERATURE_SENSORS, Field
 from .entity import UrbanWeatherEntity
+from .hub import ExtraNetwork
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -32,11 +34,14 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-    from .aggregation import Estimate
+    from .aggregation import Estimate, StationReading
     from .coordinator import ClimateCoordinator, UrbanWeatherConfigEntry
+    from .hub import ClimateHub
+    from .stations import Station
 
 PARALLEL_UPDATES = 0
 UNIT_KELVIN_DIFFERENCE = "K"
+STATION_KEY_PREFIX = "station"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -209,19 +214,78 @@ SENSORS: tuple[ClimateSensorDescription, ...] = (
     ),
 )
 
+STATION_TEMPERATURE = SensorEntityDescription(
+    key="station_temperature",
+    translation_key="station_temperature",
+    entity_category=EntityCategory.DIAGNOSTIC,
+    device_class=SensorDeviceClass.TEMPERATURE,
+    state_class=SensorStateClass.MEASUREMENT,
+    native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    suggested_display_precision=1,
+)
+
+
+def station_key(network_id: str, sensor_id: str) -> str:
+    """Return the key of a station's sensor by the id of its temperature sensor."""
+    return f"{STATION_KEY_PREFIX}_{network_id}_{sensor_id}"
+
+
+def _selected_station_keys(coordinator: ClimateCoordinator) -> set[str]:
+    """Return the keys of all selected stations, also of those not listed right now."""
+    options = coordinator.config_entry.options
+    selected = [
+        (coordinator.hub.provider.network.id, options.get(CONF_TEMPERATURE_SENSORS, []))
+    ]
+    if extra := ExtraNetwork.from_options(options):
+        selected.append((extra.network_id, list(extra.sensor_ids)))
+    return {
+        station_key(network_id, sensor_id)
+        for network_id, sensor_ids in selected
+        for sensor_id in sensor_ids
+    }
+
 
 async def async_setup_entry(
-    hass: HomeAssistant,  # noqa: ARG001
+    hass: HomeAssistant,
     entry: UrbanWeatherConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Create the sensors the selected stations can provide."""
+    """Create the sensors the selected stations can provide, and one per station."""
     coordinator = entry.runtime_data
+    station_sensors = [
+        StationTemperatureSensor(coordinator, hub, station)
+        for hub, station in coordinator.temperature_stations
+    ]
+    _remove_deselected_stations(hass, entry)
     async_add_entities(
-        ClimateSensor(coordinator, description)
-        for description in SENSORS
-        if description.available_fn(coordinator)
+        [
+            *(
+                ClimateSensor(coordinator, description)
+                for description in SENSORS
+                if description.available_fn(coordinator)
+            ),
+            *station_sensors,
+        ]
     )
+
+
+def _remove_deselected_stations(
+    hass: HomeAssistant, entry: UrbanWeatherConfigEntry
+) -> None:
+    """
+    Remove the sensors of stations that are no longer selected from the registry.
+
+    A selected station missing from the station list keeps its registry entry, so
+    its sensor comes back with its customisations when the station does.
+    """
+    registry = er.async_get(hass)
+    prefix = f"{entry.entry_id}_{STATION_KEY_PREFIX}_"
+    keep = {
+        f"{entry.entry_id}_{key}" for key in _selected_station_keys(entry.runtime_data)
+    }
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.unique_id.startswith(prefix) and entity.unique_id not in keep:
+            registry.async_remove(entity.entity_id)
 
 
 class ClimateSensor(UrbanWeatherEntity, SensorEntity):
@@ -264,4 +328,56 @@ class ClimateSensor(UrbanWeatherEntity, SensorEntity):
         }
         if humidity:
             attributes["humidity_uncorrected"] = data.humidity_uncorrected
+        return attributes
+
+
+class StationTemperatureSensor(UrbanWeatherEntity, SensorEntity):
+    """The latest valid temperature of one selected station, outlier or not."""
+
+    entity_description = STATION_TEMPERATURE
+
+    def __init__(
+        self, coordinator: ClimateCoordinator, hub: ClimateHub, station: Station
+    ) -> None:
+        """Set up the sensor of a station read from this hub."""
+        super().__init__(
+            coordinator,
+            station_key(hub.provider.network.id, station.temperature_sensor_id),
+        )
+        self._station = station
+        # Codes are unique within a network: the location's own or the added one.
+        self._reference = hub is coordinator.hub
+        self._attr_translation_placeholders = {"station": station.label}
+
+    @property
+    def _reading(self) -> StationReading | None:
+        data = self.coordinator.data
+        return next(
+            (
+                reading
+                for reading in (*data.used, *data.dropped)
+                if reading.code == self._station.code
+                and reading.reference == self._reference
+            ),
+            None,
+        )
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the station's temperature."""
+        reading = self._reading
+        return reading.temperature if reading else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Say whether the station was used and when it measured."""
+        reading = self._reading
+        attributes: dict[str, Any] = {
+            "used": reading in self.coordinator.data.used,
+            "distance_km": round(self.coordinator.distance_to(self._station) / 1000, 2),
+            "timestamp": reading.measurement.timestamp.isoformat() if reading else None,
+        }
+        sensor = self._station.temperature_sensor
+        if sensor and Field.HUMIDITY in sensor.parameters:
+            attributes["humidity"] = reading.get(Field.HUMIDITY) if reading else None
         return attributes

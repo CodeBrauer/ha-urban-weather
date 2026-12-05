@@ -17,6 +17,10 @@
 More than 100 stations across Zürich. All of them measure temperature and humidity; the network has
 no air pressure, irradiance or wind values.
 
+## Station map
+
+<div class="station-map"></div>
+
 ## Data
 
 - The file is a GeoJSON FeatureCollection with one point per measuring point and its latest
@@ -40,7 +44,7 @@ applies the same cap as for Dortmund.
 | Requests planned | At most 60 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
 
 ## Quirks
 
