@@ -3,7 +3,8 @@
 Every six hours an external scheduler starts a [GitHub Actions workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml)
 that reads each network with the integration's own code: the station list and the latest
 measurements of a sample of stations. Karlsruhe is read through a proxy run by the
-maintainer, because its server does not answer GitHub's runners. Each bar is one day
+maintainer, because its server does not answer GitHub's runners. A monitor run by the
+maintainer alerts when no check completes. Each bar is one day
 and shows the worst check of that day; hover over a bar for the checks. The percentage
 is the share of checks of the last 30 days that were operational.
 

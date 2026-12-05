@@ -1,10 +1,11 @@
-<!-- source: 396a585d2be406a76f39e51d63609fc4093d4d5c -->
+<!-- source: a70ad5ae8230139add0d509d5edb5e5a5735ff32 -->
 # Status der Messnetze
 
 Alle sechs Stunden startet ein externer Zeitplaner einen [GitHub-Actions-Workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml),
 der jedes Messnetz mit dem Code der Integration liest: die Stationsliste und die neuesten
 Messwerte einer Stichprobe von Stationen. Karlsruhe wird über einen Proxy des Maintainers
-gelesen, weil sein Server den Runnern von GitHub nicht antwortet. Jeder Balken ist ein
+gelesen, weil sein Server den Runnern von GitHub nicht antwortet. Ein Monitor des
+Maintainers schlägt Alarm, wenn keine Prüfung durchläuft. Jeder Balken ist ein
 Tag und zeigt die schlechteste Prüfung dieses Tages; mit der Maus über einem Balken
 siehst du die einzelnen Prüfungen. Der Prozentwert ist der Anteil der Prüfungen der
 letzten 30 Tage ohne Störung.
