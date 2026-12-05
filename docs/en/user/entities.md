@@ -26,6 +26,7 @@ A sensor is only created if one of the selected stations measures its value.
 | Stations used | | always | Diagnostic: stations that delivered current data, without outliers |
 | Temperature spread | K | always | Diagnostic: difference between the warmest and the coldest station used |
 | Last measurement | | always | Diagnostic: time of the newest measurement used |
+| Temperature *station* | °C | per selected station | Diagnostic: latest valid temperature of this station, also when it was left out as an outlier |
 
 How the stations are combined is described in [Aggregation](../developer/aggregation.md).
 
@@ -36,6 +37,20 @@ How the stations are combined is described in [Aggregation](../developer/aggrega
 | `stations` | Per station code (box id for added openSenseMap boxes): `temperature`, `humidity` (only if stations measure it), `distance_km` and `timestamp` of the reading used |
 | `dropped_outliers` | Codes of stations left out as outliers |
 | `humidity_uncorrected` | Humidity without the dew point correction (only if stations measure humidity) |
+
+### Station sensors
+
+Every selected temperature station, including added openSenseMap boxes, has its own
+diagnostic sensor. With its history a large temperature spread can be traced to one station,
+for example one in the sun. Deselecting a station removes its sensor. The wind station has no
+sensor of its own, the wind sensors show its values.
+
+| Attribute | Content |
+|---|---|
+| `used` | `true` if the station's reading went into the combined values, `false` if it was left out as an outlier or has no current reading |
+| `distance_km` | Distance from the location |
+| `timestamp` | Time of the station's reading |
+| `humidity` | Humidity of the station (only if it measures humidity) |
 
 ## Weather entity
 

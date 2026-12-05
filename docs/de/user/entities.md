@@ -1,4 +1,4 @@
-<!-- source: 380f6974d27c5a903aa459c2f268b55fde2922bd -->
+<!-- source: 5d14566a1c5522b9dc1c6135cb389a58b7749522 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Gemessen wird alle 10 Minuten, die
@@ -28,6 +28,7 @@ Ein Sensor wird nur angelegt, wenn eine der gewählten Stationen seinen Wert mis
 | Verwendete Stationen | | immer | Diagnose: Stationen mit aktuellen Daten, ohne Ausreißer |
 | Temperatur-Spannweite | K | immer | Diagnose: Unterschied zwischen der wärmsten und der kältesten verwendeten Station |
 | Letzte Messung | | immer | Diagnose: Zeitpunkt der neuesten verwendeten Messung |
+| Temperatur *Station* | °C | pro gewählter Station | Diagnose: letzte gültige Temperatur dieser Station, auch wenn sie als Ausreißer weggelassen wurde |
 
 Wie die Stationen kombiniert werden, beschreibt [Aggregation](../developer/aggregation.md).
 
@@ -38,6 +39,20 @@ Wie die Stationen kombiniert werden, beschreibt [Aggregation](../developer/aggre
 | `stations` | Pro Stationscode (Box-Id bei hinzugefügten openSenseMap-Boxen): `temperature`, `humidity` (nur wenn die Stationen sie messen), `distance_km` und `timestamp` der verwendeten Messung |
 | `dropped_outliers` | Codes der Stationen, die als Ausreißer verworfen wurden |
 | `humidity_uncorrected` | Luftfeuchte ohne Taupunkt-Korrektur (nur wenn die Stationen Luftfeuchte messen) |
+
+### Stationssensoren
+
+Jede gewählte Temperaturstation, auch hinzugenommene openSenseMap-Boxen, hat einen eigenen
+Diagnose-Sensor. Mit seinem Verlauf lässt sich eine große Temperatur-Spannweite auf eine Station
+zurückführen, zum Beispiel eine in der Sonne. Wählst du eine Station ab, wird ihr Sensor
+entfernt. Die Windstation hat keinen eigenen Sensor, ihre Werte zeigen die Windsensoren.
+
+| Attribut | Inhalt |
+|---|---|
+| `used` | `true`, wenn der Messwert der Station in die kombinierten Werte eingeflossen ist, `false`, wenn sie als Ausreißer weggelassen wurde oder keinen aktuellen Messwert hat |
+| `distance_km` | Entfernung vom Standort |
+| `timestamp` | Zeitpunkt des Messwerts der Station |
+| `humidity` | Luftfeuchte der Station (nur wenn sie Luftfeuchte misst) |
 
 ## Wetter-Entität
 
