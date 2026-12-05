@@ -194,7 +194,8 @@ async def async_check_with_retry(provider: Provider, now: datetime) -> Result:
             f"in {RETRY_DELAY_S} s"
         )
         await asyncio.sleep(RETRY_DELAY_S)
-        result = await async_check(provider, now)
+        # Rated at its own time: data read minutes after `now` would look younger.
+        result = await async_check(provider, datetime.now(UTC))
     return result
 
 
