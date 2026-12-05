@@ -177,7 +177,11 @@ def _outliers_among(readings: list[StationReading]) -> list[StationReading]:
         deviation = max(abs(r.temperature - median) for r in kept)
         if deviation <= OUTLIER_MAX_DEVIATION_K:
             break
-        furthest = [r for r in kept if abs(r.temperature - median) == deviation]
+        furthest = [
+            r
+            for r in kept
+            if math.isclose(abs(r.temperature - median), deviation, abs_tol=1e-9)
+        ]
         if 2 * (len(readings) - len(kept) + len(furthest)) >= len(readings):
             break
         kept = [r for r in kept if r not in furthest]

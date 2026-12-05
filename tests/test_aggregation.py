@@ -255,6 +255,19 @@ def test_outlier_filter_never_drops_half_of_the_stations() -> None:
     assert result.spread == 10.0
 
 
+def test_outlier_filter_drops_equally_far_stations_together() -> None:
+    """
+    Stations equally far from the median count as one step, despite float rounding.
+
+    0.1 and 19.9 °C are both 9.9 K from 10 °C, but the float differences are not
+    exactly equal. Dropping them together would drop half, so both stay.
+    """
+    readings = [make_reading(str(t), t) for t in [0.1, 10.0, 10.0, 19.9]]
+    result = estimate(readings, None, 0.0)
+    assert result.dropped == []
+    assert result.temperature == 10.0
+
+
 def test_outlier_filter_stops_before_dropping_half() -> None:
     """The steps taken stay, the step that would drop half is not taken."""
     temperatures = [10.0, 10.1, 13.0, 16.5, 30.0]
