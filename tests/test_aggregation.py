@@ -223,6 +223,47 @@ def test_estimate_keeps_outliers_below_four_stations() -> None:
     assert result.spread == 10.0
 
 
+def test_far_off_station_does_not_decide_about_the_others() -> None:
+    """
+    A box 10 K too warm is dropped alone, not together with the two cool boxes.
+
+    Readings of an openSenseMap location (#168): the median of all five, 7.50 °C,
+    is pulled up by the 17.78 °C box. Judged against it, 4.10 and 4.41 °C would be
+    dropped as well and the warm pair would decide.
+    """
+    temperatures = {"a": 4.10, "b": 4.41, "c": 7.50, "d": 8.21, "e": 17.78}
+    readings = [make_reading(code, t) for code, t in temperatures.items()]
+    result = estimate(readings, None, 0.0)
+    assert [r.code for r in result.dropped] == ["e"]
+    assert result.temperature == pytest.approx(5.955)
+
+
+def test_outlier_filter_drops_stations_one_at_a_time() -> None:
+    """After the furthest station, the next is judged against the new median."""
+    temperatures = [10.0, 10.2, 10.4, 10.6, 14.0, 30.0]
+    readings = [make_reading(str(t), t) for t in temperatures]
+    result = estimate(readings, None, 0.0)
+    assert [r.code for r in result.dropped] == ["14.0", "30.0"]
+    assert result.temperature == pytest.approx(10.3)
+
+
+def test_outlier_filter_never_drops_half_of_the_stations() -> None:
+    """Two groups far apart are both kept; the spread shows the disagreement."""
+    readings = [make_reading(str(i), t) for i, t in enumerate([10.0, 10.0, 20.0, 20.0])]
+    result = estimate(readings, None, 0.0)
+    assert result.dropped == []
+    assert result.spread == 10.0
+
+
+def test_outlier_filter_stops_before_dropping_half() -> None:
+    """The steps taken stay, the step that would drop half is not taken."""
+    temperatures = [10.0, 10.1, 13.0, 16.5, 30.0]
+    readings = [make_reading(str(t), t) for t in temperatures]
+    result = estimate(readings, None, 0.0)
+    assert [r.code for r in result.dropped] == ["16.5", "30.0"]
+    assert result.temperature == 10.1
+
+
 def test_added_stations_are_checked_against_the_own_stations() -> None:
     """
     Two boxes 3 K warmer than two city stations are dropped.

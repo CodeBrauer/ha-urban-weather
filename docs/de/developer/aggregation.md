@@ -1,4 +1,4 @@
-<!-- source: fa262ddca2e4d5706993720586e990c44ec02f29 -->
+<!-- source: 9d76fab4c8371ab29e603f70988945fb02dd610f -->
 # Aggregation
 
 `aggregation.py` macht aus den letzten Messungen der gewählten Stationen eine `Estimate`.
@@ -40,6 +40,19 @@ Messung versucht.
 Ab `OUTLIER_MIN_STATIONS` Stationen werden Stationen, deren Temperatur um mehr als
 `OUTLIER_MAX_DEVIATION_K` vom Median abweicht, bei allen Werten weggelassen. Sie stehen im
 Attribut `dropped_outliers`.
+
+Der Filter lässt eine Station nach der anderen weg: Die Station, die am weitesten vom Median
+entfernt ist, wird weggelassen, der Median ohne sie neu berechnet, und so weiter, bis alle
+verbleibenden Stationen innerhalb von `OUTLIER_MAX_DEVIATION_K` liegen. Gleich weit entfernte
+Stationen werden zusammen weggelassen. Eine weit abweichende Station kann so nicht den Median
+verschieben, an dem die anderen gemessen werden. Fünf Boxen mit 4,10, 4,41, 7,50, 8,21 und
+17,78 °C haben zum Beispiel einen Median von 7,50 °C, nach oben gezogen von der Box mit
+17,78 °C; an ihm gemessen würden auch die beiden kühlen Boxen weggelassen. Eine nach der
+anderen wird nur die Box mit 17,78 °C weggelassen, und die vier anderen ergeben 5,96 °C.
+
+Es wird nie die Hälfte der Stationen oder mehr weggelassen: Ein Schritt, der die Hälfte oder
+mehr weglassen würde, unterbleibt; die Stationen bleiben drin, und `temperature_spread` zeigt
+die Uneinigkeit.
 
 Stationen aus einem anderen Messnetz
 ([openSenseMap-Boxen eines Stadt-Standorts](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes))

@@ -160,25 +160,45 @@ def _outliers(
     ]
 
 
+def _outliers_among(readings: list[StationReading]) -> list[StationReading]:
+    """
+    Return the outliers of readings filtered among themselves.
+
+    The station furthest from the median is dropped one at a time and the median
+    recomputed, so a far-off station cannot shift the median that decides about the
+    others. Stations equally far are dropped together. Fewer than half of the
+    stations are ever dropped: a step that would reach half is not taken.
+    """
+    if len(readings) < OUTLIER_MIN_STATIONS:
+        return []
+    kept = list(readings)
+    while True:
+        median = statistics.median(r.temperature for r in kept)
+        deviation = max(abs(r.temperature - median) for r in kept)
+        if deviation <= OUTLIER_MAX_DEVIATION_K:
+            break
+        furthest = [r for r in kept if abs(r.temperature - median) == deviation]
+        if 2 * (len(readings) - len(kept) + len(furthest)) >= len(readings):
+            break
+        kept = [r for r in kept if r not in furthest]
+    return [r for r in readings if r not in kept]
+
+
 def _drop_outliers(
     readings: list[StationReading],
 ) -> tuple[list[StationReading], list[StationReading]]:
     """
     Split readings into kept and dropped ones.
 
-    The location's own stations are filtered among themselves from
-    OUTLIER_MIN_STATIONS on. Added stations are checked against the kept own
-    stations from one on, so they never outvote them; without own readings they are
-    filtered among themselves.
+    The location's own stations are filtered among themselves (_outliers_among).
+    Added stations are checked against the kept own stations from one on, so they
+    never outvote them; without own readings they are filtered among themselves.
     """
     own = [r for r in readings if r.reference]
     added = [r for r in readings if not r.reference]
-    dropped = _outliers(own, own) if len(own) >= OUTLIER_MIN_STATIONS else []
+    dropped = _outliers_among(own)
     kept_own = [r for r in own if r not in dropped]
-    if kept_own:
-        dropped += _outliers(added, kept_own)
-    elif len(added) >= OUTLIER_MIN_STATIONS:
-        dropped += _outliers(added, added)
+    dropped += _outliers(added, kept_own) if kept_own else _outliers_among(added)
     return [r for r in readings if r not in dropped], dropped
 
 
