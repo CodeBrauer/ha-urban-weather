@@ -3,7 +3,8 @@ name: Health check
 # Reads every network with the integration's provider code (scripts/health_check.py)
 # and appends the result to history.json on the status-data branch, which the status
 # page of the docs site loads. The run fails if a network is down. Each run costs 2-4
-# requests per network, from GitHub's runners (not the maintainer's IP).
+# requests per network, from GitHub's runners (not the maintainer's IP); a network that
+# fails is checked up to three times, a minute apart.
 #
 # An external scheduler run by the maintainer starts it every 6 hours through
 # workflow_dispatch: GitHub's scheduled runs started up to ~21 hours late or not at all.

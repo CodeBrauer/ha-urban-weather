@@ -8,7 +8,7 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -36,6 +36,7 @@ from .common import (
 if TYPE_CHECKING:
     from types import ModuleType
 
+    from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
@@ -162,6 +163,43 @@ async def test_unknown_provider_type_is_down(script: ModuleType) -> None:
     assert result.error.startswith("TypeError")
 
 
+@pytest.mark.parametrize(
+    ("statuses", "expected"),
+    [
+        (["down", "ok"], "ok"),
+        (["down", "down", "down"], "down"),
+        (["degraded"], "degraded"),
+    ],
+    ids=["recovers", "stays_down", "degraded_not_repeated"],
+)
+async def test_down_check_is_repeated(
+    script: ModuleType,
+    freezer: FrozenDateTimeFactory,
+    capsys: pytest.CaptureFixture[str],
+    statuses: list[str],
+    expected: str,
+) -> None:
+    """Only a down check is repeated, up to CHECK_ATTEMPTS; the last result counts."""
+    results = [script.Result(script.Status(s), error="secret") for s in statuses]
+    check = AsyncMock(side_effect=results)
+    sleep = AsyncMock()
+    later = MEASURED_AT + timedelta(minutes=2)
+    freezer.move_to(later)
+    with (
+        patch.object(script, "async_check", check),
+        patch.object(script.asyncio, "sleep", sleep),
+    ):
+        result = await script.async_check_with_retry(mannheim_provider(), MEASURED_AT)
+    assert result.status == expected
+    retries = len(statuses) - 1
+    nows = [c.args[1] for c in check.call_args_list]
+    assert nows == [MEASURED_AT] + [later] * retries, "a retry rates at its own time"
+    assert sleep.await_args_list == [call(script.RETRY_DELAY_S)] * retries
+    output = capsys.readouterr().out
+    assert output.count(MANNHEIM.id) == retries
+    assert "secret" not in output, "the log never shows the error"
+
+
 def test_update_history(script: ModuleType) -> None:
     """Checks older than HISTORY_DAYS and removed networks are dropped."""
     old = MEASURED_AT - timedelta(days=script.HISTORY_DAYS + 1)
@@ -223,7 +261,7 @@ async def test_check_all_reads_the_override(
 
     with (
         patch.dict(PROVIDERS, {ZURICH.id: CREATE_ZURICH}),
-        patch.object(script, "async_check", check),
+        patch.object(script, "async_check_with_retry", check),
     ):
         results = await script.async_check_all(MEASURED_AT)
     assert endpoints == [MANNHEIM.endpoint, override]
