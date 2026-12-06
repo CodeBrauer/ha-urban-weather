@@ -1,4 +1,4 @@
-<!-- source: 2a073961384511adcc1d33c932c8a325ad650304 -->
+<!-- source: 0cc1c4ad8eb7a6ecac4bbc40686284811587a762 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -74,5 +74,7 @@ Globalstrahlung geschätzt. Ohne Strahlungsstationen bleibt er unbekannt.
 ## Wenn Werte fehlen
 
 Ist die API nicht erreichbar oder greift ihr Rate-Limit, behalten die Entitäten ihre letzten
-Werte 60 Minuten lang (länger bei langem Aktualisierungsintervall oder langsamem Messnetz),
-danach werden sie nicht verfügbar. Siehe [Reparaturen und Fehlersuche](troubleshooting.md).
+Werte, bis die neueste verwendete Messung 60 Minuten alt ist, danach werden sie nicht
+verfügbar. Länger ist es, wenn drei Aktualisierungsintervalle oder das 1,5-Fache des
+Höchstalters des Messnetzes (stündliche Messnetze) länger sind. Siehe
+[Reparaturen und Fehlersuche](troubleshooting.md).

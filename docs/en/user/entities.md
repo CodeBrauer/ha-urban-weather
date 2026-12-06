@@ -71,6 +71,7 @@ irradiance. Without irradiance stations it stays unknown.
 
 ## When values are missing
 
-If the API is unreachable or rate limited, the entities keep their last values for 60
-minutes (longer with a long update interval or a slow network), then become unavailable. See
-[Repairs and troubleshooting](troubleshooting.md).
+If the API is unreachable or rate limited, the entities keep their last values until the
+newest measurement used is 60 minutes old, then become unavailable. The time is longer if
+three update intervals or 1.5 times the maximum age of the network (hourly networks) are
+longer. See [Repairs and troubleshooting](troubleshooting.md).

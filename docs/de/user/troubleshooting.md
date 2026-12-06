@@ -1,4 +1,4 @@
-<!-- source: 799f797f2b1944eb6a9ed44a9ef8370ccff14ad5 -->
+<!-- source: 0a74ca661bd79ad7a5eeed7b5b9cb61eac419a50 -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
@@ -54,9 +54,9 @@ Behältst du deine Stationen, wandert der Hinweis zu den ignorierten Reparaturen
 ## API-Ausfall oder Rate-Limit
 
 Dafür gibt es keinen Reparaturhinweis, weil es nichts zu beheben gibt. Übersprungene
-Stationen werden kurz danach erneut abgefragt; die Entitäten behalten ihre letzten Werte
-60 Minuten lang und sind danach nicht verfügbar, bis wieder Daten kommen
-([Details](entities.md#wenn-werte-fehlen)).
+Stationen werden kurz danach erneut abgefragt; die Entitäten behalten ihre letzten Werte,
+bis die neueste Messung mindestens 60 Minuten alt ist, und sind danach nicht verfügbar, bis
+wieder Daten kommen ([Details](entities.md#wenn-werte-fehlen)).
 
 Ein Rate-Limit wird einmal als Warnung protokolliert. Passiert das oft, nutzt wahrscheinlich
 noch etwas anderes an deinem Internetanschluss die API; wähle weniger Stationen oder ein

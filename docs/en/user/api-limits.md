@@ -33,6 +33,8 @@ Bold: the interval chosen automatically for a single location. 10 minutes can be
 chosen in the options if the budget allows it. Setup, map and options only allow selections
 that fit; disabled locations do not count.
 
+<a id="one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster"></a>
+
 ### One request for all stations (all other networks)
 
 One request returns all stations, so the number of stations costs nothing:

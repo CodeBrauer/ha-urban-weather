@@ -52,8 +52,9 @@ Keeping your stations moves the issue to the ignored repairs.
 ## API outage or rate limit
 
 There is no repair issue for this, as there is nothing to fix. Skipped stations are fetched
-again shortly after; the entities keep their last values for 60 minutes, then become
-unavailable until data arrives ([details](entities.md#when-values-are-missing)).
+again shortly after; the entities keep their last values until the newest measurement is at
+least 60 minutes old, then become unavailable until data arrives
+([details](entities.md#when-values-are-missing)).
 
 A rate limit is logged once as a warning. If it happens often, something else on your
 internet connection probably uses the API too; select fewer stations or a longer interval.

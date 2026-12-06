@@ -1,4 +1,4 @@
-<!-- source: 095519f354051922e60a3c5ef094982ec7460893 -->
+<!-- source: fc8be69bf5cdccc6fd552cf428b8cb3070928a6d -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -34,6 +34,8 @@ Abfragen pro Stunde = (Stationen + Windstation) × 60 / Aktualisierungsintervall
 Fett: das Intervall, das für einen einzelnen Standort automatisch gewählt wird. 10 Minuten
 lassen sich in den Optionen wählen, wenn das Budget es zulässt. Einrichtung, Karte und
 Optionen lassen nur Auswahlen zu, die passen; deaktivierte Standorte zählen nicht.
+
+<a id="eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster"></a>
 
 ### Eine Abfrage für alle Stationen (alle anderen Messnetze)
 
