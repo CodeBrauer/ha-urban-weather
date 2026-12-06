@@ -45,6 +45,9 @@ alternatives fall short:
   batteries need frequent changes.
 - **A weather station of your own** is comparatively expensive and also has to work with
   your smart home.
+- **Weather services** model a grid cell of several kilometres, not your street. City
+  centres stay several degrees warmer than the outskirts, especially on calm, clear nights:
+  one winter morning in Mannheim, −1.5 °C in the centre and −3 °C in Seckenheim.
 
 More and more cities run their own urban climate networks. This integration makes them
 usable in Home Assistant.
@@ -76,6 +79,16 @@ usable in Home Assistant.
   a dew point correction.
 - **Diagnostics** download (coordinates redacted).
 - English and German.
+
+## Use cases
+
+- **Heating and heat pumps**: an outdoor sensor for the heating curve.
+- **Frost warning for plants** from temperature and dew point.
+- **Ventilating** when the outdoor air holds less water (absolute humidity), **cooling at
+  night** instead of air conditioning.
+- **Awning and blinds** by irradiance and gusts, **heat warnings** on tropical nights.
+
+Example automations: [Use cases](https://codebrauer.github.io/ha-urban-weather/user/use-cases/).
 
 ## Related integration
 

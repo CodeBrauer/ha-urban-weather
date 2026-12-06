@@ -28,6 +28,9 @@ alternatives fall short:
   batteries need frequent changes.
 - **A weather station of your own** is comparatively expensive and also has to work with
   your smart home.
+- **Weather services** model a grid cell of several kilometres, not your street. City
+  centres stay several degrees warmer than the outskirts, especially on calm, clear nights:
+  one winter morning in Mannheim, −1.5 °C in the centre and −3 °C in Seckenheim.
 
 More and more cities run their own urban climate networks. This integration makes them
 usable in Home Assistant.
@@ -94,6 +97,7 @@ of its stations into one set of entities.
 | Install the integration | [Installation](user/installation.md) |
 | Add a location and choose stations | [Setup](user/setup.md) |
 | Know what each entity means | [Entities](user/entities.md) |
+| Get ideas for automations | [Use cases](user/use-cases.md) |
 | Understand which stations are recommended | [Station recommendation](user/stations.md) |
 | Learn about a network, its coverage and quirks | [Supported networks](networks/index.md) |
 | Know how many stations fit and why | [API limits](user/api-limits.md) |

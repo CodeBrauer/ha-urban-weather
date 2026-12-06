@@ -1,4 +1,4 @@
-<!-- source: 9fd1a4d2c47148197464dccb52abfb9bf8e81283 -->
+<!-- source: d86e4bc0e0d0d9abe6823566f703a050ba2dedfc -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
@@ -29,6 +29,10 @@ Wettermodellen geschätzt wird. Die üblichen Alternativen überzeugen dafür ka
   die Batterien müssen oft gewechselt werden.
 - **Eine eigene Wetterstation** ist vergleichsweise teuer und muss zusätzlich
   Smart-Home-fähig sein.
+- **Wetterdienste** rechnen mit Rasterzellen von mehreren Kilometern, nicht mit deiner
+  Straße. Innenstädte bleiben mehrere Grad wärmer als der Stadtrand, besonders in klaren,
+  windstillen Nächten: an einem Wintermorgen in Mannheim −1,5 °C in der Innenstadt und −3 °C
+  in Seckenheim.
 
 Immer mehr Städte betreiben eigene Stadtklima-Messnetze. Diese Integration macht sie in
 Home Assistant nutzbar.
@@ -95,6 +99,7 @@ Standort kombiniert die letzten Werte seiner Stationen zu einem Satz Entitäten.
 | Die Integration installieren | [Installation](user/installation.md) |
 | Einen Standort hinzufügen und Stationen wählen | [Einrichtung](user/setup.md) |
 | Wissen, was jede Entität bedeutet | [Entitäten](user/entities.md) |
+| Ideen für Automationen finden | [Anwendungsbeispiele](user/use-cases.md) |
 | Verstehen, welche Stationen empfohlen werden | [Stationsempfehlung](user/stations.md) |
 | Ein Messnetz, seine Abdeckung und Besonderheiten kennenlernen | [Unterstützte Messnetze](networks/index.md) |
 | Wissen, wie viele Stationen passen und warum | [API-Limits](user/api-limits.md) |

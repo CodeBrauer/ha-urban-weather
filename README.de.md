@@ -45,6 +45,10 @@ Wettermodellen geschätzt wird. Die üblichen Alternativen überzeugen dafür ka
   die Batterien müssen oft gewechselt werden.
 - **Eine eigene Wetterstation** ist vergleichsweise teuer und muss zusätzlich
   Smart-Home-fähig sein.
+- **Wetterdienste** rechnen mit Rasterzellen von mehreren Kilometern, nicht mit deiner
+  Straße. Innenstädte bleiben mehrere Grad wärmer als der Stadtrand, besonders in klaren,
+  windstillen Nächten: an einem Wintermorgen in Mannheim −1,5 °C in der Innenstadt und −3 °C
+  in Seckenheim.
 
 Immer mehr Städte betreiben eigene Stadtklima-Messnetze. Diese Integration macht sie in
 Home Assistant nutzbar.
@@ -80,6 +84,16 @@ Home Assistant nutzbar.
   Aktualisierungsintervall und eine Taupunkt-Korrektur.
 - **Diagnose-Download** (Koordinaten geschwärzt).
 - Deutsch und Englisch.
+
+## Anwendungsbeispiele
+
+- **Heizung und Wärmepumpe**: ein Außenfühler für die Heizkurve.
+- **Frostwarnung für Pflanzen** aus Temperatur und Taupunkt.
+- **Lüften**, wenn die Außenluft weniger Wasser enthält (absolute Feuchte), **nachts kühlen**
+  statt Klimaanlage.
+- **Markise und Rollläden** nach Strahlung und Böen, **Hitzewarnung** bei Tropennächten.
+
+Beispiel-Automationen: [Anwendungsbeispiele](https://codebrauer.github.io/ha-urban-weather/de/user/use-cases/).
 
 ## Verwandte Integration
 
