@@ -140,7 +140,8 @@ def _location_schema(default: Mapping[str, float]) -> probatio.Schema:
 
 def _parse_location(user_input: Mapping[str, Any]) -> Location:
     location = user_input[CONF_LOCATION]
-    radius = float(location.get(CONF_RADIUS) or DEFAULT_SEARCH_RADIUS_M)
+    radius = location.get(CONF_RADIUS)
+    radius = DEFAULT_SEARCH_RADIUS_M if radius is None else float(radius)
     return Location(location[CONF_LATITUDE], location[CONF_LONGITUDE], radius)
 
 

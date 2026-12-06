@@ -123,7 +123,9 @@ async def test_title_is_home_name_at_home(hass: HomeAssistant) -> None:
     assert result["title"] == hass.config.location_name
 
 
-@pytest.mark.parametrize("radius", [100, 50_000], ids=["too_small", "too_large"])
+@pytest.mark.parametrize(
+    "radius", [0, 100, 50_000], ids=["zero", "too_small", "too_large"]
+)
 async def test_search_radius_out_of_range(hass: HomeAssistant, radius: float) -> None:
     """The radius must be 500 m to 10 km; the form keeps the input, names the range."""
     result = await hass.config_entries.flow.async_init(
