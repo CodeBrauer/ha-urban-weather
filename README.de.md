@@ -20,6 +20,7 @@ Unterstützte Messnetze:
 - [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (etwa 120 Stationen, Stundenwerte)
 - [Stadt Temperatur Münster](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) (etwa 35 Stationen)
 - [Stadtklima Stuttgart](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu) (6 Stationen, inoffiziell)
+- [Smart City Bürstadt und Lampertheim](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) (etwa 145 Stationen, davon 44 mit Wind; inoffiziell)
 - [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 Stationen, Stundenwerte)
 - [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 Stationen, davon 13 sendend; nur Temperatur; inoffiziell)
 - [openSenseMap](https://opensensemap.org) (Crowdsourcing-Boxen von Privatpersonen, Schulen und Projekten, an keine Stadt gebunden; nur genutzt, wenn du es auswählst, als eigener Standort oder als Boxen, die du einem Standort eines städtischen Messnetzes hinzufügst)
@@ -211,6 +212,7 @@ actions:
 | Messwerte, Stationsliste (Dresden) | [Landeshauptstadt Dresden, KLIPS-Temperatursensoren](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS), Umweltamt | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Münster) | [Stadt Münster, Stadt Temperatur](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Nicht angegeben |
+| Messwerte, Stationsliste (Bürstadt und Lampertheim) | [Städte Bürstadt und Lampertheim, Smart-City-Dashboard](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) | Nicht angegeben |
 | Messwerte, Stationsliste (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) und [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
 | Messwerte, Stationsliste (Helsinki) | [Finnisches Meteorologisches Institut, Stadtwetter-Messnetz](https://climateguide.fi/articles/city-weather-monitoring), FMI Open Data | CC BY 4.0 |
 | Messwerte, Stationsliste (openSenseMap) | [openSenseMap](https://opensensemap.org), openSenseLab gGmbH | PDDL 1.0 |

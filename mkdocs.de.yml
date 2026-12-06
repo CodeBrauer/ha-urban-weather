@@ -24,6 +24,7 @@ nav:
       - networks/status.md
       - Städte/Messnetze:
           - Basel: networks/basel.md
+          - Bürstadt/Lampertheim: networks/buerstadt_lampertheim.md
           - Dortmund: networks/dortmund.md
           - Dresden: networks/dresden.md
           - Helsinki: networks/helsinki.md

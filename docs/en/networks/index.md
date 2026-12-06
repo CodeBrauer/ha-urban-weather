@@ -20,6 +20,7 @@ its crowd-sourced boxes are used only when you choose them. All stations on one 
 | [KLIPS Dresden](dresden.md) | about 120 | Temperature and humidity (hourly) | None per station; height for all: mostly lamp posts above 3 m | WFS (GeoJSON) | `kommisdd.dresden.de` |
 | [Stadt Temperatur Münster](muenster.md) | about 35 | Temperature and humidity | None | WFS (GeoJSON) | `geo.stadt-muenster.de` |
 | [Stadtklima Stuttgart](stuttgart.md) (unofficial) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None | ArcGIS FeatureServer (GeoJSON) | `services-eu1.arcgis.com` |
+| [Smart City Bürstadt und Lampertheim](buerstadt_lampertheim.md) (unofficial) | about 145 | Temperature and humidity; 44 also wind | None | Dashboard backend (NGSI-LD JSON) | `dashboard-service.dashboard.smartes-buerstadt.de` |
 | [Estaciones meteorológicas de Madrid](madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None | Open data API (JSON) | `ciudadesabiertas.madrid.es` |
 | [FMI City Weather Helsinki](helsinki.md) (unofficial) | 31 (13 sending) | Temperature | None per station; height for all: 3 m | FMI timeseries service | `opendata.fmi.fi` |
 | [openSenseMap](opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure (what each box measures) | None | openSenseMap API | `api.opensensemap.org` |
