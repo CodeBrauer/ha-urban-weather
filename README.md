@@ -28,6 +28,8 @@ The integration picks the station that represents your place best. If the neares
 not fit (too far away, different surroundings, mounted on a roof), it combines several
 stations around you instead.
 
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeBrauer&repository=ha-urban-weather&category=integration)
+
 > Unofficial project. Not affiliated with the operators of the networks or the cities.
 
 <p align="center"><img src="docs/screenshots/en/04-map.jpg" alt="Interactive station map" width="800"></p>
@@ -145,8 +147,9 @@ well below them:
 - measurements are cached for 9 minutes and shared between locations,
 - every network has a planned request budget for all its locations together, and the update
   interval follows from it (default 15 minutes),
-- during a rate limit or an outage the last values stay for 60 minutes, then the entities
-  become unavailable.
+- during a rate limit or an outage the last values stay until the newest measurement is at
+  least 60 minutes old (longer for long update intervals or hourly networks), then the
+  entities become unavailable.
 
 Other scripts or devices on the same internet connection share the limits. Numbers per
 network: [API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/).

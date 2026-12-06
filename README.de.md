@@ -28,6 +28,8 @@ Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen
 mehrere Stationen um dich herum.
 
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeBrauer&repository=ha-urban-weather&category=integration)
+
 > Inoffizielles Projekt, nicht verbunden mit den Betreibern der Messnetze oder den Städten.
 
 <p align="center"><img src="docs/screenshots/de/04-map.jpg" alt="Interaktive Stationskarte" width="800"></p>
@@ -151,8 +153,9 @@ die Integration bleibt deutlich darunter:
 - Messwerte werden 9 Minuten zwischengespeichert und zwischen Standorten geteilt,
 - jedes Messnetz hat ein geplantes Abfrage-Budget für alle seine Standorte zusammen, daraus
   ergibt sich das Aktualisierungsintervall (Standard 15 Minuten),
-- bei einem Rate-Limit oder Ausfall bleiben die letzten Werte 60 Minuten stehen, danach
-  werden die Entitäten nicht verfügbar.
+- bei einem Rate-Limit oder Ausfall bleiben die letzten Werte stehen, bis die neueste Messung
+  mindestens 60 Minuten alt ist (länger bei langem Aktualisierungsintervall oder stündlichen
+  Messnetzen), danach werden die Entitäten nicht verfügbar.
 
 Andere Skripte oder Geräte am selben Internetanschluss teilen sich die Limits. Zahlen pro
 Messnetz: [API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/).

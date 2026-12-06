@@ -10,6 +10,8 @@ The integration picks the station that represents your place best. If the neares
 not fit (too far away, different surroundings, mounted on a roof), it combines several
 stations around you instead.
 
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeBrauer&repository=ha-urban-weather&category=integration)
+
 ![Interactive station map](screenshots/04-map.jpg)
 
 !!! note "Unofficial project"

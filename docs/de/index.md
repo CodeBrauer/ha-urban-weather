@@ -1,4 +1,4 @@
-<!-- source: 3d7ac06a1a2865dc64e0436e0e6d55145f08dd7e -->
+<!-- source: 9fd1a4d2c47148197464dccb52abfb9bf8e81283 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
@@ -10,6 +10,8 @@ Globalstrahlung und Wind.
 Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die nächste
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen
 mehrere Stationen um dich herum.
+
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeBrauer&repository=ha-urban-weather&category=integration)
 
 ![Interaktive Stationskarte](screenshots/04-map.jpg)
 
