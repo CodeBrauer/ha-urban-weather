@@ -50,6 +50,7 @@ from .const import (
     LCZ_ENVIRONMENT,
     LOGGER,
     MAX_SEARCH_RADIUS_M,
+    MIN_SEARCH_RADIUS_M,
     NO_WIND_SENSOR,
     SCAN_INTERVAL_CHOICES_MIN,
     Environment,
@@ -71,7 +72,12 @@ from .map_view import (
 )
 from .provider import Area, required
 from .providers import AREA_PROVIDERS, PROVIDERS
-from .selection import StationSelection, async_extra_stations, format_distance
+from .selection import (
+    METRES_PER_KM,
+    StationSelection,
+    async_extra_stations,
+    format_distance,
+)
 from .stations import Station, nearest, networks_in_range
 
 if TYPE_CHECKING:
@@ -134,10 +140,21 @@ def _location_schema(default: Mapping[str, float]) -> probatio.Schema:
 
 def _parse_location(user_input: Mapping[str, Any]) -> Location:
     location = user_input[CONF_LOCATION]
-    radius = min(
-        float(location.get(CONF_RADIUS) or DEFAULT_SEARCH_RADIUS_M), MAX_SEARCH_RADIUS_M
-    )
+    radius = float(location.get(CONF_RADIUS) or DEFAULT_SEARCH_RADIUS_M)
     return Location(location[CONF_LATITUDE], location[CONF_LONGITUDE], radius)
+
+
+def _radius_error(location: Location) -> dict[str, str]:
+    """Return the form error of a search radius outside the allowed range."""
+    if MIN_SEARCH_RADIUS_M <= location.radius <= MAX_SEARCH_RADIUS_M:
+        return {}
+    return {"base": "radius_out_of_range"}
+
+
+RADIUS_PLACEHOLDERS = {
+    "min_radius": str(MIN_SEARCH_RADIUS_M),
+    "max_radius": str(MAX_SEARCH_RADIUS_M // METRES_PER_KM),
+}
 
 
 def _environment_schema(default: Environment) -> probatio.Schema:
@@ -315,39 +332,47 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         ):
             return abort
         errors: dict[str, str] = {}
+        default = {
+            CONF_LATITUDE: self.hass.config.latitude,
+            CONF_LONGITUDE: self.hass.config.longitude,
+            CONF_RADIUS: DEFAULT_SEARCH_RADIUS_M,
+        }
         if user_input is not None:
             location = _parse_location(user_input)
-            for network_id in AREA_PROVIDERS:
-                await self._async_load_area(network_id, location)
-            networks = networks_in_range(
-                self._stations_by_network, location.latitude, location.longitude
-            )
-            if not networks:
+            # Shown again with an error, the form keeps what was entered.
+            default = {**default, **user_input[CONF_LOCATION]}
+            errors = _radius_error(location)
+            if not errors:
+                for network_id in AREA_PROVIDERS:
+                    await self._async_load_area(network_id, location)
+                if networks := networks_in_range(
+                    self._stations_by_network, location.latitude, location.longitude
+                ):
+                    return await self._async_use_location(location, networks)
                 errors["base"] = "outside_coverage"
-            else:
-                await self.async_set_unique_id(location.unique_id)
-                self._abort_if_unique_id_configured()
-                self._location = location
-                self._networks = networks
-                crowd_sourced = any(
-                    self._hubs[network_id].provider.network.crowd_sourced
-                    for network_id, _ in networks
-                )
-                if len(networks) > 1 or crowd_sourced:
-                    return await self.async_step_network()
-                self._use_network(networks[0][0])
-                return await self.async_step_environment()
         return self.async_show_form(
             step_id="user",
-            data_schema=_location_schema(
-                {
-                    CONF_LATITUDE: self.hass.config.latitude,
-                    CONF_LONGITUDE: self.hass.config.longitude,
-                    CONF_RADIUS: DEFAULT_SEARCH_RADIUS_M,
-                }
-            ),
+            data_schema=_location_schema(default),
             errors=errors,
+            description_placeholders=RADIUS_PLACEHOLDERS,
         )
+
+    async def _async_use_location(
+        self, location: Location, networks: list[tuple[str, float]]
+    ) -> ConfigFlowResult:
+        """Continue with the network choice, or the only network in range."""
+        await self.async_set_unique_id(location.unique_id)
+        self._abort_if_unique_id_configured()
+        self._location = location
+        self._networks = networks
+        crowd_sourced = any(
+            self._hubs[network_id].provider.network.crowd_sourced
+            for network_id, _ in networks
+        )
+        if len(networks) > 1 or crowd_sourced:
+            return await self.async_step_network()
+        self._use_network(networks[0][0])
+        return await self.async_step_environment()
 
     async def async_step_network(
         self, user_input: dict[str, Any] | None = None
@@ -423,6 +448,11 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             return abort
         self._hub = self._hubs[network_id]
         errors: dict[str, str] = {}
+        default = {
+            CONF_LATITUDE: current.latitude,
+            CONF_LONGITUDE: current.longitude,
+            CONF_RADIUS: current.radius,
+        }
         if user_input is not None:
             location = _parse_location(user_input)
             taken = any(
@@ -432,32 +462,39 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             )
             if taken:
                 return self.async_abort(reason="already_configured")
-            if area_network and not await self._async_load_area(network_id, location):
-                errors["base"] = "cannot_connect"
-            elif not networks_in_range(
-                {network_id: self._stations_by_network[network_id]},
-                location.latitude,
-                location.longitude,
-            ):
-                errors["base"] = "outside_network"
-            else:
+            default = user_input[CONF_LOCATION]
+            errors = _radius_error(location) or await self._async_move_error(
+                network_id, location
+            )
+            if not errors:
                 self._use_network(network_id)
                 self._location = location
                 return await self.async_step_environment()
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=_location_schema(
-                {
-                    CONF_LATITUDE: current.latitude,
-                    CONF_LONGITUDE: current.longitude,
-                    CONF_RADIUS: current.radius,
-                }
-            ),
+            data_schema=_location_schema(default),
             errors=errors,
             description_placeholders={
-                "network": required(self._hub).provider.network.name
+                "network": required(self._hub).provider.network.name,
+                **RADIUS_PLACEHOLDERS,
             },
         )
+
+    async def _async_move_error(
+        self, network_id: str, location: Location
+    ) -> dict[str, str]:
+        """Return the form error if the network cannot serve the new place."""
+        if network_id in AREA_PROVIDERS and not await self._async_load_area(
+            network_id, location
+        ):
+            return {"base": "cannot_connect"}
+        if not networks_in_range(
+            {network_id: self._stations_by_network[network_id]},
+            location.latitude,
+            location.longitude,
+        ):
+            return {"base": "outside_network"}
+        return {}
 
     async def async_step_environment(
         self, user_input: dict[str, Any] | None = None
@@ -502,6 +539,11 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Offer the recommendation, the interactive map or the list."""
         selection = required(self._selection)
+        if selection.budget_used():
+            return self.async_abort(
+                reason="budget_used",
+                description_placeholders=selection.budget_used_placeholders(),
+            )
         options = ["map", "list"]
         if selection.recommendation_fits(self._extra_selected):
             options.insert(0, "accept")
@@ -509,8 +551,7 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="stations",
             menu_options=options,
             description_placeholders=await selection.async_placeholders(
-                selection.recommended_sensor_ids(),
-                selection.recommended_wind_sensor_id(),
+                *selection.fitting_choice(self._extra_selected),
                 extra_selected=self._extra_selected,
             ),
         )
@@ -536,9 +577,7 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_external_step_done(next_step_id="map_done")
         selection = required(self._selection)
         payload = await selection.async_map_payload(
-            selection.recommended_sensor_ids(),
-            selection.recommended_wind_sensor_id(),
-            self._extra_selected,
+            *selection.fitting_choice(self._extra_selected), self._extra_selected
         )
         sessions = await async_get_map_sessions(self.hass)
         url = map_url(self.hass, sessions.create(self.flow_id, selection, payload))
@@ -563,8 +602,7 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Select the stations from a list, recommendation pre-selected."""
         selection = required(self._selection)
-        selected = selection.recommended_sensor_ids()
-        wind = selection.recommended_wind_sensor_id()
+        selected, wind = selection.fitting_choice(self._extra_selected)
         extra_selected = self._extra_selected
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -617,6 +655,15 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     def _title(self) -> str:
+        """Return a title no other location has, with the coordinates if needed."""
+        title = self._place_name()
+        location = required(self._location)
+        taken = {entry.title for entry in self._async_current_entries()}
+        if title in taken:
+            title = f"{title} ({location.latitude:.3f}, {location.longitude:.3f})"
+        return title
+
+    def _place_name(self) -> str:
         location = required(self._location)
         if (
             distance_m(
@@ -676,6 +723,8 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
             offset = float(user_input[CONF_DEW_POINT_OFFSET])
             extra_selected = list(user_input.get(CONF_EXTRA_SENSORS, []))
             errors = selection.validate(selected, wind, interval, extra_selected)
+            if abs(offset) > DEW_POINT_OFFSET_LIMIT_K:
+                errors[CONF_DEW_POINT_OFFSET] = "dew_point_offset_out_of_range"
             if not errors:
                 extra = extra_option(selection, extra_selected, options)
                 return self.async_create_entry(
@@ -698,9 +747,9 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
                 )
             ),
             probatio.Required(CONF_DEW_POINT_OFFSET, default=offset): NumberSelector(
+                # No min/max: the selector would reject a value out of range with
+                # an untranslated message; the flow reports it with the range.
                 NumberSelectorConfig(
-                    min=-DEW_POINT_OFFSET_LIMIT_K,
-                    max=DEW_POINT_OFFSET_LIMIT_K,
                     step=0.1,
                     unit_of_measurement="K",
                     mode=NumberSelectorMode.BOX,
@@ -713,7 +762,10 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
                 selected, wind, fields, extra_selected
             ),
             errors=errors,
-            description_placeholders=await selection.async_placeholders(
-                selected, wind, interval, extra_selected
-            ),
+            description_placeholders={
+                **await selection.async_placeholders(
+                    selected, wind, interval, extra_selected
+                ),
+                "dew_point_limit": f"{DEW_POINT_OFFSET_LIMIT_K:g}",
+            },
         )

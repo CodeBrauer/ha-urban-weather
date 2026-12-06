@@ -264,6 +264,34 @@ class StationSelection:
             extra_selected=extra_selected,
         )
 
+    def fitting_choice(
+        self, extra_selected: list[str] | None = None
+    ) -> tuple[list[str], str]:
+        """
+        Return the recommendation, cut down to what the budget still allows.
+
+        Stations are dropped from the end; the wind station only if not even one
+        station fits with it.
+        """
+        selected = self.recommended_sensor_ids()
+        wind = self.recommended_wind_sensor_id()
+        extra_count = len(extra_selected or [])
+        if not self.max_stations(wind, extra_count=extra_count):
+            wind = NO_WIND_SENSOR
+        return selected[: self.max_stations(wind, extra_count=extra_count)], wind
+
+    def budget_used(self) -> bool:
+        """Return True if other locations leave no room for even one station."""
+        return not self.max_stations(NO_WIND_SENSOR)
+
+    def budget_used_placeholders(self) -> dict[str, str]:
+        """Return the placeholders that explain a used up budget."""
+        return {
+            "network": self._hub.provider.network.name,
+            "others": str(self.others),
+            "budget": str(self._budget),
+        }
+
     # Presentation
 
     async def async_translations(self) -> dict[str, str]:
@@ -469,8 +497,18 @@ class StationSelection:
             len(selected), wind, extra_count
         )
         shown_interval = used_interval or SCAN_INTERVAL_CHOICES_MIN[-1]
+        budget_note = ""
+        if (
+            self.others
+            and self.recommendation
+            and not self.recommendation_fits(extra_selected)
+        ):
+            budget_note = "\n\n" + self.translate("budget", "others").format(
+                **self.budget_used_placeholders()
+            )
         return {
             "recommendation": self.recommendation_text(),
+            "budget_note": budget_note,
             "recommended_list": self.recommendation_list(),
             "max_stations": str(self.max_stations(wind, interval, extra_count)),
             "interval": str(shown_interval),

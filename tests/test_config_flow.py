@@ -13,7 +13,6 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import (
     CONF_LATITUDE,
     CONF_LOCATION,
-    CONF_RADIUS,
 )
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
@@ -124,15 +123,21 @@ async def test_title_is_home_name_at_home(hass: HomeAssistant) -> None:
     assert result["title"] == hass.config.location_name
 
 
-async def test_search_radius_is_capped(hass: HomeAssistant) -> None:
-    """The radius of the location picker is limited to 10 km."""
+@pytest.mark.parametrize("radius", [100, 50_000], ids=["too_small", "too_large"])
+async def test_search_radius_out_of_range(hass: HomeAssistant, radius: float) -> None:
+    """The radius must be 500 m to 10 km; the form keeps the input, names the range."""
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
-    result = await configure(hass, result, location(*HOME, radius=50_000))
-    result = await configure(hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT})
-    result = await configure(hass, result, {"next_step_id": "accept"})
-    assert result["data"][CONF_RADIUS] == 10_000
+    entered = location(*HOME, radius=radius)
+    result = await configure(hass, result, entered)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "radius_out_of_range"}
+    assert result["description_placeholders"] == {
+        "min_radius": "500",
+        "max_radius": "10",
+    }
+    assert result["data_schema"]({})[CONF_LOCATION] == entered[CONF_LOCATION]
 
 
 @pytest.mark.parametrize(
@@ -156,9 +161,13 @@ async def test_outside_coverage(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
-    result = await configure(hass, result, location(*MUNICH))
+    entered = location(*MUNICH, radius=5000)
+    result = await configure(hass, result, entered)
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "outside_coverage"}
+    assert result["data_schema"]({})[CONF_LOCATION] == entered[CONF_LOCATION], (
+        "the form keeps the entered place and radius"
+    )
 
     result = await configure(hass, result, location(*HOME))
     assert result["step_id"] == "environment"
@@ -189,10 +198,59 @@ async def test_cannot_connect(hass: HomeAssistant, api: MagicMock) -> None:
 async def test_menu_without_accept_when_recommendation_does_not_fit(
     hass: HomeAssistant,
 ) -> None:
-    """Another location using 21 of 24 requests leaves no room for station + wind."""
+    """
+    Another location using 21 of 24 requests leaves no room for station + wind.
+
+    The menu says why; the list starts with the part of the recommendation that fits.
+    """
     add_location(hass, 6, 20)
     result = await start_at_stations_menu(hass)
     assert result["menu_options"] == ["map", "list"]
+    assert result["description_placeholders"]["budget_note"]
+    assert result["description_placeholders"]["planned"] == "24"
+
+    result = await configure(hass, result, {"next_step_id": "list"})
+    defaults = result["data_schema"]({})
+    assert defaults[CONF_TEMPERATURE_SENSORS] == [NEAREST_SENSOR]
+    assert defaults[CONF_WIND_SENSOR] == NO_WIND_SENSOR
+
+    result = await configure(hass, result, defaults)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"][CONF_SCAN_INTERVAL] == 20
+
+
+async def test_no_budget_note_when_recommendation_fits(hass: HomeAssistant) -> None:
+    """Without other locations the menu has nothing to explain."""
+    result = await start_at_stations_menu(hass)
+    assert result["description_placeholders"]["budget_note"] == ""
+
+
+async def test_budget_used_by_other_locations(hass: HomeAssistant) -> None:
+    """Another location using 42 of 24 requests leaves no room: the setup stops."""
+    add_location(hass, 6, 10)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await configure(hass, result, location(*HOME))
+    result = await configure(hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "budget_used"
+    assert result["description_placeholders"] == {
+        "network": MANNHEIM.name,
+        "others": "42",
+        "budget": "24",
+    }
+
+
+async def test_title_of_a_second_location_in_the_same_place(
+    hass: HomeAssistant,
+) -> None:
+    """A title another location already has gets the coordinates, to tell them apart."""
+    other = add_location(hass, 1, 30)
+    hass.config_entries.async_update_entry(other, title="Seckenheim")
+    result = await start_at_stations_menu(hass)
+    result = await configure(hass, result, {"next_step_id": "accept"})
+    assert result["title"] == f"Seckenheim ({HOME[0]:.3f}, {HOME[1]:.3f})"
 
 
 async def test_list_step(hass: HomeAssistant) -> None:
@@ -392,10 +450,18 @@ async def test_reconfigure_stays_in_the_network(hass: HomeAssistant) -> None:
     """A location moves only within its network; the error names the network."""
     entry = add_home_entry(hass)
     result = await entry.start_reconfigure_flow(hass)
-    assert result["description_placeholders"] == {"network": MANNHEIM.name}
+    assert result["description_placeholders"] == {
+        "network": MANNHEIM.name,
+        "min_radius": "500",
+        "max_radius": "10",
+    }
     result = await configure(hass, result, location(*MUNICH))
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "outside_network"}
+    assert result["data_schema"]({})[CONF_LOCATION][CONF_LATITUDE] == MUNICH[0]
+
+    result = await configure(hass, result, location(*HOME, radius=100))
+    assert result["errors"] == {"base": "radius_out_of_range"}
 
 
 async def test_reconfigure_to_other_location_aborts(hass: HomeAssistant) -> None:
@@ -464,6 +530,27 @@ async def test_options_over_budget(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "over_budget"}
+
+
+@pytest.mark.parametrize("offset", [50, -3.1])
+async def test_options_dew_point_offset_out_of_range(
+    hass: HomeAssistant, offset: float
+) -> None:
+    """An offset beyond ±3 K is a translated form error naming the range."""
+    entry = add_home_entry(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["description_placeholders"]["dew_point_limit"] == "3"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_TEMPERATURE_SENSORS: [CATALOG_SENSOR],
+            CONF_WIND_SENSOR: NO_WIND_SENSOR,
+            CONF_SCAN_INTERVAL: "30",
+            CONF_DEW_POINT_OFFSET: offset,
+        },
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {CONF_DEW_POINT_OFFSET: "dew_point_offset_out_of_range"}
 
 
 async def test_options_cannot_connect(hass: HomeAssistant, api: MagicMock) -> None:
