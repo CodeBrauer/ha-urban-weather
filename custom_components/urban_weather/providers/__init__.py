@@ -8,6 +8,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .basel import BASEL
 from .basel import DATASET as BASEL_DATASET
+from .buerstadt_lampertheim import BUERSTADT_LAMPERTHEIM, BuerstadtLampertheimProvider
 from .dortmund import DATASET as DORTMUND_DATASET
 from .dortmund import DORTMUND
 from .dresden import DRESDEN
@@ -81,6 +82,12 @@ async def _async_create_helsinki(hass: HomeAssistant) -> Provider:
     return FmiProvider(HELSINKI, HELSINKI_CITY, async_get_clientsession(hass))
 
 
+async def _async_create_buerstadt_lampertheim(hass: HomeAssistant) -> Provider:
+    return BuerstadtLampertheimProvider(
+        BUERSTADT_LAMPERTHEIM, async_get_clientsession(hass)
+    )
+
+
 # Network id -> provider factory.
 PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     MANNHEIM.id: _async_create_mannheim,
@@ -93,6 +100,7 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     STUTTGART.id: _async_create_stuttgart,
     MADRID.id: _async_create_madrid,
     HELSINKI.id: _async_create_helsinki,
+    BUERSTADT_LAMPERTHEIM.id: _async_create_buerstadt_lampertheim,
 }
 
 

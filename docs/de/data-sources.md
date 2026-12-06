@@ -1,4 +1,4 @@
-<!-- source: b5a6c60808242d7bb42d3e781da1cfa6010f59e3 -->
+<!-- source: 8c4ec594de7dba1d4ffc87e0de26d7d639402495 -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -11,6 +11,7 @@
 | Messwerte, Stationsliste (Dresden) | [Landeshauptstadt Dresden, KLIPS-Temperatursensoren](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS), Umweltamt | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Münster) | [Stadt Münster, Stadt Temperatur](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Nicht angegeben |
+| Messwerte, Stationsliste (Bürstadt und Lampertheim) | [Städte Bürstadt und Lampertheim, Smart-City-Dashboard](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) | Nicht angegeben |
 | Messwerte, Stationsliste (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) und [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
 | Messwerte, Stationsliste (Helsinki) | [Finnisches Meteorologisches Institut, Stadtwetter-Messnetz](https://climateguide.fi/articles/city-weather-monitoring), FMI Open Data | CC BY 4.0 |
 | Messwerte, Stationsliste (openSenseMap) | [openSenseMap](https://opensensemap.org), openSenseLab gGmbH | PDDL 1.0 |
@@ -27,11 +28,11 @@ Details je Messnetz: [Unterstützte Messnetze](networks/index.md).
 Die Entitäten tragen die Quellenangabe ihres Messnetzes: *Smart City Mannheim GmbH,
 dl-de/by-2-0*, *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *Stadt Zürich (UGZ), CC0*, *Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0*,
 *Landeshauptstadt Dresden (KLIPS sensor network), dl-de/by-2-0*, *Stadt Münster, dl-de/by-2-0*,
-*© Landeshauptstadt Stuttgart, Amt für Umweltschutz*, *Ayuntamiento de Madrid, CC BY 4.0 (datos.madrid.es)*,
+*© Landeshauptstadt Stuttgart, Amt für Umweltschutz*, *Städte Bürstadt und Lampertheim (dashboard.smartes-buerstadt.de)*, *Ayuntamiento de Madrid, CC BY 4.0 (datos.madrid.es)*,
 *Finnish Meteorological Institute (FMI), CC BY 4.0* oder *openSenseMap (opensensemap.org), PDDL 1.0*
 (die PDDL verlangt keine Namensnennung; sie erfolgt trotzdem).
 
-Die Stadt Stuttgart gibt für ihre Daten keine Lizenz an.
+Die Stadt Stuttgart und die Städte Bürstadt und Lampertheim geben für ihre Daten keine Lizenz an.
 
 Die Integration und diese Doku stehen unter der
 [MIT-Lizenz](https://github.com/CodeBrauer/ha-urban-weather/blob/main/LICENSE).
