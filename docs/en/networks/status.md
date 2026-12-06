@@ -1,12 +1,10 @@
 # Network status
 
-Every six hours an external scheduler starts a [GitHub Actions workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml)
-that reads each network with the integration's own code: the station list and the latest
-measurements of a sample of stations. Karlsruhe is read through a proxy run by the
-maintainer, because its server does not answer GitHub's runners. A monitor run by the
-maintainer alerts when no check completes. Each bar is one day
-and shows the worst check of that day; hover over a bar for the checks. The percentage
-is the share of checks of the last 30 days that were operational.
+Every six hours an external scheduler starts a [workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml)
+that reads each network's station list and a sample of measurements. Karlsruhe is read
+through a proxy run by the maintainer, because its server does not answer GitHub's runners;
+a monitor alerts the maintainer when no check completes. Each bar is one day (its worst
+check); the percentage is the share of operational checks in the last 30 days.
 
 <div id="status-history"
   data-history="https://raw.githubusercontent.com/CodeBrauer/ha-urban-weather/status-data/history.json"
@@ -21,5 +19,5 @@ is the share of checks of the last 30 days that were operational.
 | Outage | The request fails, or the response can no longer be read by the integration, in three checks a minute apart. |
 | No recent check | The last check is more than 12 hours old: the check itself did not run, so the state of the network is unknown. |
 
-An outage here is a problem of the source, not of your installation. What the integration
-does meanwhile is described under [API outage or rate limit](../user/troubleshooting.md#api-outage-or-rate-limit).
+An outage here is a problem of the source, not of your installation:
+[what the integration does meanwhile](../user/troubleshooting.md#api-outage-or-rate-limit).

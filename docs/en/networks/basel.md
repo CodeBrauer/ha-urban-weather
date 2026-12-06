@@ -34,10 +34,7 @@ is published too, but not used yet.
   drop out for much of each hour. The last values are kept for 180 minutes.
 - The station id and the sensor id are the ones of the dataset, one sensor per station; the
   station name is shown before the code.
-- One request returns the values of all stations the locations use, so the number of
-  stations costs no requests.
-- The dataset has no siting data. The station recommendation works by distance only, see
-  [Networks without siting data](../user/stations.md#networks-without-siting-data).
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits
 
@@ -52,7 +49,7 @@ limits are documented.
 | Requests planned | At most 60 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
 
 ## Quirks
 

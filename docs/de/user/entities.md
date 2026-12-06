@@ -1,10 +1,10 @@
-<!-- source: 5d14566a1c5522b9dc1c6135cb389a58b7749522 -->
+<!-- source: 0cc1c4ad8eb7a6ecac4bbc40686284811587a762 -->
 # Entitäten
 
-Jeder Standort liefert Sensoren und eine Wetter-Entität. Gemessen wird alle 10 Minuten, die
-Werte kommen mit 10–20 Minuten Verzögerung an; Messungen, die älter als 40 Minuten sind,
-werden nicht verwendet (länger bei Messnetzen, die seltener melden, siehe die
-[Messnetz-Seite](../networks/index.md)).
+Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
+10 Minuten und liefern mit 10–20 Minuten Verzögerung. Messungen, die älter als 40 Minuten
+sind, werden nicht verwendet (länger bei Messnetzen, die seltener melden, siehe die
+[Messnetz-Seiten](../networks/index.md)).
 
 ## Sensoren
 
@@ -30,7 +30,7 @@ Ein Sensor wird nur angelegt, wenn eine der gewählten Stationen seinen Wert mis
 | Letzte Messung | | immer | Diagnose: Zeitpunkt der neuesten verwendeten Messung |
 | Temperatur *Station* | °C | pro gewählter Station | Diagnose: letzte gültige Temperatur dieser Station, auch wenn sie als Ausreißer weggelassen wurde |
 
-Wie die Stationen kombiniert werden, beschreibt [Aggregation](../developer/aggregation.md).
+Wie Stationen kombiniert werden: [Aggregation](../developer/aggregation.md).
 
 ### Attribute des Temperatursensors
 
@@ -42,10 +42,8 @@ Wie die Stationen kombiniert werden, beschreibt [Aggregation](../developer/aggre
 
 ### Stationssensoren
 
-Jede gewählte Temperaturstation, auch hinzugenommene openSenseMap-Boxen, hat einen eigenen
-Diagnose-Sensor. Mit seinem Verlauf lässt sich eine große Temperatur-Spannweite auf eine Station
-zurückführen, zum Beispiel eine in der Sonne. Wählst du eine Station ab, wird ihr Sensor
-entfernt. Die Windstation hat keinen eigenen Sensor, ihre Werte zeigen die Windsensoren.
+Jede gewählte Temperaturstation hat einen eigenen Diagnose-Sensor. Sein Verlauf zeigt, welche
+Station eine große Temperatur-Spannweite verursacht, zum Beispiel eine in der Sonne.
 
 | Attribut | Inhalt |
 |---|---|
@@ -56,13 +54,11 @@ entfernt. Die Windstation hat keinen eigenen Sensor, ihre Werte zeigen die Winds
 
 ## Wetter-Entität
 
-Die Wetter-Entität zeigt die aktuelle Temperatur, gefühlte Temperatur, Taupunkt,
-Luftfeuchte, Luftdruck, Windgeschwindigkeit, Böe und Windrichtung, soweit die gewählten Stationen sie messen.
-Eine Vorhersage hat sie nicht.
+Die Wetter-Entität zeigt die aktuellen Werte, die die gewählten Stationen messen. Eine
+Vorhersage hat sie nicht.
 
-Der Zustand wird aus der Globalstrahlung geschätzt, weil die Netze keine Wolken- oder
-Regensensoren haben. Nur Mannheim und Dortmund messen Strahlung; in den anderen Netzen
-bleibt der Zustand unbekannt.
+Die Messnetze haben keine Wolken- oder Regensensoren, deshalb wird der Zustand aus der
+Globalstrahlung geschätzt. Ohne Strahlungsstationen bleibt er unbekannt.
 
 | Zustand | Gemessene Strahlung im Vergleich zu wolkenlosem Himmel |
 |---|---|
@@ -71,17 +67,14 @@ bleibt der Zustand unbekannt.
 | Bewölkt | weniger als 25 % |
 | Unbekannt | nachts, bei Sonnenstand unter 10° oder wenn weniger als 3 Stationen Strahlung messen |
 
-<div class="screenshots" markdown>
-
-![Details der Wetter-Entität](../screenshots/09-weather.png)
-
-</div>
+![Details der Wetter-Entität](../screenshots/09-weather.png){ width="480" }
 
 ![Werte im Dashboard](../screenshots/07-dashboard.png)
 
 ## Wenn Werte fehlen
 
 Ist die API nicht erreichbar oder greift ihr Rate-Limit, behalten die Entitäten ihre letzten
-Werte, bis die letzte Messung 60 Minuten alt ist (oder drei Aktualisierungsintervalle oder das 1,5-Fache des Höchstalters des Messnetzes, wenn
-das länger ist). Danach werden sie nicht verfügbar. Siehe
+Werte, bis die neueste verwendete Messung 60 Minuten alt ist, danach werden sie nicht
+verfügbar. Länger ist es, wenn drei Aktualisierungsintervalle oder das 1,5-Fache des
+Höchstalters des Messnetzes (stündliche Messnetze) länger sind. Siehe
 [Reparaturen und Fehlersuche](troubleshooting.md).

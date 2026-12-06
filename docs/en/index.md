@@ -10,6 +10,8 @@ The integration picks the station that represents your place best. If the neares
 not fit (too far away, different surroundings, mounted on a roof), it combines several
 stations around you instead.
 
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeBrauer&repository=ha-urban-weather&category=integration)
+
 ![Interactive station map](screenshots/04-map.jpg)
 
 !!! note "Unofficial project"
@@ -26,6 +28,9 @@ alternatives fall short:
   batteries need frequent changes.
 - **A weather station of your own** is comparatively expensive and also has to work with
   your smart home.
+- **Weather services** model a grid cell of several kilometres, not your street. City
+  centres stay several degrees warmer than the outskirts, especially on calm, clear nights:
+  one winter morning in Mannheim, −1.5 °C in the centre and −3 °C in Seckenheim.
 
 More and more cities run their own urban climate networks. This integration makes them
 usable in Home Assistant.
@@ -35,20 +40,20 @@ usable in Home Assistant.
 | Network | Stations | Values | Siting data |
 |---|---|---|---|
 | [Smart City Mannheim](networks/mannheim.md) | 400+ | All values; wind on some masts | Surroundings, roof and high point |
-| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; about a third also air pressure, global irradiance and wind | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [Smart Climate Luftklima Basel](networks/basel.md) | about 70 | Temperature | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperature and humidity | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperature and humidity | None per station (height for all: mostly 4.5 m): [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [KLIPS Dresden](networks/dresden.md) | about 120 | Temperature and humidity (hourly) | None per station (height for all: mostly lamp posts above 3 m): [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [Stadt Temperatur Münster](networks/muenster.md) | about 35 | Temperature and humidity | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 sending) | Temperature | None per station (height for all: 3 m): [recommendation by distance](user/stations.md#networks-without-siting-data) |
-| [openSenseMap](networks/opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure (what each box measures) | None: [recommendation by distance](user/stations.md#networks-without-siting-data) |
+| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; about a third also air pressure, global irradiance and wind | None |
+| [Smart Climate Luftklima Basel](networks/basel.md) | about 70 | Temperature | None |
+| [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperature and humidity | None |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperature and humidity | None (mostly 4.5 m high) |
+| [KLIPS Dresden](networks/dresden.md) | about 120 | Temperature and humidity (hourly) | None (mostly lamp posts above 3 m) |
+| [Stadt Temperatur Münster](networks/muenster.md) | about 35 | Temperature and humidity | None |
+| [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None |
+| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None |
+| [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 sending) | Temperature | None (3 m high) |
+| [openSenseMap](networks/opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure (what each box measures) | None |
 
-When you add a location, the integration uses the network with a station nearby. Details per
-network: [Supported networks](networks/index.md). Data sources and licences:
-[Data sources](data-sources.md).
+Without siting data, stations are [recommended by distance](user/stations.md#networks-without-siting-data).
+A location uses the network with a station nearby. Details: [Supported networks](networks/index.md),
+licences: [Data sources](data-sources.md).
 
 ## Features
 
@@ -81,10 +86,9 @@ flowchart LR
     Hub --> C2 --> E2
 ```
 
-All locations of a network share one hub that talks to its API, so a station used by two
-locations is fetched once and the requests of all locations together stay within the API
-limit. Each
-location polls its stations and combines their latest values into one set of entities.
+All locations of a network share one hub: a station used by two locations is fetched once,
+and all requests together stay within the API limit. Each location combines the latest values
+of its stations into one set of entities.
 
 ## Where to go next
 
@@ -93,6 +97,7 @@ location polls its stations and combines their latest values into one set of ent
 | Install the integration | [Installation](user/installation.md) |
 | Add a location and choose stations | [Setup](user/setup.md) |
 | Know what each entity means | [Entities](user/entities.md) |
+| Get ideas for automations | [Use cases](user/use-cases.md) |
 | Understand which stations are recommended | [Station recommendation](user/stations.md) |
 | Learn about a network, its coverage and quirks | [Supported networks](networks/index.md) |
 | Know how many stations fit and why | [API limits](user/api-limits.md) |

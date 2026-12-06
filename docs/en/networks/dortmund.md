@@ -27,10 +27,7 @@ also measure air pressure, global irradiance and wind (speed, gust and direction
   every 5 minutes.
 - Sensors are grouped into stations by the station id of the dataset, which is also the
   station code (e.g. `DOBHAP`). Within a station the sensor with the most values is used.
-- One request returns the values of all stations the locations use, so the number of
-  stations costs no requests.
-- The dataset has no siting data. The station recommendation works by distance only, see
-  [Networks without siting data](../user/stations.md#networks-without-siting-data).
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits
 
@@ -45,7 +42,7 @@ limits are documented.
 | Requests planned | At most 60 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
 
 ## Quirks
 

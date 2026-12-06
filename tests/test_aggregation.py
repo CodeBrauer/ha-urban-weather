@@ -114,15 +114,20 @@ def test_latest_valid_rejects_measurements_older_than_max_age() -> None:
         # Humidity 0 would make the dew point formula fail (log(0)).
         ({Field.TEMPERATURE: 12.0, Field.HUMIDITY: 0.0}, {Field.TEMPERATURE: 12.0}),
         (
-            {Field.TEMPERATURE: 45.0, Field.WIND_DIRECTION: 360.0},
-            {Field.TEMPERATURE: 45.0, Field.WIND_DIRECTION: 360.0},
+            {Field.TEMPERATURE: 55.0, Field.WIND_DIRECTION: 360.0},
+            {Field.TEMPERATURE: 55.0, Field.WIND_DIRECTION: 360.0},
         ),
-        ({Field.TEMPERATURE: -30.1, Field.PRESSURE: 1013.0}, {Field.PRESSURE: 1013.0}),
+        # Southern Spain reached 47.6 °C (La Rambla, 2021): a real heat wave stays.
+        ({Field.TEMPERATURE: 47.6}, {Field.TEMPERATURE: 47.6}),
+        ({Field.TEMPERATURE: -45.1, Field.PRESSURE: 1013.0}, {Field.PRESSURE: 1013.0}),
+        # Helsinki reached -34.3 °C (1987): a real cold wave stays.
+        ({Field.TEMPERATURE: -34.3}, {Field.TEMPERATURE: -34.3}),
+        ({Field.MIN_TEMPERATURE: -45.0}, {Field.MIN_TEMPERATURE: -45.0}),
         (
             {
                 Field.TEMPERATURE: 12.0,
                 Field.MIN_TEMPERATURE: -999.0,
-                Field.MAX_TEMPERATURE: 45.1,
+                Field.MAX_TEMPERATURE: 55.1,
             },
             {Field.TEMPERATURE: 12.0},
         ),

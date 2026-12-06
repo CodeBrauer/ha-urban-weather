@@ -14,6 +14,7 @@ nav:
       - user/upgrade.md
       - user/setup.md
       - user/entities.md
+      - user/use-cases.md
       - user/stations.md
       - user/api-limits.md
       - user/troubleshooting.md

@@ -1,4 +1,4 @@
-<!-- source: 440cecf545ab4d66660ff0aaf07fd2174fe234a1 -->
+<!-- source: b97e8bb58ac620d114e1801ae55300ffea2d15d9 -->
 # Smart City Mannheim
 
 | | |
@@ -15,17 +15,10 @@
 
 ## Abdeckung
 
-Über 400 Stationen in ganz Mannheim, viele davon in Straßenschluchten, auf Dächern oder in
-Parks, nur wenige hundert Meter voneinander entfernt. Neben Temperatur und Luftfeuchte misst
-das Messnetz:
-
-- Luftdruck und Globalstrahlung (neuere Hardware-Generationen),
-- Wind an einigen Masten,
-- Taupunkt, minimale und maximale Temperatur sowie eine 1-Sekunden- und 3-Sekunden-Böe mit
-  ihrer Richtung.
-
-Welche Werte eine Station liefert, ist unterschiedlich; Entitäten gibt es nur für Werte, die
-die gewählten Stationen messen (siehe [Entitäten](../user/entities.md)).
+Über 400 Stationen in ganz Mannheim, viele in Straßenschluchten, auf Dächern oder in Parks,
+wenige hundert Meter voneinander entfernt. Neben Temperatur und Luftfeuchte: Luftdruck und
+Globalstrahlung (neuere Hardware), Wind an einigen Masten, minimale und maximale Temperatur
+und Böen. Welche Werte eine Station liefert, ist unterschiedlich.
 
 ## Stationskarte
 
@@ -33,24 +26,19 @@ die gewählten Stationen messen (siehe [Entitäten](../user/entities.md)).
 
 ## Daten
 
-- Die API listet Sensormodule, keine Stationen. Module im Abstand von höchstens 15 m bilden
-  eine Station. Eine Station hat ein Temperaturmodul und, falls vorhanden, ein Windmodul.
-- Pro Modul liefert die API die Messwerte der letzten 60 Minuten; die Integration nutzt den
-  neuesten gültigen. Das kostet eine Abfrage pro Sensor.
-- Standortdaten liegen der Integration bei: der Metadatenkatalog der Stadt (Montagezone,
-  Höhe über Grund, Local Climate Zone), ein Raster der Local Climate Zones als Rückfall und
-  ein Stadtteilname je Station. Die [Stationsempfehlung](../user/stations.md) nutzt sie.
-  Details und Quellen: [Stationen und Referenzdaten](../developer/reference-data.md).
+- Die API listet Sensormodule; Module im Abstand von höchstens 15 m bilden eine Station.
+- Eine Abfrage pro Modul liefert seine letzten 60 Minuten; genutzt wird der neueste gültige
+  Wert.
+- Standortdaten (Montagezone, Höhe, Local Climate Zone, Stadtteil) liegen der Integration
+  bei: [Stationen und Referenzdaten](../developer/reference-data.md).
 - Der Stationscode sind die ersten 8 Zeichen des Sensornamens (`0101-046` aus
   `0101-046-21`).
 
 ## Limits
 
 Die [Klima-API](https://api.smartmannheim.de/doc) dokumentiert **30 Messwert-Abfragen pro
-Stunde und Internetanschluss** (öffentliche IP-Adresse), dazu wenige Abfragen der
-Stationsliste. In der Praxis begrenzt sie zusätzlich kurze Bursts (etwa 5 Abfragen pro
-2 Minuten) und antwortet mit `429` und einem `Retry-After`-Header. Alles hinter deinem
-Internetanschluss, das `api.smartmannheim.de` nutzt, teilt sich das Limit.
+Stunde und öffentlicher IP-Adresse**. Zusätzlich begrenzt sie kurze Bursts (etwa 5 Abfragen
+pro 2 Minuten) und antwortet mit `429` und einem `Retry-After`-Header.
 
 | Maßnahme | Wert |
 |---|---|
@@ -65,9 +53,8 @@ Jede Station kostet bei jeder Aktualisierung eine Abfrage: [wie viele Stationen 
 ## Verwandte Integration
 
 [Smart City Mannheim](https://github.com/smartmannheim/smartmannheim) (Domain
-`smartmannheim_klima`) nutzt dieselbe API. Beide lassen sich parallel installieren, teilen
-sich aber das Limit von 30 Abfragen pro Stunde. Diese Integration plant nur ihre eigenen
-Abfragen, halte die Zahl der Stationen deshalb in beiden klein.
+`smartmannheim_klima`) nutzt dieselbe API. Beide laufen parallel, teilen sich aber das
+Limit; halte die Zahl der Stationen deshalb in beiden klein.
 
 | | Urban Weather (Stadtklima) | Smart City Mannheim |
 |---|---|---|
@@ -80,8 +67,6 @@ Abfragen, halte die Zahl der Stationen deshalb in beiden klein.
 - Manche Sensoren melden vertauschte Koordinaten; die Integration tauscht sie zurück (in
   Deutschland ist der Breitengrad größer als der Längengrad).
 - Sensoren ohne brauchbare Position werden übersprungen.
-- Das Messnetz misst tendenziell zu feucht. Die
-  [Taupunkt-Korrektur](../user/setup.md) gleicht das aus; −1,3 K passten in einem
-  31-Tage-Vergleich zur DWD-Station Mannheim.
-- Stationen auf Dächern oder Hochpunkten messen andere Temperaturen als auf Straßenhöhe und
-  werden für die Temperatur nicht empfohlen.
+- Das Messnetz misst tendenziell zu feucht. Eine
+  [Taupunkt-Korrektur](../user/setup.md#stationen-und-einstellungen-andern) von −1,3 K passte
+  in einem 31-Tage-Vergleich zur DWD-Station Mannheim.

@@ -1,4 +1,4 @@
-<!-- source: 9d76fab4c8371ab29e603f70988945fb02dd610f -->
+<!-- source: c12b4bd81d40167cd443f47c707197374a67fd50 -->
 # Aggregation
 
 `aggregation.py` macht aus den letzten Messungen der gewählten Stationen eine `Estimate`.
@@ -27,7 +27,7 @@ Messung versucht.
 
 | Feld | Bereich |
 |---|---|
-| Temperatur, Minimum, Maximum | −30 bis 45 °C |
+| Temperatur, Minimum, Maximum | −45 bis 55 °C |
 | Luftfeuchte | 1 bis 100 % |
 | Luftdruck | 850 bis 1100 hPa |
 | Strahlung | 0 bis 1500 W/m² |
@@ -42,27 +42,34 @@ Ab `OUTLIER_MIN_STATIONS` Stationen werden Stationen, deren Temperatur um mehr a
 Attribut `dropped_outliers`.
 
 Der Filter lässt eine Station nach der anderen weg: Die Station, die am weitesten vom Median
-entfernt ist, wird weggelassen, der Median ohne sie neu berechnet, und so weiter, bis alle
-verbleibenden Stationen innerhalb von `OUTLIER_MAX_DEVIATION_K` liegen. Gleich weit entfernte
-Stationen werden zusammen weggelassen. Eine weit abweichende Station kann so nicht den Median
-verschieben, an dem die anderen gemessen werden. Fünf Boxen mit 4,10, 4,41, 7,50, 8,21 und
-17,78 °C haben zum Beispiel einen Median von 7,50 °C, nach oben gezogen von der Box mit
-17,78 °C; an ihm gemessen würden auch die beiden kühlen Boxen weggelassen. Eine nach der
-anderen wird nur die Box mit 17,78 °C weggelassen, und die vier anderen ergeben 5,96 °C.
+entfernt ist, wird weggelassen und der Median neu berechnet, bis alle verbleibenden Stationen
+innerhalb von `OUTLIER_MAX_DEVIATION_K` liegen. Eine weit abweichende Station kann so nicht
+den Median verschieben, an dem die anderen gemessen werden.
 
-Es wird nie die Hälfte der Stationen oder mehr weggelassen: Ein Schritt, der die Hälfte oder
-mehr weglassen würde, unterbleibt; die Stationen bleiben drin, und `temperature_spread` zeigt
-die Uneinigkeit.
+- Gleich weit entfernte Stationen werden zusammen weggelassen.
+- Es wird nie die Hälfte der Stationen oder mehr weggelassen: Ein Schritt, der die Hälfte
+  oder mehr weglassen würde, unterbleibt, und `temperature_spread` zeigt die Uneinigkeit.
+
+!!! example "Warum eine nach der anderen"
+    Fünf Boxen mit 4,10, 4,41, 7,50, 8,21 und 17,78 °C haben einen Median von 7,50 °C, nach
+    oben gezogen von der Box mit 17,78 °C; an ihm gemessen würden auch die beiden kühlen Boxen
+    weggelassen. Eine nach der anderen wird nur die Box mit 17,78 °C weggelassen, und die vier
+    anderen ergeben 5,96 °C.
 
 Stationen aus einem anderen Messnetz
 ([openSenseMap-Boxen eines Stadt-Standorts](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes))
-werden stattdessen an den eigenen Stationen des Standorts geprüft. Ab einer eigenen Station
-wird eine hinzugefügte Station weggelassen, die mehr als `OUTLIER_MAX_DEVIATION_K` vom Median
-der eigenen Stationen abweicht; die eigenen Stationen werden wie oben untereinander gefiltert,
-hinzugefügte Stationen können sie also nie überstimmen. Ohne eigene Messungen werden die
-hinzugefügten Stationen untereinander gefiltert. Die Stationen, die die Prüfung bestehen,
-zählen gleich. Von Anfang an gleich gezählt, ergäben zwei Stadtstationen mit 10 °C und zwei
-Boxen mit 13 °C 11,5 °C ohne einen einzigen Ausreißer.
+werden stattdessen an den eigenen Stationen des Standorts geprüft:
+
+- Ab einer eigenen Station wird eine hinzugefügte Station weggelassen, die mehr als
+  `OUTLIER_MAX_DEVIATION_K` vom Median der eigenen Stationen abweicht. Die eigenen Stationen
+  werden wie oben untereinander gefiltert, hinzugefügte Stationen können sie also nie
+  überstimmen.
+- Ohne eigene Messungen werden die hinzugefügten Stationen untereinander gefiltert.
+- Die Stationen, die die Prüfung bestehen, zählen gleich.
+
+!!! note "Warum nicht von Anfang an gleich zählen"
+    Zwei Stadtstationen mit 10 °C und zwei Boxen mit 13 °C ergäben 11,5 °C ohne einen
+    einzigen Ausreißer.
 
 ## Luftfeuchte
 
@@ -102,8 +109,8 @@ Sie braucht Luftfeuchte und Wind; ohne Windstation gibt es keine gefühlte Tempe
   verschattet sind. Die Zahl der Stationen mit Strahlung wird für den Wetterzustand
   mitgeführt.
 - Wind wird nie gemittelt: Geschwindigkeit, Richtung und Böe kommen von der einen
-  Windstation aus dem eigenen Messnetz des Standorts. Die Böe ist die 3-Sekunden-Böe, oder die 1-Sekunden-Böe, wenn eine Station
-  nur diese hat.
+  Windstation aus dem eigenen Messnetz des Standorts. Die Böe ist die 3-Sekunden-Böe, oder
+  die 1-Sekunden-Böe, wenn eine Station nur diese hat.
 
 ## Wetterzustand
 

@@ -34,10 +34,7 @@ irradiance or wind values.
   stays listed for 3 days after its last value.
 - Each station is a station of its own; its `station_code` is the station code, the name is
   the Finnish one (for example `Kamppi`).
-- One request returns the values of all stations the locations use (the last 30 minutes),
-  so the number of stations costs no requests.
-- The marker file has no siting data. The station recommendation works by distance only, see
-  [Networks without siting data](../user/stations.md#networks-without-siting-data).
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits
 
@@ -53,7 +50,7 @@ integration applies a far lower cap of its own: what FMI's map loads, one refres
 | Requests planned | At most 6 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
 
 ## Quirks
 

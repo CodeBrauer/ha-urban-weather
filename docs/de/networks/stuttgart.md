@@ -1,4 +1,4 @@
-<!-- source: 26d4d1698a49f3b5133e9c86b529ca10d4237528 -->
+<!-- source: 3f56f305cb362ff14928c0767f9ec8fbc68add5c -->
 # Stadtklima Stuttgart
 
 | | |
@@ -27,10 +27,9 @@ Nicht jede Station hat jeden Sensor:
 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck | Alle außer Uni Vaihingen |
 | Windgeschwindigkeit, Böe und Richtung | Amt für Umweltschutz, Feuerwache Bad Cannstatt, Sillenbuch |
 
-Uni Vaihingen liefert zurzeit keine Werte; die Integration lässt die Station aus, bis sie
-wieder welche liefert. Die Ebene enthält auch Niederschlag, Sonnenscheindauer, UV und
-Globalstrahlung, die die Integration nicht liest. Die Luftqualitätswerte der Station Amt für
-Umweltschutz sind nicht in der Ebene.
+Uni Vaihingen liefert zurzeit keine Werte und bleibt außen vor, bis sie wieder welche
+liefert. Niederschlag, Sonnenscheindauer, UV und Globalstrahlung stehen in der Ebene, werden
+aber noch nicht gelesen.
 
 ## Stationskarte
 
@@ -44,11 +43,7 @@ Umweltschutz sind nicht in der Ebene.
   Stationscode, der Name ist der der Stadt.
 - Die Stationen messen alle 10 Minuten, die Werte werden stündlich hochgeladen. Der Zeitpunkt
   einer Messung ist ein Text wie `20261201195000` in Ortszeit.
-- Stationsliste und Messwerte kommen aus derselben Abfrage und kosten je eine Abfrage; die
-  Zahl der Stationen kostet also keine Abfragen.
-- Die Ebene enthält keine Standortdaten. Die Stationsempfehlung arbeitet allein nach
-  Entfernung, siehe
-  [Messnetze ohne Standortdaten](../user/stations.md#messnetze-ohne-standortdaten).
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
@@ -64,7 +59,7 @@ Integration eine niedrige eigene Obergrenze: eine Aktualisierung alle 15 Minuten
 | Geplante Abfragen | Höchstens 12 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
 

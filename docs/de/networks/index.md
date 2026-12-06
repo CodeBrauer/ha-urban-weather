@@ -1,12 +1,15 @@
-<!-- source: 6cf4c011ae6fda2f4ce2d057c24daa881b0ec917 -->
+---
+hide:
+  - navigation
+  - toc
+---
+<!-- source: f9857a02f3d080f4fbcfcdb58edce12abd4d5b67 -->
 # Unterstützte Messnetze
 
-Die Integration liest Stadtklima-Messnetze von Städten. Ein Messnetz ist eine Reihe von
-Stationen in einer Stadt, die Temperatur und mehr messen, ohne Login veröffentlicht. Beim Hinzufügen eines Standorts nutzt die Integration das Messnetz mit einer
-Station in der Nähe.
-[openSenseMap](opensensemap.md) ist an keine Stadt gebunden: Seine Boxen aus dem Crowdsourcing
-werden nur genutzt, wenn du sie auswählst.
-Wo die Stationen aller Messnetze liegen: [Stationskarte](map.md).
+Ein Messnetz ist eine Reihe von Stationen in einer Stadt, ohne Login veröffentlicht. Ein
+Standort nutzt das Messnetz mit einer Station in der Nähe. [openSenseMap](opensensemap.md) ist
+an keine Stadt gebunden; seine Boxen aus dem Crowdsourcing werden nur genutzt, wenn du sie
+auswählst. Alle Stationen auf einer Karte: [Stationskarte](map.md).
 
 | Messnetz | Stationen | Werte | Standortdaten | Plattform | Endpunkt |
 |---|---|---|---|---|---|
@@ -22,35 +25,20 @@ Wo die Stationen aller Messnetze liegen: [Stationskarte](map.md).
 | [FMI City Weather Helsinki](helsinki.md) (inoffiziell) | 31 (13 senden) | Temperatur | Keine pro Station; Höhe für alle: 3 m | FMI-Timeseries-Dienst | `opendata.fmi.fi` |
 | [openSenseMap](opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck (was die jeweilige Box misst) | Keine | openSenseMap-API | `api.opensensemap.org` |
 
-Jedes Messnetz hat eigene [API-Limits](../user/api-limits.md) und ein eigenes Abfrage-Budget.
-Datenquellen und Lizenzen: [Datenquellen](../data-sources.md).
+Lizenzen: [Datenquellen](../data-sources.md).
 
 ## Offene und inoffizielle Messnetze
 
-Offene Messnetze veröffentlichen ihre Werte über eine dokumentierte Schnittstelle mit einer
-Lizenz, die die Weiterverwendung erlaubt. Inoffiziellen Messnetzen fehlt eins davon: Die
-Integration liest sie über die Schnittstelle hinter der Seite des Betreibers, oder der
-Betreiber gibt keine Lizenz an. Wenn du einen Standort in einem inoffiziellen Messnetz
-hinzufügst, steht das im Schritt „Stationen". Ein inoffizielles Messnetz kann ausfallen,
-wenn sich seine Quelle ändert, und wird entfernt, wenn sein Betreiber darum bittet; anders
-als andere Entfernungen kann das in einem Minor-Release passieren.
-
-## Was eine Messnetz-Seite enthält
-
-| Abschnitt | Inhalt |
-|---|---|
-| Überblick | Betreiber, Plattform, Endpunkt, Lizenz und Quellenangabe |
-| Abdeckung | Wo die Stationen stehen und was sie messen |
-| Daten | Wie oft neue Werte kommen, wie Stationen gebildet werden, Einheiten |
-| Limits | Abfrage-Limits und Budget |
-| Besonderheiten | Ungewöhnliche Daten, mit denen die Integration umgeht |
+Offene Messnetze veröffentlichen über eine dokumentierte Schnittstelle mit einer Lizenz, die
+die Weiterverwendung erlaubt. Inoffiziellen Messnetzen fehlt eins davon; die Einrichtung sagt
+das. Sie können ausfallen, wenn sich ihre Quelle ändert, und werden entfernt, wenn ihr
+Betreiber darum bittet, auch in einem Minor-Release.
 
 ## Ein Messnetz vorschlagen
 
 Geplante und untersuchte Städte und Messnetze stehen als
 [Issues mit dem Titel „Network: ..."](https://github.com/CodeBrauer/ha-urban-weather/issues?q=is%3Aissue%20%22Network%3A%22%20in%3Atitle).
-Ein Messnetz lässt sich unterstützen, wenn es Livewerte (mindestens stündlich aktualisiert),
-Stationen in der ganzen Stadt und Zugriff ohne Login bietet und sein Betreiber automatisierten
-Zugriff oder Weiterverwendung nicht verbietet. Pro Aktualisierung lädt die Integration
-höchstens so viel wie die Seite des Betreibers bei einem Neuladen, und nicht öfter. Für einen Vorschlag gibt es das
+Ein Messnetz braucht Livewerte (mindestens stündlich), Stationen in der ganzen Stadt, Zugriff
+ohne Login und einen Betreiber, der automatisierten Zugriff oder Weiterverwendung nicht
+verbietet. Vorschläge über das
 [Formular für Messnetz-Vorschläge](https://github.com/CodeBrauer/ha-urban-weather/issues/new?template=new_network.yml).

@@ -1,4 +1,4 @@
-<!-- source: 84048897e0d1857fe8b8e96d438c23ce7613c9d5 -->
+<!-- source: 58b02f2b7e927e35371014fedc33b94e89658f51 -->
 # KLIPS Dresden
 
 | | |
@@ -35,11 +35,7 @@ Luftfeuchte; Luftdruck, Strahlung und Wind liefert das Messnetz nicht.
   erhalten.
 - Jeder Sensor ist eine eigene Station; seine `device`-Nummer ist der Stationscode, der Name
   ist seine Adresse (zum Beispiel `Postplatz (DVB)`).
-- Stationsliste und Messwerte kommen aus derselben Ebene und kosten je eine Abfrage; die Zahl
-  der Stationen kostet also keine Abfragen.
-- Die Ebene enthält keine Standortdaten. Die Stationsempfehlung arbeitet allein nach
-  Entfernung, siehe
-  [Messnetze ohne Standortdaten](../user/stations.md#messnetze-ohne-standortdaten).
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
@@ -54,7 +50,7 @@ niedrige eigene Obergrenze: eine Aktualisierung alle 15 Minuten für bis zu 3 St
 | Geplante Abfragen | Höchstens 12 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
 

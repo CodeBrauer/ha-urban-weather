@@ -1,4 +1,4 @@
-<!-- source: a00834ff7f7d34e1f06700686a5b7daca30bda97 -->
+<!-- source: d86e4bc0e0d0d9abe6823566f703a050ba2dedfc -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
@@ -10,6 +10,8 @@ Globalstrahlung und Wind.
 Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die nächste
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen
 mehrere Stationen um dich herum.
+
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeBrauer&repository=ha-urban-weather&category=integration)
 
 ![Interaktive Stationskarte](screenshots/04-map.jpg)
 
@@ -27,6 +29,10 @@ Wettermodellen geschätzt wird. Die üblichen Alternativen überzeugen dafür ka
   die Batterien müssen oft gewechselt werden.
 - **Eine eigene Wetterstation** ist vergleichsweise teuer und muss zusätzlich
   Smart-Home-fähig sein.
+- **Wetterdienste** rechnen mit Rasterzellen von mehreren Kilometern, nicht mit deiner
+  Straße. Innenstädte bleiben mehrere Grad wärmer als der Stadtrand, besonders in klaren,
+  windstillen Nächten: an einem Wintermorgen in Mannheim −1,5 °C in der Innenstadt und −3 °C
+  in Seckenheim.
 
 Immer mehr Städte betreiben eigene Stadtklima-Messnetze. Diese Integration macht sie in
 Home Assistant nutzbar.
@@ -36,20 +42,20 @@ Home Assistant nutzbar.
 | Messnetz | Stationen | Werte | Standortdaten |
 |---|---|---|---|
 | [Smart City Mannheim](networks/mannheim.md) | über 400 | Alle Werte; Wind an einigen Masten | Umgebung, Dach und Hochpunkt |
-| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [Smart Climate Luftklima Basel](networks/basel.md) | etwa 70 | Temperatur | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperatur und Luftfeuchte | Keine pro Station (Höhe für alle: meist 4,5 m): [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine pro Station (Höhe für alle: meist Laternenmasten über 3 m): [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [Stadt Temperatur Münster](networks/muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 senden) | Temperatur | Keine pro Station (Höhe für alle: 3 m): [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
-| [openSenseMap](networks/opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck (was die jeweilige Box misst) | Keine: [Empfehlung nach Entfernung](user/stations.md#messnetze-ohne-standortdaten) |
+| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine |
+| [Smart Climate Luftklima Basel](networks/basel.md) | etwa 70 | Temperatur | Keine |
+| [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperatur und Luftfeuchte | Keine (meist 4,5 m hoch) |
+| [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine (meist Laternenmasten über 3 m) |
+| [Stadt Temperatur Münster](networks/muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine |
+| [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine |
+| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine |
+| [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 senden) | Temperatur | Keine (3 m hoch) |
+| [openSenseMap](networks/opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck (was die jeweilige Box misst) | Keine |
 
-Beim Hinzufügen eines Standorts nutzt die Integration das Messnetz mit einer Station in der
-Nähe. Details je Messnetz: [Unterstützte Messnetze](networks/index.md). Datenquellen und
-Lizenzen: [Datenquellen](data-sources.md).
+Ohne Standortdaten werden Stationen [nach Entfernung empfohlen](user/stations.md#messnetze-ohne-standortdaten).
+Ein Standort nutzt das Messnetz mit einer Station in der Nähe. Details:
+[Unterstützte Messnetze](networks/index.md), Lizenzen: [Datenquellen](data-sources.md).
 
 ## Funktionen
 
@@ -82,10 +88,9 @@ flowchart LR
     Hub --> C2 --> E2
 ```
 
-Alle Standorte eines Messnetzes teilen sich einen Hub, der mit dessen API spricht. Eine Station, die zwei
-Standorte nutzen, wird deshalb nur einmal abgefragt, und die Abfragen aller Standorte
-zusammen bleiben im API-Limit. Jeder Standort fragt seine Stationen ab und kombiniert ihre
-letzten Werte zu einem Satz Entitäten.
+Alle Standorte eines Messnetzes teilen sich einen Hub: Eine Station, die zwei Standorte
+nutzen, wird nur einmal abgefragt, und alle Abfragen zusammen bleiben im API-Limit. Jeder
+Standort kombiniert die letzten Werte seiner Stationen zu einem Satz Entitäten.
 
 ## Wie geht es weiter
 
@@ -94,6 +99,7 @@ letzten Werte zu einem Satz Entitäten.
 | Die Integration installieren | [Installation](user/installation.md) |
 | Einen Standort hinzufügen und Stationen wählen | [Einrichtung](user/setup.md) |
 | Wissen, was jede Entität bedeutet | [Entitäten](user/entities.md) |
+| Ideen für Automationen finden | [Anwendungsbeispiele](user/use-cases.md) |
 | Verstehen, welche Stationen empfohlen werden | [Stationsempfehlung](user/stations.md) |
 | Ein Messnetz, seine Abdeckung und Besonderheiten kennenlernen | [Unterstützte Messnetze](networks/index.md) |
 | Wissen, wie viele Stationen passen und warum | [API-Limits](user/api-limits.md) |

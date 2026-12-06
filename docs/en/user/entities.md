@@ -1,8 +1,8 @@
 # Entities
 
-Every location provides sensors and a weather entity. Values are measured every 10 minutes
-and arrive with 10–20 minutes delay; measurements older than 40 minutes are not used (longer for
-networks that report less often, see the [network page](../networks/index.md)).
+Every location provides sensors and a weather entity. Most networks measure every 10 minutes
+and deliver with 10–20 minutes delay. Measurements older than 40 minutes are not used (longer
+for networks that report less often, see the [network pages](../networks/index.md)).
 
 ## Sensors
 
@@ -28,7 +28,7 @@ A sensor is only created if one of the selected stations measures its value.
 | Last measurement | | always | Diagnostic: time of the newest measurement used |
 | Temperature *station* | °C | per selected station | Diagnostic: latest valid temperature of this station, also when it was left out as an outlier |
 
-How the stations are combined is described in [Aggregation](../developer/aggregation.md).
+How stations are combined: [Aggregation](../developer/aggregation.md).
 
 ### Attributes of the temperature sensor
 
@@ -40,10 +40,8 @@ How the stations are combined is described in [Aggregation](../developer/aggrega
 
 ### Station sensors
 
-Every selected temperature station, including added openSenseMap boxes, has its own
-diagnostic sensor. With its history a large temperature spread can be traced to one station,
-for example one in the sun. Deselecting a station removes its sensor. The wind station has no
-sensor of its own, the wind sensors show its values.
+Every selected temperature station has its own diagnostic sensor. Its history shows which
+station causes a large temperature spread, for example one in the sun.
 
 | Attribute | Content |
 |---|---|
@@ -54,13 +52,11 @@ sensor of its own, the wind sensors show its values.
 
 ## Weather entity
 
-The weather entity shows the current temperature, apparent temperature, dew point, humidity,
-pressure, wind speed, gust and direction, as far as the selected stations measure them.
-It has no forecast.
+The weather entity shows the current values the selected stations measure. It has no
+forecast.
 
-The condition is estimated from the global irradiance, because the networks have no cloud or
-rain sensors. Only Mannheim and Dortmund measure irradiance; in the other networks the
-condition stays unknown.
+The networks have no cloud or rain sensors, so the condition is estimated from the global
+irradiance. Without irradiance stations it stays unknown.
 
 | Condition | Measured irradiance compared to a clear sky |
 |---|---|
@@ -69,17 +65,13 @@ condition stays unknown.
 | Cloudy | less than 25 % |
 | Unknown | at night, with the sun lower than 10° or with fewer than 3 stations measuring irradiance |
 
-<div class="screenshots" markdown>
-
-![Weather entity details](../screenshots/09-weather.png)
-
-</div>
+![Weather entity details](../screenshots/09-weather.png){ width="480" }
 
 ![Values on a dashboard](../screenshots/07-dashboard.png)
 
 ## When values are missing
 
-If the API is unreachable or rate limited, the entities keep their last values until the last
-measurement is 60 minutes old (or three update intervals, or 1.5 times the maximum age of the network, if that is
-longer). Then they
-become unavailable. See [Repairs and troubleshooting](troubleshooting.md).
+If the API is unreachable or rate limited, the entities keep their last values until the
+newest measurement used is 60 minutes old, then become unavailable. The time is longer if
+three update intervals or 1.5 times the maximum age of the network (hourly networks) are
+longer. See [Repairs and troubleshooting](troubleshooting.md).
