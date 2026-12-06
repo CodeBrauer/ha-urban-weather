@@ -28,6 +28,8 @@ Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen
 mehrere Stationen um dich herum.
 
+[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeBrauer&repository=ha-urban-weather&category=integration)
+
 > Inoffizielles Projekt, nicht verbunden mit den Betreibern der Messnetze oder den Städten.
 
 <p align="center"><img src="docs/screenshots/de/04-map.jpg" alt="Interaktive Stationskarte" width="800"></p>
@@ -43,6 +45,10 @@ Wettermodellen geschätzt wird. Die üblichen Alternativen überzeugen dafür ka
   die Batterien müssen oft gewechselt werden.
 - **Eine eigene Wetterstation** ist vergleichsweise teuer und muss zusätzlich
   Smart-Home-fähig sein.
+- **Wetterdienste** rechnen mit Rasterzellen von mehreren Kilometern, nicht mit deiner
+  Straße. Innenstädte bleiben mehrere Grad wärmer als der Stadtrand, besonders in klaren,
+  windstillen Nächten: an einem Wintermorgen in Mannheim −1,5 °C in der Innenstadt und −3 °C
+  in Seckenheim.
 
 Immer mehr Städte betreiben eigene Stadtklima-Messnetze. Diese Integration macht sie in
 Home Assistant nutzbar.
@@ -79,21 +85,21 @@ Home Assistant nutzbar.
 - **Diagnose-Download** (Koordinaten geschwärzt).
 - Deutsch und Englisch.
 
+## Anwendungsbeispiele
+
+- **Heizung und Wärmepumpe**: ein Außenfühler für die Heizkurve.
+- **Frostwarnung für Pflanzen** aus Temperatur und Taupunkt.
+- **Lüften**, wenn die Außenluft weniger Wasser enthält (absolute Feuchte), **nachts kühlen**
+  statt Klimaanlage.
+- **Markise und Rollläden** nach Strahlung und Böen, **Hitzewarnung** bei Tropennächten.
+
+Beispiel-Automationen: [Anwendungsbeispiele](https://codebrauer.github.io/ha-urban-weather/de/user/use-cases/).
+
 ## Verwandte Integration
 
-Für dieselbe Klima-API gibt es auch [Smart City Mannheim](https://github.com/smartmannheim/smartmannheim)
-(Domain `smartmannheim_klima`, in HACS als „Smart City Mannheim“). Dieses Projekt ist
-inoffiziell und unabhängig davon.
-
-| | Urban Weather (Stadtklima) (dieses Repo) | Smart City Mannheim |
-|---|---|---|
-| Ansatz | Ein Standort, Werte, die ihn am besten abbilden: passende Station oder Kombination mehrerer | Einzelne Sensoren wählen, Werte pro Station |
-| Stationswahl | Empfehlung nach Entfernung, Umgebung und Montagehöhe; interaktive Karte | Suche nach Sensorcode oder Straße, Liste nach Entfernung |
-| Zusätzliche Werte | Absolute Feuchte, gefühlte Temperatur, Wetter-Entität | Pollenflug, Luftqualität, DWD-Station Mannheim |
-
-Beide lassen sich parallel installieren, teilen sich aber das API-Limit pro
-Internetanschluss (30 Abfragen pro Stunde). Wer beide nutzt, hält die Zahl der Stationen
-entsprechend klein.
+[Smart City Mannheim](https://github.com/smartmannheim/smartmannheim) nutzt dieselbe API wie
+das Mannheimer Messnetz; beide laufen parallel, teilen sich aber deren Limit. Dieses Projekt
+ist inoffiziell und unabhängig davon. Vergleich: [Smart City Mannheim](https://codebrauer.github.io/ha-urban-weather/de/networks/mannheim/#verwandte-integration).
 
 ## Installation
 
@@ -154,32 +160,19 @@ erst bei einem anderen Vorschlag wieder.
 
 ## API-Limits
 
-Die [Klima-API](https://api.smartmannheim.de/doc) ist öffentlich und braucht keinen
-Schlüssel. Dokumentiert sind **30 Messwert-Abfragen pro Stunde und Internetanschluss**
-(plus wenige Abfragen der Stationsliste). In der Praxis begrenzt die API zusätzlich kurze
-Bursts (etwa 5 Abfragen pro 2 Minuten) und antwortet mit `429` und `Retry-After`.
+Die APIs sind öffentlich und brauchen keinen Schlüssel. Jedes Messnetz hat eigene Limits;
+die Integration bleibt deutlich darunter:
 
-Die Integration
+- Stationslisten werden höchstens einmal am Tag geladen und lokal gespeichert,
+- Messwerte werden 9 Minuten zwischengespeichert und zwischen Standorten geteilt,
+- jedes Messnetz hat ein geplantes Abfrage-Budget für alle seine Standorte zusammen, daraus
+  ergibt sich das Aktualisierungsintervall (Standard 15 Minuten),
+- bei einem Rate-Limit oder Ausfall bleiben die letzten Werte stehen, bis die neueste Messung
+  mindestens 60 Minuten alt ist (länger bei langem Aktualisierungsintervall oder stündlichen
+  Messnetzen), danach werden die Entitäten nicht verfügbar.
 
-- lädt die Stationsliste höchstens einmal am Tag und speichert sie lokal,
-- speichert Messwerte 9 Minuten zwischen und teilt sie zwischen Standorten,
-- sendet höchstens 4 Abfragen pro 2 Minuten und 30 pro Stunde und holt übersprungene
-  Stationen kurz danach nach,
-- plant für alle Standorte zusammen höchstens 24 Abfragen pro Stunde und wählt das
-  Aktualisierungsintervall entsprechend (Standard 15 Minuten; neue Werte kommen ohnehin
-  nur alle 10 Minuten mit 10–20 Minuten Verzögerung),
-- behält bei einem `429` oder API-Ausfall die letzten Werte, bis die letzte Messung
-  60 Minuten (bzw. drei Aktualisierungsintervalle oder das 1,5-Fache des Höchstalters des Messnetzes, wenn das länger ist) alt ist; erst dann
-  werden die Entitäten nicht verfügbar.
-
-Andere Skripte oder Geräte, die die API über denselben Internetanschluss nutzen, teilen
-sich das Limit.
-
-Dortmund hat ein eigenes Budget: Eine Abfrage liefert alle Stationen, die die Dortmunder
-Standorte nutzen, höchstens 60 pro Stunde (der Datensatz nennt ein Kontingent von 50.000
-Abfragen pro Tag). Basel und Zürich funktionieren genauso, mit derselben Obergrenze von 60 pro Stunde
-(Basel nennt ein Kontingent von 500.000 Abfragen pro Tag, Zürich dokumentiert keine Limits); Karlsruhe ebenfalls, mit einer Obergrenze von 30 pro Stunde, Dresden und Madrid mit Stundenwerten und einer Obergrenze von 24 pro Stunde (12 geplant), Münster mit einer Obergrenze von 30 pro Stunde (24 geplant) und Helsinki mit einer Obergrenze von 12 pro Stunde (6 geplant; das FMI erlaubt 20.000 Abfragen pro Tag); Stuttgart wie Dresden. openSenseMap dokumentiert keine Limits; es hat eine Obergrenze von 12 pro Stunde (6 geplant) pro Gebiet von etwa 15 × 15 km, das sich nahe beieinander liegende Standorte teilen. Details:
-[API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
+Andere Skripte oder Geräte am selben Internetanschluss teilen sich die Limits. Zahlen pro
+Messnetz: [API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/).
 
 ## Wenn keine Daten mehr kommen
 
@@ -190,22 +183,20 @@ Abfragen pro Tag). Basel und Zürich funktionieren genauso, mit derselben Obergr
   Entitäten nicht verfügbar. Dafür gibt es keinen Reparaturhinweis, weil du nichts beheben
   kannst.
 
-Automationen, die die Temperatur verwenden, können auf den Ausfall reagieren, zum Beispiel
-mit einer Push-Nachricht aufs Handy. Entität und Benachrichtigungsdienst passt du an deine
-Installation an:
+Eine Automation kann dich bei einem Ausfall benachrichtigen:
 
 ```yaml
-alias: "Klimamessnetz: keine Temperatur"
+alias: "Urban Weather: keine Temperatur"
 triggers:
   - trigger: state
-    entity_id: sensor.seckenheim_temperatur
+    entity_id: sensor.home_temperatur
     to: unavailable
     for:
       minutes: 30
 actions:
   - action: notify.mobile_app_mein_handy
     data:
-      message: Seit 30 Minuten keine Temperatur vom Klimamessnetz Mannheim.
+      message: Seit 30 Minuten keine Außentemperatur.
 ```
 
 ## Datenquellen und Lizenzen

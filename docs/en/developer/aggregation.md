@@ -25,7 +25,7 @@ ranges are dropped; if nothing is left, the next older measurement is tried.
 
 | Field | Range |
 |---|---|
-| Temperature, minimum, maximum | −30 to 45 °C |
+| Temperature, minimum, maximum | −45 to 55 °C |
 | Humidity | 1 to 100 % |
 | Pressure | 850 to 1100 hPa |
 | Irradiance | 0 to 1500 W/m² |
@@ -39,14 +39,33 @@ With at least `OUTLIER_MIN_STATIONS` stations, stations whose temperature differ
 median by more than `OUTLIER_MAX_DEVIATION_K` are left out of all values. They are listed in
 the `dropped_outliers` attribute.
 
+The filter drops one station at a time: the station furthest from the median is left out
+and the median is computed again, until all remaining stations are within
+`OUTLIER_MAX_DEVIATION_K`. So a station far off cannot shift the median that decides about
+the others.
+
+- Stations equally far from the median are left out together.
+- Fewer than half of the stations are ever left out: a step that would leave out half or
+  more is not taken, and `temperature_spread` shows the disagreement.
+
+!!! example "Why one at a time"
+    Five boxes at 4.10, 4.41, 7.50, 8.21 and 17.78 °C have a median of 7.50 °C, pulled up by
+    the 17.78 °C box; judged against it, the two cool boxes would be left out as well. One at
+    a time, only the 17.78 °C box is left out, and the four others give 5.96 °C.
+
 Stations added from another network
 ([openSenseMap boxes of a city location](../networks/opensensemap.md#added-to-a-city-network-location))
-are checked against the location's own stations instead. From one own station on, an added
-station further than `OUTLIER_MAX_DEVIATION_K` from the median of the own stations is left
-out; the own stations are filtered among themselves as above, so added stations never
-outvote them. Without own readings, the added stations are filtered among themselves. The
-stations that pass count alike. Counted alike from the start, two city stations at 10 °C and
-two boxes at 13 °C would give 11.5 °C without any outlier.
+are checked against the location's own stations instead:
+
+- From one own station on, an added station further than `OUTLIER_MAX_DEVIATION_K` from the
+  median of the own stations is left out. The own stations are filtered among themselves as
+  above, so added stations never outvote them.
+- Without own readings, the added stations are filtered among themselves.
+- The stations that pass count alike.
+
+!!! note "Why not count them alike from the start"
+    Two city stations at 10 °C and two boxes at 13 °C would give 11.5 °C without any
+    outlier.
 
 ## Humidity
 
@@ -85,8 +104,8 @@ It needs humidity and wind; without a wind station there is no apparent temperat
 - Irradiance uses the maximum of the stations, because street-level sensors are often
   shaded. The number of stations with irradiance is kept for the weather condition.
 - Wind is never averaged: speed, direction and gust come from the one wind station of the
-  location's own network. The gust
-  is the 3-second gust, or the 1-second gust if a station only has that.
+  location's own network. The gust is the 3-second gust, or the 1-second gust if a station
+  only has that.
 
 ## Weather condition
 

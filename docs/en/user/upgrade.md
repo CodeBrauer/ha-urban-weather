@@ -43,7 +43,7 @@ If it stops, finish with the steps of option B; the JSON file has everything you
 
 *Settings → Devices & services → Klimamessnetz Mannheim*, for each location:
 
-- the entity IDs you use (*Entities* tab), for example `sensor.ilvesheim_temperature`,
+- the entity IDs you use (*Entities* tab), for example `sensor.garden_temperature`,
 - the stations, update interval and dew point correction (*Configure*).
 
 ### 2. Delete the old locations

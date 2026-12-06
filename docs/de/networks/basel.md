@@ -1,4 +1,4 @@
-<!-- source: ee2dd93c9dc1a148affe5fe4025dde7b5fef16de -->
+<!-- source: ab24b30886c98e84b77b56f80bb8485eb5948912 -->
 # Smart Climate Luftklima Basel
 
 | | |
@@ -34,11 +34,7 @@ Niederschlag wird ebenfalls veröffentlicht, aber noch nicht genutzt.
 - Ein Messwert gilt 120 statt der üblichen 40 Minuten, damit die stündlichen Werte nicht in
   einem großen Teil jeder Stunde wegfallen. Die letzten Werte bleiben 180 Minuten erhalten.
 - Stations-ID und Sensor-ID sind die des Datensatzes, ein Sensor pro Station; der Stationsname steht vor dem Code.
-- Eine Abfrage liefert die Werte aller Stationen, die die Standorte nutzen; die Zahl der
-  Stationen kostet also keine Abfragen.
-- Der Datensatz enthält keine Standortdaten. Die Stationsempfehlung arbeitet allein nach
-  Entfernung, siehe
-  [Messnetze ohne Standortdaten](../user/stations.md#messnetze-ohne-standortdaten).
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
@@ -53,7 +49,7 @@ weitere Limits sind nicht dokumentiert.
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
 

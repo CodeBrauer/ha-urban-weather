@@ -3,12 +3,15 @@ name: Health check
 # Reads every network with the integration's provider code (scripts/health_check.py)
 # and appends the result to history.json on the status-data branch, which the status
 # page of the docs site loads. The run fails if a network is down. Each run costs 2-4
-# requests per network, from GitHub's runners (not the maintainer's IP).
+# requests per network, from GitHub's runners (not the maintainer's IP); a network that
+# fails is checked up to three times, a minute apart.
 #
 # An external scheduler run by the maintainer starts it every 6 hours through
 # workflow_dispatch: GitHub's scheduled runs started up to ~21 hours late or not at all.
 # Karlsruhe is read through a proxy run by the maintainer (repository secret), because
 # its server does not answer GitHub's runners; errors name the real endpoint.
+# Each run reports to a heartbeat monitor run by the maintainer (repository secret), which
+# alerts when a check fails or none completes in time.
 
 on:
   workflow_dispatch:
@@ -58,6 +61,7 @@ jobs:
         run: PYTHONPATH=. python3 scripts/health_check.py status/history.json
 
       - name: Store the history
+        id: store
         if: ${{ !cancelled() }}
         working-directory: status
         env:
@@ -68,3 +72,26 @@ jobs:
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit --quiet -m "chore: health check $(date -u +%FT%RZ)"
           git push --quiet "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" status-data
+
+      # A stored history is a completed check, even with networks down: those are shown on
+      # the status page. Anything else (setup failed, nothing stored) reports a failure.
+      # curl stays silent so that errors never print the monitor's host.
+      - name: Ping the heartbeat
+        if: ${{ !cancelled() }}
+        env:
+          HEARTBEAT_URL: ${{ secrets.HEALTH_CHECK_HEARTBEAT_URL }}
+          STORED: ${{ steps.store.outcome == 'success' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "${HEARTBEAT_URL}" ]; then
+            echo "No heartbeat configured."
+            exit 0
+          fi
+          url="${HEARTBEAT_URL}"
+          if [ "${STORED}" != "true" ]; then
+            url="${HEARTBEAT_URL%/}/fail"
+          fi
+          if ! curl --silent --fail --output /dev/null --max-time 30 --retry 3 \
+            --data-raw "${RUN_URL}" "${url}"; then
+            echo "::warning::The heartbeat could not be sent."
+          fi

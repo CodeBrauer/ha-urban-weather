@@ -31,20 +31,16 @@ irradiance.
   each station.
 - `Hnn` is the mean of the hour ending at nn, in local time (Europe/Madrid): `H18` is
   17:00 to 18:00. `H24` ends at midnight.
-- The file is refreshed every 20 minutes; the newest hour appears 15 to 35 minutes after it
-  ends, so the newest value is up to about two hours old. A measurement counts for 3 hours
-  instead of the usual 40 minutes.
-- The values are real-time data, not validated by the operator.
+- The file is refreshed every 20 minutes; an hour appears 15 to 35 minutes after it ends,
+  so the newest value can be about two hours old. A measurement counts for 3 hours. The
+  values are not validated by the operator.
 - Positions and names come from the station list of dataset
   ["Meteorología. Estaciones de control"](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones)
   (a CSV), joined by the station code. A station belongs to the station list only with
   records in the live file: the CSV also lists stations that send nothing.
 - Each station is a station on its own; its short code (for example `110`) is the station
   code, the name its site (for example `J.M.D.Centro`).
-- One request of the live file returns all stations, so the number of stations costs no
-  requests.
-- The network has no siting data. The station recommendation works by distance only, see
-  [Networks without siting data](../user/stations.md#networks-without-siting-data).
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 | Quantity (`MAGNITUD`) | Unit | Used as |
 |---|---|---|
@@ -70,7 +66,7 @@ locations.
 | Requests planned | At most 12 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
-[how many stations fit](../user/api-limits.md#one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
 
 ## Quirks
 

@@ -1,4 +1,4 @@
-<!-- source: b63ced8415e190fa11d2da28cf70624cda136c17 -->
+<!-- source: 97cdf4c7f46070bf75c192a647e38604cbf009b0 -->
 # Klimamessnetz Dortmund
 
 | | |
@@ -29,11 +29,7 @@ misst zusätzlich Luftdruck, Globalstrahlung und Wind (Geschwindigkeit, Böe und
 - Sensoren werden über die Stations-ID des Datensatzes zu Stationen gruppiert; sie ist auch
   der Stationscode (z. B. `DOBHAP`). Innerhalb einer Station wird der Sensor mit den meisten
   Werten genutzt.
-- Eine Abfrage liefert die Werte aller Stationen, die die Standorte nutzen; die Zahl der
-  Stationen kostet also keine Abfragen.
-- Der Datensatz enthält keine Standortdaten. Die Stationsempfehlung arbeitet allein nach
-  Entfernung, siehe
-  [Messnetze ohne Standortdaten](../user/stations.md#messnetze-ohne-standortdaten).
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
@@ -48,7 +44,7 @@ weitere Limits sind nicht dokumentiert.
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
 

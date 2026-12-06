@@ -9,8 +9,8 @@ it (commands, tests, commits, versioning) are in
 ```mermaid
 flowchart TB
     subgraph External
-        API[(Klima API<br>api.smartmannheim.de)]
-        Tiles[(basemap.de tiles)]
+        API[(API of the network)]
+        Tiles[(Map tiles)]
     end
     subgraph HA[Home Assistant]
         subgraph HubBox[ClimateHub, one per network]
@@ -18,9 +18,9 @@ flowchart TB
             Cache[Measurement cache]
             List[Station list<br>Store + first seen]
         end
-        subgraph ProviderBox[MannheimProvider]
-            Client[MannheimClimateApi]
-            Ref[ReferenceData<br>catalogue, LCZ, districts]
+        subgraph ProviderBox[Provider, one per API type]
+            Client[HTTP client + parsing]
+            Ref[ReferenceData<br>optional siting data]
         end
         Store[(.storage/<br>urban_weather.network.stations)]
         subgraph Entry[Per config entry]
@@ -45,18 +45,30 @@ flowchart TB
     Browser --> Tiles
 ```
 
+Providers, one per type of API:
+
 | Module | Responsibility |
 |---|---|
 | `provider.py` | `Provider` interface, `Network` configuration, shared types (`ApiSensor`, `Measurement`, `Area`) and error types (`ApiRateLimitError`, `SensorNotFoundError`, ...) |
 | `providers/` | `PROVIDERS` (network id → provider factory), `AREA_PROVIDERS` (networks not tied to a city: network id → provider factory for an area), `async_create_provider()`, one package per network |
 | `providers/mannheim/` | `MANNHEIM` network and `MannheimProvider`: HTTP client for `/sensors` and `/measurements/{id}` (`api.py`), grouping sensors into stations (`stations.py`), bundled metadata catalogue, LCZ grid and district names (`reference.py`, `data/`) |
-| `providers/opendatasoft.py`, `providers/geojson.py` | Generic providers for a platform: `OpendatasoftProvider` (Dortmund, Basel) and `GeoJsonProvider` (Zürich; Karlsruhe through the query parameters of an ArcGIS FeatureServer; Dresden, a WFS in long format with a time window per request; Münster, a WFS with values as text; Stuttgart, an ArcGIS FeatureServer with local times as text); a network on it is a dataset or feed configuration with a `Network` in `providers/<city>.py` |
+| `providers/opendatasoft.py`, `providers/geojson.py` | Generic providers for a platform: `OpendatasoftProvider` (Dortmund, Basel) and `GeoJsonProvider` (Zürich, Karlsruhe, Dresden, Münster, Stuttgart: files, ArcGIS FeatureServer queries and WFS). A network on them is configuration with a `Network` in `providers/<city>.py` |
 | `providers/madrid.py` | `MadridProvider` for Madrid: a JSON file in wide format (a value and validity flag per hour of the day), positions from a CSV station list |
 | `providers/fmi.py` | `FmiProvider` for FMI's SmartMet timeseries service: values of a city weather monitoring producer by station id, station list from FMI's map app; Helsinki is an `FmiCity` with a `Network` in `providers/helsinki.py` |
 | `providers/opensensemap.py` | `OPENSENSEMAP` network and `OpenSenseMapProvider`: the outdoor boxes of an area with their latest values in one request; values recognised by unit and title (`classify()`) |
+
+Core, independent of the network:
+
+| Module | Responsibility |
+|---|---|
 | `hub.py` | `ClimateHub`, one per network, or per area of a network in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): rate limiters, measurement cache, station list with stored copy and first-seen times |
 | `stations.py` | `Station`, `recommend()`, `networks_in_range()` |
 | `selection.py` | `StationSelection`: recommendation, request budget and labels, shared by all flows and the map |
+
+Flows and entities:
+
+| Module | Responsibility |
+|---|---|
 | `config_flow.py` | Config flow (location, network, surroundings, stations), reconfigure, options flow |
 | `map_view.py`, `www/` | Map page served as external step of the config flow |
 | `coordinator.py` | `ClimateCoordinator`: polling, catch-up, kept values, repair issues |
@@ -93,15 +105,22 @@ from it. Its base class declares the request model for measurements:
 Station selection and map page plan with `requests_per_refresh()`, the hub fetches by the
 base class ([Polling and API access](data-flow.md)).
 
+### Networks read per area
+
 A network not tied to a city (openSenseMap) is read per `Area`: the area around the nearest
 point of a grid of `AREA_GRID_DEG`, reaching `AREA_RADIUS_M` beyond any location of its grid
-cell. Each area has its own hub, so its limits, budget, cache and stored station list
-(`urban_weather.<network>_<latitude>_<longitude>.stations`) are separate; locations in one
-grid cell share them. The config flow loads the area's station list once the location is
-known. A location of a city network can add stations of an area network (`extra_network`
-option): the coordinator then reads that area's hub next to its own, and the hub's bulk
-request and budget include them (`hub_entries()`). Reference data is optional: without it, `lcz()` and `district()` return `None` and the flow falls back to
-`DEFAULT_ENVIRONMENT` and the network's `area`.
+cell.
+
+- Each area has its own hub: limits, budget, cache and stored station list
+  (`urban_weather.<network>_<latitude>_<longitude>.stations`) are shared only by the
+  locations of one grid cell.
+- A city network location can add stations of an area network (`extra_network` option). The
+  coordinator then reads that area's hub next to its own, and the hub's bulk request and
+  budget include them (`hub_entries()`).
+
+!!! note "Reference data is optional"
+    Without it, `lcz()` and `district()` return `None` and the flow falls back to
+    `DEFAULT_ENVIRONMENT` and the network's `area`.
 
 ## Setting up a location
 
@@ -146,7 +165,7 @@ sequenceDiagram
     Flow->>Map: MapSessions.create(flow, selection, payload)
     Flow-->>Browser: external step with /api/urban_weather/map/{token}
     Browser->>Map: GET page (payload embedded)
-    Browser->>Browser: Leaflet map, tiles from basemap.de
+    Browser->>Browser: Leaflet map, tiles of the network
     Browser->>Map: POST stations and wind station
     Map->>Map: StationSelection.validate()
     Map->>Flow: async_configure(map_selection)

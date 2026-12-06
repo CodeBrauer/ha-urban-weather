@@ -55,5 +55,10 @@ Every sentence exists twice, so keep the token cost low: translate only what cha
 
 - Describe behaviour for the reader and name the constant from `const.py` instead of copying code. Current state only, no history.
 - Keep pages short; facts that change often (numbers, limits) belong in one place, other pages link there.
+- Delete before adding. Start with the answer: no sentences about the page itself ("This page describes …"), no first sentence that repeats the heading, no summary closers.
+- Write for any city: examples use neutral names (`sensor.home_temperature`) or a station from the screenshots (Dortmund), not places only locals know.
+- User guide: what the reader sees and does. Implementation details (constants, request shapes, internal names) go to the network page's *Data* section or the developer guide.
+- Number only real sequences (steps, pipelines); architecture stays prose or tables. Lists of more than about five items get grouped. Asides go into an admonition instead of interrupting the flow.
+- No stacked qualifiers ("may usually"), no forced triads, no bold label on every list item.
 - Screenshots live in `docs/screenshots/de/` and `docs/screenshots/en/` (also used by the READMEs). Each language folder links its own as `screenshots/`, so both languages use the same image paths. Regenerate them with `scripts/screenshots.py` (both languages at once, needs the running dev instance) instead of editing images by hand; a new motif goes into that script.
 - Dialog screenshots go into a `<div class="screenshots" markdown>` gallery (thumbnails, the lightbox shows the full image); page-wide screenshots stand alone.

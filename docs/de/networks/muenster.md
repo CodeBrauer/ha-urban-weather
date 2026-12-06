@@ -1,4 +1,4 @@
-<!-- source: 5d5ea7bfe18434f0df2a7f6464a1f3df300b522c -->
+<!-- source: c2f1bb9a7b6cf42ceb330c5fad7499525ecef690 -->
 # Stadt Temperatur Münster
 
 | | |
@@ -28,11 +28,7 @@ Luftdruck, Strahlung und Wind liefert das Messnetz nicht.
 - Neue Werte kommen alle 10 Minuten; alle Stationen haben dieselbe Messzeit.
 - Jede Station ist eine eigene Station; ihre `device_id` ist der Stationscode, der Name ist
   ihre Nummer und ihr Ort (zum Beispiel `1008 Pferdegasse`).
-- Stationsliste und Messwerte kommen aus demselben Feature-Typ und kosten je eine Abfrage; die
-  Zahl der Stationen kostet also keine Abfragen.
-- Der Dienst enthält keine Standortdaten. Die Stationsempfehlung arbeitet allein nach
-  Entfernung, siehe
-  [Messnetze ohne Standortdaten](../user/stations.md#messnetze-ohne-standortdaten).
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
@@ -47,7 +43,7 @@ Integration eine eigene Obergrenze: eine Aktualisierung alle 10 Minuten für bis
 | Geplante Abfragen | Höchstens 24 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster).
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
 
