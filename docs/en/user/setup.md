@@ -30,7 +30,7 @@ flowchart LR
 ## 1. Location
 
 Move the pin to the place you want values for; it starts at your home location. The circle
-is the search radius for the recommendation: 3 km by default, at most 10 km.
+is the search radius for the recommendation: 3 km by default, 500 m to 10 km.
 
 - A temperature station must be within 10 km.
 - Locations less than about 100 m apart count as the same.
@@ -115,4 +115,5 @@ A location stays in its network; for another network, add a new location.
 ## Several locations
 
 Add the integration again for each place. Locations of one network share its API budget:
-each one leaves fewer stations or a longer interval for the others.
+each one leaves fewer stations or a longer interval for the others. If they leave no room
+for even one station, the setup stops and says so.

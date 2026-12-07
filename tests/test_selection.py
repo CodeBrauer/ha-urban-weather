@@ -177,6 +177,45 @@ async def test_recommendation_does_not_fit_used_budget(hass: HomeAssistant) -> N
     assert not make_selection(hass).recommendation_fits()
 
 
+async def test_fitting_choice_is_the_recommendation_if_it_fits(
+    hass: HomeAssistant,
+) -> None:
+    """With the budget free the recommendation is taken as is."""
+    selection = make_selection(hass)
+    assert selection.fitting_choice() == (["s0-t"], WIND)
+    assert not selection.budget_used()
+
+
+async def test_fitting_choice_drops_wind_first(hass: HomeAssistant) -> None:
+    """3 requests left: the station fits, the wind station does not."""
+    add_location(hass, 6, 20)
+    selection = make_selection(hass)
+    assert selection.fitting_choice() == (["s0-t"], NO_WIND_SENSOR)
+    assert not selection.budget_used()
+
+
+async def test_fitting_choice_cuts_stations(hass: HomeAssistant) -> None:
+    """4 requests left: 1 of 4 recommended stations and wind fit at 30 min."""
+    add_location(hass, 4, 15)  # 5 sensors every 15 min: 20 of 24
+    far = [make_station(f"s{i}", 1500 + i * 100, wind=i == 0) for i in range(5)]
+    selection = make_selection(hass, far)
+    assert len(selection.recommended_sensor_ids()) == 4
+    assert selection.fitting_choice() == (["s0-t"], WIND)
+
+
+async def test_budget_used(hass: HomeAssistant) -> None:
+    """Another location using 42 of 24 requests leaves no room for one station."""
+    add_location(hass, 6, 10)
+    selection = make_selection(hass)
+    assert selection.budget_used()
+    assert selection.fitting_choice() == ([], NO_WIND_SENSOR)
+    assert selection.budget_used_placeholders() == {
+        "network": mannheim_provider().network.name,
+        "others": "42",
+        "budget": "24",
+    }
+
+
 async def test_no_recommendation_without_stations(hass: HomeAssistant) -> None:
     """Without stations there is nothing to recommend or fit."""
     selection = make_selection(hass, [])

@@ -1,4 +1,4 @@
-<!-- source: 6bd59948fcc49030b3b60f4302cfe67435caabe4 -->
+<!-- source: f1bb8a68f56c279032c30bc7bf1fd8878cc925c3 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -196,7 +196,7 @@ sequenceDiagram
 |---|---|---|
 | `unique_id` | | `"{latitude:.3f}_{longitude:.3f}"`, Standorte unter etwa 100 m Abstand sind also Duplikate |
 | `data` | `latitude`, `longitude` | Standort |
-| | `radius` | Suchradius in Metern (`DEFAULT_SEARCH_RADIUS_M`, höchstens `MAX_SEARCH_RADIUS_M`) |
+| | `radius` | Suchradius in Metern (`DEFAULT_SEARCH_RADIUS_M`, `MIN_SEARCH_RADIUS_M` bis `MAX_SEARCH_RADIUS_M`) |
 | | `environment` | `dense`, `open_built`, `industrial` oder `green` (`Environment`) |
 | | `network` | Messnetz-Id (`Network.id`, Schlüssel von `PROVIDERS` oder `AREA_PROVIDERS`), bleibt für die Lebensdauer des Eintrags fest |
 | | `area` | Nur für ein Messnetz in `AREA_PROVIDERS`: Mittelpunkt des Gebiets des Standorts als `[latitude, longitude]`; ändert sich, wenn „Neu konfigurieren" den Standort in eine andere Rasterzelle verschiebt |
