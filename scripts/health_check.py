@@ -243,8 +243,13 @@ def update_history(
     return {"updated": now.isoformat(timespec="seconds"), "networks": networks}
 
 
-def main() -> int:
-    """Check all networks, update the history file, return the exit code."""
+def main() -> None:
+    """
+    Check all networks, update the history file, warn about networks that are down.
+
+    A network that is down is an outage of its source, shown on the status page: it
+    gets a warning on the run instead of failing it.
+    """
     if len(sys.argv) != 2:  # noqa: PLR2004
         sys.exit(f"Usage: {sys.argv[0]} <history.json>")
     path = Path(sys.argv[1])
@@ -258,8 +263,10 @@ def main() -> int:
     )
     for network_id, (_, result) in results.items():
         print(f"{network_id}: {result}")
-    return int(any(result.status is Status.DOWN for _, result in results.values()))
+    for name, result in results.values():
+        if result.status is Status.DOWN:
+            print(f"::warning title=Network down::{name}: {result.error}")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

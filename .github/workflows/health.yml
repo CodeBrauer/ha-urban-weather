@@ -2,7 +2,8 @@ name: Health check
 
 # Reads every network with the integration's provider code (scripts/health_check.py)
 # and appends the result to history.json on the status-data branch, which the status
-# page of the docs site loads. The run fails if a network is down. Each run costs 2-4
+# page of the docs site loads. A network that is down gets a warning on the run, which
+# stays green: outages of a source are shown on the status page. Each run costs 2-4
 # requests per network, from GitHub's runners (not the maintainer's IP); a network that
 # fails is checked up to three times, a minute apart.
 #
@@ -11,7 +12,7 @@ name: Health check
 # Karlsruhe is read through a proxy run by the maintainer (repository secret), because
 # its server does not answer GitHub's runners; errors name the real endpoint.
 # Each run reports to a heartbeat monitor run by the maintainer (repository secret), which
-# alerts when a check fails or none completes in time.
+# alerts when a run stores no result or none completes in time.
 
 on:
   workflow_dispatch:
