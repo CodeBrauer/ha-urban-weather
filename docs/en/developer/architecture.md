@@ -191,7 +191,7 @@ sequenceDiagram
 |---|---|---|
 | `unique_id` | | `"{latitude:.3f}_{longitude:.3f}"`, so locations closer than about 100 m are duplicates |
 | `data` | `latitude`, `longitude` | Location |
-| | `radius` | Search radius in metres (`DEFAULT_SEARCH_RADIUS_M`, at most `MAX_SEARCH_RADIUS_M`) |
+| | `radius` | Search radius in metres (`DEFAULT_SEARCH_RADIUS_M`, `MIN_SEARCH_RADIUS_M` to `MAX_SEARCH_RADIUS_M`) |
 | | `environment` | `dense`, `open_built`, `industrial` or `green` (`Environment`) |
 | | `network` | Network id (`Network.id`, key of `PROVIDERS` or `AREA_PROVIDERS`), fixed for the life of the entry |
 | | `area` | Only for a network in `AREA_PROVIDERS`: centre of the location's area as `[latitude, longitude]`; changes when reconfigure moves the location to another grid cell |
