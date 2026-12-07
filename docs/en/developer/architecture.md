@@ -54,6 +54,7 @@ Providers, one per type of API:
 | `providers/mannheim/` | `MANNHEIM` network and `MannheimProvider`: HTTP client for `/sensors` and `/measurements/{id}` (`api.py`), grouping sensors into stations (`stations.py`), bundled metadata catalogue, LCZ grid and district names (`reference.py`, `data/`) |
 | `providers/opendatasoft.py`, `providers/geojson.py` | Generic providers for a platform: `OpendatasoftProvider` (Dortmund, Basel) and `GeoJsonProvider` (Zürich, Karlsruhe, Dresden, Münster, Stuttgart: files, ArcGIS FeatureServer queries and WFS). A network on them is configuration with a `Network` in `providers/<city>.py` |
 | `providers/madrid.py` | `MadridProvider` for Madrid: a JSON file in wide format (a value and validity flag per hour of the day), positions from a CSV station list |
+| `providers/buerstadt_lampertheim.py` | `BUERSTADT_LAMPERTHEIM` network and `BuerstadtLampertheimProvider`: the NGSI-LD `WeatherObserved` entities of a dashboard (JSON of the dashboard backend), each with the newest value per quantity |
 | `providers/fmi.py` | `FmiProvider` for FMI's SmartMet timeseries service: values of a city weather monitoring producer by station id, station list from FMI's map app; Helsinki is an `FmiCity` with a `Network` in `providers/helsinki.py` |
 | `providers/opensensemap.py` | `OPENSENSEMAP` network and `OpenSenseMapProvider`: the outdoor boxes of an area with their latest values in one request; values recognised by unit and title (`classify()`) |
 

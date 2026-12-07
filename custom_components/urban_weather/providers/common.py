@@ -10,6 +10,7 @@ import aiohttp
 
 from custom_components.urban_weather.const import (
     DEFAULT_RETRY_AFTER_S,
+    REPOSITORY_URL,
     REQUEST_TIMEOUT_S,
 )
 from custom_components.urban_weather.provider import (
@@ -29,6 +30,9 @@ OLDEST = datetime.min.replace(tzinfo=UTC)
 HTTP_BAD_REQUEST = 400
 HTTP_NOT_FOUND = 404
 HTTP_TOO_MANY_REQUESTS = 429
+
+# Names the integration to operators of undocumented or rule-based interfaces.
+HEADERS = {"User-Agent": f"urban_weather (+{REPOSITORY_URL})"}
 
 # Official German basemap (BKG), open data under CC BY 4.0, no API key needed.
 BASEMAP_DE = TileLayer(

@@ -1,0 +1,503 @@
+{
+  "id": "24c1807c-3c5a-4809-a57e-33baf13751ea",
+  "name": "Karte",
+  "panels": [
+    {
+      "id": "b7ef4c85-0415-4fdb-9dc6-5a877341bf40",
+      "name": "",
+      "widgets": [
+        {
+          "id": "ae649ded-9805-4ef3-b0c0-ca1b126b5d1f",
+          "name": "Karte",
+          "widgetData": {
+            "data": {
+              "combinedWidgets": [
+                {
+                  "name": "Wetterstationen ",
+                  "tabs": [
+                    {
+                      "query": {
+                        "queryConfigId": "527bbaa3-8ddc-4f3c-b75a-8f6141081594",
+                        "updatedAt": "2026-12-06T10:03:03.991Z",
+                        "queryData": [
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:IoT-Plan-Milesight-lub-weather-01",
+                            "type": "WeatherObserved",
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.4572,
+                                  49.64090482
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "Marktplatz Bürstadt"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 84,
+                              "observedAt": "2026-12-05T18:02:51.651Z"
+                            },
+                            "windSpeed": {
+                              "type": "Property",
+                              "value": 0.7,
+                              "observedAt": "2026-12-05T18:02:51.651Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": 0.2,
+                              "observedAt": "2026-12-05T18:02:51.651Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-05T18:02:51.615Z"
+                            },
+                            "windDirection": {
+                              "type": "Property",
+                              "value": 147.6,
+                              "observedAt": "2026-12-05T18:02:51.651Z"
+                            }
+                          },
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:IoT-Plan-Milesight-lub-weather-14",
+                            "type": "WeatherObserved",
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.45155478,
+                                  49.64164772
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "Bürstadt Rathaus"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 86,
+                              "observedAt": "2026-12-05T17:51:39.846Z"
+                            },
+                            "windSpeed": {
+                              "type": "Property",
+                              "value": 0.5,
+                              "observedAt": "2026-12-05T17:51:39.846Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": 0.8,
+                              "observedAt": "2026-12-05T17:51:39.846Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-05T17:51:39.831Z"
+                            },
+                            "precipitation": {
+                              "type": "Property",
+                              "value": 0,
+                              "observedAt": "2026-12-05T17:51:39.846Z"
+                            },
+                            "windDirection": {
+                              "type": "Property",
+                              "value": 182.4,
+                              "observedAt": "2026-12-05T17:51:39.846Z"
+                            }
+                          },
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:IoT-Plan-Milesight-lub2-weather-28-252538",
+                            "type": "WeatherObserved",
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.45713696,
+                                  49.64529522
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "lub2-weather-28-252538"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 82.5,
+                              "observedAt": "2026-12-05T16:18:43.486Z"
+                            },
+                            "windSpeed": {
+                              "type": "Property",
+                              "value": 0.3,
+                              "observedAt": "2026-12-05T16:18:43.486Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": 2.4,
+                              "observedAt": "2026-12-05T16:18:43.486Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-05T16:18:43.454Z"
+                            },
+                            "precipitation": {
+                              "type": "Property",
+                              "value": 0.39,
+                              "observedAt": "2026-12-05T16:18:43.487Z"
+                            },
+                            "windDirection": {
+                              "type": "Property",
+                              "value": 13.7,
+                              "observedAt": "2026-12-05T16:18:43.486Z"
+                            }
+                          },
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:IoT-Plan-Glatteis-70B3D57BA0006573",
+                            "type": "WeatherObserved",
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.45138718,
+                                  49.63820518
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "Bürstadt Lidl Kreisel"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 99.43,
+                              "observedAt": "2026-12-06T09:55:41.781Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": -1.77,
+                              "observedAt": "2026-12-06T09:55:41.781Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-06T09:55:41.773Z"
+                            }
+                          },
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:IoT-Plan-Milesight-lub-weather-4",
+                            "type": "WeatherObserved",
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.4775,
+                                  49.64269444
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "Bürstadt Sportcampus"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 82,
+                              "observedAt": "2026-12-02T16:14:36.819Z"
+                            },
+                            "windSpeed": {
+                              "type": "Property",
+                              "value": 0.5,
+                              "observedAt": "2026-12-02T16:14:36.819Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": 4.8,
+                              "observedAt": "2026-12-02T16:14:36.819Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-02T16:14:36.807Z"
+                            },
+                            "precipitation": {
+                              "type": "Property",
+                              "value": 0,
+                              "observedAt": "2026-12-02T16:14:36.819Z"
+                            },
+                            "windDirection": {
+                              "type": "Property",
+                              "value": 289,
+                              "observedAt": "2026-12-02T16:14:36.819Z"
+                            }
+                          },
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:wettermanufaktur-106790",
+                            "type": "WeatherObserved",
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.3188,
+                                  49.6383
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "wettermanufaktur-Bürstadt"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 90,
+                              "observedAt": "2026-12-03T05:00:00.418Z"
+                            },
+                            "windSpeed": {
+                              "type": "Property",
+                              "value": 0.7,
+                              "observedAt": "2026-12-03T05:00:00.418Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": 3.5,
+                              "observedAt": "2026-12-03T05:00:00.418Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-03T05:00:00.000Z"
+                            },
+                            "precipitation": {
+                              "type": "Property",
+                              "value": 0,
+                              "observedAt": "2026-12-03T05:00:00.418Z"
+                            },
+                            "windDirection": {
+                              "type": "Property",
+                              "value": 261,
+                              "observedAt": "2026-12-03T05:00:00.418Z"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Klimastationen",
+                  "tabs": [
+                    {
+                      "query": {
+                        "queryConfigId": "37eda2ea-0d44-4817-b2c1-394cb8030718",
+                        "updatedAt": "2026-12-06T10:04:04.650Z",
+                        "queryData": [
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:IoT-Plan-Milesight-em320-1",
+                            "type": "WeatherObserved",
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.45057981,
+                                  49.64229205
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "Alla Hopp Anlage"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 91,
+                              "observedAt": "2026-12-06T09:48:40.838Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": -2,
+                              "observedAt": "2026-12-06T09:48:40.838Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-06T09:48:40.831Z"
+                            }
+                          },
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:IoT-Plan-Milesight-lub-em320-18",
+                            "type": "WeatherObserved",
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.45466747,
+                                  49.64386017
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "Mainstraße"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 89,
+                              "observedAt": "2026-12-06T09:56:10.696Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": -1.3,
+                              "observedAt": "2026-12-06T09:56:10.696Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-06T09:56:10.687Z"
+                            }
+                          },
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:IoT-Plan-Milesight-lub-em320-31",
+                            "type": "WeatherObserved",
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.45635247,
+                                  49.64117334
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "Gabionenwand bei Dreyß"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 89.5,
+                              "observedAt": "2026-12-06T09:25:45.455Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": -1.7,
+                              "observedAt": "2026-12-06T09:25:45.455Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-06T09:25:45.444Z"
+                            }
+                          },
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:IoT-Plan-Milesight-lub2-em320-82",
+                            "type": "WeatherObserved",
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.45907497,
+                                  49.64344716
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "Elisabethenstraße 21"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 88,
+                              "observedAt": "2026-12-06T09:57:09.083Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": -1,
+                              "observedAt": "2026-12-06T09:57:09.083Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-06T09:57:09.073Z"
+                            }
+                          },
+                          {
+                            "id": "urn:ngsi-ld:WeatherObserved:IoT-Plan-Milesight-lub-em320-7-2",
+                            "type": "WeatherObserved",
+                            "name": {
+                              "type": "Property",
+                              "value": "lub-em320-7-2"
+                            },
+                            "relativeHumidity": {
+                              "type": "Property",
+                              "value": 45.5,
+                              "observedAt": "2026-12-06T09:46:39.579Z"
+                            },
+                            "temperature": {
+                              "type": "Property",
+                              "value": 17.8,
+                              "observedAt": "2026-12-06T09:46:39.579Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-06T09:46:39.567Z"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Personenaufkommen",
+                  "tabs": [
+                    {
+                      "query": {
+                        "queryConfigId": "a2d284c9-ea58-42af-b718-0613f8900d1b",
+                        "updatedAt": "2026-12-06T09:59:02.535Z",
+                        "queryData": [
+                          {
+                            "id": "urn:ngsi-ld:PathTrafficObserved:pmx-tcr-305e12:Pedestrian",
+                            "type": [
+                              "PathTrafficObserved",
+                              "PathTrafficObservedSumDaily"
+                            ],
+                            "location": {
+                              "type": "GeoProperty",
+                              "value": {
+                                "type": "Point",
+                                "coordinates": [
+                                  8.49628802,
+                                  49.64765941
+                                ]
+                              }
+                            },
+                            "name": {
+                              "type": "Property",
+                              "value": "Bahnhofstrasse Riedrode"
+                            },
+                            "intensity": {
+                              "type": "Property",
+                              "value": 0,
+                              "observedAt": "2026-12-06T09:50:10.435Z"
+                            },
+                            "dateObserved": {
+                              "type": "Property",
+                              "value": "2026-12-06T09:50:10.427Z"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

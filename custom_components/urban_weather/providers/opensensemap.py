@@ -19,11 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.util import dt as dt_util
 
-from custom_components.urban_weather.const import (
-    REPOSITORY_URL,
-    Field,
-    NetworkAccess,
-)
+from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import (
     ApiError,
     ApiSensor,
@@ -34,7 +30,7 @@ from custom_components.urban_weather.provider import (
 )
 from custom_components.urban_weather.stations import Station
 
-from .common import OPENSTREETMAP, async_get_json, parse_timestamp
+from .common import HEADERS, OPENSTREETMAP, async_get_json, parse_timestamp
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable, Mapping
@@ -174,7 +170,6 @@ SILENT_BOX_KEPT = timedelta(days=3)
 # Values of a box measured this much apart from its temperature are not combined.
 MAX_VALUE_SPREAD = timedelta(minutes=15)
 
-HEADERS = {"User-Agent": f"urban_weather (+{REPOSITORY_URL})"}
 BOX_ID = "_id"
 NAME = "name"
 SENSORS = "sensors"
