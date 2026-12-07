@@ -59,7 +59,7 @@ if TYPE_CHECKING:
     from custom_components.urban_weather.provider import Network
     from custom_components.urban_weather.stations import Station
 
-HISTORY_DAYS = 90
+HISTORY_DAYS = 30
 # Sensors read per check: one request each for per-sensor networks (Mannheim), one
 # request for all of them for bulk networks.
 SENSOR_SAMPLE = 3

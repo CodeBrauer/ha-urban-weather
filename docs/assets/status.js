@@ -6,7 +6,7 @@
   const SEVERITY = { ok: 0, degraded: 1, down: 2 };
   // The schedule of .github/workflows/health.yml; scheduled runs may be delayed or
   // skipped, so the last result counts as outdated only after two intervals.
-  const CHECK_INTERVAL_HOURS = 6;
+  const CHECK_INTERVAL_HOURS = 1;
   const OUTDATED_AFTER_MS = 2 * CHECK_INTERVAL_HOURS * 60 * 60 * 1000;
 
   const element = (tag, className, text) => {

@@ -7,7 +7,7 @@ name: Health check
 # requests per network, from GitHub's runners (not the maintainer's IP); a network that
 # fails is checked up to three times, a minute apart.
 #
-# An external scheduler run by the maintainer starts it every 6 hours through
+# An external scheduler run by the maintainer starts it every hour through
 # workflow_dispatch: GitHub's scheduled runs started up to ~21 hours late or not at all.
 # Karlsruhe is read through a proxy run by the maintainer (repository secret), because
 # its server does not answer GitHub's runners; errors name the real endpoint.
