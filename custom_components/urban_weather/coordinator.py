@@ -102,6 +102,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             sensor.id: started for sensor in self.sensors
         }
         self._deferred_wait = 0.0
+        self._request_error: tuple[ClimateHub, ApiError] | None = None
         self._catch_up_unsub: CALLBACK_TYPE | None = None
 
     @property
@@ -230,6 +231,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         await self._async_suggest_new_stations()
         now = dt_util.utcnow()
         self._deferred_wait = 0.0
+        self._request_error = None
         readings: list[StationReading] = []
         failed = 0
         stations = self.temperature_stations
@@ -262,6 +264,22 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
                 "No recent data, keeping the values of %s", self.data.last_measurement
             )
             return self.data
+        if not readings and self._request_error:
+            # The failure is the cause; deferred requests only follow from it.
+            hub, error = self._request_error
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="request_failed",
+                translation_placeholders={
+                    "host": hub.provider.network.host,
+                    "error": str(error),
+                },
+                retry_after=(
+                    self._deferred_wait + CATCH_UP_MARGIN_S
+                    if self._deferred_wait
+                    else None
+                ),
+            )
         if not readings and self._deferred_wait:
             raise UpdateFailed(
                 translation_domain=DOMAIN,
@@ -297,6 +315,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             return None
         except ApiError as err:
             LOGGER.debug("Fetching %s failed: %s", sensor.name, err)
+            self._request_error = (hub, err)
             return None
         latest = latest_valid(measurements, now, hub.provider.network.max_age)
         if latest:

@@ -229,6 +229,9 @@
     "no_recent_data": {
       "message": "Keine der gewählten Stationen hat zuletzt aktuelle Daten geliefert."
     },
+    "request_failed": {
+      "message": "Abfragen an {host} sind fehlgeschlagen: {error}."
+    },
     "waiting_for_budget": {
       "message": "Das Abfrage-Budget der API ist gerade aufgebraucht. Neuer Versuch in {seconds} Sekunden."
     },

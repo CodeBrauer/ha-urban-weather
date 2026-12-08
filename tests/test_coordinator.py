@@ -141,6 +141,25 @@ async def test_waiting_for_budget_without_any_values(
     assert coordinator.last_update_success
 
 
+async def test_failed_requests_reported_before_budget(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Failed requests, the rest deferred: name the failure, not the budget."""
+    coordinator = await set_up(
+        hass, api, [NEAREST_SENSOR, SECOND_SENSOR, THIRD_SENSOR, CATALOG_SENSOR]
+    )
+    api.async_get_measurements.side_effect = ApiConnectionError("HTTP 503")
+    await refresh_after(hass, coordinator, freezer, timedelta(hours=1))
+    assert not coordinator.last_update_success
+    error = coordinator.last_exception
+    assert error.translation_key == "request_failed"
+    assert error.translation_placeholders == {
+        "host": MANNHEIM.host,
+        "error": "HTTP 503",
+    }
+    assert error.retry_after == 120 + CATCH_UP_MARGIN_S, "catch-up still planned"
+
+
 async def test_last_values_kept_while_waiting_for_budget(
     hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
 ) -> None:
@@ -195,7 +214,7 @@ async def test_last_values_kept_without_recent_data(
 
     await refresh_after(hass, coordinator, freezer, timedelta(seconds=1))
     assert not coordinator.last_update_success
-    assert coordinator.last_exception.translation_key == "no_recent_data"
+    assert coordinator.last_exception.translation_key == "request_failed"
 
 
 async def test_last_values_kept_longer_for_a_slow_network(

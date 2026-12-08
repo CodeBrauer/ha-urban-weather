@@ -1,4 +1,4 @@
-<!-- source: 0a74ca661bd79ad7a5eeed7b5b9cb61eac419a50 -->
+<!-- source: 8cad22312a9128123d9f5bd0e90fa36893e62838 -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
@@ -89,6 +89,7 @@ actions:
 | Die Stationsliste konnte nicht von … geladen werden. | Die API ist nicht erreichbar und es gibt noch keine gespeicherte Stationsliste. Beim Hinzufügen eines Standorts versuch es später erneut; beim Start wiederholt Home Assistant es von selbst. |
 | Zu viele API-Abfragen pro Stunde. | Die Auswahl passt nicht ins Budget. Wähle weniger Stationen, keine Windstation oder ein längeres Intervall. |
 | Keine der gewählten Stationen existiert mehr. | Alle Stationen des Standorts sind weg. Wähle unter *Konfigurieren* neue. |
+| Abfragen an … sind fehlgeschlagen: …. | Die API des Messnetzes antwortet mit einem Fehler oder gar nicht. Der Standort versucht es von selbst erneut; die [Statusseite](../networks/status.md) zeigt, ob das Messnetz ausgefallen ist. |
 | Das Abfrage-Budget der API ist gerade aufgebraucht. | Der Standort versucht es nach der angegebenen Zeit von selbst erneut. |
 | Keine der gewählten Stationen hat zuletzt aktuelle Daten geliefert. | Die Entitäten sind nicht verfügbar, bis wieder Daten kommen. |
 
