@@ -1,4 +1,4 @@
-<!-- source: 4f430aa6205188e10638516399416afea0fc2956 -->
+<!-- source: 4e954c48a4ad1440eba8ac0933c7b3699fb88284 -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -38,8 +38,8 @@ flowchart LR
 - Die Windstation ist die nächste Station mit Windsensor.
 - Die Einrichtung zeigt die Begründung: Die nächste Station passt, ist zu weit weg oder hat
   eine andere Umgebung.
-- Passt die Empfehlung nicht ins [API-Budget](api-limits.md), wähle auf der Karte oder in der
-  Liste weniger Stationen.
+- Passt die Empfehlung nicht ins [API-Budget](api-limits.md), sagt die Einrichtung das, und
+  Karte und Liste starten mit dem Teil, der noch passt.
 
 ## Messnetze ohne Standortdaten
 

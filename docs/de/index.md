@@ -1,8 +1,8 @@
-<!-- source: d86e4bc0e0d0d9abe6823566f703a050ba2dedfc -->
+<!-- source: be725fc77690774960a2d658dc285afc6023869b -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
-[Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Madrid und Helsinki](networks/index.md),
+[Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid und Helsinki](networks/index.md),
 dazu das Crowdsourcing-Messnetz [openSenseMap](networks/opensensemap.md). Sie liefert Klimawerte für einen Ort deiner
 Wahl: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck,
 Globalstrahlung und Wind.
@@ -49,6 +49,7 @@ Home Assistant nutzbar.
 | [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine (meist Laternenmasten über 3 m) |
 | [Stadt Temperatur Münster](networks/muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine |
 | [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine |
+| [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | etwa 145 | Temperatur und Luftfeuchte; 44 auch Wind | Keine |
 | [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine |
 | [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 senden) | Temperatur | Keine (3 m hoch) |
 | [openSenseMap](networks/opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck (was die jeweilige Box misst) | Keine |

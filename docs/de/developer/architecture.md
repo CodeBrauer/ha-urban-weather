@@ -1,4 +1,4 @@
-<!-- source: 63b741bf9711a86a4b92e736df0722b5e708a58c -->
+<!-- source: f1bb8a68f56c279032c30bc7bf1fd8878cc925c3 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -55,6 +55,7 @@ Provider, einer pro API-Typ:
 | `providers/mannheim/` | Messnetz `MANNHEIM` und `MannheimProvider`: HTTP-Client für `/sensors` und `/measurements/{id}` (`api.py`), Gruppieren der Sensoren zu Stationen (`stations.py`), mitgelieferter Metadatenkatalog, LCZ-Raster und Stadtteilnamen (`reference.py`, `data/`) |
 | `providers/opendatasoft.py`, `providers/geojson.py` | Generische Provider für eine Plattform: `OpendatasoftProvider` (Dortmund, Basel) und `GeoJsonProvider` (Zürich, Karlsruhe, Dresden, Münster, Stuttgart: Dateien, Abfragen eines ArcGIS FeatureServer und WFS). Ein Messnetz darauf ist Konfiguration mit einem `Network` in `providers/<city>.py` |
 | `providers/madrid.py` | `MadridProvider` für Madrid: eine JSON-Datei im Breitformat (ein Wert und ein Gültigkeitskennzeichen pro Stunde des Tages), Positionen aus einer Stationsliste als CSV |
+| `providers/buerstadt_lampertheim.py` | Messnetz `BUERSTADT_LAMPERTHEIM` und `BuerstadtLampertheimProvider`: die NGSI-LD-Entitäten `WeatherObserved` eines Dashboards (JSON des Dashboard-Backends), jede mit dem neuesten Wert pro Größe |
 | `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki ist eine `FmiCity` mit einem `Network` in `providers/helsinki.py` |
 | `providers/opensensemap.py` | Messnetz `OPENSENSEMAP` und `OpenSenseMapProvider`: die Outdoor-Boxen eines Gebiets mit ihren neuesten Werten in einer Abfrage; Werte erkannt an Einheit und Titel (`classify()`) |
 
@@ -195,7 +196,7 @@ sequenceDiagram
 |---|---|---|
 | `unique_id` | | `"{latitude:.3f}_{longitude:.3f}"`, Standorte unter etwa 100 m Abstand sind also Duplikate |
 | `data` | `latitude`, `longitude` | Standort |
-| | `radius` | Suchradius in Metern (`DEFAULT_SEARCH_RADIUS_M`, höchstens `MAX_SEARCH_RADIUS_M`) |
+| | `radius` | Suchradius in Metern (`DEFAULT_SEARCH_RADIUS_M`, `MIN_SEARCH_RADIUS_M` bis `MAX_SEARCH_RADIUS_M`) |
 | | `environment` | `dense`, `open_built`, `industrial` oder `green` (`Environment`) |
 | | `network` | Messnetz-Id (`Network.id`, Schlüssel von `PROVIDERS` oder `AREA_PROVIDERS`), bleibt für die Lebensdauer des Eintrags fest |
 | | `area` | Nur für ein Messnetz in `AREA_PROVIDERS`: Mittelpunkt des Gebiets des Standorts als `[latitude, longitude]`; ändert sich, wenn „Neu konfigurieren" den Standort in eine andere Rasterzelle verschiebt |

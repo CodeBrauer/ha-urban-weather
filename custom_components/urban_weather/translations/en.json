@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Stations",
-        "description": "{recommendation}\n\n{recommended_list}\n\nWith this choice the location is updated every {interval} min ({planned} of at most {budget} API requests per hour; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}{access_note}",
+        "description": "{recommendation}\n\n{recommended_list}{budget_note}\n\nWith this choice the location is updated every {interval} min ({planned} of at most {budget} API requests per hour; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}{access_note}",
         "menu_options": {
           "accept": "Use the recommendation",
           "map": "Choose on the interactive map",
@@ -47,7 +47,7 @@
       },
       "list": {
         "title": "Stations",
-        "description": "{recommendation}\n\nThe recommendation is pre-selected. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}",
+        "description": "{recommendation}{budget_note}\n\nThe recommendation is pre-selected. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}",
         "data": {
           "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
           "wind_sensor": "Station for wind",
@@ -67,12 +67,14 @@
       "no_station_selected": "Select at least one station.",
       "too_many_stations": "Select at most 6 stations.",
       "over_budget": "Too many API requests per hour. Select fewer stations or a longer update interval in the options.",
-      "unknown_station": "One of the selected stations is unknown. Reload the page and try again."
+      "unknown_station": "One of the selected stations is unknown. Reload the page and try again.",
+      "radius_out_of_range": "Choose a search radius between {min_radius} m and {max_radius} km."
     },
     "abort": {
       "already_configured": "This location is already configured.",
       "cannot_connect": "The station list could not be loaded from {host}. Try again later.",
-      "reconfigure_successful": "The location was updated."
+      "reconfigure_successful": "The location was updated.",
+      "budget_used": "The other locations of {network} already use {others} of at most {budget} API requests per hour, so there is no room for this location. Choose a longer update interval or fewer stations in the options of another location of this network, or remove one, then try again."
     }
   },
   "options": {
@@ -100,7 +102,8 @@
       "no_station_selected": "Select at least one station.",
       "too_many_stations": "Select at most 6 stations.",
       "over_budget": "Too many API requests per hour. Select fewer stations or a longer update interval.",
-      "unknown_station": "One of the selected stations is unknown. Reload the page and try again."
+      "unknown_station": "One of the selected stations is unknown. Reload the page and try again.",
+      "dew_point_offset_out_of_range": "Enter a value between -{dew_point_limit} and {dew_point_limit} K."
     },
     "abort": {
       "cannot_connect": "The station list could not be loaded from {host}. Try again later."
@@ -155,8 +158,8 @@
         "lang": "en",
         "title": "Choose stations",
         "hint": "Click a station to select or deselect it. Zoom in where stations are close together.",
-        "counter": "{count} of at most {max} stations selected",
-        "limit_reached": "At most {max} stations fit the API budget. Deselect one first.",
+        "counter": "Stations selected: {count} of at most {max}",
+        "limit_reached": "The API budget allows at most {max} here. Deselect a station first.",
         "none_selected": "Select at least one station.",
         "over_budget": "This choice does not fit the API budget. Select fewer stations or no wind station.",
         "budget": "Updates every {interval} min · {requests} of {budget} API requests per hour",
@@ -173,14 +176,15 @@
         "legend_elevated": "roof or high point",
         "legend_home": "your location",
         "extra_station": "{network}, crowd-sourced",
-        "extra_counter": "{count} of at most {max} {network} stations",
+        "extra_counter": "{network} stations: {count} of at most {max}",
         "extra_budget": "{network}: {requests} of {budget} requests per hour",
         "legend_extra": "{network} station (crowd-sourced)"
       }
     },
     "budget": {
       "options": {
-        "extra": "**{network} stations nearby** can be added; they are never pre-selected. {network}: {planned} of at most {budget} API requests per hour, shared with locations nearby."
+        "extra": "**{network} stations nearby** can be added; they are never pre-selected. {network}: {planned} of at most {budget} API requests per hour, shared with locations nearby.",
+        "others": "Other locations of {network} already use {others} of the {budget} API requests per hour, so the recommendation does not fit in full. The pre-selection is cut down to what still fits; for more stations, choose a longer update interval or fewer stations for the other locations."
       }
     }
   },

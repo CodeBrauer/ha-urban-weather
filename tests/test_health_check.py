@@ -293,20 +293,31 @@ def test_redact_keeps_a_result_without_error(script: ModuleType) -> None:
 
 
 @pytest.mark.parametrize(
-    ("status", "exit_code"), [("ok", 0), ("degraded", 0), ("down", 1)]
+    ("status", "warned"), [("ok", False), ("degraded", False), ("down", True)]
 )
-def test_main(script: ModuleType, tmp_path: Path, status: str, exit_code: int) -> None:
-    """The history is written, and only a network that is down fails the run."""
+def test_main(
+    script: ModuleType,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    status: str,
+    warned: bool,  # noqa: FBT001
+) -> None:
+    """The history is written, and only a network that is down gets a warning."""
     path = tmp_path / "status" / "history.json"
-    results = {MANNHEIM.id: (MANNHEIM.name, script.Result(script.Status(status)))}
+    result = script.Result(script.Status(status), error="HTTP 503")
+    results = {MANNHEIM.id: (MANNHEIM.name, result)}
     with (
         patch.object(sys, "argv", ["health_check.py", str(path)]),
         patch.object(script, "async_check_all", AsyncMock(return_value=results)),
     ):
-        assert script.main() == exit_code
-        assert script.main() == exit_code, "a second run appends to the file"
+        script.main()
+        script.main()
+    warning = f"::warning title=Network down::{MANNHEIM.name}: HTTP 503"
+    assert (warning in capsys.readouterr().out) is warned
     checks = json.loads(path.read_text("utf-8"))["networks"][MANNHEIM.id]["checks"]
-    assert [c["status"] for c in checks] == [status, status]
+    assert [c["status"] for c in checks] == [status, status], (
+        "a second run appends to the file"
+    )
 
 
 def test_main_without_path_exits(script: ModuleType) -> None:

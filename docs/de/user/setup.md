@@ -1,4 +1,4 @@
-<!-- source: a738de34b59e19752fa0bbd28c5cb873660d1f6b -->
+<!-- source: 808a9ba6637e30d7ad9cf234a1a6c6f915a207b3 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -31,7 +31,7 @@ flowchart LR
 ## 1. Standort
 
 Verschiebe den Pin an den Ort, für den du Werte möchtest; er startet bei deinem Zuhause. Der
-Kreis ist der Suchradius für die Empfehlung: standardmäßig 3 km, höchstens 10 km.
+Kreis ist der Suchradius für die Empfehlung: standardmäßig 3 km, 500 m bis 10 km.
 
 - Im Umkreis von 10 km muss eine Temperaturstation liegen.
 - Standorte, die weniger als etwa 100 m auseinander liegen, gelten als derselbe.
@@ -120,4 +120,5 @@ hinzu.
 ## Mehrere Standorte
 
 Füge die Integration für jeden Ort erneut hinzu. Standorte eines Messnetzes teilen sich sein
-API-Budget: Jeder lässt den anderen weniger Stationen oder ein längeres Intervall.
+API-Budget: Jeder lässt den anderen weniger Stationen oder ein längeres Intervall. Lassen sie
+keinen Platz für eine einzige Station, bricht die Einrichtung mit einem Hinweis ab.

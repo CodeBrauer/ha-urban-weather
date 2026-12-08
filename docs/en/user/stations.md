@@ -34,8 +34,8 @@ flowchart LR
 - The wind station is the nearest station with a wind sensor.
 - The setup shows the reason: the nearest station fits, is too far away or has other
   surroundings.
-- If the recommendation does not fit the [API budget](api-limits.md), choose fewer stations
-  from the map or the list.
+- If the recommendation does not fit the [API budget](api-limits.md), the setup says so, and
+  the map and the list start with the part that still fits.
 
 ## Networks without siting data
 

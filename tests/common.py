@@ -121,6 +121,11 @@ HELSINKI_HOME = (60.1690, 24.9320)
 HELSINKI_NOW = datetime(2026, 12, 1, 18, 15, tzinfo=UTC)
 HELSINKI_NEAREST = "1402089089"  # Kamppi (9119), 167 m
 
+# Bürstadt, Mainstraße; buerstadt_lampertheim.json was fetched at 2026-12-06 10:05 UTC.
+BUERSTADT_HOME = (49.6425, 8.4560)
+BUERSTADT_NOW = datetime(2026, 12, 6, 10, 5, tzinfo=UTC)
+BUERSTADT_NEAREST = "Milesight-lub-em320-31"  # Gabionenwand bei Dreyß, 150 m
+
 # Dortmund, east of the centre; opensensemap.json was fetched at 2026-12-04 19:18 UTC.
 OPENSENSEMAP_HOME = (51.5136, 7.48)
 OPENSENSEMAP_NOW = datetime(2026, 12, 4, 19, 20, tzinfo=UTC)
@@ -246,6 +251,22 @@ def helsinki_responses() -> dict[str, Any]:
     the rows of these stations from 17:40 on.
     """
     return json.loads((FIXTURES / "helsinki.json").read_text("utf-8"))
+
+
+def buerstadt_lampertheim_dashboard() -> dict[str, Any]:
+    """
+    Return the real map dashboard of Bürstadt and Lampertheim of 2026-12-06 10:05 UTC.
+
+    The request of `providers/buerstadt_lampertheim.py`, trimmed to the path of the
+    entities and 12 of 302: of "Wetterstationen" the weather stations Marktplatz (no
+    precipitation), Rathaus and lub2-weather-28 (named by its device id), all silent
+    since the evening before, lub-weather-4 (silent for 4 days), the ice sensor Lidl
+    Kreisel and wettermanufaktur-106790 (a third-party source); of "Klimastationen"
+    the 4 within 400 m of BUERSTADT_HOME and lub-em320-7-2 (no position); of
+    "Personenaufkommen" one entity of another type. Only the attributes the provider
+    reads, plus precipitation and the pedestrian count.
+    """
+    return json.loads((FIXTURES / "buerstadt_lampertheim.json").read_text("utf-8"))
 
 
 def opensensemap_boxes() -> list[dict[str, Any]]:
