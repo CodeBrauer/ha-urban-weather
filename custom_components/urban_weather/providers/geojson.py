@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.util import dt as dt_util
 
+from custom_components.urban_weather.aggregation import is_plausible
 from custom_components.urban_weather.const import LOGGER, Field
 from custom_components.urban_weather.provider import (
     ApiError,
@@ -364,9 +365,9 @@ def parse_measurements(
     Return the latest measurement by station id, skipping features without time.
 
     On a repeated id the feature with the newest time is used, as for the stations.
-    With `fill_within`, a value missing at the newest time comes from an older one
-    within that span; the measurement keeps the newest time, so an old value never
-    makes a fresh one look stale.
+    With `fill_within`, a value missing or implausible at the newest time comes from
+    an older one within that span; the measurement keeps the newest time, so an old
+    value never makes a fresh one look stale.
     """
     measurements: dict[str, Measurement] = {}
     for feature in _newest_first(_merge_long_format(features, feed, fields), feed):
@@ -388,7 +389,9 @@ def parse_measurements(
         if not _fills(feed, newer.timestamp, timestamp):
             continue
         missing = {
-            key: value for key, value in values.items() if key not in newer.values
+            key: value
+            for key, value in values.items()
+            if key not in newer.values or not is_plausible(key, newer.values[key])
         }
         if missing:
             measurements[station_id] = replace(

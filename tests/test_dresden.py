@@ -285,6 +285,28 @@ def test_dresden_value_missing_in_the_newest_hour_comes_from_an_older_one() -> N
     )
 
 
+def test_dresden_implausible_value_in_the_newest_hour_is_filled_in() -> None:
+    """-999 °C counts as missing, so the temperature an hour older is used."""
+    features = [
+        dresden_feature(messzeit="26.11.2026 20:00:00", wert_n=18.0),
+        dresden_feature(messzeit="26.11.2026 21:00:00", wert_n=-999.0),
+        dresden_feature(
+            messzeit="26.11.2026 21:00:00", bemerk="rel_humidity", wert_n=50.0
+        ),
+    ]
+    station = features[0]["properties"]["device"]
+    [measurement] = parse_measurements(features, DRESDEN_FEED, DRESDEN.fields)[station]
+    assert measurement.timestamp.isoformat() == "2026-11-26T21:00:00+01:00", (
+        "the time of the newest value"
+    )
+    assert measurement.values == {Field.TEMPERATURE: 18.0, Field.HUMIDITY: 50.0}
+    latest = latest_valid(
+        [measurement], DRESDEN_NOW, DRESDEN.max_age, needs=Field.TEMPERATURE
+    )
+    assert latest is not None
+    assert latest.values[Field.TEMPERATURE] == 18.0
+
+
 def test_dresden_station_measures_values_of_different_hours() -> None:
     """A station's values in different hours still count as what it measures."""
     features = [

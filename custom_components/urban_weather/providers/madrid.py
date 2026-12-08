@@ -21,6 +21,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
+from custom_components.urban_weather.aggregation import is_plausible
 from custom_components.urban_weather.const import LOGGER, Field, NetworkAccess
 from custom_components.urban_weather.provider import (
     ApiError,
@@ -203,8 +204,9 @@ def parse_measurements(
     Return the newest measurement by station code.
 
     It holds the values of the station's newest valid hour. A quantity without a
-    value in that hour comes from an older hour within FILL_WITHIN; the measurement
-    keeps the newest time, so an old value never makes a fresh one look stale.
+    plausible value in that hour comes from an older hour within FILL_WITHIN; the
+    measurement keeps the newest time, so an old value never makes a fresh one look
+    stale.
     """
     by_station: dict[str, dict[datetime, dict[str, float]]] = {}
     for record in records:
@@ -227,7 +229,8 @@ def parse_measurements(
             if newest - end > FILL_WITHIN:
                 break
             for key, value in hours[end].items():
-                values.setdefault(key, value)
+                if key not in values or not is_plausible(key, values[key]):
+                    values[key] = value
         measurements[code] = [Measurement(timestamp=newest, values=values)]
     return measurements
 

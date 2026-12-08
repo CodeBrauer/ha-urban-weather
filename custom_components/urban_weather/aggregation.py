@@ -98,14 +98,15 @@ def latest_valid(
         values = {
             key: value
             for key, value in measurement.values.items()
-            if _is_plausible(key, value)
+            if is_plausible(key, value)
         }
         if values and (needs is None or needs in values):
             return replace(measurement, values=values)
     return None
 
 
-def _is_plausible(key: str, value: float) -> bool:
+def is_plausible(key: str, value: float) -> bool:
+    """Return whether the value lies in the plausible range of its field."""
     if key not in PLAUSIBLE_RANGES:
         return True
     low, high = PLAUSIBLE_RANGES[key]

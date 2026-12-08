@@ -428,6 +428,20 @@ def test_quantity_missing_in_the_newest_hour_comes_from_the_hour_before() -> Non
     assert measurement.values == {Field.TEMPERATURE: 9.5, Field.HUMIDITY: 80.0}
 
 
+def test_implausible_value_in_the_newest_hour_is_filled_from_the_hour_before() -> None:
+    """-999 °C counts as missing, so the temperature an hour older is used."""
+    temperature = record(H17="18.0", V17="V", H18="-999", V18="V")
+    humidity = record(MAGNITUD="86", H18="50", V18="V")
+    [measurement] = parse_measurements([temperature, humidity], FIELDS)["1"]
+    assert measurement.timestamp == NEWEST_HOUR, "the time of the newest hour"
+    assert measurement.values == {Field.TEMPERATURE: 18.0, Field.HUMIDITY: 50.0}
+    latest = latest_valid(
+        [measurement], MADRID_NOW, MADRID.max_age, needs=Field.TEMPERATURE
+    )
+    assert latest is not None
+    assert latest.values[Field.TEMPERATURE] == 18.0
+
+
 def test_quantity_older_than_an_hour_is_left_out() -> None:
     """Values two hours older than the newest hour are not mixed in."""
     temperature = record(H18="9.5", V18="V")
