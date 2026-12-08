@@ -102,6 +102,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             sensor.id: started for sensor in self.sensors
         }
         self._deferred_wait = 0.0
+        self._request_error: tuple[ClimateHub, ApiError] | None = None
         self._catch_up_unsub: CALLBACK_TYPE | None = None
 
     @property
@@ -230,6 +231,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         await self._async_suggest_new_stations()
         now = dt_util.utcnow()
         self._deferred_wait = 0.0
+        self._request_error = None
         readings: list[StationReading] = []
         failed = 0
         stations = self.temperature_stations
@@ -248,34 +250,53 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
                 )
             )
 
+        if not readings:
+            return self._without_readings(now)
+
         # Wind is not combined, it comes from the location's own network only.
         wind = None
         if self.wind_station and self.wind_station.wind_sensor:
             wind = await self._async_latest(
                 self.hub, self.wind_station, self.wind_station.wind_sensor, now
             )
-
         if self._deferred_wait:
             self._schedule_catch_up(self._deferred_wait)
-        if not readings and self._last_values_recent(now):
+        if failed:
+            LOGGER.debug("%s of %s stations without recent data", failed, len(stations))
+        return estimate(readings, wind, self._dew_point_offset)
+
+    def _without_readings(self, now: datetime) -> Estimate:
+        """Keep the last values while recent, otherwise fail with the cause."""
+        if self._deferred_wait:
+            self._schedule_catch_up(self._deferred_wait)
+        if self._last_values_recent(now):
             LOGGER.debug(
                 "No recent data, keeping the values of %s", self.data.last_measurement
             )
             return self.data
-        if not readings and self._deferred_wait:
+        retry_after = (
+            self._deferred_wait + CATCH_UP_MARGIN_S if self._deferred_wait else None
+        )
+        if self._request_error:
+            # The failure is the cause; deferred requests only follow from it.
+            hub, error = self._request_error
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="request_failed",
+                translation_placeholders={
+                    "host": hub.provider.network.host,
+                    "error": str(error),
+                },
+                retry_after=retry_after,
+            )
+        if self._deferred_wait:
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="waiting_for_budget",
                 translation_placeholders={"seconds": f"{self._deferred_wait:.0f}"},
-                retry_after=self._deferred_wait + CATCH_UP_MARGIN_S,
+                retry_after=retry_after,
             )
-        if not readings:
-            raise UpdateFailed(
-                translation_domain=DOMAIN, translation_key="no_recent_data"
-            )
-        if failed:
-            LOGGER.debug("%s of %s stations without recent data", failed, len(stations))
-        return estimate(readings, wind, self._dew_point_offset)
+        raise UpdateFailed(translation_domain=DOMAIN, translation_key="no_recent_data")
 
     def _last_values_recent(self, now: datetime) -> bool:
         """Return True while the last estimate may stand in for missing data."""
@@ -297,6 +318,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             return None
         except ApiError as err:
             LOGGER.debug("Fetching %s failed: %s", sensor.name, err)
+            self._request_error = (hub, err)
             return None
         latest = latest_valid(measurements, now, hub.provider.network.max_age)
         if latest:

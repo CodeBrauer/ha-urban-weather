@@ -229,6 +229,9 @@
     "no_recent_data": {
       "message": "None of the selected stations delivered data recently."
     },
+    "request_failed": {
+      "message": "Requests to {host} failed: {error}."
+    },
     "waiting_for_budget": {
       "message": "The API request budget is used up for the moment. Retrying in {seconds} seconds."
     },
