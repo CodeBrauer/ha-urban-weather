@@ -140,3 +140,15 @@ class Field(StrEnum):
     WIND_GUST_1S = "wind_gust_1s"
     WIND_DIRECTION = "wind_direction"
     WIND_GUST_DIRECTION = "wind_gust_direction"
+
+
+# Read from the wind station only; all other fields from the temperature stations.
+WIND_FIELDS = frozenset(
+    {
+        Field.WIND_SPEED,
+        Field.WIND_GUST,
+        Field.WIND_GUST_1S,
+        Field.WIND_DIRECTION,
+        Field.WIND_GUST_DIRECTION,
+    }
+)

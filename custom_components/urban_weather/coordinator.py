@@ -30,6 +30,7 @@ from .const import (
     KEEP_VALUES_MIN_AGE,
     LOGGER,
     STATION_OFFLINE_AFTER,
+    WIND_FIELDS,
     Field,
 )
 from .hub import ExtraNetwork, RequestDeferredError, StationListUnavailableError
@@ -137,8 +138,15 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         return sensors
 
     def provides(self, field: Field) -> bool:
-        """Return True if any selected sensor measures this field."""
-        return any(field in sensor.parameters for sensor in self.sensors)
+        """Return True if a sensor the field is read from measures it."""
+        if field in WIND_FIELDS:
+            wind = self.wind_station.wind_sensor if self.wind_station else None
+            return wind is not None and field in wind.parameters
+        return any(
+            station.temperature_sensor
+            and field in station.temperature_sensor.parameters
+            for _, station in self.temperature_stations
+        )
 
     def distance_to(self, station: Station) -> float:
         """Distance from the configured location to a station in metres."""
