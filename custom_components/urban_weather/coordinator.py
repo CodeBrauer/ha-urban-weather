@@ -258,8 +258,15 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         # Wind is not combined, it comes from the location's own network only.
         wind = None
         if self.wind_station and self.wind_station.wind_sensor:
+            wind_sensor = self.wind_station.wind_sensor
+            # A sensor serving both roles is judged by its temperature only.
+            judged = {station.temperature_sensor_id for _, station in stations}
             wind = await self._async_latest(
-                self.hub, self.wind_station, self.wind_station.wind_sensor, now
+                self.hub,
+                self.wind_station,
+                wind_sensor,
+                now,
+                track_availability=wind_sensor.id not in judged,
             )
         if self._deferred_wait:
             self._schedule_catch_up(self._deferred_wait)
@@ -305,7 +312,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         last = self.data.last_measurement if self.data else None
         return last is not None and now - last <= self._keep_values_for
 
-    async def _async_latest(
+    async def _async_latest(  # noqa: PLR0913
         self,
         hub: ClimateHub,
         station: Station,
@@ -313,6 +320,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         now: datetime,
         *,
         needs: Field | None = None,
+        track_availability: bool = True,
     ) -> Measurement | None:
         label = f"{station.label} / {sensor.name}"
         try:
@@ -331,6 +339,8 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         latest = latest_valid(
             measurements, now, hub.provider.network.max_age, needs=needs
         )
+        if not track_availability:
+            return latest
         if latest:
             self._last_seen[sensor.id] = now
         offline = now - self._last_seen[sensor.id] > STATION_OFFLINE_AFTER
