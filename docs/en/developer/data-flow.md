@@ -113,7 +113,8 @@ stateDiagram-v2
 ```
 
 - A reading is the newest measurement of a station within the `max_age` of the network
-  (`MAX_MEASUREMENT_AGE` by default) that has plausible values.
+  (`MAX_MEASUREMENT_AGE` by default) that has a plausible temperature; implausible values
+  are removed from it. A station without such a measurement has no reading.
 - The keep time is `max(KEEP_VALUES_MIN_AGE, KEEP_VALUES_INTERVALS × scan_interval,
   KEEP_VALUES_AGE_FACTOR × max_age)` (`max_age` of the network),
   measured from the newest measurement of the kept estimate.

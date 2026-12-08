@@ -241,6 +241,26 @@ async def test_last_values_kept_without_recent_data(
     assert coordinator.last_exception.translation_key == "request_failed"
 
 
+async def test_last_values_kept_when_stations_send_no_temperature(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Measurements without a usable temperature count as no recent data."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR])
+    last_measurement = coordinator.data.last_measurement
+    api.async_get_measurements.side_effect = respond(
+        {**VALUES, NEAREST_SENSOR: {Field.TEMPERATURE: -999.0, Field.HUMIDITY: 50.0}}
+    )
+
+    await refresh_after(hass, coordinator, freezer, CACHE_EXPIRED)
+    assert coordinator.last_update_success
+    assert coordinator.data.temperature == 12.0
+    assert coordinator.data.last_measurement == last_measurement
+
+    await refresh_after(hass, coordinator, freezer, timedelta(minutes=60))
+    assert not coordinator.last_update_success
+    assert coordinator.last_exception.translation_key == "no_recent_data"
+
+
 async def test_last_values_kept_longer_for_a_slow_network(
     hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
 ) -> None:

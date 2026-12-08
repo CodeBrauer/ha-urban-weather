@@ -237,7 +237,9 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         stations = self.temperature_stations
         for hub, station in stations:
             sensor = required(station.temperature_sensor)
-            latest = await self._async_latest(hub, station, sensor, now)
+            latest = await self._async_latest(
+                hub, station, sensor, now, needs=Field.TEMPERATURE
+            )
             if latest is None:
                 failed += 1
                 continue
@@ -304,7 +306,13 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         return last is not None and now - last <= self._keep_values_for
 
     async def _async_latest(
-        self, hub: ClimateHub, station: Station, sensor: ApiSensor, now: datetime
+        self,
+        hub: ClimateHub,
+        station: Station,
+        sensor: ApiSensor,
+        now: datetime,
+        *,
+        needs: Field | None = None,
     ) -> Measurement | None:
         label = f"{station.label} / {sensor.name}"
         try:
@@ -320,7 +328,9 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             LOGGER.debug("Fetching %s failed: %s", sensor.name, err)
             self._request_error = (hub, err)
             return None
-        latest = latest_valid(measurements, now, hub.provider.network.max_age)
+        latest = latest_valid(
+            measurements, now, hub.provider.network.max_age, needs=needs
+        )
         if latest:
             self._last_seen[sensor.id] = now
         offline = now - self._last_seen[sensor.id] > STATION_OFFLINE_AFTER

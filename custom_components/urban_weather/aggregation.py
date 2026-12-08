@@ -81,9 +81,17 @@ def apparent_temperature(temperature: float, humidity: float, wind: float) -> fl
 
 
 def latest_valid(
-    measurements: list[Measurement], now: datetime, max_age: timedelta
+    measurements: list[Measurement],
+    now: datetime,
+    max_age: timedelta,
+    *,
+    needs: Field | None = None,
 ) -> Measurement | None:
-    """Return the newest measurement within max_age with only plausible values."""
+    """
+    Return the newest measurement within max_age with only plausible values.
+
+    With `needs`, only a measurement with a plausible value of that field counts.
+    """
     for measurement in measurements:
         if now - measurement.timestamp > max_age:
             return None
@@ -92,7 +100,7 @@ def latest_valid(
             for key, value in measurement.values.items()
             if _is_plausible(key, value)
         }
-        if values:
+        if values and (needs is None or needs in values):
             return replace(measurement, values=values)
     return None
 
