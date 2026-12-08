@@ -51,6 +51,7 @@ if TYPE_CHECKING:
     from homeassistant.helpers import issue_registry as ir
 
     from custom_components.urban_weather.coordinator import ClimateCoordinator
+    from custom_components.urban_weather.provider import Measurement
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
@@ -144,11 +145,14 @@ async def test_waiting_for_budget_without_any_values(
 async def test_failed_requests_reported_before_budget(
     hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
 ) -> None:
-    """Failed requests, the rest deferred: name the failure, not the budget."""
-    coordinator = await set_up(
-        hass, api, [NEAREST_SENSOR, SECOND_SENSOR, THIRD_SENSOR, CATALOG_SENSOR]
+    """A failed request, the rest deferred: name the failure, not the budget."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR, SECOND_SENSOR])
+    api.async_get_measurements.side_effect = respond(
+        {
+            NEAREST_SENSOR: ApiConnectionError("HTTP 503"),
+            SECOND_SENSOR: ApiRateLimitError(60),
+        }
     )
-    api.async_get_measurements.side_effect = ApiConnectionError("HTTP 503")
     await refresh_after(hass, coordinator, freezer, timedelta(hours=1))
     assert not coordinator.last_update_success
     error = coordinator.last_exception
@@ -157,7 +161,27 @@ async def test_failed_requests_reported_before_budget(
         "host": MANNHEIM.host,
         "error": "HTTP 503",
     }
-    assert error.retry_after == 120 + CATCH_UP_MARGIN_S, "catch-up still planned"
+    assert error.retry_after == 60 + CATCH_UP_MARGIN_S, "catch-up still planned"
+
+
+async def test_wind_does_not_decide_why_values_are_missing(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """No recent temperatures: the wind sensor is not asked, its error not shown."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR])
+    wind_error = ApiConnectionError("timeout")
+
+    async def measurements(sensor_id: str) -> list[Measurement]:
+        if sensor_id == NEAREST_WIND_SENSOR:
+            raise wind_error
+        return []
+
+    api.async_get_measurements.side_effect = measurements
+    api.async_get_measurements.reset_mock()
+    await refresh_after(hass, coordinator, freezer, timedelta(hours=2))
+    assert not coordinator.last_update_success
+    assert coordinator.last_exception.translation_key == "no_recent_data"
+    api.async_get_measurements.assert_awaited_once_with(NEAREST_SENSOR)
 
 
 async def test_last_values_kept_while_waiting_for_budget(
