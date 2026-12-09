@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -241,10 +242,10 @@ def test_dresden_measurements_are_the_newest_hour() -> None:
     """Values of the newest hour per station, the time read as CET."""
     measurements = dresden_measurements()
     assert len(measurements) == 9, "a station without geometry still has values"
-    [nearest] = measurements[DRESDEN_NEAREST]
+    nearest = measurements[DRESDEN_NEAREST][0]
     assert nearest.timestamp.isoformat() == "2026-11-26T20:00:00+01:00"
     assert nearest.values == {Field.TEMPERATURE: 1.2, Field.HUMIDITY: 62.0}
-    [fresh] = measurements["224"]
+    fresh = measurements["224"][0]
     assert fresh.timestamp == DRESDEN_NOW.replace(hour=20, minute=0)
     assert fresh.values == {Field.TEMPERATURE: 0.6, Field.HUMIDITY: 64.0}
 
@@ -278,7 +279,7 @@ def test_dresden_value_missing_in_the_newest_hour_comes_from_an_older_one() -> N
         ),
     ]
     station = features[0]["properties"]["device"]
-    [measurement] = parse_measurements(features, DRESDEN_FEED, DRESDEN.fields)[station]
+    measurement = parse_measurements(features, DRESDEN_FEED, DRESDEN.fields)[station][0]
     assert measurement.values == {Field.TEMPERATURE: 1.0, Field.HUMIDITY: 65.0}
     assert measurement.timestamp.isoformat() == "2026-11-26T21:00:00+01:00", (
         "the time of the newest value"
@@ -295,7 +296,7 @@ def test_dresden_implausible_value_in_the_newest_hour_is_filled_in() -> None:
         ),
     ]
     station = features[0]["properties"]["device"]
-    [measurement] = parse_measurements(features, DRESDEN_FEED, DRESDEN.fields)[station]
+    measurement = parse_measurements(features, DRESDEN_FEED, DRESDEN.fields)[station][0]
     assert measurement.timestamp.isoformat() == "2026-11-26T21:00:00+01:00", (
         "the time of the newest value"
     )
@@ -305,6 +306,36 @@ def test_dresden_implausible_value_in_the_newest_hour_is_filled_in() -> None:
     )
     assert latest is not None
     assert latest.values[Field.TEMPERATURE] == 18.0
+
+
+@pytest.mark.parametrize("hour", [19, 20])
+def test_dresden_temperature_expires_from_its_own_hour(hour: int) -> None:
+    """Station discovery and readings can use temperature beyond the fill window."""
+    features = [
+        dresden_feature(messzeit=f"26.11.2026 {hour}:00:00", wert_n=18.0),
+        dresden_feature(
+            messzeit="26.11.2026 21:00:00", bemerk="rel_humidity", wert_n=50.0
+        ),
+    ]
+    [station] = build_stations(features, DRESDEN_FEED, DRESDEN.fields)
+    assert station.temperature_sensor is not None
+    rows = parse_measurements(features, DRESDEN_FEED, DRESDEN.fields)[station.code]
+    observed = rows[-1].timestamp
+    expires = observed + DRESDEN.max_age
+    latest = latest_valid(rows, expires, DRESDEN.max_age, needs=Field.TEMPERATURE)
+    assert latest is not None
+    assert latest.timestamp == observed
+    assert latest.values[Field.TEMPERATURE] == 18.0
+    assert (Field.HUMIDITY in latest.values) is (hour == 20)
+    assert (
+        latest_valid(
+            rows,
+            expires + timedelta(seconds=1),
+            DRESDEN.max_age,
+            needs=Field.TEMPERATURE,
+        )
+        is None
+    )
 
 
 def test_dresden_station_measures_values_of_different_hours() -> None:
@@ -332,7 +363,7 @@ def test_dresden_old_value_does_not_make_a_fresh_one_stale() -> None:
         dresden_feature(messzeit="26.11.2026 21:00:00", wert_n=1.0),
     ]
     station = features[0]["properties"]["device"]
-    [measurement] = parse_measurements(features, DRESDEN_FEED, DRESDEN.fields)[station]
+    measurement = parse_measurements(features, DRESDEN_FEED, DRESDEN.fields)[station][0]
     assert measurement.values == {Field.TEMPERATURE: 1.0}
     assert measurement.timestamp.isoformat() == "2026-11-26T21:00:00+01:00"
     latest = latest_valid([measurement], DRESDEN_NOW, DRESDEN.max_age)
@@ -363,7 +394,7 @@ async def test_dresden_station_payload_skips_newer_unusable_values(
 
 def test_dresden_humidity_of_zero_is_dropped() -> None:
     """A humidity of 0 % is implausible; the temperature of that hour is used."""
-    [measurement] = dresden_measurements()["280"]
+    measurement = dresden_measurements()["280"][0]
     assert measurement.values == {Field.TEMPERATURE: 0.4, Field.HUMIDITY: 0.0}
     latest = latest_valid([measurement], measurement.timestamp, DRESDEN.max_age)
     assert latest is not None

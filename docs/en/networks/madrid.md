@@ -27,8 +27,8 @@ irradiance.
 
 - The live file holds hourly values: one record per station, quantity and day, with a value
   for each hour `H01` to `H24` and a validity flag. Only values flagged `V` are used; hours
-  not measured yet are `0` with the flag `N`. The integration uses the newest valid hour of
-  each station.
+  not measured yet are `0` with the flag `N`. A station contributes its newest plausible temperature. Its age counts
+  from the hour it was measured. Other quantities can be combined with it within one hour.
 - `Hnn` is the mean of the hour ending at nn, in local time (Europe/Madrid): `H18` is
   17:00 to 18:00. `H24` ends at midnight.
 - The file is refreshed every 20 minutes; an hour appears 15 to 35 minutes after it ends,

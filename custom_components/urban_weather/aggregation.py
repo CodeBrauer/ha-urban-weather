@@ -101,7 +101,12 @@ def latest_valid(
             if is_plausible(key, value)
         }
         if values and (needs is None or needs in values):
-            return replace(measurement, values=values)
+            timestamp = measurement.timestamp
+            if needs == Field.TEMPERATURE and measurement.temperature_time is not None:
+                timestamp = measurement.temperature_time
+                if now - timestamp > max_age:
+                    continue
+            return replace(measurement, timestamp=timestamp, values=values)
     return None
 
 
@@ -111,6 +116,28 @@ def is_plausible(key: str, value: float) -> bool:
         return True
     low, high = PLAUSIBLE_RANGES[key]
     return low <= value <= high
+
+
+def fill_hourly_values(
+    measurements: list[Measurement], within: timedelta
+) -> list[Measurement]:
+    """Fill gaps from nearby earlier observations, keeping each hour for fallback."""
+    previous: dict[str, tuple[datetime, float]] = {}
+    filled = []
+    for row in reversed(measurements):  # oldest to newest
+        values = dict(row.values)
+        for key, value in values.items():
+            if is_plausible(key, value):
+                previous[key] = (row.timestamp, value)
+        temperature_time = None
+        for key, (observed, value) in previous.items():
+            if observed < row.timestamp and row.timestamp - observed <= within:
+                values[key] = value
+                if key == Field.TEMPERATURE:
+                    temperature_time = observed
+        filled.append(replace(row, values=values, temperature_time=temperature_time))
+    filled.reverse()
+    return filled
 
 
 @dataclass(frozen=True, slots=True)

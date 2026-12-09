@@ -12,6 +12,7 @@ from homeassistant.const import ATTR_ATTRIBUTION
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from custom_components.urban_weather.aggregation import latest_valid
 from custom_components.urban_weather.const import (
     CONF_ENVIRONMENT,
     CONF_NETWORK,
@@ -263,8 +264,24 @@ def test_newest_feature_wins_on_a_repeated_id() -> None:
         assert Field.HUMIDITY not in station.temperature_sensor.parameters, (
             "only the newest feature says what the station measures"
         )
-        [measurement] = parse_measurements(ordered, FEED, FIELDS)[ZURICH_NEAREST]
+        measurement = parse_measurements(ordered, FEED, FIELDS)[ZURICH_NEAREST][0]
         assert measurement.values[Field.TEMPERATURE] == 2.0, "not the older value"
+
+
+def test_temperature_in_an_older_feature_keeps_its_time() -> None:
+    """A later humidity-only feature does not hide a recent temperature."""
+    earlier = feature(timestamp="2026-11-22T10:45:00Z", temperature_c=1.0)
+    later = feature(timestamp="2026-11-22T11:00:00Z", temperature_c=None)
+    features = [earlier, later]
+    [station] = build_stations(features, FEED, FIELDS)
+    assert station.temperature_sensor is not None
+    rows = parse_measurements(features, FEED, FIELDS)[station.code]
+    latest = latest_valid(
+        rows, rows[0].timestamp, ZURICH.max_age, needs=Field.TEMPERATURE
+    )
+    assert latest is not None
+    assert latest.timestamp == rows[1].timestamp
+    assert latest.values[Field.TEMPERATURE] == 1.0
 
 
 def test_parse_measurements_skips_missing_values_and_times() -> None:

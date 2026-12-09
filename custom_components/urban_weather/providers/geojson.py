@@ -22,13 +22,13 @@ payload, not to now, as the hub also builds stations from a stored copy.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.util import dt as dt_util
 
-from custom_components.urban_weather.aggregation import is_plausible
-from custom_components.urban_weather.const import LOGGER, Field
+from custom_components.urban_weather.aggregation import fill_hourly_values
+from custom_components.urban_weather.const import LOGGER, MAX_MEASUREMENT_AGE, Field
 from custom_components.urban_weather.provider import (
     ApiError,
     ApiSensor,
@@ -289,32 +289,40 @@ def build_stations(
     features: list[dict[str, Any]],
     feed: GeoJsonFeed,
     fields: Mapping[str, Field],
+    max_age: timedelta = MAX_MEASUREMENT_AGE,
 ) -> list[Station]:
     """
     Return one station for each feature that has an id, a position and a value.
 
-    The station is a sensor of its own providing the mapped fields that have a value
-    in its newest feature, or in an older one that fills it in (`fill_within`), as
-    the measurements do. On a repeated id the feature with the newest measurement is
-    used.
+    The newest feature supplies the position and name. Include fields that can
+    fill the latest observation and temperatures still within the network's age limit.
     """
     stations: dict[str, Station] = {}
     ordered = _newest_first(_merge_long_format(features, feed, fields), feed)
     newest = _time(ordered[0], feed) if ordered else OLDEST
     station_times: dict[str, datetime] = {}
     measured: dict[str, set[Field]] = {}
+    temperature_age = feed.current_within or max_age
     for feature in ordered:
         properties = _properties(feature)
         station_id = _station_id(properties, feed)
         time = _time(feature, feed)
         station_time = station_times.setdefault(station_id, time)
-        if time != station_time and not _fills(feed, station_time, time):
-            continue
-        measured.setdefault(station_id, set()).update(
-            mapped
-            for name, mapped in fields.items()
-            if feed.parse_value(properties, name) is not None
-        )
+        parameters = measured.setdefault(station_id, set())
+        if time == station_time or _fills(feed, station_time, time):
+            parameters.update(
+                mapped
+                for name, mapped in fields.items()
+                if feed.parse_value(properties, name) is not None
+            )
+        else:
+            reference_time = newest if feed.current_within is not None else station_time
+            if reference_time - time <= temperature_age and any(
+                mapped == Field.TEMPERATURE
+                and feed.parse_value(properties, name) is not None
+                for name, mapped in fields.items()
+            ):
+                parameters.add(Field.TEMPERATURE)
     for feature in ordered:
         properties = _properties(feature)
         station_id = _station_id(properties, feed)
@@ -361,15 +369,8 @@ def parse_measurements(
     feed: GeoJsonFeed,
     fields: Mapping[str, Field],
 ) -> dict[str, list[Measurement]]:
-    """
-    Return the latest measurement by station id, skipping features without time.
-
-    On a repeated id the feature with the newest time is used, as for the stations.
-    With `fill_within`, a value missing or implausible at the newest time comes from
-    an older one within that span; the measurement keeps the newest time, so an old
-    value never makes a fresh one look stale.
-    """
-    measurements: dict[str, Measurement] = {}
+    """Return each station's dated observations, newest first."""
+    measurements: dict[str, list[Measurement]] = {}
     for feature in _newest_first(_merge_long_format(features, feed, fields), feed):
         properties = _properties(feature)
         station_id = _station_id(properties, feed)
@@ -382,22 +383,13 @@ def parse_measurements(
             if (value := feed.parse_value(properties, name)) is not None
             and feed.accept_value(properties, name)
         }
-        newer = measurements.get(station_id)
-        if newer is None:
-            measurements[station_id] = Measurement(timestamp=timestamp, values=values)
-            continue
-        if not _fills(feed, newer.timestamp, timestamp):
-            continue
-        missing = {
-            key: value
-            for key, value in values.items()
-            if key not in newer.values or not is_plausible(key, newer.values[key])
+        measurements.setdefault(station_id, []).append(Measurement(timestamp, values))
+    if feed.fill_within is not None:
+        return {
+            station: fill_hourly_values(rows, feed.fill_within)
+            for station, rows in measurements.items()
         }
-        if missing:
-            measurements[station_id] = replace(
-                newer, values={**newer.values, **missing}
-            )
-    return {station_id: [m] for station_id, m in measurements.items()}
+    return measurements
 
 
 class GeoJsonProvider(BulkProvider):
@@ -449,7 +441,10 @@ class GeoJsonProvider(BulkProvider):
     def build_stations(self, payload: dict[str, Any]) -> list[Station]:
         """Turn the stored features into stations."""
         return build_stations(
-            _features(payload.get("features")), self.feed, self.network.fields
+            _features(payload.get("features")),
+            self.feed,
+            self.network.fields,
+            self.network.max_age,
         )
 
     async def async_get_all_measurements(

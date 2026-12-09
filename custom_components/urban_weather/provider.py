@@ -131,6 +131,8 @@ class Measurement:
 
     timestamp: datetime
     values: Mapping[str, float]
+    # Set only when this row carries a temperature from an earlier observation.
+    temperature_time: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

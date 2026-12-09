@@ -25,7 +25,8 @@ humidity; the network has no air pressure, irradiance or wind values.
 ## Data
 
 - The service holds hourly values, one feature per sensor, value and hour, since 2023. The
-  integration groups them by sensor and uses the newest hour of each.
+  integration uses each sensor’s newest plausible temperature and counts its age from the
+  hour it was measured. Humidity can be combined with it within one hour.
 - Every request has a time window, because the whole layer holds several years: the station
   list looks back 24 hours, the measurements 4 hours.
 - Values arrive one to two hours after the full hour, some sensors hours later. A measurement
