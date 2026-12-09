@@ -200,8 +200,11 @@ def test_box_sensors_prefers_a_standard_title_with_a_measurement() -> None:
             "not a sensor",
         ]
     }
-    assert box_sensors(box)[Field.TEMPERATURE]["title"] == "Lufttemperatur"
-    assert box_sensors({"sensors": None}) == {}
+    assert (
+        box_sensors(box, OPENSENSEMAP_NOW)[Field.TEMPERATURE]["title"]
+        == "Lufttemperatur"
+    )
+    assert box_sensors({"sensors": None}, OPENSENSEMAP_NOW) == {}
 
 
 def test_box_sensors_prefers_a_current_number_to_a_standard_title() -> None:
@@ -216,7 +219,10 @@ def test_box_sensors_prefers_a_current_number_to_a_standard_title() -> None:
                 {"title": "Temp BME280", "unit": "°C", "lastMeasurement": current},
             ]
         }
-        assert box_sensors(box)[Field.TEMPERATURE]["title"] == "Temp BME280", standard
+        assert (
+            box_sensors(box, OPENSENSEMAP_NOW)[Field.TEMPERATURE]["title"]
+            == "Temp BME280"
+        ), standard
 
 
 def test_station_payload_lists_fresh_boxes_of_the_area() -> None:
@@ -257,10 +263,33 @@ def test_station_payload_skips_broken_boxes(box: Any) -> None:
     assert station_payload([box], AREA, OPENSENSEMAP_NOW) == {"boxes": []}
 
 
+def test_future_sensor_does_not_hide_recent_temperature() -> None:
+    """A bad clock cannot displace another temperature sensor in the same box."""
+    box = copy.deepcopy(boxes_by_id()[OPENSENSEMAP_WARM])
+    future_sensor = {
+        "title": "Lufttemperatur",
+        "unit": "°C",
+        "lastMeasurement": {
+            "createdAt": (OPENSENSEMAP_NOW + timedelta(minutes=3)).isoformat(),
+            "value": "42",
+        },
+    }
+    box["sensors"].insert(0, future_sensor)
+    [reading] = parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW)[
+        OPENSENSEMAP_WARM
+    ]
+    assert reading.timestamp <= OPENSENSEMAP_NOW
+    assert reading.values[Field.TEMPERATURE] == 22.86
+
+    box["sensors"] = [future_sensor]
+    assert parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW) == {}
+    assert station_payload([box], AREA, OPENSENSEMAP_NOW) == {"boxes": []}
+
+
 def test_parse_measurements_normalises_the_pressure() -> None:
     """Pa labelled hPa is converted; sea level pressure and dew point are not used."""
     measurements = parse_measurements(
-        opensensemap_boxes(), {SILENT, ECOWITT, NO_TEMPERATURE}
+        opensensemap_boxes(), {SILENT, ECOWITT, NO_TEMPERATURE}, OPENSENSEMAP_NOW
     )
     assert set(measurements) == {SILENT, ECOWITT}, "no temperature, no measurement"
     silent = measurements[SILENT][0]
@@ -280,12 +309,14 @@ def test_parse_measurements_combines_values_measured_together() -> None:
             sensor["lastMeasurement"]["createdAt"] = "2026-12-04T18:00:00Z"
         if sensor["title"] == "Luftdruck":
             sensor["lastMeasurement"]["value"] = "n/a"
-    values = parse_measurements([box], {OPENSENSEMAP_WARM})[OPENSENSEMAP_WARM][0]
+    values = parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW)[
+        OPENSENSEMAP_WARM
+    ][0]
     assert values.values == {Field.TEMPERATURE: 22.86}
     for sensor in box["sensors"]:
         if sensor["title"] == "Temperatur":
             sensor["lastMeasurement"]["value"] = None
-    assert parse_measurements([box], {OPENSENSEMAP_WARM}) == {}
+    assert parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW) == {}
 
 
 @pytest.mark.parametrize(

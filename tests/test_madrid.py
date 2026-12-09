@@ -89,8 +89,10 @@ def madrid(
 async def provider(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
 ) -> MadridProvider:
     """Return the Madrid provider using the mocked aiohttp session."""
+    freezer.move_to(MADRID_NOW)
     return MadridProvider(MADRID, async_get_clientsession(hass))
 
 
@@ -135,6 +137,26 @@ async def test_measurements_are_one_request_of_the_live_file(
     nearest = measurements[MADRID_NEAREST][0]
     assert nearest.timestamp == NEWEST_HOUR
     assert nearest.values == {Field.TEMPERATURE: 12.5, Field.HUMIDITY: 70.0}
+
+
+async def test_future_hour_does_not_hide_recent_measurements(
+    provider: MadridProvider,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """A future hour flagged as valid cannot supply temperature or fill-in values."""
+    aioclient_mock.get(
+        MADRID.endpoint,
+        json={
+            "records": [
+                record(H19="9.5", V19="V", H20="41.0", V20="V"),
+                record(MAGNITUD="86", H20="50", V20="V"),
+            ]
+        },
+    )
+    measurements = await provider.async_get_all_measurements([sensor("1")])
+    [reading] = measurements["1"]
+    assert reading.timestamp == datetime(2026, 12, 1, 19, tzinfo=MADRID_TIME)
+    assert reading.values == {Field.TEMPERATURE: 9.5}
 
 
 async def test_no_request_without_sensors(

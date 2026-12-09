@@ -32,7 +32,13 @@ from custom_components.urban_weather.provider import (
 )
 from custom_components.urban_weather.stations import Station, pick_sensor
 
-from .common import OPENSTREETMAP, async_get_json, async_get_text, fill_hourly_values
+from .common import (
+    OPENSTREETMAP,
+    async_get_json,
+    async_get_text,
+    fill_hourly_values,
+    latest_observation_time,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
@@ -197,7 +203,10 @@ def _hourly_values(record: Mapping[str, Any]) -> dict[datetime, float]:
 
 
 def parse_measurements(
-    records: list[Any], fields: Mapping[str, Field]
+    records: list[Any],
+    fields: Mapping[str, Field],
+    *,
+    latest: datetime | None = None,
 ) -> dict[str, list[Measurement]]:
     """Return each station's hourly observations, newest first."""
     by_station: dict[str, dict[datetime, dict[str, float]]] = {}
@@ -210,7 +219,8 @@ def parse_measurements(
             continue
         hours = by_station.setdefault(code, {})
         for end, value in _hourly_values(record).items():
-            hours.setdefault(end, {})[field] = value
+            if latest is None or end <= latest:
+                hours.setdefault(end, {})[field] = value
     measurements = {}
     for code, hours in by_station.items():
         if not hours:
@@ -275,7 +285,11 @@ class MadridProvider(BulkProvider):
         """Return the newest measurement of all stations (none without sensors)."""
         if not sensors:
             return {}
-        return parse_measurements(await self._async_records(), self.network.fields)
+        return parse_measurements(
+            await self._async_records(),
+            self.network.fields,
+            latest=latest_observation_time(),
+        )
 
     async def _async_records(self) -> list[Any]:
         """Request the records of the live file (all stations, one page)."""
