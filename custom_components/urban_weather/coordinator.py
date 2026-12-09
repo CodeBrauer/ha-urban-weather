@@ -80,7 +80,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             hass,
             LOGGER,
             config_entry=entry,
-            name=f"{DOMAIN}_{entry.title}",
+            name=f"{DOMAIN}_{entry.entry_id}",
             update_interval=interval,
         )
         self._keep_values_for = max(

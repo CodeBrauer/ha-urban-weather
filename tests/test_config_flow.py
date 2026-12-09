@@ -244,15 +244,23 @@ async def test_budget_used_by_other_locations(hass: HomeAssistant) -> None:
     }
 
 
-async def test_title_of_a_second_location_in_the_same_place(
-    hass: HomeAssistant,
+@pytest.mark.parametrize(
+    ("existing_titles", "expected_title"),
+    [
+        (["Seckenheim"], "Seckenheim (2)"),
+        (["Seckenheim", "Seckenheim (2)"], "Seckenheim (3)"),
+    ],
+)
+async def test_title_of_another_location_in_the_same_place(
+    hass: HomeAssistant, existing_titles: list[str], expected_title: str
 ) -> None:
-    """A title another location already has gets the coordinates, to tell them apart."""
-    other = add_location(hass, 1, 30)
-    hass.config_entries.async_update_entry(other, title="Seckenheim")
+    """Use the first available numerical suffix for a duplicate title."""
+    for title in existing_titles:
+        other = add_location(hass, 1, 30)
+        hass.config_entries.async_update_entry(other, title=title)
     result = await start_at_stations_menu(hass)
     result = await configure(hass, result, {"next_step_id": "accept"})
-    assert result["title"] == f"Seckenheim ({HOME[0]:.3f}, {HOME[1]:.3f})"
+    assert result["title"] == expected_title
 
 
 async def test_list_step(hass: HomeAssistant) -> None:

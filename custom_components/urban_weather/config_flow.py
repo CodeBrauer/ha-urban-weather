@@ -656,12 +656,14 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     def _title(self) -> str:
-        """Return a title no other location has, with the coordinates if needed."""
-        title = self._place_name()
-        location = required(self._location)
+        """Return an available location title, adding a number if needed."""
+        name = self._place_name()
         taken = {entry.title for entry in self._async_current_entries()}
-        if title in taken:
-            title = f"{title} ({location.latitude:.3f}, {location.longitude:.3f})"
+        title = name
+        number = 2
+        while title in taken:
+            title = f"{name} ({number})"
+            number += 1
         return title
 
     def _place_name(self) -> str:
