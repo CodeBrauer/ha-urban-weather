@@ -110,6 +110,10 @@ Entities the new selection no longer provides become unavailable and can be dele
 *Reconfigure* asks for the new location, surroundings and stations again. It is also the way
 to the interactive map for an existing location. Other options stay.
 
+If the openSenseMap station list is unavailable, moving within the same area keeps your
+added boxes. A move to another area removes the added boxes and shows a notice when
+you finish.
+
 A location stays in its network; for another network, add a new location.
 
 ## Several locations

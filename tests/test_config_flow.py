@@ -28,8 +28,10 @@ from custom_components.urban_weather.const import (
     NO_WIND_SENSOR,
     Environment,
 )
-from custom_components.urban_weather.provider import ApiConnectionError
+from custom_components.urban_weather.hub import ExtraNetwork
+from custom_components.urban_weather.provider import ApiConnectionError, Area
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
+from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
 
 from .common import (
     CATALOG_SENSOR,
@@ -38,6 +40,7 @@ from .common import (
     HOME_UNIQUE_ID,
     NEAREST_SENSOR,
     NEAREST_WIND_SENSOR,
+    OPENSENSEMAP_NEAREST,
     SECOND_SENSOR,
     add_home_entry,
     add_location,
@@ -52,6 +55,7 @@ if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.config_entries import ConfigFlowResult
     from homeassistant.core import HomeAssistant
+    from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
     from pytest_homeassistant.typing import ClientSessionGenerator
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations", "api")
@@ -446,6 +450,38 @@ async def test_reconfigure_moves_location(hass: HomeAssistant) -> None:
     assert entry.options[CONF_TEMPERATURE_SENSORS] == [DENSE_SENSOR]
     assert entry.options[CONF_SCAN_INTERVAL] == 30
     assert entry.options[CONF_DEW_POINT_OFFSET] == -1.3
+
+
+@pytest.mark.parametrize(
+    ("destination", "same_area", "reason"),
+    [
+        ((HOME[0] + 0.001, HOME[1]), True, "reconfigure_successful"),
+        (DENSE_PLACE, False, "reconfigure_successful_extra_removed"),
+    ],
+)
+async def test_reconfigure_during_opensensemap_outage(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    destination: tuple[float, float],
+    *,
+    same_area: bool,
+    reason: str,
+) -> None:
+    """Keep the saved boxes during an outage only within their area."""
+    area = Area.around(*HOME)
+    assert (Area.around(*destination) == area) is same_area
+    extra = ExtraNetwork(OPENSENSEMAP.id, area, (OPENSENSEMAP_NEAREST,)).as_options()
+    entry = add_home_entry(hass, **{CONF_EXTRA_NETWORK: extra})
+    aioclient_mock.get(OPENSENSEMAP.endpoint, status=HTTPStatus.SERVICE_UNAVAILABLE)
+
+    result = await entry.start_reconfigure_flow(hass)
+    result = await configure(hass, result, location(*destination))
+    result = await configure(hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT})
+    result = await configure(hass, result, {"next_step_id": "accept"})
+    assert result["type"] is FlowResultType.ABORT
+    assert entry.data[CONF_LATITUDE] == destination[0]
+    assert entry.options[CONF_EXTRA_NETWORK] == (extra if same_area else None)
+    assert result["reason"] == reason
 
 
 async def test_reconfigure_stays_in_the_network(hass: HomeAssistant) -> None:
