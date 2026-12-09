@@ -284,6 +284,21 @@ def _newest_features(
     return list(newest.values())
 
 
+def _has_station_data(
+    features: list[dict[str, Any]], feed: GeoJsonFeed, fields: Mapping[str, Field]
+) -> bool:
+    """Check for a located station with a mapped value, including partial reports."""
+    for feature in _merge_long_format(features, feed, fields):
+        properties = _properties(feature)
+        if (
+            _station_id(properties, feed)
+            and _position(feature) is not None
+            and any(feed.parse_value(properties, name) is not None for name in fields)
+        ):
+            return True
+    return False
+
+
 def build_stations(
     features: list[dict[str, Any]],
     feed: GeoJsonFeed,
@@ -420,11 +435,17 @@ class GeoJsonProvider(BulkProvider):
     async def async_get_station_payload(self) -> dict[str, Any]:
         """Return the features (the hub stores a dict)."""
         window = self.feed.window
-        if window is None:
-            return {"features": await self._async_features(None)}
-        # A time series is long; the stored list keeps what the stations need.
-        features = await self._async_features(window.station_list)
-        return {"features": _newest_features(features, self.feed)}
+        features = await self._async_features(window.station_list if window else None)
+        if window is not None:
+            # A time series is long; the stored list keeps what the stations need.
+            features = _newest_features(features, self.feed)
+        if not features or (
+            self.feed.keep_known_for is not None
+            and not _has_station_data(features, self.feed, self.network.fields)
+        ):
+            msg = "No fresh station data in the GeoJSON response"
+            raise ApiError(msg)
+        return {"features": features}
 
     def merge_station_payloads(
         self, previous: dict[str, Any] | None, fresh: dict[str, Any]

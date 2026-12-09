@@ -1,4 +1,4 @@
-<!-- source: 951797f02b30e95e06d6ac37897b3e0676c3521f -->
+<!-- source: 8cf9bc02e2e64972382dd651cee89582a85d681b -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -95,10 +95,13 @@ Abrufzeitpunkt und für jeden Sensor, wann er zum ersten Mal auftauchte. Beim er
 ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein
 Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den
 frischen Payload mit dem gespeicherten zusammenführen (`merge_station_payloads()`); der
-FMI-Provider behält so Stationen, die erst kürzlich verstummt sind. Bei einem städtischen
-Messnetz gilt der Abruf als erfolgreich, wenn die zusammengeführte Liste mindestens
-eine Station enthält. Bleibt die Liste leer, behält die Integration eine nutzbare
-gespeicherte Liste und versucht es im Rahmen des Abfrage-Budgets erneut. Bei einem
+FMI-Provider behält so Stationen, die erst kürzlich verstummt sind. Ein GeoJSON-Provider
+übernimmt alte Messwerte nur, wenn die Antwort mindestens eine Station mit Position
+und einem erkannten Messwert enthält. FMI braucht aktuelle Messwerte für mindestens
+eine Station des Messnetzes mit Position. Bei einem städtischen Messnetz gilt der Abruf
+als erfolgreich, wenn die zusammengeführte Liste mindestens eine Station enthält.
+Scheitert der Abruf, behält die Integration eine nutzbare gespeicherte Liste samt
+Abrufzeitpunkt und versucht es im Rahmen des Abfrage-Budgets erneut. Bei einem
 gebietsbezogenen Messnetz kann sie eine leere Liste speichern.
 
 ## Gehaltene Werte und Verfügbarkeit
