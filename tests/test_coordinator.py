@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 import pytest
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.urban_weather.const import (
@@ -25,6 +26,7 @@ from custom_components.urban_weather.coordinator import issue_id
 from custom_components.urban_weather.provider import (
     ApiConnectionError,
     ApiRateLimitError,
+    Measurement,
     SensorNotFoundError,
 )
 from custom_components.urban_weather.providers import PROVIDERS
@@ -51,7 +53,6 @@ if TYPE_CHECKING:
     from homeassistant.helpers import issue_registry as ir
 
     from custom_components.urban_weather.coordinator import ClimateCoordinator
-    from custom_components.urban_weather.provider import Measurement
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
@@ -279,6 +280,34 @@ async def test_last_values_kept_longer_for_a_slow_network(
         assert coordinator.data.temperature == 12.0
         await refresh_after(hass, coordinator, freezer, timedelta(seconds=1))
         assert not coordinator.last_update_success
+
+
+async def test_future_measurement_does_not_extend_retention(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A future timestamp cannot keep values available beyond the valid reading."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR])
+    last = dt_util.utcnow()
+
+    async def measurements(sensor_id: str) -> list[Measurement]:
+        if sensor_id == NEAREST_SENSOR:
+            return [
+                Measurement(last + timedelta(days=1), {Field.TEMPERATURE: 18.0}),
+                Measurement(last, {Field.TEMPERATURE: 13.0}),
+            ]
+        return []
+
+    api.async_get_measurements.side_effect = measurements
+    await refresh_after(hass, coordinator, freezer, CACHE_EXPIRED)
+    assert coordinator.data.temperature == 13.0
+    assert coordinator.data.last_measurement == last
+
+    api.async_get_measurements.side_effect = ApiConnectionError("timeout")
+    await refresh_after(hass, coordinator, freezer, timedelta(hours=1) - CACHE_EXPIRED)
+    assert coordinator.last_update_success
+
+    await refresh_after(hass, coordinator, freezer, timedelta(seconds=1))
+    assert not coordinator.last_update_success
 
 
 async def test_removed_station_creates_repair_issue(

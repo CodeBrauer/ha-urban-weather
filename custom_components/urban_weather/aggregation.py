@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from .const import (
+    MAX_MEASUREMENT_CLOCK_SKEW,
     OUTLIER_MAX_DEVIATION_K,
     OUTLIER_MIN_STATIONS,
     Field,
@@ -79,8 +80,11 @@ def latest_valid(
     With `needs`, only a measurement with a plausible value of that field counts.
     """
     for measurement in measurements:
-        if now - measurement.timestamp > max_age:
+        age = now - measurement.timestamp
+        if age > max_age:
             return None
+        if age < -MAX_MEASUREMENT_CLOCK_SKEW:
+            continue
         values = {
             key: value
             for key, value in measurement.values.items()

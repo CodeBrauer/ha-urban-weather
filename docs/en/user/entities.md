@@ -71,6 +71,9 @@ irradiance. Without irradiance stations it stays unknown.
 
 ## When values are missing
 
+The integration skips measurements dated more than two minutes in the future. If the
+station supplies an older reading that is still recent enough, the integration can use it.
+
 If the API is unreachable or rate limited, the entities keep their last values until the
 newest measurement used is 60 minutes old, then become unavailable. The time is longer if
 three update intervals or 1.5 times the maximum age of the network (hourly networks) are
