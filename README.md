@@ -157,7 +157,8 @@ keep your stations, it only comes back for a different suggestion.
 The APIs are public and need no key. Each network has its own limits; the integration stays
 well below them:
 
-- station lists are refreshed at most once a day and stored on disk,
+- station lists are refreshed daily and stored on disk. A city network keeps its last
+  usable list when a refresh returns no stations, and retries within its request limits,
 - measurements are cached for 9 minutes and shared between locations,
 - every network has a planned request budget for all its locations together, and the update
   interval follows from it (default 15 minutes),

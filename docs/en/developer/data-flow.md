@@ -77,16 +77,15 @@ refresh: one request per sensor, or one for a bulk provider, where only
 flowchart TD
     Call[async_get_stations] --> Mem{In memory and younger<br>than SENSOR_LIST_MAX_AGE?}
     Mem -- yes --> Return([stations])
-    Mem -- no --> Load[Load the stored copy]
-    Load --> Age{Stored copy younger<br>than SENSOR_LIST_MAX_AGE?}
-    Age -- yes --> Build
-    Age -- no --> Fetch{Fetch /sensors<br>within the limiter}
-    Fetch -- ok --> Save[Merge with the stored copy,<br>update first seen, save payload]
-    Save --> Build
-    Fetch -- failed --> Stored{Stored copy<br>of any age?}
-    Stored -- yes --> Build
+    Mem -- no --> Load[Load the stored copy and build stations]
+    Load --> Age{Usable and younger<br>than SENSOR_LIST_MAX_AGE?}
+    Age -- yes --> Return
+    Age -- no --> Fetch{Fetch within the limiter,<br>merge payloads and build stations}
+    Fetch -- usable --> Save[Update first seen and save payload]
+    Save --> Return
+    Fetch -- failed or unusable --> Stored{Usable stored copy<br>of any age?}
+    Stored -- yes --> Return
     Stored -- no --> Error([StationListUnavailableError])
-    Build[build_stations] --> Return
 ```
 
 The stored copy (`.storage/urban_weather.<network>.stations`) holds the raw payload, the fetch time
@@ -94,7 +93,9 @@ and the time each sensor first appeared. On the first fetch without history all 
 count as known, so only sensors added later are new. A sensor is new for
 `NEW_STATION_PERIOD`. Before it is saved, the provider can merge the fresh payload with the
 stored one (`merge_station_payloads()`); the FMI provider keeps stations that fell silent
-recently.
+recently. A city network needs at least one station in the merged list to count the
+refresh as successful. It keeps any usable stored list and retries within the station
+list budget. An area network can save an empty list.
 
 ## Kept values and availability
 

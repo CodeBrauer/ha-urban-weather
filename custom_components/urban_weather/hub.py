@@ -202,7 +202,7 @@ class ClimateHub:
         self._rate_limit_logged = False
 
     async def async_get_stations(self) -> list[Station]:
-        """Return all stations, refreshing the sensor list at most once a day."""
+        """Return all stations, refreshing the list a day after the last success."""
         async with self._stations_lock:
             now = dt_util.utcnow()
             if (
@@ -217,16 +217,29 @@ class ClimateHub:
             )
             payload = stored["payload"] if stored else None
             first_seen = stored.get("first_seen") if stored else None
+            stations = (
+                self.provider.build_stations(payload) if payload is not None else []
+            )
+            if not stations and self.area is None:
+                # A previous version may have saved an empty city list.
+                fetched_at = None
             fresh = None
             if fetched_at is None or now - fetched_at >= SENSOR_LIST_MAX_AGE:
                 fresh = await self._async_fetch_sensor_list()
                 if fresh is not None:
                     fresh = self.provider.merge_station_payloads(payload, fresh)
-                    payload, fetched_at = fresh, now
-            if payload is None:
+                    refreshed = self.provider.build_stations(fresh)
+                    if refreshed or self.area is not None:
+                        stations, payload, fetched_at = refreshed, fresh, now
+                    else:
+                        LOGGER.warning(
+                            "Could not refresh the station list: no stations"
+                        )
+                        fresh = None
+            if payload is None or (not stations and self.area is None):
                 msg = "Station list not available"
                 raise StationListUnavailableError(msg)
-            self._set_stations(payload, fetched_at)
+            self._set_stations(stations, fetched_at)
             if fresh is not None:
                 first_seen = track_first_seen(first_seen, self._sensor_index, now)
                 await self._store.async_save(
@@ -254,9 +267,9 @@ class ClimateHub:
         return None
 
     def _set_stations(
-        self, payload: dict[str, Any], fetched_at: datetime | None
+        self, stations: list[Station], fetched_at: datetime | None
     ) -> None:
-        self._stations = self.provider.build_stations(payload)
+        self._stations = stations
         self._stations_fetched_at = fetched_at
         self._sensor_index = {}
         self._sensors = {}

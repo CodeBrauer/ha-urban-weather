@@ -1,4 +1,4 @@
-<!-- source: 6b83733640d74ebfc6ca18cab8a903c16e76a1ca -->
+<!-- source: 951797f02b30e95e06d6ac37897b3e0676c3521f -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -79,16 +79,15 @@ Providers: eine Abfrage pro Sensor, oder eine bei einem Bulk-Provider, wo nur
 flowchart TD
     Call[async_get_stations] --> Mem{Im Speicher und jünger<br>als SENSOR_LIST_MAX_AGE?}
     Mem -- ja --> Return([Stationen])
-    Mem -- nein --> Load[Gespeicherte Kopie laden]
-    Load --> Age{Gespeicherte Kopie jünger<br>als SENSOR_LIST_MAX_AGE?}
-    Age -- ja --> Build
-    Age -- nein --> Fetch{/sensors abrufen<br>im Rahmen des Limiters}
-    Fetch -- ok --> Save[Mit der gespeicherten Kopie zusammenführen,<br>erstes Auftauchen aktualisieren, Payload speichern]
-    Save --> Build
-    Fetch -- fehlgeschlagen --> Stored{Gespeicherte Kopie<br>beliebigen Alters?}
-    Stored -- ja --> Build
+    Mem -- nein --> Load[Gespeicherte Kopie laden und Stationsliste erstellen]
+    Load --> Age{Nutzbar und jünger<br>als SENSOR_LIST_MAX_AGE?}
+    Age -- ja --> Return
+    Age -- nein --> Fetch{Im Rahmen des Limiters abfragen,<br>Payloads zusammenführen und Stationsliste erstellen}
+    Fetch -- nutzbar --> Save[Erstes Auftauchen aktualisieren und Payload speichern]
+    Save --> Return
+    Fetch -- fehlgeschlagen oder unbrauchbar --> Stored{Nutzbare gespeicherte Kopie<br>beliebigen Alters?}
+    Stored -- ja --> Return
     Stored -- nein --> Error([StationListUnavailableError])
-    Build[build_stations] --> Return
 ```
 
 Die gespeicherte Kopie (`.storage/urban_weather.<network>.stations`) enthält den rohen Payload, den
@@ -96,7 +95,11 @@ Abrufzeitpunkt und für jeden Sensor, wann er zum ersten Mal auftauchte. Beim er
 ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein
 Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den
 frischen Payload mit dem gespeicherten zusammenführen (`merge_station_payloads()`); der
-FMI-Provider behält so Stationen, die erst kürzlich verstummt sind.
+FMI-Provider behält so Stationen, die erst kürzlich verstummt sind. Bei einem städtischen
+Messnetz gilt der Abruf als erfolgreich, wenn die zusammengeführte Liste mindestens
+eine Station enthält. Bleibt die Liste leer, behält die Integration eine nutzbare
+gespeicherte Liste und versucht es im Rahmen des Abfrage-Budgets erneut. Bei einem
+gebietsbezogenen Messnetz kann sie eine leere Liste speichern.
 
 ## Gehaltene Werte und Verfügbarkeit
 
