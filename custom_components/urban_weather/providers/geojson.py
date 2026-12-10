@@ -484,4 +484,12 @@ class GeoJsonProvider(BulkProvider):
             )
         )
         latest = latest_observation_time()
-        return [feature for feature in features if _time(feature, self.feed) <= latest]
+        eligible = [
+            feature for feature in features if _time(feature, self.feed) <= latest
+        ]
+        skipped = len(features) - len(eligible)
+        if skipped:
+            LOGGER.debug(
+                "%s skipped %d future-dated features", self.network.id, skipped
+            )
+        return eligible

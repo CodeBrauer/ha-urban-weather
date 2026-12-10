@@ -210,6 +210,7 @@ def parse_measurements(
 ) -> dict[str, list[Measurement]]:
     """Return each station's hourly observations, newest first."""
     by_station: dict[str, dict[datetime, dict[str, float]]] = {}
+    skipped = 0
     for record in records:
         if not isinstance(record, dict):
             continue
@@ -219,8 +220,12 @@ def parse_measurements(
             continue
         hours = by_station.setdefault(code, {})
         for end, value in _hourly_values(record).items():
-            if latest is None or end <= latest:
-                hours.setdefault(end, {})[field] = value
+            if latest is not None and end > latest:
+                skipped += 1
+                continue
+            hours.setdefault(end, {})[field] = value
+    if skipped:
+        LOGGER.debug("Madrid skipped %d future-dated hourly values", skipped)
     measurements = {}
     for code, hours in by_station.items():
         if not hours:

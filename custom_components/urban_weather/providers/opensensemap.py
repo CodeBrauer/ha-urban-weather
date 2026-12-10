@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.util import dt as dt_util
 
-from custom_components.urban_weather.const import Field, NetworkAccess
+from custom_components.urban_weather.const import LOGGER, Field, NetworkAccess
 from custom_components.urban_weather.provider import (
     ApiError,
     ApiSensor,
@@ -291,13 +291,18 @@ def box_sensors(
     latest = latest_observation_time(now)
     candidates: dict[Field, list[Mapping[str, Any]]] = {}
     sensors = box.get(SENSORS)
+    skipped = 0
     for sensor in sensors if isinstance(sensors, list) else []:
         if isinstance(sensor, dict) and (
             field := classify(sensor.get(TITLE), sensor.get(UNIT))
         ):
             reading = _reading(sensor)
-            if reading is None or reading[0] <= latest:
-                candidates.setdefault(field, []).append(sensor)
+            if reading is not None and reading[0] > latest:
+                skipped += 1
+                continue
+            candidates.setdefault(field, []).append(sensor)
+    if skipped:
+        LOGGER.debug("openSenseMap skipped %d future-dated readings in a box", skipped)
     return {
         field: _best_sensor(field, sensors) for field, sensors in candidates.items()
     }

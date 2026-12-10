@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -145,17 +146,22 @@ async def test_measurements_are_one_request_of_the_file(
 async def test_future_feature_does_not_hide_a_recent_observation(
     provider: GeoJsonProvider,
     aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Skip a future observation before reducing repeated station IDs."""
     current = feature(timestamp="2026-11-22T23:40:00Z", temperature_c=12.0)
     future = feature(timestamp="2026-11-23T00:40:00Z", temperature_c=45.0)
     aioclient_mock.get(
         ZURICH.endpoint,
-        json={"type": "FeatureCollection", "features": [future, current]},
+        json={"type": "FeatureCollection", "features": [future, future, current]},
     )
-    payload = await provider.async_get_station_payload()
+    with caplog.at_level(logging.DEBUG):
+        payload = await provider.async_get_station_payload()
+        measurements = await provider.async_get_all_measurements(
+            [sensor(ZURICH_NEAREST)]
+        )
+    assert caplog.messages.count("zurich skipped 2 future-dated features") == 2
     assert payload == {"features": [current]}
-    measurements = await provider.async_get_all_measurements([sensor(ZURICH_NEAREST)])
     [reading] = measurements[ZURICH_NEAREST]
     assert reading.timestamp.isoformat() == "2026-11-22T23:40:00+00:00"
     assert reading.values[Field.TEMPERATURE] == 12.0

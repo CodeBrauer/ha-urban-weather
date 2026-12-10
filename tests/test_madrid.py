@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
@@ -142,6 +143,7 @@ async def test_measurements_are_one_request_of_the_live_file(
 async def test_future_hour_does_not_hide_recent_measurements(
     provider: MadridProvider,
     aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """A future hour flagged as valid cannot supply temperature or fill-in values."""
     aioclient_mock.get(
@@ -153,7 +155,9 @@ async def test_future_hour_does_not_hide_recent_measurements(
             ]
         },
     )
-    measurements = await provider.async_get_all_measurements([sensor("1")])
+    with caplog.at_level(logging.DEBUG):
+        measurements = await provider.async_get_all_measurements([sensor("1")])
+    assert caplog.messages.count("Madrid skipped 2 future-dated hourly values") == 1
     [reading] = measurements["1"]
     assert reading.timestamp == datetime(2026, 12, 1, 19, tzinfo=MADRID_TIME)
     assert reading.values == {Field.TEMPERATURE: 9.5}

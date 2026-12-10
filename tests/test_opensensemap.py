@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import logging
 from collections import defaultdict
 from datetime import timedelta
 from http import HTTPStatus
@@ -263,7 +264,9 @@ def test_station_payload_skips_broken_boxes(box: Any) -> None:
     assert station_payload([box], AREA, OPENSENSEMAP_NOW) == {"boxes": []}
 
 
-def test_future_sensor_does_not_hide_recent_temperature() -> None:
+def test_future_sensor_does_not_hide_recent_temperature(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     """A bad clock cannot displace another temperature sensor in the same box."""
     box = copy.deepcopy(boxes_by_id()[OPENSENSEMAP_WARM])
     future_sensor = {
@@ -274,10 +277,14 @@ def test_future_sensor_does_not_hide_recent_temperature() -> None:
             "value": "42",
         },
     }
-    box["sensors"].insert(0, future_sensor)
-    [reading] = parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW)[
-        OPENSENSEMAP_WARM
-    ]
+    box["sensors"][:0] = [future_sensor, future_sensor]
+    with caplog.at_level(logging.DEBUG):
+        measurements = parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW)
+    assert (
+        caplog.messages.count("openSenseMap skipped 2 future-dated readings in a box")
+        == 1
+    )
+    [reading] = measurements[OPENSENSEMAP_WARM]
     assert reading.timestamp <= OPENSENSEMAP_NOW
     assert reading.values[Field.TEMPERATURE] == 22.86
 
