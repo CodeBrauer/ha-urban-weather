@@ -41,6 +41,7 @@ from .common import (
     async_get_json,
     fill_hourly_values,
     is_number,
+    latest_observation_time,
     parse_timestamp,
 )
 
@@ -473,7 +474,7 @@ class GeoJsonProvider(BulkProvider):
         if self.feed.window and look_back:
             params.update(self.feed.window.params(dt_util.utcnow() - look_back))
         url = self.network.endpoint
-        return _collection_features(
+        features = _collection_features(
             await async_get_json(
                 self._session,
                 url,
@@ -482,3 +483,13 @@ class GeoJsonProvider(BulkProvider):
                 headers=self.feed.headers,
             )
         )
+        latest = latest_observation_time()
+        eligible = [
+            feature for feature in features if _time(feature, self.feed) <= latest
+        ]
+        skipped = len(features) - len(eligible)
+        if skipped:
+            LOGGER.debug(
+                "%s skipped %d future-dated features", self.network.id, skipped
+            )
+        return eligible

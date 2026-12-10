@@ -168,9 +168,10 @@ die Integration bleibt deutlich darunter:
 - Messwerte werden 9 Minuten zwischengespeichert und zwischen Standorten geteilt,
 - jedes Messnetz hat ein geplantes Abfrage-Budget für alle seine Standorte zusammen, daraus
   ergibt sich das Aktualisierungsintervall (Standard 15 Minuten),
-- bei einem Rate-Limit oder Ausfall bleiben die letzten Werte stehen, bis die neueste Messung
-  mindestens 60 Minuten alt ist (länger bei langem Aktualisierungsintervall oder stündlichen
-  Messnetzen), danach werden die Entitäten nicht verfügbar.
+- bei einem Rate-Limit oder Ausfall bleiben die letzten Werte stehen, bis die neueste
+  verwendete Messung mindestens 60 Minuten alt ist (länger bei langem
+  Aktualisierungsintervall oder stündlichen Messnetzen). Danach werden die Entitäten nicht
+  verfügbar. Zeitstempel, die zu weit in der Zukunft liegen, werden ignoriert.
 
 Andere Skripte oder Geräte am selben Internetanschluss teilen sich die Limits. Zahlen pro
 Messnetz: [API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/).

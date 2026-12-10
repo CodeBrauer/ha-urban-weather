@@ -32,7 +32,13 @@ from custom_components.urban_weather.provider import (
 )
 from custom_components.urban_weather.stations import Station, pick_sensor
 
-from .common import OPENSTREETMAP, async_get_json, async_get_text, fill_hourly_values
+from .common import (
+    OPENSTREETMAP,
+    async_get_json,
+    async_get_text,
+    fill_hourly_values,
+    latest_observation_time,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
@@ -197,10 +203,14 @@ def _hourly_values(record: Mapping[str, Any]) -> dict[datetime, float]:
 
 
 def parse_measurements(
-    records: list[Any], fields: Mapping[str, Field]
+    records: list[Any],
+    fields: Mapping[str, Field],
+    *,
+    latest: datetime | None = None,
 ) -> dict[str, list[Measurement]]:
     """Return each station's hourly observations, newest first."""
     by_station: dict[str, dict[datetime, dict[str, float]]] = {}
+    skipped = 0
     for record in records:
         if not isinstance(record, dict):
             continue
@@ -210,7 +220,12 @@ def parse_measurements(
             continue
         hours = by_station.setdefault(code, {})
         for end, value in _hourly_values(record).items():
+            if latest is not None and end > latest:
+                skipped += 1
+                continue
             hours.setdefault(end, {})[field] = value
+    if skipped:
+        LOGGER.debug("Madrid skipped %d future-dated hourly values", skipped)
     measurements = {}
     for code, hours in by_station.items():
         if not hours:
@@ -275,7 +290,11 @@ class MadridProvider(BulkProvider):
         """Return the newest measurement of all stations (none without sensors)."""
         if not sensors:
             return {}
-        return parse_measurements(await self._async_records(), self.network.fields)
+        return parse_measurements(
+            await self._async_records(),
+            self.network.fields,
+            latest=latest_observation_time(),
+        )
 
     async def _async_records(self) -> list[Any]:
         """Request the records of the live file (all stations, one page)."""

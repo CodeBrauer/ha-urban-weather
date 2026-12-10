@@ -8,6 +8,8 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from .const import (
+    LOGGER,
+    MAX_MEASUREMENT_CLOCK_SKEW,
     OUTLIER_MAX_DEVIATION_K,
     OUTLIER_MIN_STATIONS,
     Field,
@@ -78,9 +80,15 @@ def latest_valid(
 
     With `needs`, only a measurement with a plausible value of that field counts.
     """
-    for measurement in measurements:
-        if now - measurement.timestamp > max_age:
+    for index, measurement in enumerate(measurements):
+        age = now - measurement.timestamp
+        if age > max_age:
             return None
+        if age < -MAX_MEASUREMENT_CLOCK_SKEW:
+            # Newest first: report the largest offset once per series.
+            if index == 0:
+                LOGGER.debug("Skipping a measurement %s ahead of now", -age)
+            continue
         values = {
             key: value
             for key, value in measurement.values.items()

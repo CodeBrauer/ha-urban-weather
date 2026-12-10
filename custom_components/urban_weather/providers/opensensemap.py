@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.util import dt as dt_util
 
-from custom_components.urban_weather.const import Field, NetworkAccess
+from custom_components.urban_weather.const import LOGGER, Field, NetworkAccess
 from custom_components.urban_weather.provider import (
     ApiError,
     ApiSensor,
@@ -30,7 +30,13 @@ from custom_components.urban_weather.provider import (
 )
 from custom_components.urban_weather.stations import Station
 
-from .common import HEADERS, OPENSTREETMAP, async_get_json, parse_timestamp
+from .common import (
+    HEADERS,
+    OPENSTREETMAP,
+    async_get_json,
+    latest_observation_time,
+    parse_timestamp,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable, Mapping
@@ -278,15 +284,25 @@ def _best_sensor(field: Field, sensors: list[Mapping[str, Any]]) -> Mapping[str,
     return min(sensors, key=rank)
 
 
-def box_sensors(box: Mapping[str, Any]) -> dict[Field, Mapping[str, Any]]:
-    """Return the sensor of a box for each value it measures."""
+def box_sensors(
+    box: Mapping[str, Any], now: datetime
+) -> dict[Field, Mapping[str, Any]]:
+    """Return the sensor for each field, skipping sensors dated too far ahead."""
+    latest = latest_observation_time(now)
     candidates: dict[Field, list[Mapping[str, Any]]] = {}
     sensors = box.get(SENSORS)
+    skipped = 0
     for sensor in sensors if isinstance(sensors, list) else []:
         if isinstance(sensor, dict) and (
             field := classify(sensor.get(TITLE), sensor.get(UNIT))
         ):
+            reading = _reading(sensor)
+            if reading is not None and reading[0] > latest:
+                skipped += 1
+                continue
             candidates.setdefault(field, []).append(sensor)
+    if skipped:
+        LOGGER.debug("openSenseMap skipped %d future-dated readings in a box", skipped)
     return {
         field: _best_sensor(field, sensors) for field, sensors in candidates.items()
     }
@@ -317,7 +333,7 @@ def station_payload(
         if not isinstance(box, dict) or not isinstance(box.get(BOX_ID), str):
             continue
         position = _position(box)
-        sensors = box_sensors(box)
+        sensors = box_sensors(box, now)
         temperature = sensors.get(Field.TEMPERATURE)
         reading = _reading(temperature) if temperature else None
         if (
@@ -370,7 +386,7 @@ def build_stations(payload: Mapping[str, Any]) -> list[Station]:
 
 
 def parse_measurements(
-    boxes: Iterable[Any], box_ids: Collection[str]
+    boxes: Iterable[Any], box_ids: Collection[str], now: datetime
 ) -> dict[str, list[Measurement]]:
     """
     Return the latest values of the requested boxes, one measurement each.
@@ -384,7 +400,7 @@ def parse_measurements(
             continue
         readings = {
             field: reading
-            for field, sensor in box_sensors(box).items()
+            for field, sensor in box_sensors(box, now).items()
             if (reading := _reading(sensor))
         }
         if Field.TEMPERATURE not in readings:
@@ -445,5 +461,7 @@ class OpenSenseMapProvider(BulkProvider):
     ) -> dict[str, list[Measurement]]:
         """Return the latest values of the boxes in use."""
         return parse_measurements(
-            await self._async_get_boxes(), {sensor.id for sensor in sensors}
+            await self._async_get_boxes(),
+            {sensor.id for sensor in sensors},
+            dt_util.utcnow(),
         )

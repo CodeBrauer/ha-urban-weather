@@ -161,9 +161,9 @@ well below them:
 - measurements are cached for 9 minutes and shared between locations,
 - every network has a planned request budget for all its locations together, and the update
   interval follows from it (default 15 minutes),
-- during a rate limit or an outage the last values stay until the newest measurement is at
-  least 60 minutes old (longer for long update intervals or hourly networks), then the
-  entities become unavailable.
+- during a rate limit or an outage the last values stay until the newest measurement used
+  is at least 60 minutes old (longer for long update intervals or hourly networks), then
+  the entities become unavailable. A timestamp too far in the future is ignored.
 
 Other scripts or devices on the same internet connection share the limits. Numbers per
 network: [API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/).

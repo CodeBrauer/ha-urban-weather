@@ -8,9 +8,11 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, TypeGuard
 
 import aiohttp
+from homeassistant.util import dt as dt_util
 
 from custom_components.urban_weather.const import (
     DEFAULT_RETRY_AFTER_S,
+    MAX_MEASUREMENT_CLOCK_SKEW,
     REPOSITORY_URL,
     REQUEST_TIMEOUT_S,
     Field,
@@ -62,6 +64,11 @@ OPENSTREETMAP = TileLayer(
     url="https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution="© OpenStreetMap contributors (ODbL)",
 )
+
+
+def latest_observation_time(now: datetime | None = None) -> datetime:
+    """Return the latest plausible timestamp, allowing for clock skew."""
+    return (dt_util.utcnow() if now is None else now) + MAX_MEASUREMENT_CLOCK_SKEW
 
 
 def is_number(value: Any) -> TypeGuard[float]:

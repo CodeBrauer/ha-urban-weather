@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import statistics
 from datetime import UTC, datetime, timedelta
 
@@ -101,6 +102,33 @@ def test_latest_valid_rejects_measurements_older_than_max_age() -> None:
     """A station whose newest value is too old provides nothing."""
     too_old = measurement(41, {Field.TEMPERATURE: 12.0})
     assert latest_valid([too_old], NOW, MAX_MEASUREMENT_AGE) is None
+
+
+def test_latest_valid_skips_future_measurements(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A clock far ahead cannot mask the latest valid reading or extend its age."""
+    future = measurement(-24 * 60, {Field.TEMPERATURE: 18.0})
+    older = measurement(10, {Field.TEMPERATURE: 12.0})
+    measurements = [future, measurement(-60, {Field.TEMPERATURE: 19.0}), older]
+
+    with caplog.at_level(logging.DEBUG):
+        assert latest_valid(measurements, NOW, MAX_MEASUREMENT_AGE) == older
+    assert [message for message in caplog.messages if "ahead of now" in message] == [
+        "Skipping a measurement 1 day, 0:00:00 ahead of now"
+    ]
+    expired = older.timestamp + MAX_MEASUREMENT_AGE + timedelta(seconds=1)
+    assert latest_valid(measurements, expired, MAX_MEASUREMENT_AGE) is None
+
+
+@pytest.mark.parametrize(("minutes_ahead", "accepted"), [(2, True), (3, False)])
+def test_latest_valid_allows_small_clock_skew(
+    minutes_ahead: int, *, accepted: bool
+) -> None:
+    """The future timestamp allowance includes its upper limit."""
+    reading = measurement(-minutes_ahead, {Field.TEMPERATURE: 12.0})
+
+    assert (latest_valid([reading], NOW, MAX_MEASUREMENT_AGE) == reading) is accepted
 
 
 @pytest.mark.parametrize(
