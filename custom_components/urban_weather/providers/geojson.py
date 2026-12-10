@@ -27,7 +27,6 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.util import dt as dt_util
 
-from custom_components.urban_weather.aggregation import fill_hourly_values
 from custom_components.urban_weather.const import LOGGER, MAX_MEASUREMENT_AGE, Field
 from custom_components.urban_weather.provider import (
     ApiError,
@@ -37,7 +36,13 @@ from custom_components.urban_weather.provider import (
 )
 from custom_components.urban_weather.stations import Station, pick_sensor
 
-from .common import OLDEST, async_get_json, is_number, parse_timestamp
+from .common import (
+    OLDEST,
+    async_get_json,
+    fill_hourly_values,
+    is_number,
+    parse_timestamp,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Mapping

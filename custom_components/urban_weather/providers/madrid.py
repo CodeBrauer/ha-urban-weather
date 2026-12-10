@@ -21,7 +21,6 @@ from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
-from custom_components.urban_weather.aggregation import fill_hourly_values
 from custom_components.urban_weather.const import LOGGER, Field, NetworkAccess
 from custom_components.urban_weather.provider import (
     ApiError,
@@ -33,7 +32,7 @@ from custom_components.urban_weather.provider import (
 )
 from custom_components.urban_weather.stations import Station, pick_sensor
 
-from .common import OPENSTREETMAP, async_get_json, async_get_text
+from .common import OPENSTREETMAP, async_get_json, async_get_text, fill_hourly_values
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping

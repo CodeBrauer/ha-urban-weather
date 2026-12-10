@@ -12,7 +12,7 @@ from .const import (
     OUTLIER_MIN_STATIONS,
     Field,
 )
-from .provider import required
+from .provider import is_plausible, required
 
 if TYPE_CHECKING:
     from datetime import datetime, timedelta
@@ -26,20 +26,6 @@ MAGNUS_E0_HPA = 6.112
 WATER_VAPOUR_GAS_CONSTANT = 216.7  # g K / m³ / hPa for absolute humidity
 KELVIN_OFFSET = 273.15
 MAX_HUMIDITY = 100.0
-
-PLAUSIBLE_RANGES: dict[str, tuple[float, float]] = {
-    Field.TEMPERATURE: (-45.0, 55.0),
-    Field.MIN_TEMPERATURE: (-45.0, 55.0),
-    Field.MAX_TEMPERATURE: (-45.0, 55.0),
-    Field.HUMIDITY: (1.0, 100.0),
-    Field.PRESSURE: (850.0, 1100.0),
-    Field.IRRADIANCE: (0.0, 1500.0),
-    Field.WIND_SPEED: (0.0, 60.0),
-    Field.WIND_GUST: (0.0, 80.0),
-    Field.WIND_GUST_1S: (0.0, 80.0),
-    Field.WIND_DIRECTION: (0.0, 360.0),
-    Field.WIND_GUST_DIRECTION: (0.0, 360.0),
-}
 
 
 def dew_point(temperature: float, humidity: float) -> float:
@@ -108,36 +94,6 @@ def latest_valid(
                     continue
             return replace(measurement, timestamp=timestamp, values=values)
     return None
-
-
-def is_plausible(key: str, value: float) -> bool:
-    """Return whether the value lies in the plausible range of its field."""
-    if key not in PLAUSIBLE_RANGES:
-        return True
-    low, high = PLAUSIBLE_RANGES[key]
-    return low <= value <= high
-
-
-def fill_hourly_values(
-    measurements: list[Measurement], within: timedelta
-) -> list[Measurement]:
-    """Fill gaps from nearby earlier observations, keeping each hour for fallback."""
-    previous: dict[str, tuple[datetime, float]] = {}
-    filled = []
-    for row in reversed(measurements):  # oldest to newest
-        values = dict(row.values)
-        for key, value in values.items():
-            if is_plausible(key, value):
-                previous[key] = (row.timestamp, value)
-        temperature_time = None
-        for key, (observed, value) in previous.items():
-            if observed < row.timestamp and row.timestamp - observed <= within:
-                values[key] = value
-                if key == Field.TEMPERATURE:
-                    temperature_time = observed
-        filled.append(replace(row, values=values, temperature_time=temperature_time))
-    filled.reverse()
-    return filled
 
 
 @dataclass(frozen=True, slots=True)
