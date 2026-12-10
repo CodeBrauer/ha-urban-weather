@@ -21,6 +21,7 @@ from custom_components.urban_weather.const import (
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
+    SENSOR_LIST_MAX_AGE,
     STORAGE_KEY,
     STORAGE_VERSION,
     Environment,
@@ -271,9 +272,8 @@ async def test_helsinki_no_timeseries_request_without_producer_markers(
     """A marker file without stations of the producer needs no timeseries request."""
     aioclient_mock.get(CITY.markers, json=[{"producer": "opendata", "station_id": 0}])
     provider = FmiProvider(HELSINKI, CITY, async_get_clientsession(hass))
-    payload = await provider.async_get_station_payload()
-    assert payload["stations"] == {}
-    assert provider.build_stations(payload) == []
+    with pytest.raises(ApiError, match="No stations with recent measurements"):
+        await provider.async_get_station_payload()
     assert aioclient_mock.call_count == 1
 
 
@@ -495,3 +495,34 @@ async def test_helsinki_selected_station_survives_a_gap(
     assert "9121" not in codes, "Töölönlahti never sent"
     stored = hass_storage[key]["data"]["payload"]["stations"]
     assert "1402089091" in stored, "kept for the next refresh"
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [[], [row(HELSINKI_NOW.isoformat(), station_id=1, temperature=6.0)]],
+    ids=["empty", "no_matching_marker"],
+)
+async def test_empty_timeseries_refresh_keeps_helsinki_list_stale(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    helsinki: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    rows: list[dict[str, Any]],
+) -> None:
+    """Retained stations cannot renew a response without matching measurements."""
+    hub = await async_get_hub(hass, HELSINKI.id)
+    stations = await hub.async_get_stations()
+    key = STORAGE_KEY.format(network=HELSINKI.id)
+    stored = hass_storage[key]["data"].copy()
+
+    helsinki.clear_requests()
+    helsinki.get(CITY.markers, json=helsinki_responses()["markers"])
+    helsinki.get(HELSINKI.endpoint, json=rows)
+    freezer.tick(SENSOR_LIST_MAX_AGE)
+    assert await hub.async_get_stations() == stations
+    assert hass_storage[key]["data"] == stored
+    assert hub.diagnostics()["stations_fetched_at"] == HELSINKI_NOW
+    assert helsinki.call_count == 2
+
+    assert await hub.async_get_stations() == stations
+    assert helsinki.call_count == 4, "the failed refresh did not renew the cache"

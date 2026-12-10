@@ -1,4 +1,4 @@
-<!-- source: 817d550b42819fe201c9b54eeb2e196c419e7ea5 -->
+<!-- source: 264a1fa8585aa5fd29b51c66dcd62249aaa3d64a -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -79,16 +79,15 @@ Providers: eine Abfrage pro Sensor, oder eine bei einem Bulk-Provider, wo nur
 flowchart TD
     Call[async_get_stations] --> Mem{Im Speicher und jünger<br>als SENSOR_LIST_MAX_AGE?}
     Mem -- ja --> Return([Stationen])
-    Mem -- nein --> Load[Gespeicherte Kopie laden]
-    Load --> Age{Gespeicherte Kopie jünger<br>als SENSOR_LIST_MAX_AGE?}
-    Age -- ja --> Build
-    Age -- nein --> Fetch{/sensors abrufen<br>im Rahmen des Limiters}
-    Fetch -- ok --> Save[Mit der gespeicherten Kopie zusammenführen,<br>erstes Auftauchen aktualisieren, Payload speichern]
-    Save --> Build
-    Fetch -- fehlgeschlagen --> Stored{Gespeicherte Kopie<br>beliebigen Alters?}
-    Stored -- ja --> Build
+    Mem -- nein --> Load[Gespeicherte Kopie laden und Stationsliste erstellen]
+    Load --> Age{Nutzbar und jünger<br>als SENSOR_LIST_MAX_AGE?}
+    Age -- ja --> Return
+    Age -- nein --> Fetch{Im Rahmen des Limiters abfragen,<br>Payloads zusammenführen und Stationsliste erstellen}
+    Fetch -- nutzbar --> Save[Erstes Auftauchen aktualisieren und Payload speichern]
+    Save --> Return
+    Fetch -- fehlgeschlagen oder unbrauchbar --> Stored{Nutzbare gespeicherte Kopie<br>beliebigen Alters?}
+    Stored -- ja --> Return
     Stored -- nein --> Error([StationListUnavailableError])
-    Build[build_stations] --> Return
 ```
 
 Die gespeicherte Kopie (`.storage/urban_weather.<network>.stations`) enthält den rohen Payload, den
@@ -96,7 +95,14 @@ Abrufzeitpunkt und für jeden Sensor, wann er zum ersten Mal auftauchte. Beim er
 ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein
 Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den
 frischen Payload mit dem gespeicherten zusammenführen (`merge_station_payloads()`); der
-FMI-Provider behält so Stationen, die erst kürzlich verstummt sind.
+FMI-Provider behält so Stationen, die erst kürzlich verstummt sind. Ein GeoJSON-Provider
+übernimmt alte Messwerte nur, wenn die Antwort mindestens eine Station mit Position
+und einem erkannten Messwert enthält. FMI braucht aktuelle Messwerte für mindestens
+eine Station des Messnetzes mit Position. Bei einem städtischen Messnetz gilt der Abruf
+als erfolgreich, wenn die zusammengeführte Liste mindestens eine Station enthält.
+Scheitert der Abruf, behält die Integration eine nutzbare gespeicherte Liste samt
+Abrufzeitpunkt und versucht es im Rahmen des Abfrage-Budgets erneut. Bei einem
+gebietsbezogenen Messnetz kann sie eine leere Liste speichern.
 
 ## Gehaltene Werte und Verfügbarkeit
 

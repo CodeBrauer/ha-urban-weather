@@ -266,13 +266,20 @@ class FmiProvider(BulkProvider):
         station_ids = {
             _station_id(marker)
             for marker in markers
-            if isinstance(marker, dict) and marker.get("producer") == self.city.producer
+            if isinstance(marker, dict)
+            and marker.get("producer") == self.city.producer
+            and _position(marker) is not None
         } - {""}
         rows = await self._async_rows(station_ids, STATION_LIST_WINDOW)
-        return {
-            "markers": markers,
-            "stations": recent_stations(rows, self.network.fields),
+        stations = {
+            station_id: data
+            for station_id, data in recent_stations(rows, self.network.fields).items()
+            if station_id in station_ids
         }
+        if not stations:
+            msg = "No stations with recent measurements in the FMI response"
+            raise ApiError(msg)
+        return {"markers": markers, "stations": stations}
 
     def merge_station_payloads(
         self, previous: dict[str, Any] | None, fresh: dict[str, Any]
