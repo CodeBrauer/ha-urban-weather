@@ -241,6 +241,26 @@ async def test_last_values_kept_without_recent_data(
     assert coordinator.last_exception.translation_key == "request_failed"
 
 
+async def test_last_values_kept_when_stations_send_no_temperature(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Measurements without a usable temperature count as no recent data."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR])
+    last_measurement = coordinator.data.last_measurement
+    api.async_get_measurements.side_effect = respond(
+        {**VALUES, NEAREST_SENSOR: {Field.TEMPERATURE: -999.0, Field.HUMIDITY: 50.0}}
+    )
+
+    await refresh_after(hass, coordinator, freezer, CACHE_EXPIRED)
+    assert coordinator.last_update_success
+    assert coordinator.data.temperature == 12.0
+    assert coordinator.data.last_measurement == last_measurement
+
+    await refresh_after(hass, coordinator, freezer, timedelta(minutes=60))
+    assert not coordinator.last_update_success
+    assert coordinator.last_exception.translation_key == "no_recent_data"
+
+
 async def test_last_values_kept_longer_for_a_slow_network(
     hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
 ) -> None:
@@ -315,6 +335,33 @@ async def test_offline_station_creates_repair_issue_after_a_day(
     api.async_get_measurements.side_effect = respond(VALUES)
     await refresh_after(hass, coordinator, freezer, CACHE_EXPIRED)
     assert issue_registry.async_get_issue(DOMAIN, issue) is None
+
+
+async def test_wind_does_not_keep_a_temperature_station_online(
+    hass: HomeAssistant,
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """A sensor used for both roles is offline when only its wind keeps coming."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR, SECOND_SENSOR])
+    second = next(
+        s for s in coordinator.stations if s.temperature_sensor_id == SECOND_SENSOR
+    )
+    coordinator.wind_station = replace(second, wind_sensor=second.temperature_sensor)
+    issue = issue_id(
+        coordinator.config_entry.entry_id, "station_offline", SECOND_SENSOR
+    )
+    api.async_get_measurements.side_effect = respond(
+        {**VALUES, SECOND_SENSOR: {Field.WIND_SPEED: 4.0}}
+    )
+
+    await refresh_after(hass, coordinator, freezer, timedelta(hours=24, minutes=1))
+    assert coordinator.data.temperature == 12.0
+    assert coordinator.data.wind_speed == 4.0
+    assert issue_registry.async_get_issue(DOMAIN, issue) is not None, (
+        "wind values must not clear the offline issue of the temperature role"
+    )
 
 
 async def test_unload_cancels_catch_up(
