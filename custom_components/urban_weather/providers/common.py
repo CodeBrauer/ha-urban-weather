@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, TypeGuard
 
@@ -12,17 +13,22 @@ from custom_components.urban_weather.const import (
     DEFAULT_RETRY_AFTER_S,
     REPOSITORY_URL,
     REQUEST_TIMEOUT_S,
+    Field,
 )
 from custom_components.urban_weather.provider import (
     ApiConnectionError,
     ApiError,
     ApiRateLimitError,
     TileLayer,
+    is_plausible,
 )
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Mapping
+    from datetime import timedelta
     from zoneinfo import ZoneInfo
+
+    from custom_components.urban_weather.provider import Measurement
 
 # Sorts records without a time last.
 OLDEST = datetime.min.replace(tzinfo=UTC)
@@ -65,6 +71,28 @@ def is_number(value: Any) -> TypeGuard[float]:
         and not isinstance(value, bool)
         and math.isfinite(value)
     )
+
+
+def fill_hourly_values(
+    measurements: list[Measurement], within: timedelta
+) -> list[Measurement]:
+    """Fill gaps from nearby earlier observations, keeping each hour for fallback."""
+    previous: dict[str, tuple[datetime, float]] = {}
+    filled = []
+    for row in reversed(measurements):  # oldest to newest
+        values = dict(row.values)
+        for key, value in values.items():
+            if is_plausible(key, value):
+                previous[key] = (row.timestamp, value)
+        temperature_time = None
+        for key, (observed, value) in previous.items():
+            if observed < row.timestamp and row.timestamp - observed <= within:
+                values[key] = value
+                if key == Field.TEMPERATURE:
+                    temperature_time = observed
+        filled.append(replace(row, values=values, temperature_time=temperature_time))
+    filled.reverse()
+    return filled
 
 
 def parse_timestamp(value: Any) -> datetime | None:

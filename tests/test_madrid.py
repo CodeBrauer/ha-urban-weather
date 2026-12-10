@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -132,7 +132,7 @@ async def test_measurements_are_one_request_of_the_live_file(
     [(_, url, _, _)] = aioclient_mock.mock_calls
     assert url.query["pageSize"] == "4500"
     assert sorted(measurements) == ["104", "109", "110", "112", "113", "24", "4", "8"]
-    [nearest] = measurements[MADRID_NEAREST]
+    nearest = measurements[MADRID_NEAREST][0]
     assert nearest.timestamp == NEWEST_HOUR
     assert nearest.values == {Field.TEMPERATURE: 12.5, Field.HUMIDITY: 70.0}
 
@@ -347,7 +347,7 @@ def test_recommendation_by_distance() -> None:
 def test_measurement_is_the_newest_valid_hour() -> None:
     """Values flagged N (not measured yet) are skipped; the hour ends at its time."""
     measurements = parse_measurements(records(), FIELDS)
-    [casa_de_campo] = measurements["24"]
+    casa_de_campo = measurements["24"][0]
     assert casa_de_campo.timestamp == NEWEST_HOUR
     assert casa_de_campo.timestamp.isoformat() == "2026-12-01T17:00:00+00:00", (
         "18:00 CET, in UTC"
@@ -367,7 +367,7 @@ def test_measurement_is_the_newest_valid_hour() -> None:
 )
 def test_late_and_silent_stations(station: str, hour: int, current: bool) -> None:  # noqa: FBT001
     """A station an hour behind is still current; one silent since 11:00 is stale."""
-    [measurement] = parse_measurements(records(), FIELDS)[station]
+    measurement = parse_measurements(records(), FIELDS)[station][0]
     assert measurement.timestamp == NEWEST_HOUR.replace(hour=hour)
     assert (latest_valid([measurement], MADRID_NOW, MADRID.max_age) is not None) is (
         current
@@ -378,10 +378,10 @@ def test_last_hour_of_the_day_ends_at_midnight() -> None:
     """H24 is the hour ending at midnight; the next day's H01 is newer."""
     today = record(H24="5.5", V24="V")
     tomorrow = record(DIA="02", H01="4.5", V01="V")
-    [measurement] = parse_measurements([today], FIELDS)["1"]
+    measurement = parse_measurements([today], FIELDS)["1"][0]
     assert measurement.timestamp == datetime(2026, 12, 2, 0, tzinfo=MADRID_TIME)
     assert measurement.values == {Field.TEMPERATURE: 5.5}
-    [measurement] = parse_measurements([tomorrow, today], FIELDS)["1"]
+    measurement = parse_measurements([tomorrow, today], FIELDS)["1"][0]
     assert measurement.timestamp == datetime(2026, 12, 2, 1, tzinfo=MADRID_TIME)
     assert measurement.values == {Field.TEMPERATURE: 4.5}
 
@@ -389,7 +389,7 @@ def test_last_hour_of_the_day_ends_at_midnight() -> None:
 def test_new_day_without_valid_hours_keeps_yesterday() -> None:
     """Right after midnight the new day's record has no valid hour yet."""
     yesterday = record(H24="5.5", V24="V")
-    [measurement] = parse_measurements([record(DIA="02"), yesterday], FIELDS)["1"]
+    measurement = parse_measurements([record(DIA="02"), yesterday], FIELDS)["1"][0]
     assert measurement.values == {Field.TEMPERATURE: 5.5}
 
 
@@ -405,7 +405,7 @@ def test_fill_window_counts_real_time_when_the_clocks_change() -> None:
     """On 29 March 02:00 becomes 03:00: H02 ends an hour, not two, before H04."""
     temperature = record(MES="03", DIA="29", H04="12.0", V04="V")
     humidity = record(MAGNITUD="86", MES="03", DIA="29", H02="70", V02="V")
-    [measurement] = parse_measurements([temperature, humidity], FIELDS)["1"]
+    measurement = parse_measurements([temperature, humidity], FIELDS)["1"][0]
     assert measurement.timestamp.isoformat() == "2026-03-29T02:00:00+00:00"
     assert measurement.values == {Field.TEMPERATURE: 12.0, Field.HUMIDITY: 70.0}
 
@@ -423,16 +423,51 @@ def test_quantity_missing_in_the_newest_hour_comes_from_the_hour_before() -> Non
     """A value an hour older fills the gap; the measurement keeps the newest time."""
     temperature = record(H17="10.0", V17="V", H18="9.5", V18="V")
     humidity = record(MAGNITUD="86", H16="85", V16="V", H17="80", V17="V")
-    [measurement] = parse_measurements([temperature, humidity], FIELDS)["1"]
+    measurement = parse_measurements([temperature, humidity], FIELDS)["1"][0]
     assert measurement.timestamp == NEWEST_HOUR
     assert measurement.values == {Field.TEMPERATURE: 9.5, Field.HUMIDITY: 80.0}
+
+
+def test_implausible_value_in_the_newest_hour_is_filled_from_the_hour_before() -> None:
+    """-999 °C counts as missing, so the temperature an hour older is used."""
+    temperature = record(H17="18.0", V17="V", H18="-999", V18="V")
+    humidity = record(MAGNITUD="86", H18="50", V18="V")
+    measurement = parse_measurements([temperature, humidity], FIELDS)["1"][0]
+    assert measurement.timestamp == NEWEST_HOUR, "the time of the newest hour"
+    assert measurement.values == {Field.TEMPERATURE: 18.0, Field.HUMIDITY: 50.0}
+    latest = latest_valid(
+        [measurement], MADRID_NOW, MADRID.max_age, needs=Field.TEMPERATURE
+    )
+    assert latest is not None
+    assert latest.values[Field.TEMPERATURE] == 18.0
+
+
+@pytest.mark.parametrize("hour", [16, 17])
+def test_temperature_expires_from_its_own_hour(hour: int) -> None:
+    """A later wind row neither hides nor renews the last temperature."""
+    temperature = record(**{f"H{hour}": "18.0", f"V{hour}": "V"})
+    wind = record(MAGNITUD="81", H18="4", V18="V")
+    rows = parse_measurements([temperature, wind], FIELDS)["1"]
+    observed = NEWEST_HOUR.replace(hour=hour)
+    expires = observed + MADRID.max_age
+    latest = latest_valid(rows, expires, MADRID.max_age, needs=Field.TEMPERATURE)
+    assert latest is not None
+    assert latest.timestamp == observed
+    assert latest.values[Field.TEMPERATURE] == 18.0
+    assert (Field.WIND_SPEED in latest.values) is (hour == 17)
+    after = expires + timedelta(seconds=1)
+    assert latest_valid(rows, after, MADRID.max_age, needs=Field.TEMPERATURE) is None
+    latest_wind = latest_valid(rows, after, MADRID.max_age)
+    assert latest_wind is not None
+    assert latest_wind.timestamp == NEWEST_HOUR
+    assert latest_wind.values[Field.WIND_SPEED] == 4.0
 
 
 def test_quantity_older_than_an_hour_is_left_out() -> None:
     """Values two hours older than the newest hour are not mixed in."""
     temperature = record(H18="9.5", V18="V")
     humidity = record(MAGNITUD="86", H16="85", V16="V")
-    [measurement] = parse_measurements([temperature, humidity], FIELDS)["1"]
+    measurement = parse_measurements([temperature, humidity], FIELDS)["1"][0]
     assert measurement.values == {Field.TEMPERATURE: 9.5}
 
 

@@ -1,4 +1,4 @@
-<!-- source: 8cf9bc02e2e64972382dd651cee89582a85d681b -->
+<!-- source: 264a1fa8585aa5fd29b51c66dcd62249aaa3d64a -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -121,7 +121,9 @@ stateDiagram-v2
 ```
 
 - Eine Messung zählt, wenn sie die neueste einer Station innerhalb von
-  `max_age` des Messnetzes (standardmäßig `MAX_MEASUREMENT_AGE`) mit plausiblen Werten ist.
+  `max_age` des Messnetzes (standardmäßig `MAX_MEASUREMENT_AGE`) mit plausibler Temperatur
+  ist; unplausible Werte werden aus ihr entfernt. Eine Station ohne eine solche Messung
+  liefert keine.
 - Die Haltezeit ist `max(KEEP_VALUES_MIN_AGE, KEEP_VALUES_INTERVALS × scan_interval,
   KEEP_VALUES_AGE_FACTOR × max_age)` (`max_age` des Messnetzes),
   gerechnet ab der neuesten Messung der gehaltenen Schätzung.

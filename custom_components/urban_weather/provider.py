@@ -8,14 +8,14 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-from .const import AREA_GRID_DEG, AREA_RADIUS_M, MAX_MEASUREMENT_AGE
+from .const import AREA_GRID_DEG, AREA_RADIUS_M, MAX_MEASUREMENT_AGE, Field
 from .geo import EARTH_RADIUS_M
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
     from datetime import datetime, timedelta
 
-    from .const import Field, NetworkAccess
+    from .const import NetworkAccess
     from .stations import Station
 
 
@@ -125,12 +125,37 @@ def _snap(degrees: float) -> float:
     return round(round(degrees / AREA_GRID_DEG) * AREA_GRID_DEG, 2)
 
 
+PLAUSIBLE_RANGES: dict[str, tuple[float, float]] = {
+    Field.TEMPERATURE: (-45.0, 55.0),
+    Field.MIN_TEMPERATURE: (-45.0, 55.0),
+    Field.MAX_TEMPERATURE: (-45.0, 55.0),
+    Field.HUMIDITY: (1.0, 100.0),
+    Field.PRESSURE: (850.0, 1100.0),
+    Field.IRRADIANCE: (0.0, 1500.0),
+    Field.WIND_SPEED: (0.0, 60.0),
+    Field.WIND_GUST: (0.0, 80.0),
+    Field.WIND_GUST_1S: (0.0, 80.0),
+    Field.WIND_DIRECTION: (0.0, 360.0),
+    Field.WIND_GUST_DIRECTION: (0.0, 360.0),
+}
+
+
+def is_plausible(key: str, value: float) -> bool:
+    """Return whether the value lies in the plausible range of its field."""
+    if key not in PLAUSIBLE_RANGES:
+        return True
+    low, high = PLAUSIBLE_RANGES[key]
+    return low <= value <= high
+
+
 @dataclass(frozen=True, slots=True)
 class Measurement:
     """One timestamped set of values of a sensor."""
 
     timestamp: datetime
     values: Mapping[str, float]
+    # Set only when this row carries a temperature from an earlier observation.
+    temperature_time: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)
