@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import replace
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
@@ -19,6 +20,7 @@ from custom_components.urban_weather.const import (
     DOMAIN,
     ISSUE_ENTRY_ID,
     ISSUE_SENSOR_ID,
+    LOGGER,
     NEW_STATION_PERIOD,
     Field,
 )
@@ -34,6 +36,7 @@ from custom_components.urban_weather.providers.mannheim import MANNHEIM
 
 from .common import (
     CATALOG_SENSOR,
+    HOME,
     MEASUREMENT_AGE,
     NEAREST_SENSOR,
     NEAREST_WIND_SENSOR,
@@ -104,6 +107,26 @@ async def test_values_of_all_stations_are_combined(
     assert coordinator.data.temperature == 12.5
     assert coordinator.data.wind_speed == 3.0
     assert api.async_get_measurements.await_count == 3
+
+
+async def test_refresh_logs_omit_coordinates_from_legacy_title(
+    hass: HomeAssistant, api: MagicMock, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A refresh logs the entry ID even when its stored title has coordinates."""
+    api.async_get_measurements.side_effect = respond(VALUES)
+    entry = add_home_entry(hass)
+    latitude, longitude = (f"{coordinate:.3f}" for coordinate in HOME)
+    title = f"Seckenheim ({latitude}, {longitude})"
+    hass.config_entries.async_update_entry(entry, title=title)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    with caplog.at_level(logging.DEBUG, logger=LOGGER.name):
+        await entry.runtime_data.async_refresh()
+
+    assert f"Finished fetching {DOMAIN}_{entry.entry_id} data" in caplog.text
+    assert latitude not in caplog.text
+    assert longitude not in caplog.text
+    assert entry.title == title
 
 
 async def test_deferred_sensors_are_fetched_later(
