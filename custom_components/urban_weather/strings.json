@@ -74,6 +74,7 @@
       "already_configured": "This location is already configured.",
       "cannot_connect": "The station list could not be loaded from {host}. Try again later.",
       "reconfigure_successful": "The location was updated.",
+      "reconfigure_successful_extra_removed": "The location was updated. The added openSenseMap stations were removed because the station list for the new area could not be loaded.",
       "budget_used": "The other locations of {network} already use {others} of at most {budget} API requests per hour, so there is no room for this location. Choose a longer update interval or fewer stations in the options of another location of this network, or remove one, then try again."
     }
   },

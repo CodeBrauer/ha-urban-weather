@@ -1,4 +1,4 @@
-<!-- source: 808a9ba6637e30d7ad9cf234a1a6c6f915a207b3 -->
+<!-- source: 6ddd7bc956a2fe544187c6ad9496da5c45999096 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -113,6 +113,10 @@ löschen.
 
 *Neu konfigurieren* fragt erneut nach Standort, Umgebung und Stationen. Das ist auch der Weg
 zur interaktiven Karte für einen bestehenden Standort. Die übrigen Optionen bleiben.
+
+Ist die openSenseMap-Stationsliste nicht verfügbar, bleiben die hinzugefügten Boxen bei
+einem Umzug innerhalb desselben Gebiets erhalten. Bei einem Umzug in ein anderes Gebiet
+werden die hinzugefügten Boxen entfernt. Beim Abschluss erscheint ein Hinweis.
 
 Ein Standort bleibt in seinem Messnetz; für ein anderes Messnetz füge einen neuen Standort
 hinzu.

@@ -74,6 +74,7 @@
       "already_configured": "Dieser Standort ist bereits eingerichtet.",
       "cannot_connect": "Die Stationsliste konnte nicht von {host} geladen werden. Versuche es später erneut.",
       "reconfigure_successful": "Der Standort wurde aktualisiert.",
+      "reconfigure_successful_extra_removed": "Der Standort wurde aktualisiert. Die hinzugefügten openSenseMap-Stationen wurden entfernt, weil die Stationsliste für das neue Gebiet nicht geladen werden konnte.",
       "budget_used": "Die anderen Standorte von {network} nutzen bereits {others} von höchstens {budget} API-Abfragen pro Stunde, für diesen Standort ist kein Platz mehr. Wähle in den Optionen eines anderen Standorts dieses Messnetzes ein längeres Aktualisierungsintervall oder weniger Stationen oder entferne einen Standort, und versuche es dann erneut."
     }
   },

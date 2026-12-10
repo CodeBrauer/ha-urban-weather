@@ -629,25 +629,41 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         self, selected: list[str], wind: str, extra_selected: list[str]
     ) -> ConfigFlowResult:
         location = required(self._location)
-        current = (
-            self._get_reconfigure_entry().options
-            if self.source == SOURCE_RECONFIGURE
-            else None
+        selection = required(self._selection)
+        entry = (
+            self._get_reconfigure_entry() if self.source == SOURCE_RECONFIGURE else None
+        )
+        current = entry.options if entry is not None else None
+        current_extra = (
+            ExtraNetwork.from_options(current) if current is not None else None
+        )
+        discard_extra = (
+            not selection.extra_listed
+            and current_extra is not None
+            and current_extra.area != Area.around(location.latitude, location.longitude)
         )
         options = selected_options(
-            required(self._selection), selected, wind, extra_selected, current
+            selection,
+            selected,
+            wind,
+            extra_selected,
+            None if discard_extra else current,
         )
         hub = required(self._hub)
         data = {**location.as_data(), CONF_NETWORK: hub.provider.network.id}
         if hub.area:
             data[CONF_AREA] = hub.area.as_data()
-        if self.source == SOURCE_RECONFIGURE:
-            entry = self._get_reconfigure_entry()
+        if entry is not None:
             return self.async_update_reload_and_abort(
                 entry,
                 unique_id=location.unique_id,
                 data=data,
                 options={**entry.options, **options},
+                reason=(
+                    "reconfigure_successful_extra_removed"
+                    if discard_extra
+                    else "reconfigure_successful"
+                ),
             )
         return self.async_create_entry(
             title=self._title(),
