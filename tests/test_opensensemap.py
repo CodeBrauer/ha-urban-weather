@@ -58,6 +58,7 @@ from custom_components.urban_weather.geo import distance_m
 from custom_components.urban_weather.hub import (
     ExtraNetwork,
     RequestDeferredError,
+    StationListUnavailableError,
     UnknownNetworkError,
     async_get_entry_hub,
     async_get_hub,
@@ -666,14 +667,20 @@ async def test_turned_off_in_yaml(
         result = await own.start_reconfigure_flow(hass)
         assert result["reason"] == "opensensemap_turned_off"
 
-        result = await city.start_reconfigure_flow(hass)
-        result = await configure(hass, result, location(49.5, 8.6))
-        result = await configure(
-            hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT}
-        )
-        result = await configure(hass, result, {"next_step_id": "accept"})
-        assert result["reason"] == "reconfigure_successful", "boxes are not removed"
-        assert city.options[CONF_EXTRA_NETWORK] == options[CONF_EXTRA_NETWORK]
+        for moved, reason, kept in (
+            ((49.46, 8.56), "reconfigure_successful", True),
+            ((49.5, 8.6), "reconfigure_successful_extra_removed", False),
+        ):
+            result = await city.start_reconfigure_flow(hass)
+            result = await configure(hass, result, location(*moved))
+            result = await configure(
+                hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT}
+            )
+            result = await configure(hass, result, {"next_step_id": "accept"})
+            assert result["reason"] == reason
+            assert (
+                city.options[CONF_EXTRA_NETWORK] == options[CONF_EXTRA_NETWORK]
+            ) is kept
     assert aioclient_mock.call_count == 0
 
 
@@ -1343,3 +1350,65 @@ async def test_budget_lets_a_refresh_of_all_boxes_through(
     with pytest.raises(RequestDeferredError):
         await hub.async_get_measurements(ids[30])  # 30 per hour
     assert OPENSENSEMAP.limits.planned_per_hour == 24
+
+
+async def test_indoor_box_is_not_used(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A known box that moved indoors is dropped and not polled."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    indoor = copy.deepcopy(boxes_by_id()[OPENSENSEMAP_NEAREST])
+    indoor["exposure"] = "indoor"
+    mock_opensensemap(aioclient_mock, [indoor])
+    provider = _provider(hass)
+    provider.set_known_sensors({OPENSENSEMAP_NEAREST})
+    assert await provider.async_get_station_payload() == {"boxes": []}
+    with pytest.raises(SensorNotFoundError):
+        await provider.async_get_measurements(OPENSENSEMAP_NEAREST)
+
+
+async def test_discovery_leaves_room_for_new_boxes(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Stored boxes cannot take every box request: boxes in use come first."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    boxes = many_boxes(9)
+    mock_opensensemap(aioclient_mock, boxes)
+    ids = [box["_id"] for box in boxes]
+    provider = _provider(hass)
+    provider.max_box_requests = 8
+    provider.set_known_sensors(ids[:8], in_use=ids[:1])
+    payload = await provider.async_get_station_payload()
+    read = box_requests(aioclient_mock)
+    assert len(read) == 8
+    assert ids[0] in read, "in use"
+    assert ids[8] in read, "the new box found a place"
+    assert {box["id"] for box in payload["boxes"]} == set(read)
+
+
+async def test_rate_limit_of_a_box_pauses_polling(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A 429 during discovery also defers the measurement requests."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    aioclient_mock.get(
+        f"{OPENSENSEMAP.endpoint}/{OPENSENSEMAP_NEAREST}",
+        status=HTTPStatus.TOO_MANY_REQUESTS,
+        headers={"Retry-After": "120"},
+    )
+    mock_opensensemap(aioclient_mock, opensensemap_boxes())
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        hub = await async_get_hub(hass, OPENSENSEMAP.id, AREA)
+    hub.provider.set_known_sensors(set())
+    with pytest.raises(StationListUnavailableError):
+        await hub.async_get_stations()
+    calls = len(box_requests(aioclient_mock))
+    with pytest.raises(RequestDeferredError):
+        await hub.async_get_measurements(OPENSENSEMAP_WARM)
+    assert len(box_requests(aioclient_mock)) == calls, "no request during Retry-After"

@@ -213,6 +213,8 @@ DATA_TITLE = "Temperatur"
 DATA_COLUMNS = "sensorId,boxName,lat,lon,createdAt,value"
 # Boxes read per discovery and requests sent at the same time.
 MAX_BOX_REQUESTS = 60
+# One in this many box requests is kept for boxes that are new to the list.
+NEW_BOX_SHARE = 4
 CONCURRENT_REQUESTS = 4
 # Rows of the data query name their box only by name and position (~1 m).
 POSITION_DECIMALS = 5
@@ -511,11 +513,15 @@ class OpenSenseMapProvider(SensorProvider):
         self._session = session
         self._semaphore = asyncio.Semaphore(CONCURRENT_REQUESTS)
         self._known: frozenset[str] = frozenset()
+        self._in_use: frozenset[str] = frozenset()
         self._failed: frozenset[str] = frozenset()
 
-    def set_known_sensors(self, sensor_ids: Collection[str]) -> None:
+    def set_known_sensors(
+        self, sensor_ids: Collection[str], in_use: Collection[str] = ()
+    ) -> None:
         """Read these boxes in the next discovery, whatever the data query says."""
-        self._known = frozenset(sensor_ids)
+        self._known = frozenset(sensor_ids) | frozenset(in_use)
+        self._in_use = frozenset(in_use)
 
     async def _async_get(
         self,
@@ -638,6 +644,9 @@ class OpenSenseMapProvider(SensorProvider):
         if not isinstance(box, dict) or box.get(BOX_ID) != box_id:
             msg = "Unexpected openSenseMap response"
             raise ApiError(msg)
+        if box.get("exposure") != "outdoor":
+            msg = f"openSenseMap box {box_id} is not outdoors"
+            raise SensorNotFoundError(msg)
         return box
 
     async def _async_try_box(
@@ -657,19 +666,27 @@ class OpenSenseMapProvider(SensorProvider):
         listed = await self._async_list_boxes()
         reporting = await self._async_reporting(listed, now)
 
-        def priority(box_id: str) -> tuple[bool, bool, float]:
-            # Known boxes first, then current ones, nearest to the area's centre.
+        def distance(box_id: str) -> float:
             place = listed.get(box_id)
+            if place is None:
+                return 0.0
+            return distance_m(self.area.latitude, self.area.longitude, *place[1:])
+
+        def priority(box_id: str) -> tuple[bool, bool, float]:
             newest = reporting.get(box_id)
             return (
                 box_id not in self._known,
                 newest is None or now - newest > self.network.max_age,
-                distance_m(self.area.latitude, self.area.longitude, *place[1:])
-                if place
-                else 0.0,
+                distance(box_id),
             )
 
-        wanted = sorted({*reporting, *self._known}, key=priority)
+        # Boxes in use first, then room for new ones nearest to the area's centre,
+        # then the other known boxes and the remaining new ones.
+        new = sorted(set(reporting) - self._known, key=distance)
+        reserved = new[: self.max_box_requests // NEW_BOX_SHARE]
+        first = [*sorted(self._in_use, key=distance), *reserved]
+        rest = {*reporting, *self._known} - set(first)
+        wanted = [*first, *sorted(rest, key=priority)]
         results = await _async_all(
             self._async_try_box(box_id) for box_id in wanted[: self.max_box_requests]
         )

@@ -243,8 +243,10 @@ class Provider(ABC):
         """Return the raw station list to use after a refresh: the fresh one."""
         return fresh
 
-    def set_known_sensors(self, sensor_ids: Collection[str]) -> None:  # noqa: B027
-        """Take the sensors listed or in use before the station list is refreshed."""
+    def set_known_sensors(  # noqa: B027
+        self, sensor_ids: Collection[str], in_use: Collection[str] = ()
+    ) -> None:
+        """Take the sensors listed and the ones in use before a refresh."""
 
     @abstractmethod
     def requests_per_refresh(self, sensors: int) -> int:

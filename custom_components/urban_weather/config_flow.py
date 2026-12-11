@@ -657,7 +657,6 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         discard_extra = (
             not selection.extra_listed
             and current_extra is not None
-            and network_active(self.hass, current_extra.network_id)
             and current_extra.area != Area.around(location.latitude, location.longitude)
         )
         options = selected_options(

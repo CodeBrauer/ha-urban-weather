@@ -234,7 +234,8 @@ class ClimateHub:
             fresh = None
             if fetched_at is None or now - fetched_at >= self._list_max_age(stations):
                 self.provider.set_known_sensors(
-                    {station.code for station in stations} | self._sensor_ids_in_use()
+                    {station.code for station in stations},
+                    self._sensor_ids_in_use(),
                 )
                 fresh = await self._async_fetch_sensor_list()
                 if fresh is not None:
@@ -263,6 +264,11 @@ class ClimateHub:
             self._first_seen = first_seen or {}
             return required(self._stations)
 
+    def _block(self, seconds: float) -> None:
+        """Pause both limiters: the API's cooldown applies to all its requests."""
+        self._sensor_limiter.block_for(seconds)
+        self._measurement_limiter.block_for(seconds)
+
     def _list_max_age(self, stations: list[Station]) -> timedelta:
         if self.area is not None and not stations:
             return EMPTY_AREA_LIST_MAX_AGE
@@ -276,7 +282,7 @@ class ClimateHub:
         try:
             return await self.provider.async_get_station_payload()
         except ApiRateLimitError as err:
-            self._sensor_limiter.block_for(err.retry_after)
+            self._block(err.retry_after)
             LOGGER.debug("Sensor list rate limited, using stored copy")
         except ApiError as err:
             LOGGER.warning("Could not refresh the station list: %s", err)
@@ -333,7 +339,7 @@ class ClimateHub:
             try:
                 fetched = await self._async_fetch_measurements(sensor_id)
             except ApiRateLimitError as err:
-                self._measurement_limiter.block_for(err.retry_after)
+                self._block(err.retry_after)
                 self._log_rate_limit(err.retry_after)
                 raise RequestDeferredError(err.retry_after) from err
             self._rate_limit_logged = False
