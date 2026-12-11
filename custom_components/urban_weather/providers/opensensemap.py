@@ -697,8 +697,9 @@ class OpenSenseMapProvider(SensorProvider):
             if isinstance(error, ApiError)
             and not isinstance(error, SensorNotFoundError)
         }
-        # Boxes left out by the bound count as failed: their stored entry is kept.
-        self._failed = frozenset({*errors, *wanted[self.max_box_requests :]})
+        # A box that could not be read keeps its stored entry; boxes left out by the
+        # bound do not, so the list stays within the bound and silent boxes expire.
+        self._failed = frozenset(errors)
         if errors:
             if not boxes:
                 raise next(iter(errors.values()))

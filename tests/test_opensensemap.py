@@ -1412,3 +1412,22 @@ async def test_rate_limit_of_a_box_pauses_polling(
     with pytest.raises(RequestDeferredError):
         await hub.async_get_measurements(OPENSENSEMAP_WARM)
     assert len(box_requests(aioclient_mock)) == calls, "no request during Retry-After"
+
+
+async def test_boxes_left_out_by_the_bound_expire(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A stored box that the bound leaves out is not kept, the list cannot grow."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    boxes = many_boxes(4)
+    mock_opensensemap(aioclient_mock, boxes)
+    provider = _provider(hass)
+    provider.max_box_requests = 2
+    stored = {"boxes": [{"id": box["_id"], "name": box["name"]} for box in boxes]}
+    provider.set_known_sensors(set(stored_ids := [b["id"] for b in stored["boxes"]]))
+    fresh = await provider.async_get_station_payload()
+    merged = provider.merge_station_payloads(stored, fresh)
+    assert len(merged["boxes"]) == 2
+    assert {box["id"] for box in merged["boxes"]} <= set(stored_ids)
