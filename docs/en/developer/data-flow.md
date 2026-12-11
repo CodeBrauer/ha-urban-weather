@@ -98,7 +98,9 @@ station with a fresh mapped value. FMI requires recent measurements for at least
 located station of the network. A city network needs at least one
 station in the merged list to count the refresh as successful. On failure it keeps any
 usable stored list, including its fetch time, and retries within the station list
-budget. An area network can save an empty list.
+budget. An area network can save an empty list, which it looks up again after
+`EMPTY_AREA_LIST_MAX_AGE`. Before a refresh the hub tells the provider which sensors are
+listed or in use (`set_known_sensors()`); openSenseMap reads these boxes in any case.
 
 ## Kept values and availability
 

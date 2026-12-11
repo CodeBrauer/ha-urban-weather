@@ -23,7 +23,7 @@ Unterstützte Messnetze:
 - [Smart City Bürstadt und Lampertheim](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) (etwa 145 Stationen, davon 44 mit Wind; inoffiziell)
 - [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 Stationen, Stundenwerte)
 - [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 Stationen, davon 13 sendend; nur Temperatur; inoffiziell)
-- [openSenseMap](https://opensensemap.org) (Crowdsourcing-Boxen von Privatpersonen, Schulen und Projekten, an keine Stadt gebunden; nur genutzt, wenn du es auswählst, als eigener Standort oder als Boxen, die du einem Standort eines städtischen Messnetzes hinzufügst)
+- [openSenseMap](https://opensensemap.org) (experimentell; Crowdsourcing-Boxen von Privatpersonen, Schulen und Projekten, an keine Stadt gebunden; nur genutzt, wenn du es auswählst, als eigener Standort oder als Boxen, die du einem Standort eines städtischen Messnetzes hinzufügst)
 
 Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die nächste
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen

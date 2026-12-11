@@ -1,4 +1,4 @@
-<!-- source: f1bb8a68f56c279032c30bc7bf1fd8878cc925c3 -->
+<!-- source: 55c1e3515f6e45a9ba9062663ed3487b61593da6 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -57,7 +57,7 @@ Provider, einer pro API-Typ:
 | `providers/madrid.py` | `MadridProvider` für Madrid: eine JSON-Datei im Breitformat (ein Wert und ein Gültigkeitskennzeichen pro Stunde des Tages), Positionen aus einer Stationsliste als CSV |
 | `providers/buerstadt_lampertheim.py` | Messnetz `BUERSTADT_LAMPERTHEIM` und `BuerstadtLampertheimProvider`: die NGSI-LD-Entitäten `WeatherObserved` eines Dashboards (JSON des Dashboard-Backends), jede mit dem neuesten Wert pro Größe |
 | `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki ist eine `FmiCity` mit einem `Network` in `providers/helsinki.py` |
-| `providers/opensensemap.py` | Messnetz `OPENSENSEMAP` und `OpenSenseMapProvider`: die Outdoor-Boxen eines Gebiets mit ihren neuesten Werten in einer Abfrage; Werte erkannt an Einheit und Titel (`classify()`) |
+| `providers/opensensemap.py` | Messnetz `OPENSENSEMAP` und `OpenSenseMapProvider`: findet die Outdoor-Boxen eines Gebiets und liest sie einzeln (experimentell); Werte erkannt an Einheit und Titel (`classify()`) |
 
 Kern, unabhängig vom Messnetz:
 
@@ -102,7 +102,7 @@ daraus die Stationen. Seine Basisklasse legt das Abfragemodell für Messwerte fe
 
 | Basisklasse | Messwerte | Abfragen pro Aktualisierung |
 |---|---|---|
-| `SensorProvider` | `async_get_measurements(sensor_id)`: ein Sensor pro Abfrage (Mannheim) | Eine pro Sensor |
+| `SensorProvider` | `async_get_measurements(sensor_id)`: ein Sensor pro Abfrage (Mannheim, openSenseMap) | Eine pro Sensor |
 | `BulkProvider` | `async_get_all_measurements(sensors)`: alle Sensoren in einer Abfrage; der Provider darf sie auf die übergebenen Sensoren filtern, z. B. nach Gebiet | Eine, egal wie viele Stationen |
 
 Stationsauswahl und Kartenseite planen mit `requests_per_refresh()`, der Hub fragt je nach
@@ -119,8 +119,9 @@ seiner Rasterzelle hinausreicht.
   einer Rasterzelle.
 - Ein Standort eines städtischen Messnetzes kann Stationen eines Gebiets-Messnetzes
   hinzunehmen (Option `extra_network`). Der Coordinator liest dann neben seinem eigenen Hub
-  auch den Hub dieses Gebiets, und dessen Sammelabfrage und Budget berücksichtigen sie
-  (`hub_entries()`).
+  auch den Hub dieses Gebiets, und dessen Budget berücksichtigt sie (`hub_entries()`).
+- `urban_weather: opensensemap: false` in der `configuration.yaml` schaltet das Messnetz ab
+  (`network_active()`): Es wird kein Hub dafür angelegt.
 
 !!! note "Referenzdaten sind optional"
     Ohne sie geben `lcz()` und `district()` `None` zurück, und der Flow nimmt
