@@ -4,36 +4,59 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import probatio
 from homeassistant.const import Platform
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
 
 from .const import (
     CONF_AREA,
     CONF_NETWORK,
+    CONF_OPENSENSEMAP,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
 )
 from .coordinator import ClimateCoordinator, UrbanWeatherConfigEntry
 from .hub import (
+    DATA_TURNED_OFF,
     ClimateHub,
     ExtraNetwork,
     StationListUnavailableError,
     UnknownNetworkError,
     async_get_hub,
+    network_active,
 )
 from .provider import Area
+from .providers.opensensemap import OPENSENSEMAP
 from .selection import ExtraStations
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.typing import ConfigType
 
     from .stations import Station
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.WEATHER]
+
+CONFIG_SCHEMA = probatio.Schema(
+    {
+        probatio.Optional(DOMAIN): probatio.Schema(
+            {probatio.Optional(CONF_OPENSENSEMAP, default=True): cv.boolean}
+        )
+    },
+    extra=probatio.ALLOW_EXTRA,
+)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Read the YAML configuration."""
+    if not config.get(DOMAIN, {}).get(CONF_OPENSENSEMAP, True):
+        hass.data[DATA_TURNED_OFF] = frozenset({OPENSENSEMAP.id})
+    return True
 
 
 async def _async_ready_hub(
@@ -72,22 +95,28 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: UrbanWeatherConfigEntry
 ) -> bool:
     """Set up a location from a config entry."""
+    network_id = str(entry.data.get(CONF_NETWORK))
+    if not network_active(hass, network_id):
+        # Their repair flows would need the network; they come back with it.
+        _remove_issues(hass, entry)
+        raise ConfigEntryError(
+            translation_domain=DOMAIN, translation_key="opensensemap_turned_off"
+        )
     hub = await _async_ready_hub(
-        hass,
-        str(entry.data.get(CONF_NETWORK)),
-        Area.from_data(entry.data.get(CONF_AREA)),
+        hass, network_id, Area.from_data(entry.data.get(CONF_AREA))
     )
     stations = _temperature_stations(
         hub, entry.options.get(CONF_TEMPERATURE_SENSORS, [])
     )
     if not stations:
-        raise ConfigEntryError(
-            translation_domain=DOMAIN, translation_key="no_stations_available"
-        )
+        # The boxes of an area can be missing for a while only, so try again.
+        error = ConfigEntryNotReady if hub.area else ConfigEntryError
+        raise error(translation_domain=DOMAIN, translation_key="no_stations_available")
     wind_sensor_id = entry.options.get(CONF_WIND_SENSOR)
     wind_station = hub.station_for_sensor(wind_sensor_id) if wind_sensor_id else None
     extra = None
-    if added := ExtraNetwork.from_options(entry.options):
+    added = ExtraNetwork.from_options(entry.options)
+    if added and network_active(hass, added.network_id):
         extra_hub = await _async_ready_hub(hass, added.network_id, added.area)
         extra = ExtraStations(
             extra_hub, _temperature_stations(extra_hub, added.sensor_ids)
@@ -111,6 +140,10 @@ async def async_remove_entry(
     hass: HomeAssistant, entry: UrbanWeatherConfigEntry
 ) -> None:
     """Remove the repair issues of a deleted config entry."""
+    _remove_issues(hass, entry)
+
+
+def _remove_issues(hass: HomeAssistant, entry: UrbanWeatherConfigEntry) -> None:
     registry = ir.async_get(hass)
     for domain, issue in list(registry.issues):
         if domain == DOMAIN and entry.entry_id in issue:

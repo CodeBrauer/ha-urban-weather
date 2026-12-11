@@ -52,6 +52,9 @@ from custom_components.urban_weather.provider import (
     SensorProvider,
 )
 from custom_components.urban_weather.providers import AREA_PROVIDERS, PROVIDERS
+from custom_components.urban_weather.providers.opensensemap import (
+    OpenSenseMapProvider,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -69,6 +72,10 @@ MIN_FRESH_SHARE = 0.5
 ERROR_LENGTH = 200
 # Münster: many boxes of area networks with fresh values.
 CHECKED_AREA = Area.around(51.96, 7.63)
+# openSenseMap discovers its boxes with many requests; the check lists one tile and
+# reads one box, which is then sampled: 4 requests like the other networks.
+CHECKED_SPLIT_DEPTH = 0
+CHECKED_BOXES = 1
 TIMEOUT = aiohttp.ClientTimeout(total=60)
 ENDPOINT_OVERRIDE_PREFIX = "HEALTH_CHECK_ENDPOINT_"
 CHECK_ATTEMPTS = 3
@@ -170,6 +177,9 @@ async def async_measurements(
 
 async def async_check(provider: Provider, now: datetime) -> Result:
     """Check one network; any failure, including a changed format, means down."""
+    if isinstance(provider, OpenSenseMapProvider):
+        provider.max_split_depth = CHECKED_SPLIT_DEPTH
+        provider.max_box_requests = CHECKED_BOXES
     try:
         stations = provider.build_stations(await provider.async_get_station_payload())
         count = BULK_SAMPLE if isinstance(provider, BulkProvider) else SENSOR_SAMPLE

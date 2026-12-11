@@ -1,0 +1,149 @@
+{
+  "boxes": [
+    {
+      "id": "637d42154843b4001b2b3aa5",
+      "name": "Do_Hafen",
+      "model": "homeV2Wifi",
+      "exposure": "indoor",
+      "createdAt": "2022-11-22T21:41:41.177Z",
+      "updatedAt": "2022-11-22T21:59:10.794Z",
+      "longitude": 7.444102,
+      "latitude": 51.524706
+    },
+    {
+      "id": "6642095e17b6830008690fe9",
+      "name": "Heisenberg Gymnasium Dortmund Sensebox",
+      "model": "homeV2Lora",
+      "exposure": "outdoor",
+      "createdAt": "2024-05-13T12:36:46.548Z",
+      "updatedAt": "2024-05-13T13:52:30.580Z",
+      "longitude": 7.495422,
+      "latitude": 51.553361
+    },
+    {
+      "id": "6645c366eb5aad00077c3a92",
+      "name": "senseBox:edu_01",
+      "model": "custom",
+      "exposure": "mobile",
+      "createdAt": "2024-05-16T08:27:18.859Z",
+      "updatedAt": "2024-05-16T08:27:18.859Z",
+      "longitude": 7.553015,
+      "latitude": 51.529445
+    },
+    {
+      "id": "5fc4d0a4c949b9001b01b72d",
+      "name": "Gartenbahner",
+      "model": "luftdaten_sds011_dht22",
+      "exposure": "outdoor",
+      "createdAt": "2020-11-30T10:59:48.798Z",
+      "updatedAt": "2026-12-07T14:35:19.601Z",
+      "longitude": 7.479813,
+      "latitude": 51.462076
+    }
+  ],
+  "data": [
+    {
+      "sensorId": "5fc4d0a4c949b9001b01b72f",
+      "boxName": "Gartenbahner",
+      "lat": 51.462076,
+      "lon": 7.479813,
+      "createdAt": "2026-12-11T16:14:00.619Z",
+      "value": 5.6
+    },
+    {
+      "sensorId": "5fc4d0a4c949b9001b01b72f",
+      "boxName": "Gartenbahner",
+      "lat": 51.462076,
+      "lon": 7.479813,
+      "createdAt": "2026-12-11T16:16:28.440Z",
+      "value": 5.6
+    },
+    {
+      "sensorId": "5fc4d0a4c949b9001b01b72f",
+      "boxName": "Gartenbahner",
+      "lat": 51.462076,
+      "lon": 7.479813,
+      "createdAt": "2026-12-11T16:18:56.505Z",
+      "value": 5.6
+    }
+  ],
+  "box": {
+    "_id": "5fc4d0a4c949b9001b01b72d",
+    "name": "Gartenbahner",
+    "grouptag": [],
+    "exposure": "outdoor",
+    "model": "luftdaten_sds011_dht22",
+    "latitude": 51.462076,
+    "longitude": 7.479813,
+    "height": null,
+    "heightAboveGround": 120,
+    "heightAboveSeaLevel": null,
+    "terrainElevation": null,
+    "terrainElevationDataset": null,
+    "useAuth": false,
+    "public": true,
+    "status": "active",
+    "createdAt": "2020-11-30T10:59:48.798Z",
+    "updatedAt": "2026-12-07T14:35:19.601Z",
+    "expiresAt": null,
+    "sensorWikiModel": null,
+    "currentLocation": {
+      "type": "Point",
+      "coordinates": [
+        7.479813,
+        51.462076
+      ],
+      "timestamp": "2026-12-07T14:35:19.601Z"
+    },
+    "lastMeasurementAt": "2026-12-07T14:35:19.601Z",
+    "sensors": [
+      {
+        "_id": "5fc4d0a4c949b9001b01b72e",
+        "title": "rel. Luftfeuchte",
+        "unit": "%",
+        "sensorType": "DHT22",
+        "lastMeasurement": {
+          "createdAt": "2026-12-11T16:18:56.505Z",
+          "value": "99.9"
+        },
+        "icon": "osem-humidity"
+      },
+      {
+        "_id": "5fc4d0a4c949b9001b01b72f",
+        "title": "Temperatur",
+        "unit": "°C",
+        "sensorType": "DHT22",
+        "lastMeasurement": {
+          "createdAt": "2026-12-11T16:18:56.505Z",
+          "value": "5.6"
+        },
+        "icon": "osem-thermometer"
+      },
+      {
+        "_id": "5fc4d0a4c949b9001b01b730",
+        "title": "PM2.5",
+        "unit": "µg/m³",
+        "sensorType": "SDS 011",
+        "lastMeasurement": {
+          "createdAt": "2026-12-11T16:18:56.505Z",
+          "value": "1.88"
+        },
+        "icon": "osem-cloud"
+      },
+      {
+        "_id": "5fc4d0a4c949b9001b01b731",
+        "title": "PM10",
+        "unit": "µg/m³",
+        "sensorType": "SDS 011",
+        "lastMeasurement": {
+          "createdAt": "2026-12-11T16:18:56.505Z",
+          "value": "10.32"
+        },
+        "icon": "osem-cloud"
+      }
+    ],
+    "archivedAt": null,
+    "orphanedAt": null,
+    "deviceSchemaVersionId": null
+  }
+}

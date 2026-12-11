@@ -201,6 +201,8 @@ class Network:
     max_age: timedelta = MAX_MEASUREMENT_AGE
     # Stations of private persons with uncontrolled siting; never pre-selected.
     crowd_sourced: bool = False
+    # Works around a limitation of the source; may change or be removed.
+    experimental: bool = False
 
     @property
     def measurements(self) -> frozenset[Field]:
@@ -240,6 +242,9 @@ class Provider(ABC):
     ) -> dict[str, Any]:
         """Return the raw station list to use after a refresh: the fresh one."""
         return fresh
+
+    def set_known_sensors(self, sensor_ids: Collection[str]) -> None:  # noqa: B027
+        """Take the sensors listed or in use before the station list is refreshed."""
 
     @abstractmethod
     def requests_per_refresh(self, sensors: int) -> int:
