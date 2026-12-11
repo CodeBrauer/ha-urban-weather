@@ -13,7 +13,7 @@
       },
       "network": {
         "title": "Network",
-        "description": "Stations of these climate networks are in range of this place; the distance is to the nearest station of each. The nearest city network is pre-selected. A crowd-sourced network consists of private stations of varying quality and is only used when you choose it.",
+        "description": "Stations of these climate networks are in range of this place; the distance is to the nearest station of each. The nearest city network is pre-selected. A crowd-sourced network consists of private stations of varying quality and is only used when you choose it.{experimental_note}",
         "data": {
           "network": "Network"
         }
@@ -51,7 +51,7 @@
         "data": {
           "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
           "wind_sensor": "Station for wind",
-          "extra_sensors": "Added {extra_network} stations (crowd-sourced)"
+          "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
         },
         "data_description": {
           "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
@@ -75,7 +75,8 @@
       "cannot_connect": "The station list could not be loaded from {host}. Try again later.",
       "reconfigure_successful": "The location was updated.",
       "reconfigure_successful_extra_removed": "The location was updated. The added openSenseMap stations were removed because the station list for the new area could not be loaded.",
-      "budget_used": "The other locations of {network} already use {others} of at most {budget} API requests per hour, so there is no room for this location. Choose a longer update interval or fewer stations in the options of another location of this network, or remove one, then try again."
+      "budget_used": "The other locations of {network} already use {others} of at most {budget} API requests per hour, so there is no room for this location. Choose a longer update interval or fewer stations in the options of another location of this network, or remove one, then try again.",
+      "opensensemap_turned_off": "openSenseMap is turned off in `configuration.yaml` (`urban_weather: opensensemap: false`). Turn it on again and restart Home Assistant to change this location."
     }
   },
   "options": {
@@ -88,7 +89,7 @@
           "wind_sensor": "Station for wind",
           "scan_interval": "Update interval",
           "dew_point_offset": "Dew point correction",
-          "extra_sensors": "Added {extra_network} stations (crowd-sourced)"
+          "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
         },
         "data_description": {
           "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
@@ -107,7 +108,8 @@
       "dew_point_offset_out_of_range": "Enter a value between -{dew_point_limit} and {dew_point_limit} K."
     },
     "abort": {
-      "cannot_connect": "The station list could not be loaded from {host}. Try again later."
+      "cannot_connect": "The station list could not be loaded from {host}. Try again later.",
+      "opensensemap_turned_off": "openSenseMap is turned off in `configuration.yaml` (`urban_weather: opensensemap: false`). Turn it on again and restart Home Assistant to change this location."
     }
   },
   "selector": {
@@ -138,12 +140,14 @@
     "network_access": {
       "options": {
         "unofficial": "**Unofficial source:** this network publishes its values without a documented interface or a stated licence. It may stop working or be removed in a later release.",
-        "crowd_sourced": "**Crowd-sourced network:** the stations belong to private persons, schools and projects, and their siting is not checked. Values can read too high in the sun or stay at 100 % humidity. Choose several stations: the median and the outlier filter make up for part of it."
+        "crowd_sourced": "**Crowd-sourced network:** the stations belong to private persons, schools and projects, and their siting is not checked. Values can read too high in the sun or stay at 100 % humidity. Choose several stations: the median and the outlier filter make up for part of it.",
+        "experimental": "**Experimental:** openSenseMap changed its API, so the integration finds and reads the stations in a workaround that may miss some or stop working. [Details]({url})"
       }
     },
     "network_kind": {
       "options": {
-        "crowd_sourced": "crowd-sourced"
+        "crowd_sourced": "crowd-sourced",
+        "experimental": "experimental"
       }
     },
     "recommendation": {
@@ -176,16 +180,17 @@
         "legend_other": "other station",
         "legend_elevated": "roof or high point",
         "legend_home": "your location",
-        "extra_station": "{network}, crowd-sourced",
+        "extra_station": "{network}, crowd-sourced, experimental",
         "extra_counter": "{network} stations: {count} of at most {max}",
         "extra_budget": "{network}: {requests} of {budget} requests per hour",
-        "legend_extra": "{network} station (crowd-sourced)"
+        "legend_extra": "{network} station (crowd-sourced, experimental)"
       }
     },
     "budget": {
       "options": {
         "extra": "**{network} stations nearby** can be added; they are never pre-selected. {network}: {planned} of at most {budget} API requests per hour, shared with locations nearby.",
-        "others": "Other locations of {network} already use {others} of the {budget} API requests per hour, so the recommendation does not fit in full. The pre-selection is cut down to what still fits; for more stations, choose a longer update interval or fewer stations for the other locations."
+        "others": "Other locations of {network} already use {others} of the {budget} API requests per hour, so the recommendation does not fit in full. The pre-selection is cut down to what still fits; for more stations, choose a longer update interval or fewer stations for the other locations.",
+        "extra_experimental": "openSenseMap support is experimental ([details]({url}))."
       }
     }
   },
@@ -244,6 +249,9 @@
     },
     "unknown_network": {
       "message": "This location uses the network \"{network}\", which this version of the integration does not know. Update the integration or add the location again."
+    },
+    "opensensemap_turned_off": {
+      "message": "openSenseMap is turned off in configuration.yaml (urban_weather: opensensemap: false). The location stays configured and works again once it is turned on."
     }
   },
   "issues": {
@@ -265,7 +273,7 @@
             "data": {
               "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
               "wind_sensor": "Station for wind",
-              "extra_sensors": "Added {extra_network} stations (crowd-sourced)"
+              "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
             },
             "data_description": {
               "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
@@ -304,7 +312,7 @@
             "data": {
               "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
               "wind_sensor": "Station for wind",
-              "extra_sensors": "Added {extra_network} stations (crowd-sourced)"
+              "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
             },
             "data_description": {
               "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",

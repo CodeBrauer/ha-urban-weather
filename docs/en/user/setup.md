@@ -63,6 +63,8 @@ differ, for example a house next to a large park.
 
 Near a city network location, list and map also offer openSenseMap boxes, never
 pre-selected ([details](../networks/opensensemap.md#added-to-a-city-network-location)).
+openSenseMap support is experimental and can be
+[turned off](../networks/opensensemap.md#turn-it-off).
 
 Labels such as `290 m ↓ · DODFRP · recommended` show distance and direction from your
 location, the station and flags (*roof/high point*, *recommended*). Networks with siting

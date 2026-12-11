@@ -39,6 +39,7 @@ from custom_components.urban_weather.const import (
     CONF_EXTRA_NETWORK,
     CONF_EXTRA_SENSORS,
     CONF_NETWORK,
+    CONF_OPENSENSEMAP,
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
@@ -56,6 +57,8 @@ from custom_components.urban_weather.diagnostics import (
 from custom_components.urban_weather.geo import distance_m
 from custom_components.urban_weather.hub import (
     ExtraNetwork,
+    RequestDeferredError,
+    StationListUnavailableError,
     UnknownNetworkError,
     async_get_entry_hub,
     async_get_hub,
@@ -63,7 +66,12 @@ from custom_components.urban_weather.hub import (
     hub_key,
     network_entries,
 )
-from custom_components.urban_weather.provider import ApiError, ApiSensor, Area
+from custom_components.urban_weather.provider import (
+    ApiError,
+    ApiRateLimitError,
+    Area,
+    SensorNotFoundError,
+)
 from custom_components.urban_weather.providers import AREA_PROVIDERS
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
 from custom_components.urban_weather.providers.opensensemap import (
@@ -88,7 +96,9 @@ from .common import (
     add_home_entry,
     configure,
     location,
+    mock_opensensemap,
     offset,
+    opensensemap_api,
     opensensemap_boxes,
     respond,
 )
@@ -128,14 +138,30 @@ def opensensemap(
     api: Any,  # noqa: ARG001
 ) -> Generator[AiohttpClientMocker]:
     """
-    Offer openSenseMap (every request answered from the fixture) after the fetch.
+    Offer openSenseMap (requests answered from the fixture) after the fetch.
 
     Mannheim, which every flow loads, answers from its fixture through `api`.
     """
     freezer.move_to(OPENSENSEMAP_NOW)
-    aioclient_mock.get(OPENSENSEMAP.endpoint, json=opensensemap_boxes())
+    mock_opensensemap(aioclient_mock, opensensemap_boxes())
     with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
         yield aioclient_mock
+
+
+def requests_to(mock: AiohttpClientMocker, path: str = "") -> list[Any]:
+    """Return the URLs requested below the endpoint: "" listing, "data" or a box."""
+    base = urlparse(OPENSENSEMAP.endpoint).path
+    wanted = f"{base}/{path}" if path else base
+    return [call[1] for call in mock.mock_calls if call[1].path == wanted]
+
+
+def box_requests(mock: AiohttpClientMocker) -> list[str]:
+    """Return the ids of the boxes read one by one, in order."""
+    return [
+        call[1].path.rsplit("/", 1)[1]
+        for call in mock.mock_calls
+        if len(call[1].path.rsplit("/", 1)[1]) == 24
+    ]
 
 
 @pytest.mark.parametrize(
@@ -365,9 +391,10 @@ async def test_hub_per_area(
     assert other is not hub
     stations = await hub.async_get_stations()
     assert len(stations) == len(build_stations(hass_storage_payload(hass_storage)))
-    assert opensensemap.call_count == 1
-    bbox = opensensemap.mock_calls[0][1].query["bbox"]
-    assert bbox == "7.4027,51.43,7.5973,51.57"
+    assert len(requests_to(opensensemap)) == 1, "listed once for both"
+    [listing] = requests_to(opensensemap)
+    assert listing.query["bbox"] == "7.4027,51.43,7.5973,51.57"
+    assert listing.query["limit"] == "20"
     with pytest.raises(UnknownNetworkError):
         await async_get_hub(hass, OPENSENSEMAP.id)
     with pytest.raises(UnknownNetworkError):
@@ -383,14 +410,329 @@ def hass_storage_payload(hass_storage: dict[str, Any]) -> dict[str, Any]:
 async def test_provider_rejects_an_unexpected_response(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """A response that is not a list of boxes is an API error."""
+    """A response of another shape is an API error, never an empty area."""
     aioclient_mock.get(OPENSENSEMAP.endpoint, json={"code": "BadRequest"})
-    provider = OpenSenseMapProvider(OPENSENSEMAP, AREA, async_get_clientsession(hass))
+    aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/{OPENSENSEMAP_NEAREST}", json=[])
+    provider = _provider(hass)
     with pytest.raises(ApiError):
         await provider.async_get_station_payload()
-    sensor = ApiSensor(OPENSENSEMAP_NEAREST, "x", 0, 0, frozenset())
     with pytest.raises(ApiError):
-        await provider.async_get_all_measurements([sensor])
+        await provider.async_get_measurements(OPENSENSEMAP_NEAREST)
+
+    aioclient_mock.clear_requests()
+    listed = opensensemap_api()["boxes"]
+    aioclient_mock.get(OPENSENSEMAP.endpoint, json=listed)
+    aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/data", json={"code": "BadRequest"})
+    with pytest.raises(ApiError):
+        await provider.async_get_station_payload()
+
+
+def _provider(hass: HomeAssistant) -> OpenSenseMapProvider:
+    return OpenSenseMapProvider(OPENSENSEMAP, AREA, async_get_clientsession(hass))
+
+
+async def test_discovery_of_recorded_responses(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The real responses give one box: indoor, mobile and silent ones are not read."""
+    freezer.move_to("2026-12-11T16:20:00+00:00")
+    responses = opensensemap_api()
+    box_id = responses["box"]["_id"]
+    aioclient_mock.get(OPENSENSEMAP.endpoint, json=responses["boxes"])
+    aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/data", json=responses["data"])
+    aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/{box_id}", json=responses["box"])
+    provider = _provider(hass)
+    [box] = (await provider.async_get_station_payload())["boxes"]
+    assert box["id"] == box_id
+    assert box["name"] == "Gartenbahner"
+    assert box["fields"] == ["humidity", "temperature"]
+    assert box_requests(aioclient_mock) == [box_id]
+    [data] = requests_to(aioclient_mock, "data")
+    assert data.query["phenomenon"] == "Temperatur"
+    assert data.query["fromDate"] == "2026-12-11T15:20:00Z"
+    assert len(data.query["boxid"].split(",")) == 2, "outdoor boxes only"
+    [reading] = await provider.async_get_measurements(box_id)
+    assert reading.values[Field.TEMPERATURE] == 5.6
+
+
+def many_boxes(count: int) -> list[dict[str, Any]]:
+    """Return `count` reporting boxes spread over the area."""
+    west, south, east, north = AREA.bbox()
+    boxes = []
+    for number in range(count):
+        box = copy.deepcopy(boxes_by_id()[OPENSENSEMAP_NEAREST])
+        box["_id"] = f"{number:024x}"
+        box["name"] = f"Box {number}"
+        share = (number + 0.5) / count
+        box["currentLocation"]["coordinates"] = [
+            west + (east - west) * share,
+            south + (north - south) * ((number * 7 % count + 0.5) / count),
+        ]
+        boxes.append(box)
+    return boxes
+
+
+async def test_discovery_splits_full_tiles(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A listing of 20 boxes may be capped, so the tile is split until it is not."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    mock_opensensemap(aioclient_mock, many_boxes(50))
+    payload = await _provider(hass).async_get_station_payload()
+    assert len(payload["boxes"]) == 50
+    assert len(requests_to(aioclient_mock)) > 4, "split at least once"
+    assert len(box_requests(aioclient_mock)) == 50, "no box read twice"
+
+
+async def test_discovery_is_bounded(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Splitting and box requests stop at their limits."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    boxes = many_boxes(30)
+    for box in boxes:  # all at one place: no split makes the tile smaller
+        box["currentLocation"]["coordinates"] = [7.48, 51.51]
+        box["name"] = f"Box {box['_id']}"
+    mock_opensensemap(aioclient_mock, boxes)
+    provider = _provider(hass)
+    provider.max_box_requests = 5
+    payload = await provider.async_get_station_payload()
+    assert len(payload["boxes"]) == 5
+    assert len(requests_to(aioclient_mock)) <= 1 + 4 * 4, "one full tile per level"
+    assert len(box_requests(aioclient_mock)) == 5
+
+    aioclient_mock.mock_calls.clear()
+    provider.max_split_depth = 0
+    await provider.async_get_station_payload()
+    assert len(requests_to(aioclient_mock)) == 1
+
+
+async def test_discovery_keeps_a_box_it_cannot_read(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A failing box does not lose the others, and its stored entry stays."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    broken = f"{OPENSENSEMAP.endpoint}/{OPENSENSEMAP_WARM}"
+    aioclient_mock.get(broken, status=HTTPStatus.INTERNAL_SERVER_ERROR)
+    mock_opensensemap(aioclient_mock, opensensemap_boxes())
+    provider = _provider(hass)
+    fresh = await provider.async_get_station_payload()
+    ids = {box["id"] for box in fresh["boxes"]}
+    assert OPENSENSEMAP_NEAREST in ids
+    assert OPENSENSEMAP_WARM not in ids
+    stored = {"id": OPENSENSEMAP_WARM, "name": "Feinstaub"}
+    merged = provider.merge_station_payloads({"boxes": [stored]}, fresh)
+    assert merged["boxes"] == [*fresh["boxes"], stored]
+    assert provider.merge_station_payloads(None, fresh) == fresh
+
+
+async def test_discovery_without_a_readable_box_fails(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """If every box request fails, the area is not reported as empty."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    for box in opensensemap_boxes():
+        aioclient_mock.get(
+            f"{OPENSENSEMAP.endpoint}/{box['_id']}",
+            status=HTTPStatus.INTERNAL_SERVER_ERROR,
+        )
+    mock_opensensemap(aioclient_mock, opensensemap_boxes())
+    with pytest.raises(ApiError):
+        await _provider(hass).async_get_station_payload()
+
+
+async def test_rate_limit_stops_the_discovery(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A 429 of one box ends the discovery as rate limited."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    aioclient_mock.get(
+        f"{OPENSENSEMAP.endpoint}/{OPENSENSEMAP_NEAREST}",
+        status=HTTPStatus.TOO_MANY_REQUESTS,
+    )
+    mock_opensensemap(aioclient_mock, opensensemap_boxes())
+    with pytest.raises(ApiRateLimitError):
+        await _provider(hass).async_get_station_payload()
+
+
+async def test_discovery_reads_known_boxes(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A box listed or in use is read even if the data query does not name it."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    boxes = boxes_by_id()
+    renamed = copy.deepcopy(boxes[OPENSENSEMAP_WARM])
+    for sensor in renamed["sensors"]:
+        if sensor["title"] == "Temperatur":
+            sensor["title"] = "Lufttemperatur"
+    mock_opensensemap(aioclient_mock, [boxes[OPENSENSEMAP_NEAREST], renamed])
+    gone = "f" * 24
+    aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/{gone}", status=HTTPStatus.NOT_FOUND)
+    provider = _provider(hass)
+    payload = await provider.async_get_station_payload()
+    assert [box["id"] for box in payload["boxes"]] == [OPENSENSEMAP_NEAREST]
+    provider.set_known_sensors({OPENSENSEMAP_WARM, gone})
+    payload = await provider.async_get_station_payload()
+    assert {box["id"] for box in payload["boxes"]} == {
+        OPENSENSEMAP_NEAREST,
+        OPENSENSEMAP_WARM,
+    }
+    assert provider.merge_station_payloads({"boxes": [{"id": gone}]}, payload) == (
+        payload
+    ), "a box that does not exist any more is dropped"
+
+
+async def test_discovery_without_reporting_boxes(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The data query answers 404 if no box sends a temperature: an empty area."""
+    freezer.move_to(OPENSENSEMAP_NOW + timedelta(hours=2))
+    mock_opensensemap(aioclient_mock, opensensemap_boxes())
+    assert await _provider(hass).async_get_station_payload() == {"boxes": []}
+    assert box_requests(aioclient_mock) == []
+
+
+async def test_removed_box_is_not_found(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A 404 for a box means the sensor does not exist any more."""
+    aioclient_mock.get(
+        f"{OPENSENSEMAP.endpoint}/{OPENSENSEMAP_NEAREST}", status=HTTPStatus.NOT_FOUND
+    )
+    with pytest.raises(SensorNotFoundError):
+        await _provider(hass).async_get_measurements(OPENSENSEMAP_NEAREST)
+
+
+async def test_turned_off_in_yaml(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    api: MagicMock,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Off means no request at all; nothing configured is changed or reported."""
+    api.async_get_measurements.side_effect = respond(
+        defaultdict(lambda: {Field.TEMPERATURE: CITY_TEMPERATURE})
+    )
+    options = with_boxes(BOX_COOL)
+    city = add_home_entry(hass, **options)
+    own = MockConfigEntry(
+        domain=DOMAIN,
+        data={**HOME_DATA, CONF_NETWORK: OPENSENSEMAP.id, CONF_AREA: [49.45, 8.55]},
+        options={CONF_TEMPERATURE_SENSORS: [BOX_COOL]},
+    )
+    own.add_to_hass(hass)
+    old_issue = issue_id(own.entry_id, "station_offline", BOX_COOL)
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        old_issue,
+        is_fixable=True,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="station_offline",
+    )
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        assert await async_setup_component(
+            hass, DOMAIN, {DOMAIN: {CONF_OPENSENSEMAP: False}}
+        )
+        await hass.async_block_till_done()
+        assert city.state is ConfigEntryState.LOADED
+        assert city.runtime_data.extra_stations == []
+        assert city.options[CONF_EXTRA_NETWORK] == options[CONF_EXTRA_NETWORK]
+        assert own.state is ConfigEntryState.SETUP_ERROR
+        assert own.reason is not None
+        assert "turned off" in own.reason
+        assert issue_registry.async_get_issue(DOMAIN, old_issue) is None
+        assert not [i for _, i in issue_registry.issues if "station_removed" in i]
+
+        result = await hass.config_entries.options.async_init(city.entry_id)
+        assert CONF_EXTRA_SENSORS not in result["data_schema"].schema
+        result = await hass.config_entries.options.async_init(own.entry_id)
+        assert result["reason"] == "opensensemap_turned_off"
+        result = await own.start_reconfigure_flow(hass)
+        assert result["reason"] == "opensensemap_turned_off"
+
+        for moved, reason, kept in (
+            ((49.46, 8.56), "reconfigure_successful", True),
+            ((49.5, 8.6), "reconfigure_successful_extra_removed", False),
+        ):
+            result = await city.start_reconfigure_flow(hass)
+            result = await configure(hass, result, location(*moved))
+            result = await configure(
+                hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT}
+            )
+            result = await configure(hass, result, {"next_step_id": "accept"})
+            assert result["reason"] == reason
+            assert (
+                city.options[CONF_EXTRA_NETWORK] == options[CONF_EXTRA_NETWORK]
+            ) is kept
+    assert aioclient_mock.call_count == 0
+
+
+async def test_new_location_while_turned_off(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    api: MagicMock,  # noqa: ARG001
+) -> None:
+    """The setup does not read or offer openSenseMap."""
+    assert await async_setup_component(
+        hass, DOMAIN, {DOMAIN: {CONF_OPENSENSEMAP: False}}
+    )
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        result = await _submit_location(hass, *HOME)
+    assert result["step_id"] == "environment"
+    assert aioclient_mock.call_count == 0
+
+
+async def test_location_without_boxes_is_retried(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    api: Any,  # noqa: ARG001
+) -> None:
+    """An empty area is looked up again after an hour and the location recovers."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            **HOME_DATA,
+            CONF_NETWORK: OPENSENSEMAP.id,
+            CONF_AREA: HOME_AREA.as_data(),
+        },
+        options={CONF_TEMPERATURE_SENSORS: [BOX_COOL]},
+    )
+    entry.add_to_hass(hass)
+    mock_opensensemap(aioclient_mock, [])
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+        assert entry.state is ConfigEntryState.SETUP_RETRY
+        freezer.tick(timedelta(hours=1))
+        boxes = boxes_near_home()
+        for sensor in (sensor for box in boxes for sensor in box["sensors"]):
+            if reading := sensor.get("lastMeasurement"):
+                reading["createdAt"] = (
+                    OPENSENSEMAP_NOW + timedelta(hours=1)
+                ).isoformat()
+        aioclient_mock.clear_requests()
+        mock_opensensemap(aioclient_mock, boxes)
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
 
 
 async def _submit_location(hass: HomeAssistant, *home: float) -> ConfigFlowResult:
@@ -407,7 +749,10 @@ async def _add_location(hass: HomeAssistant, *home: float) -> ConfigEntry:
         result["data_schema"]({})  # never pre-selected, so it must be chosen
     result = await configure(hass, result, {CONF_NETWORK: OPENSENSEMAP.id})
     result = await configure(hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT})
-    assert "Crowd-sourced network" in result["description_placeholders"]["access_note"]
+    note = result["description_placeholders"]["access_note"]
+    assert "Crowd-sourced network" in note
+    assert "**Experimental:**" in note
+    assert "/issues/210" in note
     result = await configure(hass, result, {"next_step_id": "accept"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
@@ -428,8 +773,10 @@ async def test_location_with_opensensemap(
     assert len(selected) == 4
     assert OPENSENSEMAP_WARM in selected
     assert entry.options[CONF_WIND_SENSOR] is None
-    assert entry.options[CONF_SCAN_INTERVAL] == 15, "4 requests per hour"
-    assert opensensemap.call_count == 2, "station list, one measurement request"
+    assert entry.options[CONF_SCAN_INTERVAL] == 15, "16 requests per hour"
+    assert len(requests_to(opensensemap)) == 1
+    assert len(requests_to(opensensemap, "data")) == 1
+    assert len(box_requests(opensensemap)) == 8, "4 discovered, then 4 polled"
 
     states = {
         registry_entry.unique_id.removeprefix(f"{entry.entry_id}_"): hass.states.get(
@@ -463,7 +810,7 @@ async def test_city_network_stays_pre_selected(
     freezer.move_to(OPENSENSEMAP_NOW)
     box = copy.deepcopy(boxes_by_id()[OPENSENSEMAP_NEAREST])
     box["currentLocation"]["coordinates"] = [HOME[1], HOME[0]]
-    aioclient_mock.get(OPENSENSEMAP.endpoint, json=[box])
+    mock_opensensemap(aioclient_mock, [box])
     with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
         result = await _submit_location(hass, *HOME)
     assert result["step_id"] == "network"
@@ -472,8 +819,9 @@ async def test_city_network_stays_pre_selected(
         option["label"]
         for option in result["data_schema"].schema[CONF_NETWORK].config["options"]
     ]
-    assert labels[0] == "openSenseMap · 0 m · crowd-sourced", "nearest first"
+    assert labels[0] == "openSenseMap · 0 m · crowd-sourced · experimental"
     assert labels[1].startswith(MANNHEIM.name)
+    assert "/issues/210" in result["description_placeholders"]["experimental_note"]
 
 
 async def test_reconfigure_moves_to_another_area(
@@ -496,7 +844,7 @@ async def test_reconfigure_moves_to_another_area(
     assert (entry.data[CONF_LATITUDE], entry.data[CONF_LONGITUDE]) == moved
     assert len(network_entries(hass, OPENSENSEMAP.id, AREA)) == 0
     assert len(network_entries(hass, OPENSENSEMAP.id, Area(51.55, 7.45))) == 1
-    assert opensensemap.call_count >= 3, "station list of the new area"
+    assert len(requests_to(opensensemap)) == 2, "station list of the new area"
 
 
 async def test_reconfigure_retries_an_unreachable_area(
@@ -517,7 +865,7 @@ async def test_reconfigure_retries_an_unreachable_area(
     result = await configure(hass, result, moved)
     assert result["errors"] == {"base": "cannot_connect"}, "no KeyError on a retry"
     opensensemap.clear_requests()
-    opensensemap.get(OPENSENSEMAP.endpoint, json=opensensemap_boxes())
+    mock_opensensemap(opensensemap, opensensemap_boxes())
     freezer.tick(timedelta(minutes=15))  # station list: 2 requests per 15 minutes
     result = await configure(hass, result, moved)
     assert result["step_id"] == "environment"
@@ -564,6 +912,7 @@ async def test_unreachable_opensensemap(
 BOX_COOL = "5fc4d0a4c949b9001b01b72d"  # Gartenbahner, 8.0 °C
 BOX_PRESSURE = "669cea8be3b7f10008135d5f"  # Rüdinghausen, 9.17 °C, 1022.38 hPa
 HOME_AREA = Area.around(*HOME)
+FOUR_BOXES = [OPENSENSEMAP_NEAREST, BOX_COOL, OPENSENSEMAP_WARM, BOX_PRESSURE]
 CITY_TEMPERATURE = 9.0
 
 
@@ -624,7 +973,7 @@ def boxes_at_home(
     api.async_get_measurements.side_effect = respond(
         defaultdict(lambda: {Field.TEMPERATURE: CITY_TEMPERATURE})
     )
-    aioclient_mock.get(OPENSENSEMAP.endpoint, json=boxes_near_home())
+    mock_opensensemap(aioclient_mock, boxes_near_home())
     with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
         yield aioclient_mock
 
@@ -668,7 +1017,8 @@ async def test_city_location_adds_boxes_in_the_options(
     assert result["data_schema"]({})[CONF_EXTRA_SENSORS] == [], "never pre-selected"
     placeholders = result["description_placeholders"]
     assert placeholders["extra_network"] == "openSenseMap"
-    assert "openSenseMap: 0 of at most 6 API requests" in placeholders["extra_budget"]
+    assert "openSenseMap: 0 of at most 24 API requests" in placeholders["extra_budget"]
+    assert "/issues/210" in placeholders["extra_budget"]
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
@@ -687,7 +1037,8 @@ async def test_city_location_adds_boxes_in_the_options(
         CONF_AREA: [49.45, 8.55],
         CONF_TEMPERATURE_SENSORS: [BOX_PRESSURE, OPENSENSEMAP_WARM],
     }
-    assert boxes_at_home.call_count == 2, "station list, one measurement request"
+    assert len(requests_to(boxes_at_home)) == 1
+    assert box_requests(boxes_at_home).count(BOX_PRESSURE) == 2, "listed, polled"
 
     states = entity_states(hass, entity_registry, entry)
     temperature = states["temperature"]
@@ -730,15 +1081,15 @@ async def test_boxes_share_the_budget_of_their_area(
         domain=DOMAIN,
         data={**HOME_DATA, CONF_NETWORK: OPENSENSEMAP.id, CONF_AREA: [49.45, 8.55]},
         options={
-            CONF_TEMPERATURE_SENSORS: [BOX_COOL],
+            CONF_TEMPERATURE_SENSORS: FOUR_BOXES,
             CONF_WIND_SENSOR: None,
-            CONF_SCAN_INTERVAL: 10,  # 6 requests per hour, the whole budget
+            CONF_SCAN_INTERVAL: 10,  # 24 requests per hour, the whole budget
         },
     )
     other.add_to_hass(hass)
     entry = add_home_entry(hass, **with_boxes(BOX_PRESSURE))
     assert hub_entries(hass, OPENSENSEMAP.id, HOME_AREA) == [
-        (other, [BOX_COOL]),
+        (other, FOUR_BOXES),
         (entry, [BOX_PRESSURE]),
     ], "the area's hub fetches the boxes of both"
     assert hub_entries(hass, MANNHEIM.id) == [(entry, [CATALOG_SENSOR])]
@@ -771,9 +1122,9 @@ async def test_moved_location_offers_no_recommendation_over_the_area_budget(
         domain=DOMAIN,
         data={**HOME_DATA, CONF_NETWORK: OPENSENSEMAP.id, CONF_AREA: [49.45, 8.55]},
         options={
-            CONF_TEMPERATURE_SENSORS: [BOX_COOL],
+            CONF_TEMPERATURE_SENSORS: FOUR_BOXES,
             CONF_WIND_SENSOR: None,
-            CONF_SCAN_INTERVAL: 10,  # 6 requests per hour, the whole budget
+            CONF_SCAN_INTERVAL: 10,  # 24 requests per hour, the whole budget
         },
     ).add_to_hass(hass)
     entry = add_home_entry(hass, **with_boxes(BOX_PRESSURE))
@@ -794,7 +1145,7 @@ async def test_more_boxes_than_allowed(
         box["_id"] = f"{number:024x}"
         boxes.append(box)
     boxes_at_home.clear_requests()
-    boxes_at_home.get(OPENSENSEMAP.endpoint, json=boxes)
+    mock_opensensemap(boxes_at_home, boxes)
     result = await _city_location_at_stations_menu(hass)
     result = await configure(hass, result, {"next_step_id": "list"})
     result = await configure(
@@ -869,7 +1220,7 @@ async def test_new_city_location_with_boxes_from_the_map(
     ), "boxes are numbered after the city stations"
     assert config["extra_selected"] == []
     assert config["budget"]["extra"]["name"] == "openSenseMap"
-    assert config["budget"]["extra"]["requests"][:3] == [0, 1, 1]
+    assert config["budget"]["extra"]["requests"][:3] == [0, 1, 2]
     assert "{network}" in config["text"]["legend_extra"]
 
     body = {CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR], CONF_WIND_SENSOR: "none"}
@@ -938,7 +1289,7 @@ async def test_repair_removes_the_last_box(
 ) -> None:
     """Fixing the only box the area lists removes it instead of keeping it."""
     boxes_at_home.clear_requests()
-    boxes_at_home.get(OPENSENSEMAP.endpoint, json=boxes_near_home()[1:2])
+    mock_opensensemap(boxes_at_home, boxes_near_home()[1:2])
     entry = add_home_entry(hass, **with_boxes(BOX_COOL))
     hub = await async_get_entry_hub(hass, entry.data)
     selection, extra_selected = await async_entry_selection(
@@ -973,3 +1324,110 @@ async def test_boxes_without_their_station_list(
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options[CONF_EXTRA_NETWORK] == with_boxes(BOX_COOL)[CONF_EXTRA_NETWORK]
+
+
+async def test_budget_lets_a_refresh_of_all_boxes_through(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """One request per box: the most boxes at once, then the rest of the hour."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    mock_opensensemap(aioclient_mock, many_boxes(31))
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        hub = await async_get_hub(hass, OPENSENSEMAP.id, AREA)
+    stations = await hub.async_get_stations()
+    ids = sorted(station.code for station in stations)
+    for box_id in ids[:MAX_SELECTED_STATIONS]:
+        await hub.async_get_measurements(box_id)
+    with pytest.raises(RequestDeferredError):
+        await hub.async_get_measurements(ids[MAX_SELECTED_STATIONS])
+    for number, box_id in enumerate(ids[MAX_SELECTED_STATIONS:30]):
+        if number % MAX_SELECTED_STATIONS == 0:
+            freezer.tick(timedelta(minutes=1, seconds=1))
+        await hub.async_get_measurements(box_id)
+    freezer.tick(timedelta(minutes=1, seconds=1))
+    with pytest.raises(RequestDeferredError):
+        await hub.async_get_measurements(ids[30])  # 30 per hour
+    assert OPENSENSEMAP.limits.planned_per_hour == 24
+
+
+async def test_indoor_box_is_not_used(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A known box that moved indoors is dropped and not polled."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    indoor = copy.deepcopy(boxes_by_id()[OPENSENSEMAP_NEAREST])
+    indoor["exposure"] = "indoor"
+    mock_opensensemap(aioclient_mock, [indoor])
+    provider = _provider(hass)
+    provider.set_known_sensors({OPENSENSEMAP_NEAREST})
+    assert await provider.async_get_station_payload() == {"boxes": []}
+    with pytest.raises(SensorNotFoundError):
+        await provider.async_get_measurements(OPENSENSEMAP_NEAREST)
+
+
+async def test_discovery_leaves_room_for_new_boxes(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Stored boxes cannot take every box request: boxes in use come first."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    boxes = many_boxes(9)
+    mock_opensensemap(aioclient_mock, boxes)
+    ids = [box["_id"] for box in boxes]
+    provider = _provider(hass)
+    provider.max_box_requests = 8
+    provider.set_known_sensors(ids[:8], in_use=ids[:1])
+    payload = await provider.async_get_station_payload()
+    read = box_requests(aioclient_mock)
+    assert len(read) == 8
+    assert ids[0] in read, "in use"
+    assert ids[8] in read, "the new box found a place"
+    assert {box["id"] for box in payload["boxes"]} == set(read)
+
+
+async def test_rate_limit_of_a_box_pauses_polling(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A 429 during discovery also defers the measurement requests."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    aioclient_mock.get(
+        f"{OPENSENSEMAP.endpoint}/{OPENSENSEMAP_NEAREST}",
+        status=HTTPStatus.TOO_MANY_REQUESTS,
+        headers={"Retry-After": "120"},
+    )
+    mock_opensensemap(aioclient_mock, opensensemap_boxes())
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        hub = await async_get_hub(hass, OPENSENSEMAP.id, AREA)
+    hub.provider.set_known_sensors(set())
+    with pytest.raises(StationListUnavailableError):
+        await hub.async_get_stations()
+    calls = len(box_requests(aioclient_mock))
+    with pytest.raises(RequestDeferredError):
+        await hub.async_get_measurements(OPENSENSEMAP_WARM)
+    assert len(box_requests(aioclient_mock)) == calls, "no request during Retry-After"
+
+
+async def test_boxes_left_out_by_the_bound_expire(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A stored box that the bound leaves out is not kept, the list cannot grow."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    boxes = many_boxes(4)
+    mock_opensensemap(aioclient_mock, boxes)
+    provider = _provider(hass)
+    provider.max_box_requests = 2
+    stored = {"boxes": [{"id": box["_id"], "name": box["name"]} for box in boxes]}
+    provider.set_known_sensors(set(stored_ids := [b["id"] for b in stored["boxes"]]))
+    fresh = await provider.async_get_station_payload()
+    merged = provider.merge_station_payloads(stored, fresh)
+    assert len(merged["boxes"]) == 2
+    assert {box["id"] for box in merged["boxes"]} <= set(stored_ids)
