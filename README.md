@@ -47,8 +47,16 @@ alternatives fall short:
 - **A weather station of your own** is comparatively expensive and also has to work with
   your smart home.
 - **Weather services** model a grid cell of several kilometres, not your street. City
-  centres stay several degrees warmer than the outskirts, especially on calm, clear nights:
-  one winter morning in Mannheim, −1.5 °C in the centre and −3 °C in Seckenheim.
+  centres stay several degrees warmer than the outskirts, especially on calm, clear nights.
+
+Measured by the networks this integration reads:
+
+| City | When | Warm spot | Cool spot | Difference |
+|---|---|---|---|---:|
+| Mannheim | 27 Jun 2026, 4 am | 30.3 °C, centre | 24.3 °C, Gartenstadt | 6.0 °C |
+| Zürich | 13 Aug 2025, 10 pm | 28.4 °C, Turbinenplatz | 19.6 °C, Affoltern | 8.8 °C |
+| Dresden | 13 Aug 2025, 11 pm | 24.1 °C, Postplatz | 15.5 °C, Forstcamp Bühlau | 8.6 °C |
+| Mannheim | 3 Feb 2025, 7 am | −0.3 °C, centre | −5.6 °C, Gartenstadt | 5.3 °C |
 
 More and more cities run their own urban climate networks. This integration makes them
 usable in Home Assistant.

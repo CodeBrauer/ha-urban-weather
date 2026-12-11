@@ -84,4 +84,4 @@ jobs:
             echo "An issue with this title is already open."
             exit 0
           fi
-          gh issue create --title "$ISSUE_TITLE" --label "city: mannheim" --body "$BODY"
+          gh issue create --title "$ISSUE_TITLE" --body "$BODY"
