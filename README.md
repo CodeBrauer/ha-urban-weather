@@ -171,9 +171,9 @@ network: [API limits](https://codebrauer.github.io/ha-urban-weather/user/api-lim
 
 ## When data stops
 
-- If a selected station delivers no data for 24 hours or the API no longer knows it, a
-  repair issue appears. *Fix* lets you use the recommendation without this station or
-  choose from a list.
+- If a station in the location's network delivers no data for 24 hours or the API no longer
+  knows it, a repair issue appears. *Fix* lets you apply the recommendation or choose from a
+  list. For an added openSenseMap box, the offline repair removes only that box.
 - During an API outage the last values stay (see above), then the entities become
   unavailable. There is no repair issue for this, because there is nothing you can fix.
 

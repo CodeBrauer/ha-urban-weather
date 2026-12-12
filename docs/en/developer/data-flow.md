@@ -14,6 +14,7 @@ sequenceDiagram
     participant Hub as ClimateHub
     participant API as Klima API
     Coord->>Hub: async_get_stations() (new-station check)
+    Coord->>Hub: async_get_stations() of the added network's area, if any
     loop each selected temperature sensor, then the wind sensor
         Coord->>Hub: async_get_measurements(sensor)
         alt cached for less than MEASUREMENT_CACHE_TTL
@@ -135,5 +136,6 @@ Every update:
   deletes the `new_stations` issue,
 - sets `station_offline` when a sensor had no reading for `STATION_OFFLINE_AFTER` (counted
   from the coordinator start), and deletes it otherwise,
-- sets `station_removed` on a 404 and deletes it as soon as measurements of the sensor
-  arrive again, fetched or from the cache.
+- sets `station_removed` on a 404 from the location's own network and deletes it as soon as
+  measurements of the sensor arrive again, fetched or from the cache,
+- uses `extra_station_offline` for added openSenseMap boxes that are still listed.

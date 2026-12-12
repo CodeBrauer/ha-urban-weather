@@ -53,7 +53,9 @@ stations, never pre-selected.
   out ([outliers](../developer/aggregation.md#outliers)).
 - Wind comes from the network only.
 - The boxes count against the budget of their area ([API limits](../user/api-limits.md)).
-- A box that stops sending raises the same repair issues as a station of the network.
+- An added box that stops sending can raise an offline repair while it is still listed.
+  The repair removes that box from the selection. A box that ages out of the list stays
+  selected and has no repair issue.
 
 ## Turn it off
 

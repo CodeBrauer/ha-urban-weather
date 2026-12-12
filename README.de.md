@@ -180,9 +180,10 @@ Messnetz: [API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api
 
 ## Wenn keine Daten mehr kommen
 
-- Liefert eine gewählte Station 24 Stunden lang keine Daten oder kennt die API sie nicht
-  mehr, erscheint ein Reparaturhinweis. Über *Beheben* übernimmst du die Empfehlung ohne
-  diese Station oder wählst selbst aus einer Liste.
+- Liefert eine Station im Messnetz des Standorts 24 Stunden lang keine Daten oder kennt die
+  API sie nicht mehr, erscheint ein Reparaturhinweis. Über *Beheben* übernimmst du die
+  Empfehlung oder wählst aus einer Liste. Bei einer zusätzlichen openSenseMap-Box entfernt
+  die Reparatur nur diese Box.
 - Fällt die API aus, bleiben die letzten Werte stehen (siehe oben), danach werden die
   Entitäten nicht verfügbar. Dafür gibt es keinen Reparaturhinweis, weil du nichts beheben
   kannst.

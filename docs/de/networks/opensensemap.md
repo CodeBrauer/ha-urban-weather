@@ -1,4 +1,4 @@
-<!-- source: 1f12cf5d39acd5246f79c83f8c25eea1a2851b2d -->
+<!-- source: ee4d1bb18c821d1b091ded3ef4f2b96a339c5ee7 -->
 # openSenseMap
 
 !!! warning "Experimentell"
@@ -56,8 +56,9 @@ hinzunehmen, etwa wo die Stationen des Messnetzes dünn gesät sind. Liste, Kart
   entfernt wird weggelassen ([Ausreißer](../developer/aggregation.md#ausreisser)).
 - Wind kommt nur vom Messnetz.
 - Die Boxen zählen gegen das Budget ihres Gebiets ([API-Limits](../user/api-limits.md)).
-- Eine Box, die nichts mehr sendet, löst dieselben Reparaturhinweise aus wie eine Station des
-  Messnetzes.
+- Eine zusätzliche Box, die nichts mehr sendet, kann einen Offline-Hinweis auslösen,
+  solange sie noch in der Liste steht. Die Reparatur entfernt diese Box aus der Auswahl.
+  Fällt eine Box aus der Liste, bleibt sie ausgewählt und hat keinen Reparaturhinweis.
 
 ## Abschalten
 

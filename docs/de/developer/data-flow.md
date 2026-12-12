@@ -1,4 +1,4 @@
-<!-- source: 75f5942f411f5c7b66fbff46e1d411109c16349b -->
+<!-- source: e3e3bad0ff131156bef73d072329892fd53d69b4 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -15,6 +15,7 @@ sequenceDiagram
     participant Hub as ClimateHub
     participant API as Klima-API
     Coord->>Hub: async_get_stations() (Prüfung auf neue Stationen)
+    Coord->>Hub: async_get_stations() des Gebiets der Zusatzboxen, falls vorhanden
     loop jeder gewählte Temperatursensor, dann der Windsensor
         Coord->>Hub: async_get_measurements(sensor)
         alt seit weniger als MEASUREMENT_CACHE_TTL im Cache
@@ -142,5 +143,6 @@ Jede Aktualisierung
   `new_stations` an, ersetzt oder löscht ihn,
 - setzt `station_offline`, wenn ein Sensor `STATION_OFFLINE_AFTER` lang keine Messung hatte
   (gezählt ab dem Start des Coordinators), und löscht ihn sonst,
-- setzt `station_removed` bei einer 404 und löscht ihn, sobald wieder Messwerte des Sensors
-  ankommen, abgerufen oder aus dem Cache.
+- setzt `station_removed` bei einer 404 vom eigenen Messnetz des Standorts und löscht ihn,
+  sobald wieder Messwerte des Sensors ankommen, abgerufen oder aus dem Cache,
+- verwendet `extra_station_offline` für zusätzliche openSenseMap-Boxen, die noch in der Liste stehen.

@@ -213,6 +213,7 @@ ids, unique ids and this format are stable.
 | Issue id | Data | Created by |
 |---|---|---|
 | `station_offline_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, no valid data for `STATION_OFFLINE_AFTER` |
+| `extra_station_offline_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, a listed extra box with no valid data for `STATION_OFFLINE_AFTER` |
 | `station_removed_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, 404 from the API or sensor missing from the station list |
 | `new_stations_{entry_id}_{sensor ids joined by -}` | `entry_id` | Coordinator, new sensors in a recommendation that fits the budget |
 

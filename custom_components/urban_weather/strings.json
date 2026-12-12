@@ -280,6 +280,10 @@
               "wind_sensor": "Wind is not averaged; pick one station.",
               "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
             }
+          },
+          "remove_box": {
+            "title": "Remove {network} box {station} from the selection",
+            "description": "Remove the added {network} box {station} from the selection for \"{entry}\"?"
           }
         },
         "error": {
@@ -319,6 +323,10 @@
               "wind_sensor": "Wind is not averaged; pick one station.",
               "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
             }
+          },
+          "remove_box": {
+            "title": "Remove {network} box {station} from the selection",
+            "description": "Remove the added {network} box {station} from the selection for \"{entry}\"?"
           }
         },
         "error": {
@@ -350,6 +358,17 @@
           "cannot_connect": "The station list could not be loaded from {host}. Try again later.",
           "entry_not_found": "The location no longer exists.",
           "kept": "Your stations stay as they are. This suggestion is no longer shown; you find it under the ignored repairs."
+        }
+      }
+    },
+    "extra_station_offline": {
+      "title": "{network} box {station} sends no data",
+      "fix_flow": {
+        "step": {
+          "remove_box": {
+            "title": "Remove {network} box {station} from the selection",
+            "description": "Remove the added {network} box {station} from the selection for \"{entry}\"?"
+          }
         }
       }
     }

@@ -1,4 +1,4 @@
-<!-- source: 8cad22312a9128123d9f5bd0e90fa36893e62838 -->
+<!-- source: 52ddd4ab3b4a6693302dcd7a147e7b632669de4b -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
@@ -10,6 +10,7 @@ jeweils mit einem Button *Beheben*.
 |---|---|---|
 | Station *X* sendet keine Daten | Eine gewählte Station hat 24 Stunden lang keine aktuellen Daten geliefert | Empfehlung ohne diese Station übernehmen oder aus einer Liste auswählen |
 | Station *X* gibt es nicht mehr | Die API kennt eine gewählte Station nicht mehr | Empfehlung ohne diese Station übernehmen oder aus einer Liste auswählen |
+| openSenseMap-Box *X* liefert keine Daten | Eine gelistete Zusatzbox eines städtischen Standorts hat 24 Stunden lang keine aktuellen Daten geliefert | Box aus der Auswahl entfernen |
 | Neue Stationen bei *Standort* | Neue Stationen gehören zur Empfehlung, 30 Tage lang nach ihrem Erscheinen | Empfehlung übernehmen oder bisherige Stationen behalten |
 
 Solange werden die übrigen gewählten Stationen weiter verwendet. Der Hinweis verschwindet von
