@@ -14,6 +14,7 @@ sequenceDiagram
     participant Hub as ClimateHub
     participant API as Klima API
     Coord->>Hub: async_get_stations() (new-station check)
+    Coord->>Hub: async_get_stations() of the added network's area, if any
     loop each selected temperature sensor, then the wind sensor
         Coord->>Hub: async_get_measurements(sensor)
         alt cached for less than MEASUREMENT_CACHE_TTL
@@ -77,16 +78,15 @@ refresh: one request per sensor, or one for a bulk provider, where only
 flowchart TD
     Call[async_get_stations] --> Mem{In memory and younger<br>than SENSOR_LIST_MAX_AGE?}
     Mem -- yes --> Return([stations])
-    Mem -- no --> Load[Load the stored copy]
-    Load --> Age{Stored copy younger<br>than SENSOR_LIST_MAX_AGE?}
-    Age -- yes --> Build
-    Age -- no --> Fetch{Fetch /sensors<br>within the limiter}
-    Fetch -- ok --> Save[Merge with the stored copy,<br>update first seen, save payload]
-    Save --> Build
-    Fetch -- failed --> Stored{Stored copy<br>of any age?}
-    Stored -- yes --> Build
+    Mem -- no --> Load[Load the stored copy and build stations]
+    Load --> Age{Usable and younger<br>than SENSOR_LIST_MAX_AGE?}
+    Age -- yes --> Return
+    Age -- no --> Fetch{Fetch within the limiter,<br>merge payloads and build stations}
+    Fetch -- usable --> Save[Update first seen and save payload]
+    Save --> Return
+    Fetch -- failed or unusable --> Stored{Usable stored copy<br>of any age?}
+    Stored -- yes --> Return
     Stored -- no --> Error([StationListUnavailableError])
-    Build[build_stations] --> Return
 ```
 
 The stored copy (`.storage/urban_weather.<network>.stations`) holds the raw payload, the fetch time
@@ -94,7 +94,14 @@ and the time each sensor first appeared. On the first fetch without history all 
 count as known, so only sensors added later are new. A sensor is new for
 `NEW_STATION_PERIOD`. Before it is saved, the provider can merge the fresh payload with the
 stored one (`merge_station_payloads()`); the FMI provider keeps stations that fell silent
-recently.
+recently. Before carrying over old readings, a GeoJSON provider requires a located
+station with a fresh mapped value. FMI requires recent measurements for at least one
+located station of the network. A city network needs at least one
+station in the merged list to count the refresh as successful. On failure it keeps any
+usable stored list, including its fetch time, and retries within the station list
+budget. An area network can save an empty list, which it looks up again after
+`EMPTY_AREA_LIST_MAX_AGE`. Before a refresh the hub tells the provider which sensors are
+listed or in use (`set_known_sensors()`); openSenseMap reads these boxes in any case.
 
 ## Kept values and availability
 
@@ -113,7 +120,8 @@ stateDiagram-v2
 ```
 
 - A reading is the newest measurement of a station within the `max_age` of the network
-  (`MAX_MEASUREMENT_AGE` by default) that has plausible values.
+  (`MAX_MEASUREMENT_AGE` by default) that has a plausible temperature; implausible values
+  are removed from it. A station without such a measurement has no reading.
 - The keep time is `max(KEEP_VALUES_MIN_AGE, KEEP_VALUES_INTERVALS × scan_interval,
   KEEP_VALUES_AGE_FACTOR × max_age)` (`max_age` of the network),
   measured from the newest measurement of the kept estimate.
@@ -128,5 +136,6 @@ Every update:
   deletes the `new_stations` issue,
 - sets `station_offline` when a sensor had no reading for `STATION_OFFLINE_AFTER` (counted
   from the coordinator start), and deletes it otherwise,
-- sets `station_removed` on a 404 and deletes it as soon as measurements of the sensor
-  arrive again, fetched or from the cache.
+- sets `station_removed` on a 404 from the location's own network and deletes it as soon as
+  measurements of the sensor arrive again, fetched or from the cache,
+- uses `extra_station_offline` for added openSenseMap boxes that are still listed.

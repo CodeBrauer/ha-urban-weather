@@ -211,6 +211,41 @@ async def test_wind_gust_needs_a_gust_field(
     assert not {"wind_direction", "wind_gust_direction"} & keys
 
 
+async def test_wind_of_a_temperature_station_creates_no_wind_sensors(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Wind is only read from the wind station, so only it creates wind sensors."""
+    entry_id = await set_up_fake(hass, {**TEMPERATURE_HUMIDITY, **FULL_WIND_VALUES})
+    keys = sensor_keys(entity_registry, entry_id)
+    assert not {*WIND_SENSORS, "wind_gust_direction"} & keys, "no wind station"
+    assert "apparent_temperature" not in keys, "needs the wind station's speed"
+    assert keys >= {"temperature", *HUMIDITY_SENSORS}
+
+
+async def test_gust_of_a_temperature_station_creates_no_gust_sensor(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """A wind station without gusts gets no gust sensor from a temperature station."""
+    entry_id = await set_up_fake(
+        hass, {**TEMPERATURE_HUMIDITY, Field.WIND_GUST: 5.0}, {Field.WIND_SPEED: 3.0}
+    )
+    keys = sensor_keys(entity_registry, entry_id)
+    assert {"wind_speed", "apparent_temperature"} <= keys
+    assert "wind_gust" not in keys
+
+
+async def test_humidity_of_the_wind_station_creates_no_humidity_sensors(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Humidity is only combined from the temperature stations."""
+    entry_id = await set_up_fake(
+        hass, TEMPERATURE, {Field.WIND_SPEED: 3.0, Field.HUMIDITY: 50.0}
+    )
+    keys = sensor_keys(entity_registry, entry_id)
+    assert not {*HUMIDITY_SENSORS, "apparent_temperature"} & keys
+    assert "wind_speed" in keys
+
+
 @pytest.mark.parametrize(
     ("values", "humidity"), [(TEMPERATURE, False), (TEMPERATURE_HUMIDITY, True)]
 )

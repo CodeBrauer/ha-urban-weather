@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import statistics
 from datetime import UTC, datetime, timedelta
 
@@ -103,6 +104,33 @@ def test_latest_valid_rejects_measurements_older_than_max_age() -> None:
     assert latest_valid([too_old], NOW, MAX_MEASUREMENT_AGE) is None
 
 
+def test_latest_valid_skips_future_measurements(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A clock far ahead cannot mask the latest valid reading or extend its age."""
+    future = measurement(-24 * 60, {Field.TEMPERATURE: 18.0})
+    older = measurement(10, {Field.TEMPERATURE: 12.0})
+    measurements = [future, measurement(-60, {Field.TEMPERATURE: 19.0}), older]
+
+    with caplog.at_level(logging.DEBUG):
+        assert latest_valid(measurements, NOW, MAX_MEASUREMENT_AGE) == older
+    assert [message for message in caplog.messages if "ahead of now" in message] == [
+        "Skipping a measurement 1 day, 0:00:00 ahead of now"
+    ]
+    expired = older.timestamp + MAX_MEASUREMENT_AGE + timedelta(seconds=1)
+    assert latest_valid(measurements, expired, MAX_MEASUREMENT_AGE) is None
+
+
+@pytest.mark.parametrize(("minutes_ahead", "accepted"), [(2, True), (3, False)])
+def test_latest_valid_allows_small_clock_skew(
+    minutes_ahead: int, *, accepted: bool
+) -> None:
+    """The future timestamp allowance includes its upper limit."""
+    reading = measurement(-minutes_ahead, {Field.TEMPERATURE: 12.0})
+
+    assert (latest_valid([reading], NOW, MAX_MEASUREMENT_AGE) == reading) is accepted
+
+
 @pytest.mark.parametrize(
     ("values", "expected"),
     [
@@ -155,6 +183,26 @@ def test_latest_valid_falls_back_when_newest_has_only_implausible_values() -> No
         [measurement(0, {Field.TEMPERATURE: -999.0}), older], NOW, MAX_MEASUREMENT_AGE
     )
     assert result == older
+
+
+def test_latest_valid_skips_measurements_without_the_needed_field() -> None:
+    """A newer measurement without a plausible temperature does not hide older ones."""
+    older = measurement(10, {Field.TEMPERATURE: 18.0, Field.HUMIDITY: 55.0})
+    measurements = [
+        measurement(0, {Field.HUMIDITY: 50.0}),
+        measurement(5, {Field.TEMPERATURE: -999.0, Field.HUMIDITY: 52.0}),
+        older,
+    ]
+    result = latest_valid(
+        measurements, NOW, MAX_MEASUREMENT_AGE, needs=Field.TEMPERATURE
+    )
+    assert result == older
+    assert (
+        latest_valid(
+            measurements[:2], NOW, MAX_MEASUREMENT_AGE, needs=Field.TEMPERATURE
+        )
+        is None
+    ), "no measurement with a temperature"
 
 
 def test_latest_valid_returns_none_without_plausible_values() -> None:

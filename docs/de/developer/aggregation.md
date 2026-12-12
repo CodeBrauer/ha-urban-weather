@@ -1,11 +1,11 @@
-<!-- source: c12b4bd81d40167cd443f47c707197374a67fd50 -->
+<!-- source: 9bd860c6bda734e2d9477b4e19a6c14764594ab1 -->
 # Aggregation
 
 `aggregation.py` macht aus den letzten Messungen der gewählten Stationen eine `Estimate`.
 
 ```mermaid
 flowchart TD
-    M[Messwerte der letzten 60 Minuten<br>pro Temperaturstation] --> V[Neueste Messung innerhalb des Höchstalters<br>mit plausiblen Werten]
+    M[Messwerte der letzten 60 Minuten<br>pro Temperaturstation] --> V[Neueste Messung innerhalb des Höchstalters<br>mit plausibler Temperatur]
     V --> O{4 oder mehr Stationen?}
     O -- ja --> D[Stationen verwerfen, die mehr als 2,5 K<br>vom Median der Temperatur abweichen]
     O -- nein --> U

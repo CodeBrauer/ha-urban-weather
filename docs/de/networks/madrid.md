@@ -1,4 +1,4 @@
-<!-- source: ae5a82e8b3f636f27f98737dd683fc632d8a4393 -->
+<!-- source: cbdedeb045bf3198e00de25ea2bd582f2c134e54 -->
 # Estaciones meteorológicas de Madrid
 
 | | |
@@ -28,7 +28,8 @@ Municipales). 22 messen Temperatur, 20 auch Luftfeuchte; 10 messen Wind, 8 Globa
 - Die Live-Datei enthält Stundenwerte: einen Datensatz pro Station, Messgröße und Tag, mit
   einem Wert für jede Stunde `H01` bis `H24` und einem Gültigkeitskennzeichen. Genutzt werden
   nur Werte mit dem Kennzeichen `V`; noch nicht gemessene Stunden sind `0` mit dem Kennzeichen
-  `N`. Die Integration nutzt die neueste gültige Stunde jeder Station.
+  `N`. Jede Station trägt ihre neueste plausible Temperatur bei. Ihr Alter zählt ab der Stunde,
+  in der sie gemessen wurde. Andere Messgrößen können innerhalb einer Stunde dazukommen.
 - `Hnn` ist der Mittelwert der Stunde, die um nn endet, in Ortszeit (Europe/Madrid): `H18` ist
   17:00 bis 18:00 Uhr. `H24` endet um Mitternacht.
 - Die Datei wird alle 20 Minuten aktualisiert; eine Stunde erscheint 15 bis 35 Minuten nach

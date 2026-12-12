@@ -63,6 +63,8 @@ differ, for example a house next to a large park.
 
 Near a city network location, list and map also offer openSenseMap boxes, never
 pre-selected ([details](../networks/opensensemap.md#added-to-a-city-network-location)).
+openSenseMap support is experimental and can be
+[turned off](../networks/opensensemap.md#turn-it-off).
 
 Labels such as `290 m ↓ · DODFRP · recommended` show distance and direction from your
 location, the station and flags (*roof/high point*, *recommended*). Networks with siting
@@ -109,6 +111,10 @@ Entities the new selection no longer provides become unavailable and can be dele
 
 *Reconfigure* asks for the new location, surroundings and stations again. It is also the way
 to the interactive map for an existing location. Other options stay.
+
+If the openSenseMap station list is unavailable, moving within the same area keeps your
+added boxes. A move to another area removes the added boxes and shows a notice when
+you finish.
 
 A location stays in its network; for another network, add a new location.
 

@@ -23,7 +23,7 @@ Supported networks:
 - [Smart City Bürstadt und Lampertheim](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) (about 145 stations, 44 of them with wind; unofficial)
 - [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 stations, hourly values)
 - [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 stations, 13 of them sending; temperature only; unofficial)
-- [openSenseMap](https://opensensemap.org) (crowd-sourced boxes of private persons, schools and projects, not tied to a city; only used when you choose it, as a location of its own or as boxes added to a location of a city network)
+- [openSenseMap](https://opensensemap.org) (experimental; crowd-sourced boxes of private persons, schools and projects, not tied to a city; only used when you choose it, as a location of its own or as boxes added to a location of a city network)
 
 The integration picks the station that represents your place best. If the nearest one does
 not fit (too far away, different surroundings, mounted on a roof), it combines several
@@ -165,22 +165,23 @@ keep your stations, it only comes back for a different suggestion.
 The APIs are public and need no key. Each network has its own limits; the integration stays
 well below them:
 
-- station lists are refreshed at most once a day and stored on disk,
+- station lists are refreshed daily and stored on disk. A city network keeps its last
+  usable list when a refresh returns no stations, and retries within its request limits,
 - measurements are cached for 9 minutes and shared between locations,
 - every network has a planned request budget for all its locations together, and the update
   interval follows from it (default 15 minutes),
-- during a rate limit or an outage the last values stay until the newest measurement is at
-  least 60 minutes old (longer for long update intervals or hourly networks), then the
-  entities become unavailable.
+- during a rate limit or an outage the last values stay until the newest measurement used
+  is at least 60 minutes old (longer for long update intervals or hourly networks), then
+  the entities become unavailable. A timestamp too far in the future is ignored.
 
 Other scripts or devices on the same internet connection share the limits. Numbers per
 network: [API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/).
 
 ## When data stops
 
-- If a selected station delivers no data for 24 hours or the API no longer knows it, a
-  repair issue appears. *Fix* lets you use the recommendation without this station or
-  choose from a list.
+- If a station in the location's network delivers no data for 24 hours or the API no longer
+  knows it, a repair issue appears. *Fix* lets you apply the recommendation or choose from a
+  list. For an added openSenseMap box, the offline repair removes only that box.
 - During an API outage the last values stay (see above), then the entities become
   unavailable. There is no repair issue for this, because there is nothing you can fix.
 

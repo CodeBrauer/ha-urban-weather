@@ -8,6 +8,7 @@ Problems you can fix appear under *Settings → System → Repairs*, each with a
 |---|---|---|
 | Station *X* sends no data | A selected station delivered no current data for 24 hours | Use the recommendation without this station, or choose from a list |
 | Station *X* no longer exists | The API no longer knows a selected station | Use the recommendation without this station, or choose from a list |
+| openSenseMap box *X* sends no data | A listed box added to a city network location delivered no current data for 24 hours | Remove the box from the selection |
 | New stations near *location* | New stations are part of the recommendation, for 30 days after they appeared | Use the recommendation, or keep your stations |
 
 Meanwhile the other selected stations are still used. The issue disappears by itself when
@@ -86,6 +87,7 @@ actions:
 | The station list could not be loaded from …. | The API is unreachable and there is no stored station list yet. When adding a location, try again later; at startup Home Assistant retries by itself. |
 | Too many API requests per hour. | The selection does not fit the budget. Select fewer stations, no wind station or a longer interval. |
 | None of the selected stations exists any more. | All stations of the location are gone. Choose new ones under *Configure*. |
+| Requests to … failed: …. | The network's API answers with an error or not at all. The location retries by itself; the [status page](../networks/status.md) shows whether the network is down. |
 | The API request budget is used up for the moment. | The location retries by itself after the given time. |
 | None of the selected stations delivered recent data. | The entities are unavailable until data arrives. |
 

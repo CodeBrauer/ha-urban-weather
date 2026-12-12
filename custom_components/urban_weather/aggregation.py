@@ -8,11 +8,13 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from .const import (
+    LOGGER,
+    MAX_MEASUREMENT_CLOCK_SKEW,
     OUTLIER_MAX_DEVIATION_K,
     OUTLIER_MIN_STATIONS,
     Field,
 )
-from .provider import required
+from .provider import is_plausible, required
 
 if TYPE_CHECKING:
     from datetime import datetime, timedelta
@@ -26,20 +28,6 @@ MAGNUS_E0_HPA = 6.112
 WATER_VAPOUR_GAS_CONSTANT = 216.7  # g K / m³ / hPa for absolute humidity
 KELVIN_OFFSET = 273.15
 MAX_HUMIDITY = 100.0
-
-PLAUSIBLE_RANGES: dict[str, tuple[float, float]] = {
-    Field.TEMPERATURE: (-45.0, 55.0),
-    Field.MIN_TEMPERATURE: (-45.0, 55.0),
-    Field.MAX_TEMPERATURE: (-45.0, 55.0),
-    Field.HUMIDITY: (1.0, 100.0),
-    Field.PRESSURE: (850.0, 1100.0),
-    Field.IRRADIANCE: (0.0, 1500.0),
-    Field.WIND_SPEED: (0.0, 60.0),
-    Field.WIND_GUST: (0.0, 80.0),
-    Field.WIND_GUST_1S: (0.0, 80.0),
-    Field.WIND_DIRECTION: (0.0, 360.0),
-    Field.WIND_GUST_DIRECTION: (0.0, 360.0),
-}
 
 
 def dew_point(temperature: float, humidity: float) -> float:
@@ -81,27 +69,39 @@ def apparent_temperature(temperature: float, humidity: float, wind: float) -> fl
 
 
 def latest_valid(
-    measurements: list[Measurement], now: datetime, max_age: timedelta
+    measurements: list[Measurement],
+    now: datetime,
+    max_age: timedelta,
+    *,
+    needs: Field | None = None,
 ) -> Measurement | None:
-    """Return the newest measurement within max_age with only plausible values."""
-    for measurement in measurements:
-        if now - measurement.timestamp > max_age:
+    """
+    Return the newest measurement within max_age with only plausible values.
+
+    With `needs`, only a measurement with a plausible value of that field counts.
+    """
+    for index, measurement in enumerate(measurements):
+        age = now - measurement.timestamp
+        if age > max_age:
             return None
+        if age < -MAX_MEASUREMENT_CLOCK_SKEW:
+            # Newest first: report the largest offset once per series.
+            if index == 0:
+                LOGGER.debug("Skipping a measurement %s ahead of now", -age)
+            continue
         values = {
             key: value
             for key, value in measurement.values.items()
-            if _is_plausible(key, value)
+            if is_plausible(key, value)
         }
-        if values:
-            return replace(measurement, values=values)
+        if values and (needs is None or needs in values):
+            timestamp = measurement.timestamp
+            if needs == Field.TEMPERATURE and measurement.temperature_time is not None:
+                timestamp = measurement.temperature_time
+                if now - timestamp > max_age:
+                    continue
+            return replace(measurement, timestamp=timestamp, values=values)
     return None
-
-
-def _is_plausible(key: str, value: float) -> bool:
-    if key not in PLAUSIBLE_RANGES:
-        return True
-    low, high = PLAUSIBLE_RANGES[key]
-    return low <= value <= high
 
 
 @dataclass(frozen=True, slots=True)

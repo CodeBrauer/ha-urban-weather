@@ -9,7 +9,7 @@ from unittest.mock import patch
 import aiohttp
 import pytest
 from homeassistant.config_entries import SOURCE_USER
-from homeassistant.const import ATTR_ATTRIBUTION
+from homeassistant.const import ATTR_ATTRIBUTION, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -46,6 +46,7 @@ from .common import (
     BUERSTADT_HOME,
     BUERSTADT_NEAREST,
     BUERSTADT_NOW,
+    add_home_entry,
     buerstadt_lampertheim_dashboard,
     configure,
     location,
@@ -456,3 +457,37 @@ async def test_location_in_buerstadt(
     assert states["temperature"].state == "-1.7"
     assert states["humidity"].state == "89.5"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == NETWORK.attribution
+
+
+@pytest.mark.usefixtures("dashboard")
+async def test_removing_wind_selection_preserves_registered_entities(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Deselecting a multisensor for wind keeps its established entity IDs."""
+    freezer.move_to("2026-12-05T18:00:00Z")  # Shortly after the Rathaus reading.
+    entry = add_home_entry(
+        hass,
+        network=NETWORK.id,
+        **{CONF_TEMPERATURE_SENSORS: [RATHAUS], CONF_WIND_SENSOR: RATHAUS},
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    registered = []
+    for key in ("wind_speed", "wind_direction", "apparent_temperature"):
+        entity_id = entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.entry_id}_{key}"
+        )
+        assert hass.states.get(entity_id).state not in {
+            STATE_UNAVAILABLE,
+            STATE_UNKNOWN,
+        }
+        registered.append(entity_registry.async_get(entity_id))
+
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CONF_WIND_SENSOR: None}
+    )
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    for entity in registered:
+        assert entity_registry.async_get(entity.entity_id).id == entity.id
+        assert hass.states.get(entity.entity_id).state == STATE_UNAVAILABLE

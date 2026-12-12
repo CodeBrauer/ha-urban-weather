@@ -10,6 +10,7 @@ from homeassistant.helpers import issue_registry as ir
 
 from .config_flow import async_entry_selection, selected_options
 from .const import (
+    CONF_EXTRA_NETWORK,
     CONF_EXTRA_SENSORS,
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
@@ -20,8 +21,14 @@ from .const import (
     ISSUE_SENSOR_ID,
     NO_WIND_SENSOR,
 )
-from .hub import StationListUnavailableError, async_get_entry_hub
+from .hub import (
+    ExtraNetwork,
+    StationListUnavailableError,
+    async_get_entry_hub,
+    selected_sensor_ids,
+)
 from .provider import required
+from .providers.opensensemap import OPENSENSEMAP
 
 if TYPE_CHECKING:
     from homeassistant.components.repairs import RepairsFlowResult
@@ -81,6 +88,12 @@ class StationRepairFlow(RepairsFlow):
         self._entry = self.hass.config_entries.async_get_entry(self._entry_id)
         if self._entry is None:
             return self.async_abort(reason="entry_not_found")
+        if self._sensor_id is not None:
+            extra = ExtraNetwork.from_options(self._entry.options)
+            if extra and self._sensor_id in extra.sensor_ids:
+                return await self.async_step_remove_box()
+            if self._sensor_id not in selected_sensor_ids(self._entry.options):
+                return self.async_create_entry(data={})
         hub = await async_get_entry_hub(self.hass, self._entry.data)
         try:
             stations = await hub.async_get_stations()
@@ -115,6 +128,36 @@ class StationRepairFlow(RepairsFlow):
                 ),
             },
         )
+
+    async def async_step_remove_box(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """Confirm removal of just the added box from the current options."""
+        entry = required(self._entry)
+        if user_input is None:
+            return self.async_show_form(
+                step_id="remove_box",
+                description_placeholders={
+                    "entry": entry.title,
+                    "station": required(self._sensor_id),
+                    "network": OPENSENSEMAP.name,
+                    **self._issue_placeholders(),
+                },
+                last_step=True,
+            )
+        extra = ExtraNetwork.from_options(entry.options)
+        if extra and self._sensor_id in extra.sensor_ids:
+            sensor_ids = tuple(s for s in extra.sensor_ids if s != self._sensor_id)
+            options = dict(entry.options)
+            if sensor_ids:
+                options[CONF_EXTRA_NETWORK] = replace(
+                    extra, sensor_ids=sensor_ids
+                ).as_options()
+            else:
+                options.pop(CONF_EXTRA_NETWORK)
+            self.hass.config_entries.async_update_entry(entry, options=options)
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+        return self.async_create_entry(data={})
 
     async def async_step_accept(
         self,

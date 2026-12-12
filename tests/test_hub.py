@@ -11,25 +11,30 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.util import dt as dt_util
 
-from custom_components.urban_weather.const import NEW_STATION_PERIOD
+from custom_components.urban_weather.const import NEW_STATION_PERIOD, STORAGE_KEY
 from custom_components.urban_weather.hub import (
     ClimateHub,
     RateLimiter,
     RequestDeferredError,
     StationListUnavailableError,
     async_get_hub,
+    hub_key,
     track_first_seen,
 )
 from custom_components.urban_weather.provider import (
     ApiConnectionError,
     ApiRateLimitError,
+    Area,
     Measurement,
     Provider,
 )
+from custom_components.urban_weather.providers import AREA_PROVIDERS
 from custom_components.urban_weather.providers.mannheim import (
     MANNHEIM,
     MEASUREMENT_LIMITS,
+    SENSOR_LIST_LIMITS,
 )
+from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
 
 from .common import (
     MANNHEIM_STORAGE_KEY,
@@ -47,7 +52,9 @@ if TYPE_CHECKING:
 
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
+    from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
+CREATE_OPENSENSEMAP = AREA_PROVIDERS[OPENSENSEMAP.id]
 RATE_LIMIT_WARNING = "rate limit was hit"
 STATIONS_IN_FIXTURE = 27
 NOW = MEASURED_AT
@@ -256,6 +263,73 @@ async def test_old_stored_station_list_used_when_api_fails(
     hub = await async_get_hub(hass, MANNHEIM.id)
     assert len(await hub.async_get_stations()) == STATIONS_IN_FIXTURE
     assert "Could not refresh the station list" in caplog.text
+
+
+async def test_empty_city_station_list_keeps_stored_copy(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Keep the saved payload and history until a retry returns stations."""
+    store_sensor_list(hass_storage, timedelta(days=3), new=NEAREST_WIND_SENSOR)
+    stored = hass_storage[MANNHEIM_STORAGE_KEY]["data"].copy()
+    api.async_get_sensors_payload.return_value = {"sensors": []}
+    hub = await async_get_hub(hass, MANNHEIM.id)
+
+    max_requests, window = SENSOR_LIST_LIMITS[0]
+    for _ in range(max_requests + 1):
+        assert len(await hub.async_get_stations()) == STATIONS_IN_FIXTURE
+    assert api.async_get_sensors_payload.await_count == max_requests
+    assert hass_storage[MANNHEIM_STORAGE_KEY]["data"] == stored
+    assert hub.station_for_sensor(NEAREST_WIND_SENSOR) is not None
+
+    freezer.tick(window)
+    api.async_get_sensors_payload.return_value = sensors_payload()
+    assert len(await hub.async_get_stations()) == STATIONS_IN_FIXTURE
+    assert api.async_get_sensors_payload.await_count == max_requests + 1
+    assert hass_storage[MANNHEIM_STORAGE_KEY]["data"]["fetched_at"] == (
+        dt_util.utcnow().isoformat()
+    )
+    assert hub.is_new(NEAREST_WIND_SENSOR)
+
+
+@pytest.mark.parametrize("has_stored_empty_list", [False, True])
+async def test_empty_city_station_list_is_unavailable_without_usable_copy(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    api: MagicMock,
+    *,
+    has_stored_empty_list: bool,
+) -> None:
+    """Retry even if a previous version saved a recent empty list."""
+    if has_stored_empty_list:
+        store_sensor_list(hass_storage, timedelta(hours=1))
+        hass_storage[MANNHEIM_STORAGE_KEY]["data"]["payload"] = {"sensors": []}
+    api.async_get_sensors_payload.return_value = {"sensors": []}
+    hub = await async_get_hub(hass, MANNHEIM.id)
+
+    with pytest.raises(StationListUnavailableError):
+        await hub.async_get_stations()
+    api.async_get_sensors_payload.assert_awaited_once()
+
+
+async def test_empty_area_station_list_is_cached(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    aioclient_mock: AiohttpClientMocker,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An area can have no stations and its empty payload is cached."""
+    monkeypatch.setitem(AREA_PROVIDERS, OPENSENSEMAP.id, CREATE_OPENSENSEMAP)
+    aioclient_mock.get(OPENSENSEMAP.endpoint, json=[])
+    area = Area(51.5, 7.5)
+    hub = await async_get_hub(hass, OPENSENSEMAP.id, area)
+    assert await hub.async_get_stations() == []
+    assert await hub.async_get_stations() == []
+    assert aioclient_mock.call_count == 1
+    key = STORAGE_KEY.format(network=hub_key(OPENSENSEMAP.id, area))
+    assert hass_storage[key]["data"]["payload"] == {"boxes": []}
 
 
 async def test_station_list_unavailable_without_api_and_store(

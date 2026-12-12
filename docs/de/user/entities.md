@@ -1,4 +1,4 @@
-<!-- source: 0cc1c4ad8eb7a6ecac4bbc40686284811587a762 -->
+<!-- source: 82e4c48eab85a7144df4a169c5186069d760dcd0 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -72,6 +72,10 @@ Globalstrahlung geschätzt. Ohne Strahlungsstationen bleibt er unbekannt.
 ![Werte im Dashboard](../screenshots/07-dashboard.png)
 
 ## Wenn Werte fehlen
+
+Die Integration überspringt Messungen, die mehr als zwei Minuten in der Zukunft liegen.
+Liefert die Station einen älteren Messwert, der noch aktuell genug ist, kann die
+Integration ihn verwenden.
 
 Ist die API nicht erreichbar oder greift ihr Rate-Limit, behalten die Entitäten ihre letzten
 Werte, bis die neueste verwendete Messung 60 Minuten alt ist, danach werden sie nicht

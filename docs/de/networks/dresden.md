@@ -1,4 +1,4 @@
-<!-- source: 58b02f2b7e927e35371014fedc33b94e89658f51 -->
+<!-- source: 50bafc7f42594da7537f7a3926f96c178a091401 -->
 # KLIPS Dresden
 
 | | |
@@ -26,7 +26,8 @@ Luftfeuchte; Luftdruck, Strahlung und Wind liefert das Messnetz nicht.
 ## Daten
 
 - Der Dienst enthält Stundenwerte seit 2023, ein Feature pro Sensor, Wert und Stunde. Die
-  Integration fasst sie pro Sensor zusammen und nutzt jeweils die neueste Stunde.
+  Integration nutzt die neueste plausible Temperatur jedes Sensors. Ihr Alter zählt ab der
+  Stunde, in der sie gemessen wurde. Die Luftfeuchte kann innerhalb einer Stunde dazukommen.
 - Jede Abfrage hat ein Zeitfenster, weil die ganze Ebene mehrere Jahre enthält: Die
   Stationsliste blickt 24 Stunden zurück, die Messwerte 4 Stunden.
 - Die Werte kommen ein bis zwei Stunden nach der vollen Stunde an, bei manchen Sensoren

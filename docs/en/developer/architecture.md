@@ -56,7 +56,7 @@ Providers, one per type of API:
 | `providers/madrid.py` | `MadridProvider` for Madrid: a JSON file in wide format (a value and validity flag per hour of the day), positions from a CSV station list |
 | `providers/buerstadt_lampertheim.py` | `BUERSTADT_LAMPERTHEIM` network and `BuerstadtLampertheimProvider`: the NGSI-LD `WeatherObserved` entities of a dashboard (JSON of the dashboard backend), each with the newest value per quantity |
 | `providers/fmi.py` | `FmiProvider` for FMI's SmartMet timeseries service: values of a city weather monitoring producer by station id, station list from FMI's map app; Helsinki is an `FmiCity` with a `Network` in `providers/helsinki.py` |
-| `providers/opensensemap.py` | `OPENSENSEMAP` network and `OpenSenseMapProvider`: the outdoor boxes of an area with their latest values in one request; values recognised by unit and title (`classify()`) |
+| `providers/opensensemap.py` | `OPENSENSEMAP` network and `OpenSenseMapProvider`: discovers the outdoor boxes of an area and reads them one by one (experimental); values recognised by unit and title (`classify()`) |
 
 Core, independent of the network:
 
@@ -100,7 +100,7 @@ from it. Its base class declares the request model for measurements:
 
 | Base class | Measurements | Requests per refresh |
 |---|---|---|
-| `SensorProvider` | `async_get_measurements(sensor_id)`: one sensor per request (Mannheim) | One per sensor |
+| `SensorProvider` | `async_get_measurements(sensor_id)`: one sensor per request (Mannheim, openSenseMap) | One per sensor |
 | `BulkProvider` | `async_get_all_measurements(sensors)`: all sensors in one request; the provider may filter it to the given sensors, e.g. by area | One, whatever the number of stations |
 
 Station selection and map page plan with `requests_per_refresh()`, the hub fetches by the
@@ -116,8 +116,10 @@ cell.
   (`urban_weather.<network>_<latitude>_<longitude>.stations`) are shared only by the
   locations of one grid cell.
 - A city network location can add stations of an area network (`extra_network` option). The
-  coordinator then reads that area's hub next to its own, and the hub's bulk request and
-  budget include them (`hub_entries()`).
+  coordinator then reads that area's hub next to its own, and the hub's budget includes
+  them (`hub_entries()`).
+- `urban_weather: opensensemap: false` in `configuration.yaml` turns the network off
+  (`network_active()`): no hub of it is created.
 
 !!! note "Reference data is optional"
     Without it, `lcz()` and `district()` return `None` and the flow falls back to
@@ -211,6 +213,7 @@ ids, unique ids and this format are stable.
 | Issue id | Data | Created by |
 |---|---|---|
 | `station_offline_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, no valid data for `STATION_OFFLINE_AFTER` |
+| `extra_station_offline_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, a listed extra box with no valid data for `STATION_OFFLINE_AFTER` |
 | `station_removed_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, 404 from the API or sensor missing from the station list |
 | `new_stations_{entry_id}_{sensor ids joined by -}` | `entry_id` | Coordinator, new sensors in a recommendation that fits the budget |
 

@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import replace
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 import pytest
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.urban_weather.const import (
@@ -18,6 +20,7 @@ from custom_components.urban_weather.const import (
     DOMAIN,
     ISSUE_ENTRY_ID,
     ISSUE_SENSOR_ID,
+    LOGGER,
     NEW_STATION_PERIOD,
     Field,
 )
@@ -25,6 +28,7 @@ from custom_components.urban_weather.coordinator import issue_id
 from custom_components.urban_weather.provider import (
     ApiConnectionError,
     ApiRateLimitError,
+    Measurement,
     SensorNotFoundError,
 )
 from custom_components.urban_weather.providers import PROVIDERS
@@ -32,6 +36,7 @@ from custom_components.urban_weather.providers.mannheim import MANNHEIM
 
 from .common import (
     CATALOG_SENSOR,
+    HOME,
     MEASUREMENT_AGE,
     NEAREST_SENSOR,
     NEAREST_WIND_SENSOR,
@@ -104,6 +109,26 @@ async def test_values_of_all_stations_are_combined(
     assert api.async_get_measurements.await_count == 3
 
 
+async def test_refresh_logs_omit_coordinates_from_legacy_title(
+    hass: HomeAssistant, api: MagicMock, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A refresh logs the entry ID even when its stored title has coordinates."""
+    api.async_get_measurements.side_effect = respond(VALUES)
+    entry = add_home_entry(hass)
+    latitude, longitude = (f"{coordinate:.3f}" for coordinate in HOME)
+    title = f"Seckenheim ({latitude}, {longitude})"
+    hass.config_entries.async_update_entry(entry, title=title)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    with caplog.at_level(logging.DEBUG, logger=LOGGER.name):
+        await entry.runtime_data.async_refresh()
+
+    assert f"Finished fetching {DOMAIN}_{entry.entry_id} data" in caplog.text
+    assert latitude not in caplog.text
+    assert longitude not in caplog.text
+    assert entry.title == title
+
+
 async def test_deferred_sensors_are_fetched_later(
     hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
 ) -> None:
@@ -139,6 +164,48 @@ async def test_waiting_for_budget_without_any_values(
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert coordinator.last_update_success
+
+
+async def test_failed_requests_reported_before_budget(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A failed request, the rest deferred: name the failure, not the budget."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR, SECOND_SENSOR])
+    api.async_get_measurements.side_effect = respond(
+        {
+            NEAREST_SENSOR: ApiConnectionError("HTTP 503"),
+            SECOND_SENSOR: ApiRateLimitError(60),
+        }
+    )
+    await refresh_after(hass, coordinator, freezer, timedelta(hours=1))
+    assert not coordinator.last_update_success
+    error = coordinator.last_exception
+    assert error.translation_key == "request_failed"
+    assert error.translation_placeholders == {
+        "host": MANNHEIM.host,
+        "error": "HTTP 503",
+    }
+    assert error.retry_after == 60 + CATCH_UP_MARGIN_S, "catch-up still planned"
+
+
+async def test_wind_does_not_decide_why_values_are_missing(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """No recent temperatures: the wind sensor is not asked, its error not shown."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR])
+    wind_error = ApiConnectionError("timeout")
+
+    async def measurements(sensor_id: str) -> list[Measurement]:
+        if sensor_id == NEAREST_WIND_SENSOR:
+            raise wind_error
+        return []
+
+    api.async_get_measurements.side_effect = measurements
+    api.async_get_measurements.reset_mock()
+    await refresh_after(hass, coordinator, freezer, timedelta(hours=2))
+    assert not coordinator.last_update_success
+    assert coordinator.last_exception.translation_key == "no_recent_data"
+    api.async_get_measurements.assert_awaited_once_with(NEAREST_SENSOR)
 
 
 async def test_last_values_kept_while_waiting_for_budget(
@@ -195,6 +262,26 @@ async def test_last_values_kept_without_recent_data(
 
     await refresh_after(hass, coordinator, freezer, timedelta(seconds=1))
     assert not coordinator.last_update_success
+    assert coordinator.last_exception.translation_key == "request_failed"
+
+
+async def test_last_values_kept_when_stations_send_no_temperature(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Measurements without a usable temperature count as no recent data."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR])
+    last_measurement = coordinator.data.last_measurement
+    api.async_get_measurements.side_effect = respond(
+        {**VALUES, NEAREST_SENSOR: {Field.TEMPERATURE: -999.0, Field.HUMIDITY: 50.0}}
+    )
+
+    await refresh_after(hass, coordinator, freezer, CACHE_EXPIRED)
+    assert coordinator.last_update_success
+    assert coordinator.data.temperature == 12.0
+    assert coordinator.data.last_measurement == last_measurement
+
+    await refresh_after(hass, coordinator, freezer, timedelta(minutes=60))
+    assert not coordinator.last_update_success
     assert coordinator.last_exception.translation_key == "no_recent_data"
 
 
@@ -216,6 +303,34 @@ async def test_last_values_kept_longer_for_a_slow_network(
         assert coordinator.data.temperature == 12.0
         await refresh_after(hass, coordinator, freezer, timedelta(seconds=1))
         assert not coordinator.last_update_success
+
+
+async def test_future_measurement_does_not_extend_retention(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A future timestamp cannot keep values available beyond the valid reading."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR])
+    last = dt_util.utcnow()
+
+    async def measurements(sensor_id: str) -> list[Measurement]:
+        if sensor_id == NEAREST_SENSOR:
+            return [
+                Measurement(last + timedelta(days=1), {Field.TEMPERATURE: 18.0}),
+                Measurement(last, {Field.TEMPERATURE: 13.0}),
+            ]
+        return []
+
+    api.async_get_measurements.side_effect = measurements
+    await refresh_after(hass, coordinator, freezer, CACHE_EXPIRED)
+    assert coordinator.data.temperature == 13.0
+    assert coordinator.data.last_measurement == last
+
+    api.async_get_measurements.side_effect = ApiConnectionError("timeout")
+    await refresh_after(hass, coordinator, freezer, timedelta(hours=1) - CACHE_EXPIRED)
+    assert coordinator.last_update_success
+
+    await refresh_after(hass, coordinator, freezer, timedelta(seconds=1))
+    assert not coordinator.last_update_success
 
 
 async def test_removed_station_creates_repair_issue(
@@ -272,6 +387,33 @@ async def test_offline_station_creates_repair_issue_after_a_day(
     api.async_get_measurements.side_effect = respond(VALUES)
     await refresh_after(hass, coordinator, freezer, CACHE_EXPIRED)
     assert issue_registry.async_get_issue(DOMAIN, issue) is None
+
+
+async def test_wind_does_not_keep_a_temperature_station_online(
+    hass: HomeAssistant,
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """A sensor used for both roles is offline when only its wind keeps coming."""
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR, SECOND_SENSOR])
+    second = next(
+        s for s in coordinator.stations if s.temperature_sensor_id == SECOND_SENSOR
+    )
+    coordinator.wind_station = replace(second, wind_sensor=second.temperature_sensor)
+    issue = issue_id(
+        coordinator.config_entry.entry_id, "station_offline", SECOND_SENSOR
+    )
+    api.async_get_measurements.side_effect = respond(
+        {**VALUES, SECOND_SENSOR: {Field.WIND_SPEED: 4.0}}
+    )
+
+    await refresh_after(hass, coordinator, freezer, timedelta(hours=24, minutes=1))
+    assert coordinator.data.temperature == 12.0
+    assert coordinator.data.wind_speed == 4.0
+    assert issue_registry.async_get_issue(DOMAIN, issue) is not None, (
+        "wind values must not clear the offline issue of the temperature role"
+    )
 
 
 async def test_unload_cancels_catch_up(

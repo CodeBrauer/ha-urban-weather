@@ -1,4 +1,4 @@
-<!-- source: 6b83733640d74ebfc6ca18cab8a903c16e76a1ca -->
+<!-- source: e3e3bad0ff131156bef73d072329892fd53d69b4 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -15,6 +15,7 @@ sequenceDiagram
     participant Hub as ClimateHub
     participant API as Klima-API
     Coord->>Hub: async_get_stations() (Prüfung auf neue Stationen)
+    Coord->>Hub: async_get_stations() des Gebiets der Zusatzboxen, falls vorhanden
     loop jeder gewählte Temperatursensor, dann der Windsensor
         Coord->>Hub: async_get_measurements(sensor)
         alt seit weniger als MEASUREMENT_CACHE_TTL im Cache
@@ -79,16 +80,15 @@ Providers: eine Abfrage pro Sensor, oder eine bei einem Bulk-Provider, wo nur
 flowchart TD
     Call[async_get_stations] --> Mem{Im Speicher und jünger<br>als SENSOR_LIST_MAX_AGE?}
     Mem -- ja --> Return([Stationen])
-    Mem -- nein --> Load[Gespeicherte Kopie laden]
-    Load --> Age{Gespeicherte Kopie jünger<br>als SENSOR_LIST_MAX_AGE?}
-    Age -- ja --> Build
-    Age -- nein --> Fetch{/sensors abrufen<br>im Rahmen des Limiters}
-    Fetch -- ok --> Save[Mit der gespeicherten Kopie zusammenführen,<br>erstes Auftauchen aktualisieren, Payload speichern]
-    Save --> Build
-    Fetch -- fehlgeschlagen --> Stored{Gespeicherte Kopie<br>beliebigen Alters?}
-    Stored -- ja --> Build
+    Mem -- nein --> Load[Gespeicherte Kopie laden und Stationsliste erstellen]
+    Load --> Age{Nutzbar und jünger<br>als SENSOR_LIST_MAX_AGE?}
+    Age -- ja --> Return
+    Age -- nein --> Fetch{Im Rahmen des Limiters abfragen,<br>Payloads zusammenführen und Stationsliste erstellen}
+    Fetch -- nutzbar --> Save[Erstes Auftauchen aktualisieren und Payload speichern]
+    Save --> Return
+    Fetch -- fehlgeschlagen oder unbrauchbar --> Stored{Nutzbare gespeicherte Kopie<br>beliebigen Alters?}
+    Stored -- ja --> Return
     Stored -- nein --> Error([StationListUnavailableError])
-    Build[build_stations] --> Return
 ```
 
 Die gespeicherte Kopie (`.storage/urban_weather.<network>.stations`) enthält den rohen Payload, den
@@ -96,7 +96,17 @@ Abrufzeitpunkt und für jeden Sensor, wann er zum ersten Mal auftauchte. Beim er
 ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein
 Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den
 frischen Payload mit dem gespeicherten zusammenführen (`merge_station_payloads()`); der
-FMI-Provider behält so Stationen, die erst kürzlich verstummt sind.
+FMI-Provider behält so Stationen, die erst kürzlich verstummt sind. Ein GeoJSON-Provider
+übernimmt alte Messwerte nur, wenn die Antwort mindestens eine Station mit Position
+und einem erkannten Messwert enthält. FMI braucht aktuelle Messwerte für mindestens
+eine Station des Messnetzes mit Position. Bei einem städtischen Messnetz gilt der Abruf
+als erfolgreich, wenn die zusammengeführte Liste mindestens eine Station enthält.
+Scheitert der Abruf, behält die Integration eine nutzbare gespeicherte Liste samt
+Abrufzeitpunkt und versucht es im Rahmen des Abfrage-Budgets erneut. Bei einem
+gebietsbezogenen Messnetz kann sie eine leere Liste speichern, die er nach
+`EMPTY_AREA_LIST_MAX_AGE` erneut abfragt. Vor einer Aktualisierung nennt der Hub dem Provider
+die gelisteten und genutzten Sensoren (`set_known_sensors()`); openSenseMap liest diese Boxen
+in jedem Fall.
 
 ## Gehaltene Werte und Verfügbarkeit
 
@@ -115,7 +125,9 @@ stateDiagram-v2
 ```
 
 - Eine Messung zählt, wenn sie die neueste einer Station innerhalb von
-  `max_age` des Messnetzes (standardmäßig `MAX_MEASUREMENT_AGE`) mit plausiblen Werten ist.
+  `max_age` des Messnetzes (standardmäßig `MAX_MEASUREMENT_AGE`) mit plausibler Temperatur
+  ist; unplausible Werte werden aus ihr entfernt. Eine Station ohne eine solche Messung
+  liefert keine.
 - Die Haltezeit ist `max(KEEP_VALUES_MIN_AGE, KEEP_VALUES_INTERVALS × scan_interval,
   KEEP_VALUES_AGE_FACTOR × max_age)` (`max_age` des Messnetzes),
   gerechnet ab der neuesten Messung der gehaltenen Schätzung.
@@ -131,5 +143,6 @@ Jede Aktualisierung
   `new_stations` an, ersetzt oder löscht ihn,
 - setzt `station_offline`, wenn ein Sensor `STATION_OFFLINE_AFTER` lang keine Messung hatte
   (gezählt ab dem Start des Coordinators), und löscht ihn sonst,
-- setzt `station_removed` bei einer 404 und löscht ihn, sobald wieder Messwerte des Sensors
-  ankommen, abgerufen oder aus dem Cache.
+- setzt `station_removed` bei einer 404 vom eigenen Messnetz des Standorts und löscht ihn,
+  sobald wieder Messwerte des Sensors ankommen, abgerufen oder aus dem Cache,
+- verwendet `extra_station_offline` für zusätzliche openSenseMap-Boxen, die noch in der Liste stehen.

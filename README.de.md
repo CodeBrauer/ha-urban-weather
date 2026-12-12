@@ -23,7 +23,7 @@ Unterstützte Messnetze:
 - [Smart City Bürstadt und Lampertheim](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) (etwa 145 Stationen, davon 44 mit Wind; inoffiziell)
 - [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 Stationen, Stundenwerte)
 - [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 Stationen, davon 13 sendend; nur Temperatur; inoffiziell)
-- [openSenseMap](https://opensensemap.org) (Crowdsourcing-Boxen von Privatpersonen, Schulen und Projekten, an keine Stadt gebunden; nur genutzt, wenn du es auswählst, als eigener Standort oder als Boxen, die du einem Standort eines städtischen Messnetzes hinzufügst)
+- [openSenseMap](https://opensensemap.org) (experimentell; Crowdsourcing-Boxen von Privatpersonen, Schulen und Projekten, an keine Stadt gebunden; nur genutzt, wenn du es auswählst, als eigener Standort oder als Boxen, die du einem Standort eines städtischen Messnetzes hinzufügst)
 
 Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die nächste
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen
@@ -172,22 +172,26 @@ erst bei einem anderen Vorschlag wieder.
 Die APIs sind öffentlich und brauchen keinen Schlüssel. Jedes Messnetz hat eigene Limits;
 die Integration bleibt deutlich darunter:
 
-- Stationslisten werden höchstens einmal am Tag geladen und lokal gespeichert,
+- Stationslisten werden täglich geladen und lokal gespeichert. Liefert ein städtisches
+  Messnetz keine Stationen, bleibt die letzte nutzbare Liste erhalten. Der nächste
+  Versuch richtet sich nach den Abfrage-Limits,
 - Messwerte werden 9 Minuten zwischengespeichert und zwischen Standorten geteilt,
 - jedes Messnetz hat ein geplantes Abfrage-Budget für alle seine Standorte zusammen, daraus
   ergibt sich das Aktualisierungsintervall (Standard 15 Minuten),
-- bei einem Rate-Limit oder Ausfall bleiben die letzten Werte stehen, bis die neueste Messung
-  mindestens 60 Minuten alt ist (länger bei langem Aktualisierungsintervall oder stündlichen
-  Messnetzen), danach werden die Entitäten nicht verfügbar.
+- bei einem Rate-Limit oder Ausfall bleiben die letzten Werte stehen, bis die neueste
+  verwendete Messung mindestens 60 Minuten alt ist (länger bei langem
+  Aktualisierungsintervall oder stündlichen Messnetzen). Danach werden die Entitäten nicht
+  verfügbar. Zeitstempel, die zu weit in der Zukunft liegen, werden ignoriert.
 
 Andere Skripte oder Geräte am selben Internetanschluss teilen sich die Limits. Zahlen pro
 Messnetz: [API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/).
 
 ## Wenn keine Daten mehr kommen
 
-- Liefert eine gewählte Station 24 Stunden lang keine Daten oder kennt die API sie nicht
-  mehr, erscheint ein Reparaturhinweis. Über *Beheben* übernimmst du die Empfehlung ohne
-  diese Station oder wählst selbst aus einer Liste.
+- Liefert eine Station im Messnetz des Standorts 24 Stunden lang keine Daten oder kennt die
+  API sie nicht mehr, erscheint ein Reparaturhinweis. Über *Beheben* übernimmst du die
+  Empfehlung oder wählst aus einer Liste. Bei einer zusätzlichen openSenseMap-Box entfernt
+  die Reparatur nur diese Box.
 - Fällt die API aus, bleiben die letzten Werte stehen (siehe oben), danach werden die
   Entitäten nicht verfügbar. Dafür gibt es keinen Reparaturhinweis, weil du nichts beheben
   kannst.

@@ -253,6 +253,9 @@
       attribution: config.tiles.attribution,
       maxNativeZoom: 18,
       maxZoom: 19,
+      // The page sends no referrer (its URL holds the session token); tile servers
+      // such as OpenStreetMap's block requests without one, so tiles send the origin.
+      referrerPolicy: "origin",
     }).addTo(map);
     L.circle(config.home, {
       radius: config.radius,

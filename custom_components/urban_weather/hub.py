@@ -19,6 +19,7 @@ from .const import (
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
+    EMPTY_AREA_LIST_MAX_AGE,
     LOGGER,
     MEASUREMENT_CACHE_TTL,
     NEW_STATION_PERIOD,
@@ -38,7 +39,7 @@ from .providers import AREA_PROVIDERS, PROVIDERS, async_create_provider
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
-    from datetime import datetime
+    from datetime import datetime, timedelta
 
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
@@ -47,7 +48,14 @@ if TYPE_CHECKING:
     from .stations import Station
 
 DATA_HUBS: HassKey[dict[str, asyncio.Task[ClimateHub]]] = HassKey(DOMAIN)
+# Networks turned off in the YAML configuration: no request is sent to them.
+DATA_TURNED_OFF: HassKey[frozenset[str]] = HassKey(f"{DOMAIN}_turned_off")
 MINUTES_PER_HOUR = 60
+
+
+def network_active(hass: HomeAssistant, network_id: str) -> bool:
+    """Return False for a network the YAML configuration turned off."""
+    return network_id not in hass.data.get(DATA_TURNED_OFF, ())
 
 
 class StationListUnavailableError(ApiError):
@@ -202,13 +210,13 @@ class ClimateHub:
         self._rate_limit_logged = False
 
     async def async_get_stations(self) -> list[Station]:
-        """Return all stations, refreshing the sensor list at most once a day."""
+        """Return all stations, refreshing the list a day after the last success."""
         async with self._stations_lock:
             now = dt_util.utcnow()
             if (
                 self._stations is not None
                 and self._stations_fetched_at
-                and now - self._stations_fetched_at < SENSOR_LIST_MAX_AGE
+                and now - self._stations_fetched_at < self._list_max_age(self._stations)
             ):
                 return self._stations
             stored = await self._store.async_load()
@@ -217,16 +225,33 @@ class ClimateHub:
             )
             payload = stored["payload"] if stored else None
             first_seen = stored.get("first_seen") if stored else None
+            stations = (
+                self.provider.build_stations(payload) if payload is not None else []
+            )
+            if not stations and self.area is None:
+                # A previous version may have saved an empty city list.
+                fetched_at = None
             fresh = None
-            if fetched_at is None or now - fetched_at >= SENSOR_LIST_MAX_AGE:
+            if fetched_at is None or now - fetched_at >= self._list_max_age(stations):
+                self.provider.set_known_sensors(
+                    {station.code for station in stations},
+                    self._sensor_ids_in_use(),
+                )
                 fresh = await self._async_fetch_sensor_list()
                 if fresh is not None:
                     fresh = self.provider.merge_station_payloads(payload, fresh)
-                    payload, fetched_at = fresh, now
-            if payload is None:
+                    refreshed = self.provider.build_stations(fresh)
+                    if refreshed or self.area is not None:
+                        stations, payload, fetched_at = refreshed, fresh, now
+                    else:
+                        LOGGER.warning(
+                            "Could not refresh the station list: no stations"
+                        )
+                        fresh = None
+            if payload is None or (not stations and self.area is None):
                 msg = "Station list not available"
                 raise StationListUnavailableError(msg)
-            self._set_stations(payload, fetched_at)
+            self._set_stations(stations, fetched_at)
             if fresh is not None:
                 first_seen = track_first_seen(first_seen, self._sensor_index, now)
                 await self._store.async_save(
@@ -239,6 +264,16 @@ class ClimateHub:
             self._first_seen = first_seen or {}
             return required(self._stations)
 
+    def _block(self, seconds: float) -> None:
+        """Pause both limiters: the API's cooldown applies to all its requests."""
+        self._sensor_limiter.block_for(seconds)
+        self._measurement_limiter.block_for(seconds)
+
+    def _list_max_age(self, stations: list[Station]) -> timedelta:
+        if self.area is not None and not stations:
+            return EMPTY_AREA_LIST_MAX_AGE
+        return SENSOR_LIST_MAX_AGE
+
     async def _async_fetch_sensor_list(self) -> dict[str, Any] | None:
         if self._sensor_limiter.wait_time():
             LOGGER.debug("Sensor list budget exhausted, using stored copy")
@@ -247,16 +282,16 @@ class ClimateHub:
         try:
             return await self.provider.async_get_station_payload()
         except ApiRateLimitError as err:
-            self._sensor_limiter.block_for(err.retry_after)
+            self._block(err.retry_after)
             LOGGER.debug("Sensor list rate limited, using stored copy")
         except ApiError as err:
             LOGGER.warning("Could not refresh the station list: %s", err)
         return None
 
     def _set_stations(
-        self, payload: dict[str, Any], fetched_at: datetime | None
+        self, stations: list[Station], fetched_at: datetime | None
     ) -> None:
-        self._stations = self.provider.build_stations(payload)
+        self._stations = stations
         self._stations_fetched_at = fetched_at
         self._sensor_index = {}
         self._sensors = {}
@@ -304,7 +339,7 @@ class ClimateHub:
             try:
                 fetched = await self._async_fetch_measurements(sensor_id)
             except ApiRateLimitError as err:
-                self._measurement_limiter.block_for(err.retry_after)
+                self._block(err.retry_after)
                 self._log_rate_limit(err.retry_after)
                 raise RequestDeferredError(err.retry_after) from err
             self._rate_limit_logged = False

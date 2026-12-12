@@ -1,4 +1,4 @@
-<!-- source: 0a74ca661bd79ad7a5eeed7b5b9cb61eac419a50 -->
+<!-- source: 52ddd4ab3b4a6693302dcd7a147e7b632669de4b -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
@@ -10,6 +10,7 @@ jeweils mit einem Button *Beheben*.
 |---|---|---|
 | Station *X* sendet keine Daten | Eine gewählte Station hat 24 Stunden lang keine aktuellen Daten geliefert | Empfehlung ohne diese Station übernehmen oder aus einer Liste auswählen |
 | Station *X* gibt es nicht mehr | Die API kennt eine gewählte Station nicht mehr | Empfehlung ohne diese Station übernehmen oder aus einer Liste auswählen |
+| openSenseMap-Box *X* liefert keine Daten | Eine gelistete Zusatzbox eines städtischen Standorts hat 24 Stunden lang keine aktuellen Daten geliefert | Box aus der Auswahl entfernen |
 | Neue Stationen bei *Standort* | Neue Stationen gehören zur Empfehlung, 30 Tage lang nach ihrem Erscheinen | Empfehlung übernehmen oder bisherige Stationen behalten |
 
 Solange werden die übrigen gewählten Stationen weiter verwendet. Der Hinweis verschwindet von
@@ -89,6 +90,7 @@ actions:
 | Die Stationsliste konnte nicht von … geladen werden. | Die API ist nicht erreichbar und es gibt noch keine gespeicherte Stationsliste. Beim Hinzufügen eines Standorts versuch es später erneut; beim Start wiederholt Home Assistant es von selbst. |
 | Zu viele API-Abfragen pro Stunde. | Die Auswahl passt nicht ins Budget. Wähle weniger Stationen, keine Windstation oder ein längeres Intervall. |
 | Keine der gewählten Stationen existiert mehr. | Alle Stationen des Standorts sind weg. Wähle unter *Konfigurieren* neue. |
+| Abfragen an … sind fehlgeschlagen: …. | Die API des Messnetzes antwortet mit einem Fehler oder gar nicht. Der Standort versucht es von selbst erneut; die [Statusseite](../networks/status.md) zeigt, ob das Messnetz ausgefallen ist. |
 | Das Abfrage-Budget der API ist gerade aufgebraucht. | Der Standort versucht es nach der angegebenen Zeit von selbst erneut. |
 | Keine der gewählten Stationen hat zuletzt aktuelle Daten geliefert. | Die Entitäten sind nicht verfügbar, bis wieder Daten kommen. |
 

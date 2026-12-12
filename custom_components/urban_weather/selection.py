@@ -22,6 +22,7 @@ from .const import (
     CONF_WIND_SENSOR,
     DEFAULT_SCAN_INTERVAL_MIN,
     DOMAIN,
+    EXPERIMENTAL_INFO_URL,
     LOGGER,
     MAP_CANDIDATE_STATIONS,
     MAX_SELECTED_STATIONS,
@@ -37,6 +38,7 @@ from .hub import (
     StationListUnavailableError,
     async_get_hub,
     hub_entries,
+    network_active,
     requests_per_hour,
 )
 from .provider import Area, required
@@ -85,6 +87,8 @@ async def async_extra_stations(
         return None
     area = Area.around(latitude, longitude)
     for area_network_id in AREA_PROVIDERS:
+        if not network_active(hass, area_network_id):
+            continue
         hub = await async_get_hub(hass, area_network_id, area)
         try:
             return ExtraStations(hub, await hub.async_get_stations())
@@ -308,13 +312,16 @@ class StationSelection:
         return (self._translations or {}).get(key, str(option))
 
     def access_note(self) -> str:
-        """Return the notes on an unofficial or crowd-sourced network, set apart."""
+        """Return the notes on how reliable a network is, set apart."""
         network = self._hub.provider.network
         notes = []
         if network.access is not NetworkAccess.OPEN:
             notes.append(self.translate("network_access", network.access))
         if network.crowd_sourced:
             notes.append(self.translate("network_access", "crowd_sourced"))
+        if network.experimental:
+            note = self.translate("network_access", "experimental")
+            notes.append(note.format(url=EXPERIMENTAL_INFO_URL))
         return "".join(f"\n\n{note}" for note in notes)
 
     def distance_text(self, station: Station) -> str:
@@ -481,6 +488,9 @@ class StationSelection:
             planned=self.extra_planned_requests(extra_count, interval),
             budget=network.limits.planned_per_hour,
         )
+        if network.experimental:
+            note = self.translate("budget", "extra_experimental")
+            text += " " + note.format(url=EXPERIMENTAL_INFO_URL)
         return f"\n\n{text}"
 
     async def async_placeholders(

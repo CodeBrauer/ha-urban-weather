@@ -11,12 +11,15 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import ATTR_ATTRIBUTION
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
 
 from custom_components.urban_weather.const import (
     CONF_ENVIRONMENT,
     CONF_NETWORK,
     CONF_TEMPERATURE_SENSORS,
     DOMAIN,
+    SENSOR_LIST_MAX_AGE,
+    STORAGE_KEY,
     Environment,
     Field,
     NetworkAccess,
@@ -394,3 +397,58 @@ async def test_station_list_recovers_after_null_refresh(
 
     await hub.async_get_stations()
     assert hub.station_for_sensor(AFU).wind_sensor is not None
+
+
+@pytest.mark.parametrize("includes_null_station", [False, True])
+async def test_empty_station_refresh_keeps_stuttgart_list_stale(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    stuttgart: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    *,
+    includes_null_station: bool,
+) -> None:
+    """Retained features cannot renew the list after an empty response."""
+    hub = await async_get_hub(hass, STUTTGART.id)
+    stations = await hub.async_get_stations()
+    key = STORAGE_KEY.format(network=STUTTGART.id)
+    stored = hass_storage[key]["data"].copy()
+
+    stuttgart.clear_requests()
+    null_features = (
+        [f for f in features() if f["properties"]["Abk"] == VAIHINGEN]
+        if includes_null_station
+        else []
+    )
+    stuttgart.get(
+        STUTTGART.endpoint,
+        json={"type": "FeatureCollection", "features": null_features},
+    )
+    freezer.tick(SENSOR_LIST_MAX_AGE - timedelta(seconds=1))
+    assert await hub.async_get_stations() is stations
+    assert stuttgart.call_count == 0
+
+    freezer.tick(1)
+    max_requests, window = STUTTGART.limits.station_list[0]
+    for _ in range(max_requests + 1):
+        assert await hub.async_get_stations() == stations
+    assert hass_storage[key]["data"] == stored
+    assert hub.diagnostics()["stations_fetched_at"] == STUTTGART_NOW
+    assert stuttgart.call_count == max_requests
+
+    # A partial response with humidity can still refresh the list and keep sensors.
+    fresh = silent_wind(2)
+    afu = feature_values(fresh, AFU)
+    afu["Temperatur"] = None
+    fresh["features"] = [f for f in fresh["features"] if f["properties"]["Abk"] == AFU]
+    stuttgart.clear_requests()
+    stuttgart.get(STUTTGART.endpoint, json=fresh)
+    freezer.tick(window)
+
+    await hub.async_get_stations()
+    assert stuttgart.call_count == 1
+    assert hass_storage[key]["data"]["fetched_at"] == dt_util.utcnow().isoformat()
+    station = hub.station_for_sensor(AFU)
+    assert station is not None
+    assert station.temperature_sensor is not None
+    assert station.wind_sensor is not None
