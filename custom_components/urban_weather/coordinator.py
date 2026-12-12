@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -241,8 +242,16 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             },
         )
 
+    async def _async_refresh_extra_stations(self) -> None:
+        """Keep the area's list current, so long silent boxes age out of it."""
+        if not self.extra:
+            return
+        with contextlib.suppress(StationListUnavailableError):
+            await self.extra.hub.async_get_stations()
+
     async def _async_update_data(self) -> Estimate:
         await self._async_suggest_new_stations()
+        await self._async_refresh_extra_stations()
         now = dt_util.utcnow()
         self._deferred_wait = 0.0
         self._request_error = None

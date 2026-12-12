@@ -1368,6 +1368,27 @@ async def test_added_box_gone_while_running_has_no_repair(
     assert entry.state is ConfigEntryState.LOADED
 
 
+async def test_offline_repair_of_an_added_box_expires_with_its_listing(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """The update refreshes the area's list, so a long silent box loses its repair."""
+    entry = add_home_entry(hass, **with_boxes(BOX_COOL))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    issue = issue_id(entry.entry_id, "extra_station_offline", BOX_COOL)
+    freezer.tick(timedelta(days=1, seconds=1))
+    await coordinator.async_refresh()
+    assert issue_registry.async_get_issue(DOMAIN, issue), "silent for a day"
+    freezer.tick(timedelta(days=3))
+    await coordinator.async_refresh()
+    assert issue_registry.async_get_issue(DOMAIN, issue) is None, (
+        "a box silent for longer than SILENT_BOX_KEPT has no repair"
+    )
+
+
 async def test_repair_of_a_deselected_sensor_closes(
     hass: HomeAssistant,
     boxes_at_home: AiohttpClientMocker,  # noqa: ARG001

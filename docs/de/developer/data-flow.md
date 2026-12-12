@@ -1,4 +1,4 @@
-<!-- source: 13ddd56e178e2c2a1cb69b4672ea37f076e5022c -->
+<!-- source: e3e3bad0ff131156bef73d072329892fd53d69b4 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -15,6 +15,7 @@ sequenceDiagram
     participant Hub as ClimateHub
     participant API as Klima-API
     Coord->>Hub: async_get_stations() (Prüfung auf neue Stationen)
+    Coord->>Hub: async_get_stations() des Gebiets der Zusatzboxen, falls vorhanden
     loop jeder gewählte Temperatursensor, dann der Windsensor
         Coord->>Hub: async_get_measurements(sensor)
         alt seit weniger als MEASUREMENT_CACHE_TTL im Cache

@@ -14,6 +14,7 @@ sequenceDiagram
     participant Hub as ClimateHub
     participant API as Klima API
     Coord->>Hub: async_get_stations() (new-station check)
+    Coord->>Hub: async_get_stations() of the added network's area, if any
     loop each selected temperature sensor, then the wind sensor
         Coord->>Hub: async_get_measurements(sensor)
         alt cached for less than MEASUREMENT_CACHE_TTL
