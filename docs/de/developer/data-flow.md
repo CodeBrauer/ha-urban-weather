@@ -1,4 +1,4 @@
-<!-- source: 75f5942f411f5c7b66fbff46e1d411109c16349b -->
+<!-- source: 13ddd56e178e2c2a1cb69b4672ea37f076e5022c -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -142,5 +142,6 @@ Jede Aktualisierung
   `new_stations` an, ersetzt oder löscht ihn,
 - setzt `station_offline`, wenn ein Sensor `STATION_OFFLINE_AFTER` lang keine Messung hatte
   (gezählt ab dem Start des Coordinators), und löscht ihn sonst,
-- setzt `station_removed` bei einer 404 und löscht ihn, sobald wieder Messwerte des Sensors
-  ankommen, abgerufen oder aus dem Cache.
+- setzt `station_removed` bei einer 404 vom eigenen Messnetz des Standorts und löscht ihn,
+  sobald wieder Messwerte des Sensors ankommen, abgerufen oder aus dem Cache,
+- verwendet `extra_station_offline` für zusätzliche openSenseMap-Boxen, die noch in der Liste stehen.

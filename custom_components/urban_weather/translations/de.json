@@ -280,6 +280,10 @@
               "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station.",
               "extra_sensors": "Stationen von Privatpersonen, Schulen und Projekten in der Nähe. Sie werden mit den Stationen des Messnetzes kombiniert, die als Referenz dienen: Eine Station, die mehr als 2,5 K von ihnen abweicht, wird verworfen."
             }
+          },
+          "remove_box": {
+            "title": "{network}-Box {station} aus der Auswahl entfernen",
+            "description": "Möchtest du die zusätzliche {network}-Box {station} aus der Auswahl für „{entry}“ entfernen?"
           }
         },
         "error": {
@@ -319,6 +323,10 @@
               "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station.",
               "extra_sensors": "Stationen von Privatpersonen, Schulen und Projekten in der Nähe. Sie werden mit den Stationen des Messnetzes kombiniert, die als Referenz dienen: Eine Station, die mehr als 2,5 K von ihnen abweicht, wird verworfen."
             }
+          },
+          "remove_box": {
+            "title": "{network}-Box {station} aus der Auswahl entfernen",
+            "description": "Möchtest du die zusätzliche {network}-Box {station} aus der Auswahl für „{entry}“ entfernen?"
           }
         },
         "error": {
@@ -350,6 +358,17 @@
           "cannot_connect": "Die Stationsliste konnte nicht von {host} geladen werden. Versuche es später erneut.",
           "entry_not_found": "Den Standort gibt es nicht mehr.",
           "kept": "Deine Stationen bleiben, wie sie sind. Dieser Vorschlag wird nicht mehr angezeigt, du findest ihn unter den ignorierten Reparaturen."
+        }
+      }
+    },
+    "extra_station_offline": {
+      "title": "{network}-Box {station} liefert keine Daten",
+      "fix_flow": {
+        "step": {
+          "remove_box": {
+            "title": "{network}-Box {station} aus der Auswahl entfernen",
+            "description": "Möchtest du die zusätzliche {network}-Box {station} aus der Auswahl für „{entry}“ entfernen?"
+          }
         }
       }
     }

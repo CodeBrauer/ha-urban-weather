@@ -1,4 +1,4 @@
-<!-- source: 55c1e3515f6e45a9ba9062663ed3487b61593da6 -->
+<!-- source: a3f3949d2512ffe57acc2a20b4eb23a26de8f8df -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -216,6 +216,7 @@ Entitäts-IDs, Unique IDs und dieses Format stabil.
 | Issue-ID | Daten | Angelegt von |
 |---|---|---|
 | `station_offline_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, keine gültigen Daten für `STATION_OFFLINE_AFTER` |
+| `extra_station_offline_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, gelistete Zusatzbox ohne gültige Daten für `STATION_OFFLINE_AFTER` |
 | `station_removed_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, 404 von der API oder Sensor fehlt in der Stationsliste |
 | `new_stations_{entry_id}_{Sensor-IDs mit - verbunden}` | `entry_id` | Coordinator, neue Sensoren in einer Empfehlung, die ins Budget passt |
 

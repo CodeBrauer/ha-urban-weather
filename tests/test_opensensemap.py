@@ -44,6 +44,8 @@ from custom_components.urban_weather.const import (
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
+    ISSUE_ENTRY_ID,
+    ISSUE_SENSOR_ID,
     MAX_SELECTED_STATIONS,
     NO_WIND_SENSOR,
     STORAGE_KEY,
@@ -71,6 +73,7 @@ from custom_components.urban_weather.provider import (
     ApiRateLimitError,
     Area,
     SensorNotFoundError,
+    required,
 )
 from custom_components.urban_weather.providers import AREA_PROVIDERS
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
@@ -89,10 +92,12 @@ from .common import (
     HOME,
     HOME_DATA,
     NEAREST_SENSOR,
+    NEAREST_WIND_SENSOR,
     OPENSENSEMAP_HOME,
     OPENSENSEMAP_NEAREST,
     OPENSENSEMAP_NOW,
     OPENSENSEMAP_WARM,
+    SECOND_SENSOR,
     add_home_entry,
     configure,
     location,
@@ -102,7 +107,7 @@ from .common import (
     opensensemap_boxes,
     respond,
 )
-from .test_repairs import default, fix_step, start_fix
+from .test_repairs import fix_step, start_fix
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -1247,40 +1252,147 @@ async def test_reconfigure_keeps_the_boxes_still_listed(
     assert entry.options[CONF_EXTRA_NETWORK][CONF_TEMPERATURE_SENSORS] == [BOX_COOL]
 
 
-async def test_removed_box_is_repaired(
+async def test_silent_added_box_has_no_repair(
     hass: HomeAssistant,
     boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
-    hass_client: ClientSessionGenerator,
     issue_registry: ir.IssueRegistry,
 ) -> None:
-    """A box gone from the list raises a repair that keeps the other boxes."""
+    """Setup clears old repairs for a box that aged out of the list."""
     entry = add_home_entry(hass, **with_boxes(BOX_COOL, SILENT))
+    for kind in ("station_removed", "station_offline", "extra_station_offline"):
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            issue_id(entry.entry_id, kind, SILENT),
+            is_fixable=True,
+            data={ISSUE_ENTRY_ID: entry.entry_id, ISSUE_SENSOR_ID: SILENT},
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=kind,
+        )
     assert await hass.config_entries.async_setup(entry.entry_id)
-    issue = issue_id(entry.entry_id, "station_removed", SILENT)
-    assert issue_registry.async_get_issue(DOMAIN, issue)
+    for kind in ("station_removed", "station_offline", "extra_station_offline"):
+        assert (
+            issue_registry.async_get_issue(
+                DOMAIN, issue_id(entry.entry_id, kind, SILENT)
+            )
+            is None
+        ), f"silent box must have no {kind} repair"
     assert entry.runtime_data.extra_stations[0].code == BOX_COOL
+    assert (
+        entry.options[CONF_EXTRA_NETWORK]
+        == with_boxes(BOX_COOL, SILENT)[CONF_EXTRA_NETWORK]
+    )
 
+
+@pytest.mark.parametrize(
+    "kind", ["extra_station_offline", "station_offline", "station_removed"]
+)
+async def test_added_box_repair_keeps_city_stations(  # noqa: PLR0913, PLR0917
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+    hass_client: ClientSessionGenerator,
+    issue_registry: ir.IssueRegistry,
+    kind: str,
+) -> None:
+    """Repair touches only the selected box, including for a legacy issue."""
+    box = BOX_COOL if kind == "extra_station_offline" else SILENT
+    other_boxes = (BOX_PRESSURE,) if kind != "station_removed" else ()
+    city_options = {
+        CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR, SECOND_SENSOR],
+        CONF_WIND_SENSOR: NEAREST_WIND_SENSOR,
+    }
+    entry = add_home_entry(hass, **city_options, **with_boxes(box, *other_boxes))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    issue = issue_id(entry.entry_id, kind, box)
+    if kind == "extra_station_offline":
+        freezer.tick(timedelta(days=1, seconds=1))
+        await entry.runtime_data.async_refresh()
+        created = issue_registry.async_get_issue(DOMAIN, issue)
+        assert created is not None, "a listed box that goes offline needs a repair"
+        assert created.translation_placeholders["network"] == "openSenseMap"
+        assert created.translation_placeholders["station"] == "Gartenbahner"
+        freezer.move_to(OPENSENSEMAP_NOW)  # Keep the repairs API token valid.
+    else:
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            issue,
+            is_fixable=True,
+            data={ISSUE_ENTRY_ID: entry.entry_id, ISSUE_SENSOR_ID: box},
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=kind,
+            translation_placeholders={"entry": entry.title, "station": box},
+        )
     assert await async_setup_component(hass, "repairs", {})
     client = await hass_client()
     result = await start_fix(client, issue)
-    result = await fix_step(client, result, {"next_step_id": "list"})
-    assert default(result, CONF_EXTRA_SENSORS) == [BOX_COOL]
-    result = await fix_step(
-        client,
-        result,
-        {
-            CONF_TEMPERATURE_SENSORS: [CATALOG_SENSOR],
-            CONF_WIND_SENSOR: NO_WIND_SENSOR,
-            CONF_EXTRA_SENSORS: [BOX_COOL, BOX_PRESSURE],
-        },
-    )
+    assert result["step_id"] == "remove_box"
+    result = await fix_step(client, result, {})
     assert result["type"] == "create_entry"
     await hass.async_block_till_done()
-    assert entry.options[CONF_EXTRA_NETWORK][CONF_TEMPERATURE_SENSORS] == [
-        BOX_COOL,
-        BOX_PRESSURE,
-    ]
+    assert all(entry.options[key] == value for key, value in city_options.items())
+    assert ExtraNetwork.from_options(entry.options) == (
+        ExtraNetwork(OPENSENSEMAP.id, HOME_AREA, other_boxes) if other_boxes else None
+    )
+    assert entry.state is ConfigEntryState.LOADED
     assert issue_registry.async_get_issue(DOMAIN, issue) is None
+
+
+async def test_added_box_gone_while_running_has_no_repair(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """A box that leaves the area's list and answers 404 raises no repair."""
+    entry = add_home_entry(hass, **with_boxes(BOX_COOL, BOX_PRESSURE))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    boxes_at_home.clear_requests()
+    mock_opensensemap(
+        boxes_at_home,
+        [box for box in boxes_near_home() if box["_id"] != BOX_COOL],
+    )
+    freezer.tick(timedelta(days=1, seconds=1))
+    # Another location of the area refreshes the shared list.
+    await required(coordinator.extra).hub.async_get_stations()
+    await coordinator.async_refresh()
+    for kind in ("station_removed", "station_offline", "extra_station_offline"):
+        assert (
+            issue_registry.async_get_issue(
+                DOMAIN, issue_id(entry.entry_id, kind, BOX_COOL)
+            )
+            is None
+        ), f"a box gone from the list must have no {kind} repair"
+    assert entry.state is ConfigEntryState.LOADED
+
+
+async def test_repair_of_a_deselected_sensor_closes(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """A leftover repair for a sensor no longer selected changes nothing."""
+    entry = add_home_entry(hass, **with_boxes(BOX_COOL))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    options = dict(entry.options)
+    issue = issue_id(entry.entry_id, "station_offline", SILENT)
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        issue,
+        is_fixable=True,
+        data={ISSUE_ENTRY_ID: entry.entry_id, ISSUE_SENSOR_ID: SILENT},
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="station_offline",
+        translation_placeholders={"entry": entry.title, "station": SILENT},
+    )
+    assert await async_setup_component(hass, "repairs", {})
+    client = await hass_client()
+    result = await start_fix(client, issue)
+    assert result["type"] == "create_entry"
+    assert entry.options == options
 
 
 async def test_repair_removes_the_last_box(
