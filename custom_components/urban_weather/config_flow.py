@@ -47,6 +47,7 @@ from .const import (
     DEFAULT_SEARCH_RADIUS_M,
     DEW_POINT_OFFSET_LIMIT_K,
     DOMAIN,
+    EXPERIMENTAL_INFO_URL,
     LCZ_ENVIRONMENT,
     LOGGER,
     MAX_SEARCH_RADIUS_M,
@@ -62,6 +63,7 @@ from .hub import (
     StationListUnavailableError,
     async_get_entry_hub,
     async_get_hub,
+    network_active,
 )
 from .map_view import (
     DATA_MAP,
@@ -345,6 +347,8 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             errors = _radius_error(location)
             if not errors:
                 for network_id in AREA_PROVIDERS:
+                    if not network_active(self.hass, network_id):
+                        continue
                     await self._async_load_area(network_id, location)
                 if networks := networks_in_range(
                     self._stations_by_network, location.latitude, location.longitude
@@ -391,15 +395,17 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         translations = await async_get_translations(
             self.hass, language, "selector", {DOMAIN}
         )
-        crowd_sourced = translations.get(
-            f"component.{DOMAIN}.selector.network_kind.options.crowd_sourced", ""
-        )
+        kinds = f"component.{DOMAIN}.selector.network_kind.options"
+        crowd_sourced = translations.get(f"{kinds}.crowd_sourced", "")
+        experimental = translations.get(f"{kinds}.experimental", "")
         options = []
         for network_id, distance in self._networks:
             network = self._hubs[network_id].provider.network
             parts = [network.name, format_distance(distance, language)]
             if network.crowd_sourced:
                 parts.append(crowd_sourced)
+            if network.experimental:
+                parts.append(experimental)
             options.append(SelectOptionDict(value=network_id, label=" · ".join(parts)))
         default = next(
             (
@@ -408,6 +414,14 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
                 if not self._hubs[network_id].provider.network.crowd_sourced
             ),
             None,
+        )
+        experimental_note = "".join(
+            "\n\n"
+            + translations.get(
+                f"component.{DOMAIN}.selector.network_access.options.experimental", ""
+            ).format(url=EXPERIMENTAL_INFO_URL)
+            for network_id, _ in self._networks
+            if self._hubs[network_id].provider.network.experimental
         )
         return self.async_show_form(
             step_id="network",
@@ -423,6 +437,7 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 }
             ),
+            description_placeholders={"experimental_note": experimental_note},
         )
 
     async def async_step_reconfigure(
@@ -431,6 +446,8 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         """Move an existing location within its network."""
         entry = self._get_reconfigure_entry()
         network_id = entry.data[CONF_NETWORK]
+        if not network_active(self.hass, network_id):
+            return self.async_abort(reason="opensensemap_turned_off")
         current = Location.from_data(entry.data)
         area_network = network_id in AREA_PROVIDERS
         if area_network:
@@ -715,6 +732,8 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
     ) -> ConfigFlowResult:
         """Show the current choice; the map is available via reconfigure."""
         entry = self.config_entry
+        if not network_active(self.hass, str(entry.data.get(CONF_NETWORK))):
+            return self.async_abort(reason="opensensemap_turned_off")
         if self._selection is None:
             hub = await async_get_entry_hub(self.hass, entry.data)
             try:

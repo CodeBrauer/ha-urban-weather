@@ -15,6 +15,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from custom_components.urban_weather.provider import (
     ApiConnectionError,
+    Area,
     Measurement,
     Provider,
     SensorNotFoundError,
@@ -22,14 +23,21 @@ from custom_components.urban_weather.provider import (
 from custom_components.urban_weather.providers import AREA_PROVIDERS, PROVIDERS
 from custom_components.urban_weather.providers.geojson import GeoJsonProvider
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
-from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
+from custom_components.urban_weather.providers.opensensemap import (
+    OPENSENSEMAP,
+    OpenSenseMapProvider,
+)
 from custom_components.urban_weather.providers.zurich import FEED, ZURICH
 
 from .common import (
     MEASURED_AT,
+    OPENSENSEMAP_HOME,
+    OPENSENSEMAP_NOW,
     ZURICH_NOW,
     make_station,
     mannheim_provider,
+    mock_opensensemap,
+    opensensemap_boxes,
     zurich_geojson,
 )
 
@@ -327,3 +335,22 @@ def test_main_without_path_exits(script: ModuleType) -> None:
         pytest.raises(SystemExit, match="Usage"),
     ):
         script.main()
+
+
+async def test_check_lowers_the_discovery_of_opensensemap(
+    hass: HomeAssistant,
+    script: ModuleType,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """One tile, the data query, one box and its sample: 4 requests."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    mock_opensensemap(aioclient_mock, opensensemap_boxes())
+    provider = OpenSenseMapProvider(
+        OPENSENSEMAP,
+        Area.around(*OPENSENSEMAP_HOME),
+        async_get_clientsession(hass),
+    )
+    result = await script.async_check(provider, OPENSENSEMAP_NOW)
+    assert (result.status, result.stations, result.fresh) == (script.Status.OK, 1, 1)
+    assert aioclient_mock.call_count == 4

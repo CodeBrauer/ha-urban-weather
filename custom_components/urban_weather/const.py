@@ -10,18 +10,25 @@ LOGGER: Logger = getLogger(__package__)
 
 DOMAIN = "urban_weather"
 REPOSITORY_URL = "https://github.com/CodeBrauer/ha-urban-weather"
+# Why openSenseMap is experimental and what is limited.
+EXPERIMENTAL_INFO_URL = f"{REPOSITORY_URL}/issues/210"
 
 REQUEST_TIMEOUT_S = 15
 DEFAULT_RETRY_AFTER_S = 120
 CATCH_UP_MARGIN_S = 2
 
 SENSOR_LIST_MAX_AGE = timedelta(hours=24)
+# An area without stations is looked up again sooner: it may be a passing outage.
+EMPTY_AREA_LIST_MAX_AGE = timedelta(hours=1)
 # How long a station added to the list is suggested for existing locations.
 NEW_STATION_PERIOD = timedelta(days=30)
 MEASUREMENT_CACHE_TTL = timedelta(minutes=9)
 STORAGE_VERSION = 1
 # Stored station list, one per network id.
 STORAGE_KEY = f"{DOMAIN}.{{network}}.stations"
+
+# YAML option: `urban_weather: opensensemap: false` turns openSenseMap off.
+CONF_OPENSENSEMAP = "opensensemap"
 
 # Config entry data
 CONF_NETWORK = "network"

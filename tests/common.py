@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
+from urllib.parse import parse_qs
 
 from homeassistant.const import (
     CONF_LATITUDE,
@@ -17,6 +19,7 @@ from homeassistant.const import (
 )
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse
 
 from custom_components.urban_weather.const import (
     CONF_DEW_POINT_OFFSET,
@@ -37,6 +40,7 @@ from custom_components.urban_weather.providers.mannheim import (
     MANNHEIM,
     MannheimProvider,
 )
+from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
 from custom_components.urban_weather.stations import LczSource, Station
 
 if TYPE_CHECKING:
@@ -44,6 +48,8 @@ if TYPE_CHECKING:
 
     from homeassistant.config_entries import ConfigEntryDisabler, ConfigFlowResult
     from homeassistant.core import HomeAssistant
+    from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
+    from yarl import URL
 
     from custom_components.urban_weather.provider import Network
 
@@ -282,6 +288,93 @@ def opensensemap_boxes() -> list[dict[str, Any]]:
     the bbox once). `description` and `image` removed.
     """
     return json.loads((FIXTURES / "opensensemap.json").read_text("utf-8"))
+
+
+def opensensemap_api() -> dict[str, Any]:
+    """
+    Return real responses of openSenseMap of 2026-12-11 16:20 UTC (new platform).
+
+    `boxes`: 4 of the 20 boxes of `/boxes?bbox=7.4027,51.43,7.5973,51.57&limit=20`
+    (outdoor reporting and silent, indoor, mobile). `data`: the last 3 rows of
+    `/boxes/data` (phenomenon Temperatur, last hour) for its outdoor boxes. `box`:
+    `/boxes/{id}` of the reporting one, without owner data, image and description.
+    """
+    return json.loads((FIXTURES / "opensensemap_api.json").read_text("utf-8"))
+
+
+def _query(url: URL) -> dict[str, str]:
+    return {key: values[0] for key, values in parse_qs(url.query_string).items()}
+
+
+def mock_opensensemap(
+    aioclient_mock: AiohttpClientMocker, boxes: list[dict[str, Any]]
+) -> None:
+    """
+    Serve the three openSenseMap requests from boxes in the `/boxes/{id}` format.
+
+    The listing returns the boxes inside the bbox up to the limit, the data query
+    the temperature of the named boxes within the dates, 404 without rows.
+    """
+    by_id = {box["_id"]: box for box in boxes}
+
+    def position(box: dict[str, Any]) -> tuple[float, float]:
+        longitude, latitude = box["currentLocation"]["coordinates"][:2]
+        return latitude, longitude
+
+    async def listing(
+        method: str,
+        url: URL,
+        data: Any,  # noqa: ARG001
+    ) -> AiohttpClientMockResponse:
+        query = _query(url)
+        west, south, east, north = (float(edge) for edge in query["bbox"].split(","))
+        found = [
+            {
+                "id": box_id,
+                "name": box.get("name"),
+                "exposure": box.get("exposure"),
+                "latitude": position(box)[0],
+                "longitude": position(box)[1],
+            }
+            for box_id, box in by_id.items()
+            if south <= position(box)[0] <= north and west <= position(box)[1] <= east
+        ]
+        return AiohttpClientMockResponse(method, url, json=found[: int(query["limit"])])
+
+    async def rows(
+        method: str,
+        url: URL,
+        data: Any,  # noqa: ARG001
+    ) -> AiohttpClientMockResponse:
+        query = _query(url)
+        start, end = (
+            datetime.fromisoformat(query[key]) for key in ("fromDate", "toDate")
+        )
+        found = [
+            {
+                "sensorId": sensor.get("_id"),
+                "boxName": box.get("name"),
+                "lat": position(box)[0],
+                "lon": position(box)[1],
+                "createdAt": last["createdAt"],
+                "value": last["value"],
+            }
+            for box_id in query["boxid"].split(",")
+            if (box := by_id.get(box_id))
+            for sensor in box["sensors"]
+            if sensor.get("title") == query["phenomenon"]
+            and (last := sensor.get("lastMeasurement"))
+            and start <= datetime.fromisoformat(last["createdAt"]) <= end
+        ]
+        status = 200 if found else 404
+        return AiohttpClientMockResponse(method, url, status=status, json=found)
+
+    aioclient_mock.get(OPENSENSEMAP.endpoint, side_effect=listing)
+    aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/data", side_effect=rows)
+    for box_id, box in by_id.items():
+        aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/{box_id}", json=box)
+    unknown = re.compile(rf"^{re.escape(OPENSENSEMAP.endpoint)}/[0-9a-f]{{24}}$")
+    aioclient_mock.get(unknown, status=404)
 
 
 def mannheim_provider(network: Network = MANNHEIM) -> MannheimProvider:

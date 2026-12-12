@@ -23,7 +23,7 @@ Supported networks:
 - [Smart City Bürstadt und Lampertheim](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) (about 145 stations, 44 of them with wind; unofficial)
 - [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 stations, hourly values)
 - [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 stations, 13 of them sending; temperature only; unofficial)
-- [openSenseMap](https://opensensemap.org) (crowd-sourced boxes of private persons, schools and projects, not tied to a city; only used when you choose it, as a location of its own or as boxes added to a location of a city network)
+- [openSenseMap](https://opensensemap.org) (experimental; crowd-sourced boxes of private persons, schools and projects, not tied to a city; only used when you choose it, as a location of its own or as boxes added to a location of a city network)
 
 The integration picks the station that represents your place best. If the nearest one does
 not fit (too far away, different surroundings, mounted on a roof), it combines several

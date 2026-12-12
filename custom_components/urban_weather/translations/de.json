@@ -13,7 +13,7 @@
       },
       "network": {
         "title": "Messnetz",
-        "description": "Für diesen Ort sind Stationen dieser Klimamessnetze in Reichweite; die Entfernung bezieht sich jeweils auf die nächste Station. Das nächstgelegene städtische Messnetz ist vorausgewählt. Ein Crowdsourcing-Messnetz besteht aus privaten Stationen unterschiedlicher Qualität und wird nur verwendet, wenn du es auswählst.",
+        "description": "Für diesen Ort sind Stationen dieser Klimamessnetze in Reichweite; die Entfernung bezieht sich jeweils auf die nächste Station. Das nächstgelegene städtische Messnetz ist vorausgewählt. Ein Crowdsourcing-Messnetz besteht aus privaten Stationen unterschiedlicher Qualität und wird nur verwendet, wenn du es auswählst.{experimental_note}",
         "data": {
           "network": "Messnetz"
         }
@@ -51,7 +51,7 @@
         "data": {
           "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
           "wind_sensor": "Station für Wind",
-          "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing)"
+          "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
         },
         "data_description": {
           "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen). Das Maximum ergibt sich aus dem API-Budget.",
@@ -75,7 +75,8 @@
       "cannot_connect": "Die Stationsliste konnte nicht von {host} geladen werden. Versuche es später erneut.",
       "reconfigure_successful": "Der Standort wurde aktualisiert.",
       "reconfigure_successful_extra_removed": "Der Standort wurde aktualisiert. Die hinzugefügten openSenseMap-Stationen wurden entfernt, weil die Stationsliste für das neue Gebiet nicht geladen werden konnte.",
-      "budget_used": "Die anderen Standorte von {network} nutzen bereits {others} von höchstens {budget} API-Abfragen pro Stunde, für diesen Standort ist kein Platz mehr. Wähle in den Optionen eines anderen Standorts dieses Messnetzes ein längeres Aktualisierungsintervall oder weniger Stationen oder entferne einen Standort, und versuche es dann erneut."
+      "budget_used": "Die anderen Standorte von {network} nutzen bereits {others} von höchstens {budget} API-Abfragen pro Stunde, für diesen Standort ist kein Platz mehr. Wähle in den Optionen eines anderen Standorts dieses Messnetzes ein längeres Aktualisierungsintervall oder weniger Stationen oder entferne einen Standort, und versuche es dann erneut.",
+      "opensensemap_turned_off": "openSenseMap ist in der `configuration.yaml` abgeschaltet (`urban_weather: opensensemap: false`). Schalte es wieder ein und starte Home Assistant neu, um diesen Standort zu ändern."
     }
   },
   "options": {
@@ -88,7 +89,7 @@
           "wind_sensor": "Station für Wind",
           "scan_interval": "Aktualisierungsintervall",
           "dew_point_offset": "Taupunkt-Korrektur",
-          "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing)"
+          "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
         },
         "data_description": {
           "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen). Das Maximum ergibt sich aus dem API-Budget.",
@@ -107,7 +108,8 @@
       "dew_point_offset_out_of_range": "Gib einen Wert zwischen -{dew_point_limit} und {dew_point_limit} K ein."
     },
     "abort": {
-      "cannot_connect": "Die Stationsliste konnte nicht von {host} geladen werden. Versuche es später erneut."
+      "cannot_connect": "Die Stationsliste konnte nicht von {host} geladen werden. Versuche es später erneut.",
+      "opensensemap_turned_off": "openSenseMap ist in der `configuration.yaml` abgeschaltet (`urban_weather: opensensemap: false`). Schalte es wieder ein und starte Home Assistant neu, um diesen Standort zu ändern."
     }
   },
   "selector": {
@@ -138,12 +140,14 @@
     "network_access": {
       "options": {
         "unofficial": "**Inoffizielle Quelle:** Dieses Netzwerk veröffentlicht seine Werte ohne dokumentierte Schnittstelle oder angegebene Lizenz. Es kann ausfallen oder in einer späteren Version entfernt werden.",
-        "crowd_sourced": "**Crowdsourcing-Messnetz:** Die Stationen gehören Privatpersonen, Schulen und Projekten, ihr Standort wird nicht geprüft. Werte können in der Sonne zu hoch sein oder bei 100 % Luftfeuchte hängen bleiben. Wähle mehrere Stationen: Der Median und der Ausreißerfilter gleichen einen Teil davon aus."
+        "crowd_sourced": "**Crowdsourcing-Messnetz:** Die Stationen gehören Privatpersonen, Schulen und Projekten, ihr Standort wird nicht geprüft. Werte können in der Sonne zu hoch sein oder bei 100 % Luftfeuchte hängen bleiben. Wähle mehrere Stationen: Der Median und der Ausreißerfilter gleichen einen Teil davon aus.",
+        "experimental": "**Experimentell:** openSenseMap hat seine Schnittstelle geändert. Die Integration findet und liest die Stationen daher über einen Umweg, der Stationen übersehen oder ausfallen kann. [Details]({url})"
       }
     },
     "network_kind": {
       "options": {
-        "crowd_sourced": "Crowdsourcing"
+        "crowd_sourced": "Crowdsourcing",
+        "experimental": "experimentell"
       }
     },
     "recommendation": {
@@ -176,16 +180,17 @@
         "legend_other": "weitere Station",
         "legend_elevated": "Dach oder Hochpunkt",
         "legend_home": "dein Standort",
-        "extra_station": "{network}, Crowdsourcing",
+        "extra_station": "{network}, Crowdsourcing, experimentell",
         "extra_counter": "{network}-Stationen: {count} von höchstens {max}",
         "extra_budget": "{network}: {requests} von {budget} Abfragen pro Stunde",
-        "legend_extra": "{network}-Station (Crowdsourcing)"
+        "legend_extra": "{network}-Station (Crowdsourcing, experimentell)"
       }
     },
     "budget": {
       "options": {
         "extra": "**{network}-Stationen in der Nähe** lassen sich hinzufügen; sie werden nie vorausgewählt. {network}: {planned} von höchstens {budget} API-Abfragen pro Stunde, geteilt mit Orten in der Nähe.",
-        "others": "Andere Standorte von {network} nutzen bereits {others} der {budget} API-Abfragen pro Stunde, daher passt die Empfehlung nicht vollständig. Die Vorauswahl ist auf das gekürzt, was noch passt; für mehr Stationen wähle bei den anderen Standorten ein längeres Aktualisierungsintervall oder weniger Stationen."
+        "others": "Andere Standorte von {network} nutzen bereits {others} der {budget} API-Abfragen pro Stunde, daher passt die Empfehlung nicht vollständig. Die Vorauswahl ist auf das gekürzt, was noch passt; für mehr Stationen wähle bei den anderen Standorten ein längeres Aktualisierungsintervall oder weniger Stationen.",
+        "extra_experimental": "Die openSenseMap-Anbindung ist experimentell ([Details]({url}))."
       }
     }
   },
@@ -244,6 +249,9 @@
     },
     "unknown_network": {
       "message": "Dieser Standort nutzt das Messnetz „{network}“, das diese Version der Integration nicht kennt. Aktualisiere die Integration oder füge den Standort neu hinzu."
+    },
+    "opensensemap_turned_off": {
+      "message": "openSenseMap ist in der configuration.yaml abgeschaltet (urban_weather: opensensemap: false). Der Standort bleibt eingerichtet und funktioniert wieder, sobald es eingeschaltet ist."
     }
   },
   "issues": {
@@ -265,7 +273,7 @@
             "data": {
               "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
               "wind_sensor": "Station für Wind",
-              "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing)"
+              "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
             },
             "data_description": {
               "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen). Das Maximum ergibt sich aus dem API-Budget.",
@@ -304,7 +312,7 @@
             "data": {
               "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
               "wind_sensor": "Station für Wind",
-              "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing)"
+              "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
             },
             "data_description": {
               "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen). Das Maximum ergibt sich aus dem API-Budget.",

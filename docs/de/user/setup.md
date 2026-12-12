@@ -1,4 +1,4 @@
-<!-- source: 6ddd7bc956a2fe544187c6ad9496da5c45999096 -->
+<!-- source: d605e2a35fc92a087c59674e83a1bd058ea49920 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -64,6 +64,8 @@ Umgebung anders ist, zum Beispiel bei einem Haus neben einem großen Park.
 
 An einem Standort eines städtischen Messnetzes bieten Liste und Karte auch openSenseMap-Boxen
 an, nie vorausgewählt ([Details](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)).
+Die openSenseMap-Anbindung ist experimentell und lässt sich
+[abschalten](../networks/opensensemap.md#abschalten).
 
 Beschriftungen wie `290 m ↓ · DODFRP · empfohlen` zeigen Entfernung und Richtung von deinem
 Standort aus, die Station und Kennzeichen (*Dach/Hochpunkt*, *empfohlen*). Messnetze mit
