@@ -48,8 +48,16 @@ Wettermodellen geschätzt wird. Die üblichen Alternativen überzeugen dafür ka
   Smart-Home-fähig sein.
 - **Wetterdienste** rechnen mit Rasterzellen von mehreren Kilometern, nicht mit deiner
   Straße. Innenstädte bleiben mehrere Grad wärmer als der Stadtrand, besonders in klaren,
-  windstillen Nächten: an einem Wintermorgen in Mannheim −1,5 °C in der Innenstadt und −3 °C
-  in Seckenheim.
+  windstillen Nächten.
+
+Gemessen von den Netzen, die diese Integration liest:
+
+| Stadt | Wann | Warm | Kühl | Unterschied |
+|---|---|---|---|---:|
+| Mannheim | 27.06.2026, 4 Uhr | 30,3 °C, Innenstadt | 24,3 °C, Gartenstadt | 6,0 °C |
+| Zürich | 13.08.2025, 22 Uhr | 28,4 °C, Turbinenplatz | 19,6 °C, Affoltern | 8,8 °C |
+| Dresden | 13.08.2025, 23 Uhr | 24,1 °C, Postplatz | 15,5 °C, Forstcamp Bühlau | 8,6 °C |
+| Mannheim | 03.02.2025, 7 Uhr | −0,3 °C, Innenstadt | −5,6 °C, Gartenstadt | 5,3 °C |
 
 Immer mehr Städte betreiben eigene Stadtklima-Messnetze. Diese Integration macht sie in
 Home Assistant nutzbar.

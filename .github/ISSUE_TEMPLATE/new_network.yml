@@ -2,6 +2,7 @@
 name: "Network proposal"
 description: "Propose a city climate network the integration should support"
 title: "Network: "
+type: Feature
 labels:
   - "network: research-needed"
 body:
