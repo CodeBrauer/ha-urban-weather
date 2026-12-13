@@ -462,6 +462,20 @@ async def test_discovery_of_recorded_responses(
     assert reading.values[Field.TEMPERATURE] == 5.6
 
 
+async def test_discovery_of_a_box_of_the_new_platform(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Boxes registered on the new platform have lowercase alphanumeric ids."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    box = copy.deepcopy(boxes_by_id()[OPENSENSEMAP_NEAREST])
+    box["_id"] = "ku0glf23suz0qvvg8md1vtr1"
+    mock_opensensemap(aioclient_mock, [box])
+    payload = await _provider(hass).async_get_station_payload()
+    assert [box["id"] for box in payload["boxes"]] == [box["_id"]]
+
+
 def many_boxes(count: int) -> list[dict[str, Any]]:
     """Return `count` reporting boxes spread over the area."""
     west, south, east, north = AREA.bbox()
