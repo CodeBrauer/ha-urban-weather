@@ -266,11 +266,15 @@ def test_expired_checks_are_archived_by_month(
 
     script.archive(tmp_path, months)
     script.archive(tmp_path, months)
+    later = old + timedelta(hours=1)
+    month = {MANNHEIM.id: {"name": "Mannheim", "checks": [{"time": later.isoformat()}]}}
+    script.archive(tmp_path, {f"{old:%Y-%m}": month})
     stored = json.loads((tmp_path / f"{old:%Y-%m}.json").read_text("utf-8"))
     assert stored["networks"][MANNHEIM.id]["name"] == "Mannheim"
-    assert len(stored["networks"][MANNHEIM.id]["checks"]) == 2, (
-        "a second archive run appends to the month"
-    )
+    assert [c["time"] for c in stored["networks"][MANNHEIM.id]["checks"]] == [
+        old.isoformat(),
+        later.isoformat(),
+    ], "a later run appends to the month, a repeated one does not archive twice"
 
 
 async def test_check_all_builds_every_provider(script: ModuleType) -> None:

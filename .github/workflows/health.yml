@@ -61,9 +61,10 @@ jobs:
           HEALTH_CHECK_ENDPOINT_KARLSRUHE: ${{ secrets.HEALTH_CHECK_ENDPOINT_KARLSRUHE }}
         run: PYTHONPATH=. python3 scripts/health_check.py status/history.json
 
+      # Only after a complete run: a failed check may have written the archive but not
+      # the history.
       - name: Store the history
         id: store
-        if: ${{ !cancelled() }}
         working-directory: status
         env:
           GH_TOKEN: ${{ github.token }}

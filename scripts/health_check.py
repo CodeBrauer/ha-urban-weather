@@ -281,15 +281,22 @@ def expired(
 
 
 def archive(directory: Path, months: Mapping[str, Mapping[str, Any]]) -> None:
-    """Append the checks to the archive file of their month."""
+    """
+    Append the checks to the archive file of their month.
+
+    A check already archived (same network and time) is skipped, so a run that wrote
+    the archive but not the history can be repeated.
+    """
     for month, networks in months.items():
         path = directory / f"{month}.json"
         stored = read_json(path).get("networks", {})
         for network_id, network in networks.items():
             checks = stored.get(network_id, {}).get("checks", [])
+            archived = {check["time"] for check in checks}
             stored[network_id] = {
                 "name": network["name"],
-                "checks": checks + network["checks"],
+                "checks": checks
+                + [c for c in network["checks"] if c["time"] not in archived],
             }
         write_json(path, {"networks": stored})
 
