@@ -218,7 +218,8 @@ NEW_BOX_SHARE = 4
 CONCURRENT_REQUESTS = 4
 # Rows of the data query name their box only by name and position (~1 m).
 POSITION_DECIMALS = 5
-BOX_ID_PATTERN = re.compile(r"[0-9a-f]{24}")
+# MongoDB ObjectIds (hex) of old boxes, cuid2 ids of boxes of the new platform.
+BOX_ID_PATTERN = re.compile(r"[0-9a-z]{24}")
 
 # No documented limit: the integration's own cap. A box is about 2 KB, one request
 # per box and refresh; the burst lets one refresh of the most boxes through. Per area.

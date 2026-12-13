@@ -373,7 +373,7 @@ def mock_opensensemap(
     aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/data", side_effect=rows)
     for box_id, box in by_id.items():
         aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/{box_id}", json=box)
-    unknown = re.compile(rf"^{re.escape(OPENSENSEMAP.endpoint)}/[0-9a-f]{{24}}$")
+    unknown = re.compile(rf"^{re.escape(OPENSENSEMAP.endpoint)}/[0-9a-z]{{24}}$")
     aioclient_mock.get(unknown, status=404)
 
 
