@@ -18,6 +18,9 @@
   const OUTDATED_AFTER_MS = 2 * CHECK_INTERVAL_HOURS * HOUR_MS;
   // Distance of the popover from its bar and from the edges of the viewport.
   const GAP_PX = 8;
+  // Time to move the pointer from a bar across the gap into its popover.
+  const HIDE_DELAY_MS = 200;
+  const POPOVER_ID = "status-popover";
 
   const element = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -60,16 +63,26 @@
     return parts.join(" · ");
   };
 
-  // One popover for the page, filled with the bucket of the bar it points at.
+  // One popover for the page, filled with the bucket of the bar it points at. The bar
+  // names it as its description, so screen readers announce the details on focus.
   const createPopover = (labels) => {
     const popover = element("div", "status-popover");
+    popover.id = POPOVER_ID;
     popover.popover = "auto";
     let pinned = false;
+    let active = null;
+    let hideTimer;
     popover.addEventListener("toggle", (event) => {
-      if (event.newState === "closed") pinned = false;
+      if (event.newState !== "closed") return;
+      pinned = false;
+      active?.removeAttribute("aria-describedby");
+      active = null;
     });
 
     const show = (bar, bucket) => {
+      clearTimeout(hideTimer);
+      active?.removeAttribute("aria-describedby");
+      active = bar;
       const end = new Date(bucket.start.getTime() + BUCKET_MS);
       const content = [element("strong", "", `${dateTime.format(bucket.start)} – ${time.format(end)}`)];
       if (bucket.checks.length) {
@@ -91,6 +104,7 @@
         content.push(element("p", "", labels.none));
       }
       popover.replaceChildren(...content);
+      bar.setAttribute("aria-describedby", POPOVER_ID);
       if (!popover.matches(":popover-open")) popover.showPopover();
       const rect = bar.getBoundingClientRect();
       const width = popover.offsetWidth;
@@ -108,13 +122,21 @@
       if (!pinned && popover.matches(":popover-open")) popover.hidePopover();
     };
 
+    const hideLater = (event) => {
+      if (event.pointerType !== "mouse") return;
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hide, HIDE_DELAY_MS);
+    };
+
+    // The pointer may move into the popover, for example to read it with a magnifier.
+    popover.addEventListener("pointerenter", () => clearTimeout(hideTimer));
+    popover.addEventListener("pointerleave", hideLater);
+
     const attach = (bar, bucket) => {
       bar.addEventListener("pointerenter", (event) => {
         if (event.pointerType === "mouse" && !pinned) show(bar, bucket);
       });
-      bar.addEventListener("pointerleave", (event) => {
-        if (event.pointerType === "mouse") hide();
-      });
+      bar.addEventListener("pointerleave", hideLater);
       bar.addEventListener("focus", () => show(bar, bucket));
       bar.addEventListener("blur", hide);
       bar.addEventListener("click", () => {
@@ -132,6 +154,25 @@
     return { popover, attach };
   };
 
+  const KEY_STEPS = { ArrowLeft: -1, ArrowRight: 1 };
+
+  const moveFocus = (event) => {
+    const bars = [...event.currentTarget.children];
+    const current = bars.indexOf(event.target);
+    let next;
+    if (event.key in KEY_STEPS) next = current + KEY_STEPS[event.key];
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = bars.length - 1;
+    if (next === undefined || !bars[next]) return;
+    event.preventDefault();
+    bars[next].focus();
+  };
+
+  // The focused bar, by keyboard or click, becomes the row's only Tab stop.
+  const keepTabStop = (event) => {
+    for (const bar of event.currentTarget.children) bar.tabIndex = bar === event.target ? 0 : -1;
+  };
+
   const renderNetwork = (network, labels, now, days, popover) => {
     const buckets = bucketsOf(network.checks, now, days);
     const recent = buckets.flatMap((b) => b.checks);
@@ -147,11 +188,15 @@
     }
     row.append(head);
 
+    // One Tab stop per network, on its latest bar; the arrow keys move between bars.
     const bars = element("div", "status-bars");
+    bars.addEventListener("keydown", moveFocus);
+    bars.addEventListener("focusin", keepTabStop);
     for (const bucket of buckets) {
       const status = bucket.checks.length ? worst(bucket.checks).status : "none";
       const bar = element("button", `status-bar status-${status}`);
       bar.type = "button";
+      bar.tabIndex = bucket === buckets[buckets.length - 1] ? 0 : -1;
       bar.setAttribute("aria-label", `${dateTime.format(bucket.start)}: ${labels[status]}`);
       popover.attach(bar, bucket);
       bars.append(bar);
