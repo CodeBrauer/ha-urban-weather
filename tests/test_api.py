@@ -82,11 +82,15 @@ async def test_measurements_are_parsed(
         ({"status": 404}, SensorNotFoundError, "/measurements/s1"),
         ({"status": 500, "json": {"error": "internal"}}, ApiError, "HTTP 500"),
         ({"text": "<html>Bad Gateway</html>"}, ApiError, "Invalid JSON"),
-        ({"exc": TimeoutError()}, ApiConnectionError, "Error fetching"),
+        (
+            {"exc": TimeoutError()},
+            ApiConnectionError,
+            "Error fetching .*: TimeoutError$",
+        ),
         (
             {"exc": aiohttp.ClientConnectionError()},
             ApiConnectionError,
-            "Error fetching",
+            "Error fetching .*: ClientConnectionError$",
         ),
     ],
     ids=["not_found", "server_error", "invalid_json", "timeout", "connection_error"],
