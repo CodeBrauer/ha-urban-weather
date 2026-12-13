@@ -234,6 +234,49 @@ def test_update_history(script: ModuleType) -> None:
     assert checks[-1]["time"] == MEASURED_AT.isoformat()
 
 
+def test_expired_checks_are_archived_by_month(
+    script: ModuleType, tmp_path: Path
+) -> None:
+    """Old checks and all checks of removed networks go to the file of their month."""
+    old = MEASURED_AT - timedelta(days=script.HISTORY_DAYS + 1)
+    recent = MEASURED_AT - timedelta(days=1)
+    history = {
+        "networks": {
+            MANNHEIM.id: {
+                "name": "Mannheim",
+                "checks": [
+                    {"time": old.isoformat(), "status": "ok"},
+                    {"time": recent.isoformat(), "status": "down"},
+                ],
+            },
+            "removed": {
+                "name": "Removed",
+                "checks": [{"time": recent.isoformat(), "status": "ok"}],
+            },
+        }
+    }
+    months = script.expired(history, [MANNHEIM.id], MEASURED_AT)
+    assert {
+        month: {n: [c["time"] for c in v["checks"]] for n, v in networks.items()}
+        for month, networks in months.items()
+    } == {
+        old.strftime("%Y-%m"): {MANNHEIM.id: [old.isoformat()]},
+        recent.strftime("%Y-%m"): {"removed": [recent.isoformat()]},
+    }, "only checks older than HISTORY_DAYS, but every check of a removed network"
+
+    script.archive(tmp_path, months)
+    script.archive(tmp_path, months)
+    later = old + timedelta(hours=1)
+    month = {MANNHEIM.id: {"name": "Mannheim", "checks": [{"time": later.isoformat()}]}}
+    script.archive(tmp_path, {f"{old:%Y-%m}": month})
+    stored = json.loads((tmp_path / f"{old:%Y-%m}.json").read_text("utf-8"))
+    assert stored["networks"][MANNHEIM.id]["name"] == "Mannheim"
+    assert [c["time"] for c in stored["networks"][MANNHEIM.id]["checks"]] == [
+        old.isoformat(),
+        later.isoformat(),
+    ], "a later run appends to the month, a repeated one does not archive twice"
+
+
 async def test_check_all_builds_every_provider(script: ModuleType) -> None:
     """Each network in PROVIDERS and AREA_PROVIDERS is checked with its name."""
     result = script.Result(script.Status.OK)
@@ -326,6 +369,7 @@ def test_main(
     assert [c["status"] for c in checks] == [status, status], (
         "a second run appends to the file"
     )
+    assert not (path.parent / script.ARCHIVE_DIR).exists(), "nothing expired yet"
 
 
 def test_main_without_path_exits(script: ModuleType) -> None:

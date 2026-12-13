@@ -3,13 +3,16 @@
 Every hour an external scheduler starts a [workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml)
 that reads each network's station list and a sample of measurements. Karlsruhe is read
 through a proxy run by the maintainer, because its server does not answer GitHub's runners;
-a monitor alerts the maintainer when no check completes. Each bar is one day (its worst
-check); the percentage is the share of operational checks in the last 30 days.
+a monitor alerts the maintainer when no check completes. Each bar covers 6 hours and shows
+its worst check; hover or tap a bar for the checks behind it. The percentage is the share
+of operational checks in the period shown.
 
 <div id="status-history"
   data-history="https://raw.githubusercontent.com/CodeBrauer/ha-urban-weather/status-data/history.json"
   data-ok="Operational" data-degraded="Stale data" data-down="Outage" data-none="No check" data-outdated="No recent check"
   data-fresh="sampled stations current" data-updated="Last check"
+  data-checks="{ok} of {total} checks operational" data-start="{days} days ago" data-end="Now"
+  data-uptime="{percent} % operational"
   data-failed="The status could not be loaded.">Loading…</div>
 
 | Status | Meaning |
