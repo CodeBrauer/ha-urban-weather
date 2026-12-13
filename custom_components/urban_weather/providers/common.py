@@ -207,7 +207,8 @@ async def _async_get[T](  # noqa: PLR0913
                 raise ApiError(msg)
             return await read(response)
     except (aiohttp.ClientError, TimeoutError) as err:
-        msg = f"Error fetching {label}: {err}"
+        # A timeout has no message of its own: name the error instead.
+        msg = f"Error fetching {label}: {str(err) or type(err).__name__}"
         raise ApiConnectionError(msg) from err
 
 
