@@ -2,7 +2,7 @@ name: Health check
 
 # Reads every network with the integration's provider code (scripts/health_check.py)
 # and appends the result to history.json on the status-data branch, which the status
-# page of the docs site loads. A network that is down gets a warning on the run, which
+# page of the docs site loads; checks older than 30 days move to archive/<YYYY-MM>.json. A network that is down gets a warning on the run, which
 # stays green: outages of a source are shown on the status page. Each run costs 2-4
 # requests per network, from GitHub's runners (not the maintainer's IP); a network that
 # fails is checked up to three times, a minute apart.
@@ -68,7 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add history.json
+          git add --all
           git -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit --quiet -m "chore: health check $(date -u +%FT%RZ)"

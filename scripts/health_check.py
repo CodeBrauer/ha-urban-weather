@@ -13,8 +13,10 @@ station list and the measurements of a few sensors. Networks not tied to a city
   checks RETRY_DELAY_S apart (a single failure can be a blip of the source).
 
 The history (JSON, the last HISTORY_DAYS days per network) feeds the status page of the
-docs site; .github/workflows/health.yml runs this script and stores the file on the
-status-data branch. Exits with 1 if a network is down, so the run fails and notifies.
+docs site; older checks, and all checks of networks that no longer exist, move to one
+archive file per month (ARCHIVE_DIR next to the history, e.g. archive/2026-11.json, in
+the same format). .github/workflows/health.yml runs this script and stores the files
+on the status-data branch. A network that is down gets a warning on the run.
 
 A network can be read through another URL, for example a proxy, when its server does
 not answer the machine running the check: HEALTH_CHECK_ENDPOINT_<NETWORK ID> (e.g.
@@ -57,12 +59,13 @@ from custom_components.urban_weather.providers.opensensemap import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Collection, Mapping, Sequence
 
     from custom_components.urban_weather.provider import Network
     from custom_components.urban_weather.stations import Station
 
 HISTORY_DAYS = 30
+ARCHIVE_DIR = "archive"
 # Sensors read per check: one request each for per-sensor networks (Mannheim), one
 # request for all of them for bulk networks.
 SENSOR_SAMPLE = 3
@@ -253,6 +256,55 @@ def update_history(
     return {"updated": now.isoformat(timespec="seconds"), "networks": networks}
 
 
+def expired(
+    history: Mapping[str, Any], current: Collection[str], now: datetime
+) -> dict[str, dict[str, Any]]:
+    """
+    Return the checks that leave the history, by month (YYYY-MM) and network.
+
+    These are the checks older than HISTORY_DAYS and all checks of networks that are
+    not current (removed from PROVIDERS).
+    """
+    cutoff = now - timedelta(days=HISTORY_DAYS)
+    months: dict[str, dict[str, Any]] = {}
+    for network_id, network in history.get("networks", {}).items():
+        for check in network["checks"]:
+            if (
+                network_id in current
+                and datetime.fromisoformat(check["time"]) >= cutoff
+            ):
+                continue
+            month = months.setdefault(check["time"][:7], {})
+            month.setdefault(network_id, {"name": network["name"], "checks": []})
+            month[network_id]["checks"].append(check)
+    return months
+
+
+def archive(directory: Path, months: Mapping[str, Mapping[str, Any]]) -> None:
+    """Append the checks to the archive file of their month."""
+    for month, networks in months.items():
+        path = directory / f"{month}.json"
+        stored = read_json(path).get("networks", {})
+        for network_id, network in networks.items():
+            checks = stored.get(network_id, {}).get("checks", [])
+            stored[network_id] = {
+                "name": network["name"],
+                "checks": checks + network["checks"],
+            }
+        write_json(path, {"networks": stored})
+
+
+def read_json(path: Path) -> dict[str, Any]:
+    """Return the content of a JSON file, empty if it does not exist."""
+    return json.loads(path.read_text("utf-8")) if path.exists() else {}
+
+
+def write_json(path: Path, content: Mapping[str, Any]) -> None:
+    """Write a JSON file, creating its directory."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(content, ensure_ascii=False) + "\n", "utf-8")
+
+
 def main() -> None:
     """
     Check all networks, update the history file, warn about networks that are down.
@@ -263,14 +315,11 @@ def main() -> None:
     if len(sys.argv) != 2:  # noqa: PLR2004
         sys.exit(f"Usage: {sys.argv[0]} <history.json>")
     path = Path(sys.argv[1])
-    history = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    history = read_json(path)
     now = datetime.now(UTC)
     results = asyncio.run(async_check_all(now))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(update_history(history, results, now), ensure_ascii=False) + "\n",
-        "utf-8",
-    )
+    archive(path.parent / ARCHIVE_DIR, expired(history, results.keys(), now))
+    write_json(path, update_history(history, results, now))
     for network_id, (_, result) in results.items():
         print(f"{network_id}: {result}")
     for name, result in results.values():
