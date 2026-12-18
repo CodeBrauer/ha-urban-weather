@@ -1,4 +1,4 @@
-<!-- source: d605e2a35fc92a087c59674e83a1bd058ea49920 -->
+<!-- source: 24c3f6ca08d7f3544ee45e5a23d1696813b0dd7e -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -104,6 +104,15 @@ passt.
 
 Entitäten, die die neue Auswahl nicht mehr liefert, werden nicht verfügbar und lassen sich
 löschen.
+
+!!! tip "Nach eigenem Zeitplan aktualisieren"
+    Um zum Beispiel nachts seltener zu aktualisieren, schalte in den *Systemoptionen* des
+    Eintrags *Abfrage von Änderungen aktivieren* aus und rufe `homeassistant.update_entity` in
+    einer Automation auf
+    ([Anleitung von Home Assistant, englisch](https://www.home-assistant.io/common-tasks/general/#defining-a-custom-polling-interval)).
+    Eine Entität pro Standort genügt, sie aktualisiert alle. Messwerte werden 9 Minuten lang
+    wiederverwendet, häufigere Aufrufe bringen also nichts Neues. Das API-Budget rechnet
+    weiter mit dem hier eingestellten Aktualisierungsintervall.
 
 <div class="screenshots" markdown>
 
