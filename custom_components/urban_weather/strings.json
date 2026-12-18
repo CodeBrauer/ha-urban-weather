@@ -141,7 +141,7 @@
       "options": {
         "unofficial": "**Unofficial source:** this network publishes its values without a documented interface or a stated licence. It may stop working or be removed in a later release.",
         "crowd_sourced": "**Crowd-sourced network:** the stations belong to private persons, schools and projects, and their siting is not checked. Values can read too high in the sun or stay at 100 % humidity. Choose several stations: the median and the outlier filter make up for part of it.",
-        "experimental": "**Experimental:** openSenseMap changed its API, so the integration finds and reads the stations in a workaround that may miss some or stop working. [Details]({url})"
+        "experimental": "**Experimental:** openSenseMap moved to a new platform with a new API that may still change, so stations may be missing or stop working for a while. [Details]({url})"
       }
     },
     "network_kind": {

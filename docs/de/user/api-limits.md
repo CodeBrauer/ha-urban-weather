@@ -1,4 +1,4 @@
-<!-- source: c2d6c182a86197b3bc8bc46586f9e5ee7dafc95f -->
+<!-- source: fc8be69bf5cdccc6fd552cf428b8cb3070928a6d -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -16,9 +16,7 @@ Die Abfragen aller aktivierten Standorte eines Messnetzes müssen in seine gepla
 pro Stunde passen (*Limits* auf der Messnetz-Seite). Wie viele ein Standort braucht, hängt vom
 Messnetz ab.
 
-<a id="eine-abfrage-pro-station-mannheim"></a>
-
-### Eine Abfrage pro Station (Mannheim, openSenseMap)
+### Eine Abfrage pro Station (Mannheim)
 
 Jeder Standort braucht pro Station und Aktualisierung eine Abfrage; die Windstation zählt mit:
 

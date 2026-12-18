@@ -14,9 +14,7 @@ the same API share them.
 The requests of all enabled locations of a network must stay within its planned requests per
 hour (*Limits* on the network page). How many a location needs depends on the network.
 
-<a id="one-request-per-station-mannheim"></a>
-
-### One request per station (Mannheim, openSenseMap)
+### One request per station (Mannheim)
 
 Each location needs one request per station and update; the wind station counts too:
 
