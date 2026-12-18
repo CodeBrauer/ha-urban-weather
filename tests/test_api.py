@@ -137,7 +137,9 @@ async def test_rate_limit_retry_after(
 
 def test_parse_real_sensor_list() -> None:
     """The recorded list: one sensor without position is skipped, swaps are fixed."""
-    sensors = {s.name: s for s in parse_sensors(sensors_payload(), FIELDS)}
+    payload = sensors_payload()
+    payload["sensors"].insert(0, None)
+    sensors = {s.name: s for s in parse_sensors(payload, FIELDS)}
     assert len(sensors) == 53
     assert "2303LH085" not in sensors
     swapped = sensors["2306LH126"]
@@ -222,6 +224,7 @@ def test_parse_measurements() -> None:
             "data": [
                 {"timestamp": "2026-10-26T11:50:00Z", "temperature": 12.1},
                 {"timestamp": "2026-10-26T12:00:00Z", "temperature": 12.3, "x": None},
+                {"timestamp": "2026-10-26T12:10:00", "temperature": 99},
                 {"timestamp": "yesterday", "temperature": 99},
                 {"temperature": 99},
                 {"timestamp": "2026-10-26T11:40:00Z", "airHumidity": "80", "ok": True},

@@ -38,6 +38,8 @@ def parse_sensors(payload: Any, fields: Mapping[str, Field]) -> list[ApiSensor]:
     param_sets = payload.get("paramSets") or []
     sensors = []
     for raw in payload.get("sensors") or []:
+        if not isinstance(raw, dict):
+            continue
         sensor_id = str(raw.get("id") or "").strip()
         position = raw.get("position")
         if (
@@ -80,6 +82,8 @@ def parse_measurements(payload: Any, fields: Mapping[str, Field]) -> list[Measur
         try:
             timestamp = datetime.fromisoformat(str(raw["timestamp"]))
         except KeyError, TypeError, ValueError:
+            continue
+        if timestamp.tzinfo is None:
             continue
         values = {
             fields.get(key, key): float(value)
