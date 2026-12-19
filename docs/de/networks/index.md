@@ -3,7 +3,7 @@ hide:
   - navigation
   - toc
 ---
-<!-- source: 93cf00a93126dbb2c5cd4146c885316db03d25de -->
+<!-- source: a662527e7a4db55dc6eadb6595d1c05afd81aa78 -->
 # Unterstützte Messnetze
 
 Ein Messnetz ist eine Reihe von Stationen in einer Stadt, ohne Login veröffentlicht. Ein
@@ -24,7 +24,7 @@ auswählst. Alle Stationen auf einer Karte: [Stationskarte](map.md).
 | [Smart City Bürstadt und Lampertheim](buerstadt_lampertheim.md) (inoffiziell) | etwa 145 | Temperatur und Luftfeuchte; 44 auch Wind | Keine | Dashboard-Backend (NGSI-LD-JSON) | `dashboard-service.dashboard.smartes-buerstadt.de` |
 | [Estaciones meteorológicas de Madrid](madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine | Open-Data-API (JSON) | `ciudadesabiertas.madrid.es` |
 | [FMI City Weather Helsinki](helsinki.md) (inoffiziell) | 31 (13 senden) | Temperatur | Keine pro Station; Höhe für alle: 3 m | FMI-Timeseries-Dienst | `opendata.fmi.fi` |
-| [openSenseMap](opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck (was die jeweilige Box misst) | Keine | openSenseMap-API | `api.opensensemap.org` |
+| [openSenseMap](opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck, Beleuchtungsstärke und PM1, PM2,5 und PM10, je nach Box | Keine | openSenseMap-API | `api.opensensemap.org` |
 
 Lizenzen: [Datenquellen](../data-sources.md).
 

@@ -61,7 +61,16 @@ if TYPE_CHECKING:
     from custom_components.urban_weather.provider import Area
 
 FIELDS: dict[str, Field] = {
-    field.value: field for field in (Field.TEMPERATURE, Field.HUMIDITY, Field.PRESSURE)
+    field.value: field
+    for field in (
+        Field.TEMPERATURE,
+        Field.HUMIDITY,
+        Field.PRESSURE,
+        Field.ILLUMINANCE,
+        Field.PM1,
+        Field.PM25,
+        Field.PM10,
+    )
 }
 
 # Normalised unit (casefolded, without spaces) -> the value it can measure.
@@ -77,6 +86,8 @@ UNITS: dict[str, Field] = {
     "hpa": Field.PRESSURE,
     "mbar": Field.PRESSURE,
     "pascal": Field.PRESSURE,
+    "lx": Field.ILLUMINANCE,
+    "lux": Field.ILLUMINANCE,
 }
 # A title names its value with one of these parts of a word (German or English).
 KEYWORDS: dict[Field, tuple[str, ...]] = {
@@ -179,6 +190,15 @@ STANDARD_TITLES = frozenset(
         "air pressure",
     }
 )
+PARTICLE_SIZE = re.compile(r"\bpm\s*(01|1|2[.,_]5|10)(?!\w|[.,]\d)")
+PARTICLE_FIELDS = {
+    "01": Field.PM1,
+    "1": Field.PM1,
+    "2.5": Field.PM25,
+    "2_5": Field.PM25,
+    "2,5": Field.PM25,
+    "10": Field.PM10,
+}
 LEADING_NON_LETTERS = re.compile(r"^[^a-zäöüß]+")
 WORD = re.compile(r"[a-zäöüß0-9]+")
 # Pressures above this are in Pa, whatever the unit says.
@@ -264,15 +284,24 @@ def classify(title: Any, unit: Any) -> Field | None:
     """Return the value a sensor measures by its unit and title, None if unknown."""
     if not isinstance(title, str) or not isinstance(unit, str):
         return None
-    field = UNITS.get(unit.casefold().replace(" ", "").replace("º", "°"))
+    unit = unit.casefold().replace(" ", "").replace("º", "°")
+    name = normalise_title(title)
+    if unit.replace("μ", "u").replace("³", "3") == "ug/m3":
+        sizes = PARTICLE_SIZE.findall(name)
+        field = PARTICLE_FIELDS[sizes[0]] if len(sizes) == 1 else None
+    else:
+        field = UNITS.get(unit)
     if field is None:
         return None
-    name = normalise_title(title)
-    if not any(keyword in name for keyword in KEYWORDS[field]):
+    if field in KEYWORDS and not any(keyword in name for keyword in KEYWORDS[field]):
         return None
-    if any(part in name for part in (*EXCLUDED_PARTS_ALL, *EXCLUDED_PARTS[field])):
+    if any(
+        part in name for part in (*EXCLUDED_PARTS_ALL, *EXCLUDED_PARTS.get(field, ()))
+    ):
         return None
-    if (EXCLUDED_WORDS_ALL | EXCLUDED_WORDS[field]) & set(WORD.findall(name)):
+    if (EXCLUDED_WORDS_ALL | EXCLUDED_WORDS.get(field, frozenset())) & set(
+        WORD.findall(name)
+    ):
         return None
     return field
 

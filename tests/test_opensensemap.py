@@ -181,6 +181,12 @@ def box_requests(mock: AiohttpClientMocker) -> list[str]:
         ("rel. Luftfeuchte", "%", Field.HUMIDITY),
         ("Luftfeuchtigkeit", "%", Field.HUMIDITY),
         ("0 Humidity BME680", "%RH", Field.HUMIDITY),
+        ("PM01", "ug/m3", Field.PM1),
+        ("PM 1", "µg/m³", Field.PM1),
+        ("Feinstaub PM2.5", "μg/m³", Field.PM25),
+        ("pm2_5", "ug/m³", Field.PM25),
+        ("PM 10", "µg/m³", Field.PM10),
+        ("Beleuchtungsstärke", "lux", Field.ILLUMINANCE),
         ("Luftdruck", "Pa", Field.PRESSURE),
         ("atm. Luftdruck", "hPa", Field.PRESSURE),
         ("Barometer", "mbar", Field.PRESSURE),
@@ -212,7 +218,12 @@ def test_classify_known_titles(title: str, unit: str, field: Field) -> None:
         ("Luftdruck normalisiert", "hPa"),
         ("Pressione sul livello del mare", "hPa"),
         ("Höhe (barometrisch)", "hPa"),
-        ("PM2.5", "µg/m³"),
+        ("PM2.5", "#/cm³"),
+        ("PM1.5", "µg/m³"),
+        ("PM0.5", "µg/m³"),
+        ("PM4", "µg/m³"),
+        ("PM100", "µg/m³"),
+        ("PM10 indoor", "µg/m³"),
         (None, "°C"),
     ],
 )
@@ -269,6 +280,8 @@ def test_station_payload_lists_fresh_boxes_of_the_area() -> None:
     }
     assert listed[OPENSENSEMAP_WARM]["fields"] == [
         "humidity",
+        "pm10",
+        "pm25",
         "pressure",
         "temperature",
     ]
@@ -336,6 +349,7 @@ def test_parse_measurements_normalises_the_pressure() -> None:
     assert measurements[ECOWITT][0].values == {
         Field.TEMPERATURE: 7.0,
         Field.HUMIDITY: 92.0,
+        Field.ILLUMINANCE: 0.0,
     }, "rel. Luftdruck, Taupunkt and wind (km/h) left out"
 
 
@@ -350,7 +364,7 @@ def test_parse_measurements_combines_values_measured_together() -> None:
     values = parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW)[
         OPENSENSEMAP_WARM
     ][0]
-    assert values.values == {Field.TEMPERATURE: 22.86}
+    assert values.values == {Field.TEMPERATURE: 22.86, Field.PM10: 11, Field.PM25: 8.77}
     for sensor in box["sensors"]:
         if sensor["title"] == "Temperatur":
             sensor["lastMeasurement"]["value"] = None
@@ -452,7 +466,7 @@ async def test_discovery_of_recorded_responses(
     [box] = (await provider.async_get_station_payload())["boxes"]
     assert box["id"] == box_id
     assert box["name"] == "Gartenbahner"
-    assert box["fields"] == ["humidity", "temperature"]
+    assert box["fields"] == ["humidity", "pm10", "pm25", "temperature"]
     assert box_requests(aioclient_mock) == [box_id]
     [data] = requests_to(aioclient_mock, "data")
     assert data.query["phenomenon"] == "Temperatur"
@@ -811,6 +825,9 @@ async def test_location_with_opensensemap(
     )
     assert temperature.attributes["dropped_outliers"] == [OPENSENSEMAP_WARM]
     assert temperature.attributes[ATTR_ATTRIBUTION] == OPENSENSEMAP.attribution
+    assert float(states["pm25"].state) == pytest.approx(10.93, abs=0.05)
+    assert float(states["pm10"].state) == 17.5
+    assert "pm1" not in states
     assert float(states["pressure"].state) == pytest.approx(1022.4, abs=0.05), (
         "Rüdinghausen in Pa; the warm box is dropped"
     )

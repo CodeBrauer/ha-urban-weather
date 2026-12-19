@@ -9,7 +9,8 @@
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/07138bad942d41b39ab46b6f3760580e)](https://app.codacy.com/gh/CodeBrauer/ha-urban-weather/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
 Klimawerte für deinen Standort aus dichten Stadtklima-Messnetzen: Temperatur, Luftfeuchte,
-Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck, Globalstrahlung und Wind.
+Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck, Globalstrahlung, Wind,
+Beleuchtungsstärke und Feinstaub, je nach Station.
 Unterstützte Messnetze:
 
 - [Smart City Mannheim](https://smartmannheim.de/) (über 400 Stationen)
@@ -75,9 +76,10 @@ Home Assistant nutzbar.
   Messnetzes kann openSenseMap-Boxen in der Nähe hinzunehmen; die Stationen des Messnetzes
   dienen ihnen als Referenz.
 - **Sensoren**: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur,
-  Luftdruck\*, Globalstrahlung\*, Windgeschwindigkeit, Böe und Windrichtung (\*wenn die
-  gewählten Stationen sie messen), dazu Diagnose-Sensoren (verwendete Stationen,
-  Temperatur-Spannweite, letzte Messung, Temperatur jeder Station). Standardmäßig
+  Luftdruck, Globalstrahlung, Windgeschwindigkeit, Böe und Windrichtung,
+  Beleuchtungsstärke und PM1, PM2,5 und PM10
+  (openSenseMap), je nach gewählten Stationen. Diagnose-Sensoren zeigen verwendete Stationen,
+  Temperatur-Spannweite, letzte Messung und die Temperatur jeder Station. Standardmäßig
   deaktiviert: Minimum und Maximum der Temperatur im letzten 10-Minuten-Intervall und die
   Böenrichtung.
 - **Wetter-Entität** mit allen aktuellen Werten. Der Zustand (sonnig / teilweise bewölkt /

@@ -22,7 +22,8 @@
 
 Boxes worldwide, most of them in Germany. How many send current values varies a lot by
 region, from a handful to a few dozen per 10 × 10 km. The integration reads temperature,
-humidity and air pressure; fine dust, illuminance or UV are not offered yet.
+humidity, air pressure, illuminance and particulate matter (PM1, PM2.5 and PM10) from
+boxes that measure them.
 
 A box is found if it is outdoors and a sensor titled exactly `Temperatur` (the standard
 senseBox title) sent a value in the last hour when the station list is refreshed. Boxes
@@ -88,7 +89,8 @@ the line is removed.
   owner chose. The station list is refreshed once a day per area, an empty one after an
   hour. A box that cannot be read during a refresh keeps its entry.
 - Sensor titles are free text, so a value is recognised by its unit first (°C, %, Pa,
-  hPa, mbar) and its title second (for example `Temperatur`, `Lufttemperatur`,
+  hPa, mbar, lx, µg/m³) and its title second (for example `Temperatur`, `Lufttemperatur`,
+  `Beleuchtungsstärke`, `PM2.5`,
   `rel. Luftfeuchte`, `Humidity`, `Luftdruck`, `Barometer`). Soil, water, indoor and device
   values, dew point, minimum and maximum are left out, as are sensors the integration does
   not recognise. With several sensors for one value, a box's sensor with a standard title
@@ -120,4 +122,5 @@ Each box costs a request per update:
 - The API also returns boxes that were inside the area once and have moved since; the
   integration uses the current position.
 - Values come as text, sometimes with many decimals (`4.21964836120605`).
+- Low-cost particulate matter sensors can read high in humid air. Values are used as reported.
 - Box names are chosen by their owners and can name a street or a person.

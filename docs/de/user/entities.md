@@ -1,4 +1,4 @@
-<!-- source: 82e4c48eab85a7144df4a169c5186069d760dcd0 -->
+<!-- source: 7d299aa7aff137f42eca53c7cc85c6f3ba669f24 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -21,6 +21,8 @@ Ein Sensor wird nur angelegt, wenn eine der gewählten Stationen seinen Wert mis
 | Gefühlte Temperatur | °C | Luftfeuchte und eine Windstation | Temperatur, wie sie sich anfühlt, mit Luftfeuchte und Wind |
 | Luftdruck | hPa | die Stationen ihn messen | Median der Stationen |
 | Globalstrahlung | W/m² | die Stationen sie messen | Maximum der Stationen, weil Sensoren im Straßenraum oft verschattet sind |
+| Beleuchtungsstärke | lx | openSenseMap-Boxen sie messen | Maximum der Boxen, die sie melden |
+| PM1, PM2,5, PM10 | µg/m³ | openSenseMap-Boxen die jeweilige Partikelgröße messen | Median der Boxen, die diese Größe melden |
 | Windgeschwindigkeit | km/h | Windstation | Mittlere Windgeschwindigkeit (die API liefert m/s) |
 | Windböe | km/h | die Windstation eine Böe misst | 3-Sekunden-Böe, sonst 1-Sekunden-Böe |
 | Windrichtung | ° | die Windstation sie misst | Mittlere Windrichtung |

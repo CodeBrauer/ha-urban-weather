@@ -138,6 +138,10 @@ class Estimate:
     absolute_humidity: float | None = None
     apparent_temperature: float | None = None
     pressure: float | None = None
+    illuminance: float | None = None
+    pm1: float | None = None
+    pm25: float | None = None
+    pm10: float | None = None
     irradiance: float | None = None
     irradiance_stations: int = 0
     wind_speed: float | None = None
@@ -254,6 +258,13 @@ def estimate(
             )
             result.absolute_humidity = absolute_humidity(temperature, humidity)
         result.pressure = _median(used, Field.PRESSURE)
+        result.pm1 = _median(used, Field.PM1)
+        result.pm25 = _median(used, Field.PM25)
+        result.pm10 = _median(used, Field.PM10)
+        result.illuminance = max(
+            (v for r in used if (v := r.get(Field.ILLUMINANCE)) is not None),
+            default=None,
+        )
         irradiances = [v for r in used if (v := r.get(Field.IRRADIANCE)) is not None]
         result.irradiance = max(irradiances) if irradiances else None
         result.irradiance_stations = len(irradiances)

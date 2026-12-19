@@ -1,11 +1,12 @@
-<!-- source: 99c0b701cd53975332d668564294b51d8dc77d8d -->
+<!-- source: 1e527566e8f2286fabcaacd96279ab0578267e66 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
 [Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid und Helsinki](networks/index.md),
 dazu das Crowdsourcing-Messnetz [openSenseMap](networks/opensensemap.md). Sie liefert Klimawerte für einen Ort deiner
 Wahl: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck,
-Globalstrahlung und Wind.
+Globalstrahlung, Wind, Beleuchtungsstärke und Feinstaub, je nach
+Station.
 
 Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die nächste
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen
@@ -60,7 +61,7 @@ Home Assistant nutzbar.
 | [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | etwa 145 | Temperatur und Luftfeuchte; 44 auch Wind | Keine |
 | [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine |
 | [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 senden) | Temperatur | Keine (3 m hoch) |
-| [openSenseMap](networks/opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck (was die jeweilige Box misst) | Keine |
+| [openSenseMap](networks/opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck, Beleuchtungsstärke und PM1, PM2,5 und PM10, je nach Box | Keine |
 
 Ohne Standortdaten werden Stationen [nach Entfernung empfohlen](user/stations.md#messnetze-ohne-standortdaten).
 Ein Standort nutzt das Messnetz mit einer Station in der Nähe. Details:

@@ -216,6 +216,22 @@ def test_latest_valid_returns_none_without_plausible_values() -> None:
 # estimate
 
 
+def test_optional_fields_use_only_valid_reporting_stations() -> None:
+    """A missing value is not a zero and a shaded box does not lower the light."""
+    readings = [
+        make_reading(
+            "a",
+            10,
+            extra={Field.PM1: 0, Field.ILLUMINANCE: 10},
+        ),
+        make_reading("b", 11, extra={Field.PM1: 6, Field.ILLUMINANCE: 20}),
+        make_reading("c", 10),
+    ]
+    combined = estimate(readings, None, 0)
+    assert combined.pm1 == 3
+    assert combined.illuminance == 20
+
+
 def test_estimate_single_station() -> None:
     """One station is used as is, humidity survives the dew point round trip."""
     reading = make_reading("a", 20.0, 50.0)

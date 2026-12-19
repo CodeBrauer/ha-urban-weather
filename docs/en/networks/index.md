@@ -23,7 +23,7 @@ its crowd-sourced boxes are used only when you choose them. All stations on one 
 | [Smart City Bürstadt und Lampertheim](buerstadt_lampertheim.md) (unofficial) | about 145 | Temperature and humidity; 44 also wind | None | Dashboard backend (NGSI-LD JSON) | `dashboard-service.dashboard.smartes-buerstadt.de` |
 | [Estaciones meteorológicas de Madrid](madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None | Open data API (JSON) | `ciudadesabiertas.madrid.es` |
 | [FMI City Weather Helsinki](helsinki.md) (unofficial) | 31 (13 sending) | Temperature | None per station; height for all: 3 m | FMI timeseries service | `opendata.fmi.fi` |
-| [openSenseMap](opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure (what each box measures) | None | openSenseMap API | `api.opensensemap.org` |
+| [openSenseMap](opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure, illuminance and PM1, PM2.5 and PM10, depending on the box | None | openSenseMap API | `api.opensensemap.org` |
 
 Licences: [Data sources](../data-sources.md).
 

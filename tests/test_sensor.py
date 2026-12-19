@@ -278,7 +278,7 @@ async def test_attributes_name_only_what_is_measured(
 async def test_full_mannheim_set(
     hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
 ) -> None:
-    """Mannheim stations measure everything, so every sensor exists."""
+    """Mannheim creates only sensors supported by its stations."""
     api.async_get_measurements.side_effect = respond(
         {NEAREST_SENSOR: FULL_TEMPERATURE_VALUES, NEAREST_WIND_SENSOR: FULL_WIND_VALUES}
     )
@@ -291,7 +291,11 @@ async def test_full_mannheim_set(
     )
     assert await hass.config_entries.async_setup(entry.entry_id)
     assert sensor_keys(entity_registry, entry.entry_id) == {
-        *(s.key for s in SENSORS),
+        *(
+            s.key
+            for s in SENSORS
+            if s.key not in {"pm1", "pm25", "pm10", "illuminance"}
+        ),
         f"station_{MANNHEIM.id}_{NEAREST_SENSOR}",
     }, "a station sensor for the temperature station, none for the wind station"
     attributes = weather_attributes(hass, entity_registry, entry.entry_id)
