@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -31,6 +32,8 @@ from custom_components.urban_weather.provider import (
     ApiSensor,
 )
 from custom_components.urban_weather.providers import PROVIDERS, async_create_provider
+from custom_components.urban_weather.providers.bonn import BONN, BonnProvider
+from custom_components.urban_weather.providers.bonn import FEED as BONN_FEED
 from custom_components.urban_weather.providers.common import parse_epoch_ms
 from custom_components.urban_weather.providers.dresden import (
     DRESDEN,
@@ -555,3 +558,30 @@ async def test_location_in_karlsruhe(
     assert states["humidity"].state == "74.0"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == KARLSRUHE.attribution
     assert "pressure" not in states, "pressure is not read"
+
+
+async def test_bonn_bulk_station_and_measurement_feed(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """One request supplies positions and fresh readings for all stations."""
+    freezer.move_to("2026-12-19T14:01:24Z")
+    aioclient_mock.get(
+        BONN.endpoint,
+        text=(Path(__file__).parent / "fixtures" / "bonn.csv").read_text("utf-8"),
+    )
+    provider = BonnProvider(BONN, BONN_FEED, async_get_clientsession(hass))
+    stations = provider.build_stations(await provider.async_get_station_payload())
+    assert len(stations) == 2
+    assert aioclient_mock.call_count == 1
+    measurements = await provider.async_get_all_measurements(
+        [
+            station.temperature_sensor
+            for station in stations
+            if station.temperature_sensor
+        ]
+    )
+    assert aioclient_mock.call_count == 2
+    assert measurements["BN-SMC30-018"][0].values[Field.PRESSURE] == 983
+    assert Field.PRESSURE not in measurements["BN-SHT35-017"][0].values

@@ -1,4 +1,4 @@
-<!-- source: c2d6c182a86197b3bc8bc46586f9e5ee7dafc95f -->
+<!-- source: e2945dfd321027ab9ceaae5851172e1538198062 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -46,3 +46,7 @@ Eine Abfrage liefert alle Stationen, die Zahl der Stationen kostet also nichts:
 ```text
 Abfragen pro Stunde = 60 / Aktualisierungsintervall in Minuten   (pro Standort)
 ```
+
+### Bonn
+
+Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 4 Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.
