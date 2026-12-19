@@ -712,6 +712,12 @@ async def test_location_with_opensensemap(
         "median of 10.7, 9.2 and 9.59"
     )
     assert temperature.attributes["dropped_outliers"] == [OPENSENSEMAP_WARM]
+    checks = {r["code"]: r for r in temperature.attributes["station_checks"]}
+    assert len(checks) == 4
+    assert checks[OPENSENSEMAP_WARM]["reason"] == "outlier"
+    assert checks[OPENSENSEMAP_WARM]["deviation_k"] == 17.39  # 26.98 - 9.59
+    assert checks[OPENSENSEMAP_NEAREST]["name"] == "Wessel Garten"
+    assert "reason" not in checks[OPENSENSEMAP_NEAREST]
     assert temperature.attributes[ATTR_ATTRIBUTION] == OPENSENSEMAP.attribution
     assert float(states["pressure"].state) == pytest.approx(984.0, abs=0.05), (
         "Rüdinghausen in Pa; the warm box is dropped"

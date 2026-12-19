@@ -1,4 +1,4 @@
-<!-- source: 82e4c48eab85a7144df4a169c5186069d760dcd0 -->
+<!-- source: c389347938ae7832c2c95b271c68784520f9c97f -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -37,6 +37,7 @@ Wie Stationen kombiniert werden: [Aggregation](../developer/aggregation.md).
 | Attribut | Inhalt |
 |---|---|
 | `stations` | Pro Stationscode (Box-Id bei hinzugefügten openSenseMap-Boxen): `temperature`, `humidity` (nur wenn die Stationen sie messen), `distance_km` und `timestamp` der verwendeten Messung |
+| `station_checks` | [Prüfung jeder gewählten Station](stations.md#so-wird-ein-messwert-gepruft) mit Name, Messwerten, Abweichung und gegebenenfalls Ausschlussgrund. Nur im aktuellen Zustand, ohne Verlauf. |
 | `dropped_outliers` | Codes der Stationen, die als Ausreißer verworfen wurden |
 | `humidity_uncorrected` | Luftfeuchte ohne Taupunkt-Korrektur (nur wenn die Stationen Luftfeuchte messen) |
 

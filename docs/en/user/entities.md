@@ -35,6 +35,7 @@ How stations are combined: [Aggregation](../developer/aggregation.md).
 | Attribute | Content |
 |---|---|
 | `stations` | Per station code (box id for added openSenseMap boxes): `temperature`, `humidity` (only if stations measure it), `distance_km` and `timestamp` of the reading used |
+| `station_checks` | [Checks for each selected station](stations.md#how-a-reading-is-checked) with name, readings, deviation and any exclusion reason. Only available in the current state, without history. |
 | `dropped_outliers` | Codes of stations left out as outliers |
 | `humidity_uncorrected` | Humidity without the dew point correction (only if stations measure humidity) |
 

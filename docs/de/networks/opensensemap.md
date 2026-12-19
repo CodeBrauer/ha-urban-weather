@@ -1,4 +1,4 @@
-<!-- source: 8dabc74b322cd2f0f7c3cd17a6d42e187f412e0f -->
+<!-- source: 417227d2c3d2896a1329ff69c3b08a31168f2a01 -->
 # openSenseMap
 
 !!! warning "Experimentell"
@@ -30,6 +30,8 @@ Gelistet werden nur Outdoor-Boxen, deren Temperatur sich in den letzten 3 Tagen 
 Eine Stationskarte gibt es hier nicht: Die Boxen ändern sich zu oft.
 
 ## Crowdsourcing
+
+[So wird ein Messwert geprüft](../user/stations.md#so-wird-ein-messwert-gepruft)
 
 Wo die Besitzer ihre Boxen aufstellen, prüft niemand: Eine Box auf einem sonnigen Balkon oder
 dicht an einer Wand misst zu warm. Viele Feuchtesensoren (DHT22, HDC1080) bleiben nach
