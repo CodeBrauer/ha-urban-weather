@@ -50,6 +50,18 @@ station causes a large temperature spread, for example one in the sun.
 | `timestamp` | Time of the station's reading |
 | `humidity` | Humidity of the station (only if it measures humidity) |
 
+Turn on *Show station sensors on the map* under *Configure* to add `latitude` and
+`longitude` to the station sensors. This can also put private boxes on the Home Assistant
+map. Coordinates are off by default. In this [map card](https://www.home-assistant.io/dashboards/map/),
+replace the example ID with your station sensor's ID to show its temperature on the marker.
+
+```yaml
+type: map
+entities:
+  - entity: sensor.home_temperature_station
+    label_mode: state
+```
+
 ## Weather entity
 
 The weather entity shows the current values the selected stations measure. It has no

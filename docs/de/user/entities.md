@@ -1,4 +1,4 @@
-<!-- source: 82e4c48eab85a7144df4a169c5186069d760dcd0 -->
+<!-- source: 12eb045c6313be6c1282756efc9674ff24d3e946 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -51,6 +51,19 @@ Station eine große Temperatur-Spannweite verursacht, zum Beispiel eine in der S
 | `distance_km` | Entfernung vom Standort |
 | `timestamp` | Zeitpunkt des Messwerts der Station |
 | `humidity` | Luftfeuchte der Station (nur wenn sie Luftfeuchte misst) |
+
+Aktiviere unter *Konfigurieren* die Option *Stationssensoren auf der Karte anzeigen*.
+Dann erhalten die Stationssensoren `latitude` und `longitude`. Die Home-Assistant-Karte
+kann so auch private Boxen anzeigen. Standardmäßig bleiben die Koordinaten aus.
+Ersetze in diesem [Kartenbeispiel](https://www.home-assistant.io/dashboards/map/) die
+Beispiel-ID durch die deines Stationssensors. Die Markierung zeigt seine Temperatur.
+
+```yaml
+type: map
+entities:
+  - entity: sensor.zuhause_temperatur_station
+    label_mode: state
+```
 
 ## Wetter-Entität
 

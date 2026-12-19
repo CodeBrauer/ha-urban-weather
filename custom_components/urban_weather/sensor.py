@@ -12,6 +12,9 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    ATTR_LATITUDE,
+    ATTR_LONGITUDE,
+    CONF_SHOW_ON_MAP,
     DEGREE,
     PERCENTAGE,
     EntityCategory,
@@ -377,6 +380,9 @@ class StationTemperatureSensor(UrbanWeatherEntity, SensorEntity):
             "distance_km": round(self.coordinator.distance_to(self._station) / 1000, 2),
             "timestamp": reading.measurement.timestamp.isoformat() if reading else None,
         }
+        if self.coordinator.config_entry.options.get(CONF_SHOW_ON_MAP, False):
+            attributes[ATTR_LATITUDE] = self._station.latitude
+            attributes[ATTR_LONGITUDE] = self._station.longitude
         sensor = self._station.temperature_sensor
         if sensor and Field.HUMIDITY in sensor.parameters:
             attributes["humidity"] = reading.get(Field.HUMIDITY) if reading else None

@@ -1,4 +1,4 @@
-<!-- source: d605e2a35fc92a087c59674e83a1bd058ea49920 -->
+<!-- source: 4490f220d90806c57e497c8c39798c849de448b6 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -100,6 +100,7 @@ passt.
 | Station für Wind | Eine Station oder keine. Wind wird nicht gemittelt. |
 | Hinzugefügte openSenseMap-Stationen | Nur bei einem städtischen Messnetz mit Boxen in der Nähe: bis zu 6 Boxen, kombiniert mit den Stationen des Messnetzes als Referenz ([Details](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)). |
 | Aktualisierungsintervall | 10, 15, 20 oder 30 Minuten, soweit das API-Budget es zulässt. |
+| Stationssensoren auf der Karte anzeigen | Fügt den Temperatursensoren der Stationen Koordinaten für die [Karte](entities.md#stationssensoren) hinzu. Standardmäßig aus. |
 | Taupunkt-Korrektur | −3,0 bis +3,0 K auf den Taupunkt, für Stationen, die zu feucht oder zu trocken messen. Bekannte Fälle stehen unter *Besonderheiten* auf den [Messnetz-Seiten](../networks/index.md). |
 
 Entitäten, die die neue Auswahl nicht mehr liefert, werden nicht verfügbar und lassen sich

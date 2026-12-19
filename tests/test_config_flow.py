@@ -13,6 +13,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import (
     CONF_LATITUDE,
     CONF_LOCATION,
+    CONF_SHOW_ON_MAP,
 )
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
@@ -538,6 +539,7 @@ async def test_options_change_stations_and_offset(
     defaults = result["data_schema"]({})
     assert defaults[CONF_TEMPERATURE_SENSORS] == [CATALOG_SENSOR]
     assert defaults[CONF_WIND_SENSOR] == NO_WIND_SENSOR
+    assert defaults[CONF_SHOW_ON_MAP] is False
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
@@ -546,6 +548,7 @@ async def test_options_change_stations_and_offset(
             CONF_WIND_SENSOR: NEAREST_WIND_SENSOR,
             CONF_SCAN_INTERVAL: "10",
             CONF_DEW_POINT_OFFSET: -1.26,
+            CONF_SHOW_ON_MAP: True,
         },
     )
     await hass.async_block_till_done()
@@ -556,6 +559,7 @@ async def test_options_change_stations_and_offset(
         CONF_EXTRA_NETWORK: None,
         CONF_SCAN_INTERVAL: 10,
         CONF_DEW_POINT_OFFSET: -1.3,
+        CONF_SHOW_ON_MAP: True,
     }
     assert setup_entry.await_count == 1, "reloaded"
 

@@ -89,14 +89,16 @@
           "wind_sensor": "Station für Wind",
           "scan_interval": "Aktualisierungsintervall",
           "dew_point_offset": "Taupunkt-Korrektur",
-          "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
+          "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)",
+          "show_on_map": "Stationssensoren auf der Karte anzeigen"
         },
         "data_description": {
           "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen). Das Maximum ergibt sich aus dem API-Budget.",
           "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station.",
           "scan_interval": "Neue Werte kommen alle 10 Minuten, mit 10–20 Minuten Verzögerung.",
           "dew_point_offset": "Wird vor der Berechnung der Luftfeuchte auf den Taupunkt addiert. Nutze sie, wenn die Stationen im Vergleich mit einer Referenzstation, etwa des DWD, zu feucht oder zu trocken messen.",
-          "extra_sensors": "Stationen von Privatpersonen, Schulen und Projekten in der Nähe. Sie werden mit den Stationen des Messnetzes kombiniert, die als Referenz dienen: Eine Station, die mehr als 2,5 K von ihnen abweicht, wird verworfen."
+          "extra_sensors": "Stationen von Privatpersonen, Schulen und Projekten in der Nähe. Sie werden mit den Stationen des Messnetzes kombiniert, die als Referenz dienen: Eine Station, die mehr als 2,5 K von ihnen abweicht, wird verworfen.",
+          "show_on_map": "Fügt den Temperatursensoren der Stationen dieses Standorts Koordinaten für die Home-Assistant-Karte hinzu."
         }
       }
     },

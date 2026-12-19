@@ -7,7 +7,13 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from homeassistant.const import STATE_UNKNOWN, EntityCategory
+from homeassistant.const import (
+    ATTR_LATITUDE,
+    ATTR_LONGITUDE,
+    CONF_SHOW_ON_MAP,
+    STATE_UNKNOWN,
+    EntityCategory,
+)
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.urban_weather.const import (
@@ -333,13 +339,23 @@ async def test_station_sensors_follow_the_selection(
     assert state.attributes["used"] is True
     assert state.attributes["humidity"] == 60.0
     assert state.attributes["distance_km"] == 0.44
+    assert not {ATTR_LATITUDE, ATTR_LONGITUDE} & state.attributes.keys()
     assert entity_registry.async_get_entity_id("sensor", DOMAIN, second)
 
     hass.config_entries.async_update_entry(
-        entry, options={**entry.options, CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR]}
+        entry,
+        options={
+            **entry.options,
+            CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR],
+            CONF_SHOW_ON_MAP: True,
+        },
     )
     assert await hass.config_entries.async_reload(entry.entry_id)
     assert entity_registry.async_get_entity_id("sensor", DOMAIN, nearest)
+    station = entry.runtime_data.stations[0]
+    attributes = hass.states.get(entity_id).attributes
+    assert attributes[ATTR_LATITUDE] == station.latitude
+    assert attributes[ATTR_LONGITUDE] == station.longitude
     assert entity_registry.async_get_entity_id("sensor", DOMAIN, second) is None, (
         "the sensor of a deselected station is removed from the registry"
     )

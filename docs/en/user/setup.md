@@ -97,6 +97,7 @@ The update interval is the shortest of 15, 20 and 30 minutes that fits the API b
 | Station for wind | One station or none. Wind is not averaged. |
 | Added openSenseMap stations | Only for a city network with boxes nearby: up to 6 boxes, combined with the network's stations as reference ([details](../networks/opensensemap.md#added-to-a-city-network-location)). |
 | Update interval | 10, 15, 20 or 30 minutes, as long as the API budget allows it. |
+| Show station sensors on the map | Adds coordinates to the station temperature sensors for the [map](entities.md#station-sensors). Off by default. |
 | Dew point correction | −3.0 to +3.0 K added to the dew point, for stations that read too humid or too dry. Known cases are under *Quirks* on the [network pages](../networks/index.md). |
 
 Entities the new selection no longer provides become unavailable and can be deleted.
