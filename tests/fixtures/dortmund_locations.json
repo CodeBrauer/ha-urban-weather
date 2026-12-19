@@ -1,0 +1,51 @@
+[
+  {
+    "body_item_id": "6da26775-2b8e-4396-ade6-282e659fdfcb",
+    "body_item_fields_gerateinformation_station_id": "DOBHAP",
+    "body_item_fields_gerateinformation_strasse": "Hansaplatz",
+    "body_item_fields_gerateinformation_hausnummer": null,
+    "body_item_fields_gerateinformation_installationshohe": "3.3m"
+  },
+  {
+    "body_item_id": "b969a303-fb87-41f9-b6c0-def4144d1fab",
+    "body_item_fields_gerateinformation_station_id": "DOBHAP",
+    "body_item_fields_gerateinformation_strasse": "Hansaplatz",
+    "body_item_fields_gerateinformation_hausnummer": null,
+    "body_item_fields_gerateinformation_installationshohe": "3.3m"
+  },
+  {
+    "body_item_id": "3f7964d9-a03c-4756-942a-a65093951555",
+    "body_item_fields_gerateinformation_station_id": "DOTKLS",
+    "body_item_fields_gerateinformation_strasse": "Kleppingstraße",
+    "body_item_fields_gerateinformation_hausnummer": "33",
+    "body_item_fields_gerateinformation_installationshohe": "3.3m"
+  },
+  {
+    "body_item_id": "aaba1430-6185-4588-a840-07c5985aa060",
+    "body_item_fields_gerateinformation_station_id": "DOBHBF",
+    "body_item_fields_gerateinformation_strasse": "Königswall",
+    "body_item_fields_gerateinformation_hausnummer": "15",
+    "body_item_fields_gerateinformation_installationshohe": "3.3m"
+  },
+  {
+    "body_item_id": "f11f62d0-4909-4e45-be5d-41be660f11b7",
+    "body_item_fields_gerateinformation_station_id": "DOBHBF",
+    "body_item_fields_gerateinformation_strasse": "Königswall",
+    "body_item_fields_gerateinformation_hausnummer": "15",
+    "body_item_fields_gerateinformation_installationshohe": "3.3m"
+  },
+  {
+    "body_item_id": "cbdfeec3-ca72-4141-ac07-7f0ec93edc84",
+    "body_item_fields_gerateinformation_station_id": "DOBDKP",
+    "body_item_fields_gerateinformation_strasse": "Uhlandstraße",
+    "body_item_fields_gerateinformation_hausnummer": "195",
+    "body_item_fields_gerateinformation_installationshohe": "3.3m"
+  },
+  {
+    "body_item_id": "dabd9836-5553-46ed-9671-8b6843fddfee",
+    "body_item_fields_gerateinformation_station_id": "DOBDKP",
+    "body_item_fields_gerateinformation_strasse": "Uhlandstraße",
+    "body_item_fields_gerateinformation_hausnummer": "19",
+    "body_item_fields_gerateinformation_installationshohe": "3.3m"
+  }
+]

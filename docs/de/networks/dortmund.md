@@ -1,4 +1,4 @@
-<!-- source: 97cdf4c7f46070bf75c192a647e38604cbf009b0 -->
+<!-- source: 6d193c753142069e83b7dfa9af74f0ad7d572093 -->
 # Klimamessnetz Dortmund
 
 | | |
@@ -29,7 +29,12 @@ misst zusätzlich Luftdruck, Globalstrahlung und Wind (Geschwindigkeit, Böe und
 - Sensoren werden über die Stations-ID des Datensatzes zu Stationen gruppiert; sie ist auch
   der Stationscode (z. B. `DOBHAP`). Innerhalb einer Station wird der Sensor mit den meisten
   Werten genutzt.
-- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
+- Der [Standortdatensatz](https://open-data.dortmund.de/explore/dataset/klimasensoren-standorte/)
+  liefert die Adresse und die Höhe des Temperatursensors. Teilen sich mehrere Geräte
+  einen Stationscode, verwendet die Integration die Adresse des ausgewählten Geräts.
+- Die Sensoren sind [an Laternenmasten montiert](https://dashboard.data2resilience.de/de/stations).
+  Der Standortdatensatz enthält keine lokalen Klimazonen. Die Stationen werden deshalb
+  [nach Entfernung empfohlen](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
@@ -38,12 +43,12 @@ weitere Limits sind nicht dokumentiert.
 
 | Maßnahme | Wert |
 |---|---|
-| Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert |
+| Stationsliste | Zwei Exporte höchstens einmal am Tag (Sensorliste und Standorte), lokal gespeichert |
 | Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 60 pro Stunde |
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 
-Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
+Eine Messwertabfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
 [wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
