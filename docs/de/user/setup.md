@@ -1,4 +1,4 @@
-<!-- source: 55596247f336e77d268e892913768596db56fe64 -->
+<!-- source: ec4983b67eead70c398740116d67ffb19f3fbec6 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -96,13 +96,14 @@ passt.
 
 | Option | Bedeutung |
 |---|---|
-| Stationen für Temperatur und Luftfeuchte | Bis zu 6 Stationen; das angezeigte Maximum ergibt sich aus dem API-Budget beim gewählten Intervall. |
+| Stationen für Temperatur und Luftfeuchte | Standardmäßig bis zu 6 Stationen, abhängig vom API-Budget beim gewählten Intervall. |
 | Station für Wind | Eine Station oder keine. Wind wird nicht gemittelt. |
 | Hinzugefügte openSenseMap-Stationen | Nur bei einem städtischen Messnetz mit Boxen in der Nähe: bis zu 6 Boxen, kombiniert mit den Stationen des Messnetzes als Referenz ([Details](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)). |
 | Aktualisierungsintervall | 10, 15, 20 oder 30 Minuten, soweit das API-Budget es zulässt. |
 | Stationssensoren auf der Karte anzeigen | Fügt den Temperatursensoren der Stationen Koordinaten für die [Karte](entities.md#stationssensoren) hinzu. Standardmäßig aus. |
 | Taupunkt-Korrektur | −3,0 bis +3,0 K auf den Taupunkt, für Stationen, die zu feucht oder zu trocken messen. Bekannte Fälle stehen unter *Besonderheiten* auf den [Messnetz-Seiten](../networks/index.md). |
 
+| Abfragelimit aufheben | [Nur in Mannheim](../networks/mannheim.md#limits). Hebt das Stundenlimit für alle Mannheimer Standorte auf und erlaubt bis zu 15 Stationen je Standort. Die API kann weiterhin alle Standorte pausieren. |
 Entitäten, die die neue Auswahl nicht mehr liefert, werden nicht verfügbar und lassen sich
 löschen.
 

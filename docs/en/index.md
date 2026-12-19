@@ -4,7 +4,7 @@ Home Assistant integration for dense urban climate networks, starting with
 [Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid and Helsinki](networks/index.md),
 and the crowd-sourced [openSenseMap](networks/opensensemap.md). It provides climate values for a location of
 your choice: temperature, humidity, dew point, absolute humidity, apparent temperature, air
-pressure, global irradiance, wind, illuminance and particulate matter,
+pressure, global irradiance, wind, precipitation, illuminance and particulate matter,
 depending on the stations.
 
 The integration picks the station that represents your place best. If the nearest one does

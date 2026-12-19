@@ -74,6 +74,11 @@ refresh: one request per sensor, or one for a bulk provider, where only
 those of an area share one bulk request, so only the most frequent one counts
 (`combined_requests()`).
 
+The Mannheim hub stores `allow_unlimited_requests` in `urban_weather.mannheim.settings`.
+When enabled, selection skips the Mannheim budget and allows `CANDIDATE_STATIONS`.
+The measurement limiter skips its hourly window but retains its history for when the
+limit is restored. Added openSenseMap stations keep their own limits.
+
 ## Station list
 
 ```mermaid

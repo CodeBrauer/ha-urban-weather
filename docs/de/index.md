@@ -1,12 +1,12 @@
-<!-- source: 349ab2aec9d8da6a70382e5b3a8bfdc0451b4a16 -->
+<!-- source: 666aa7618295efb3e5650b493261ba5c3d4cf134 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
 [Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid und Helsinki](networks/index.md),
 dazu das Crowdsourcing-Messnetz [openSenseMap](networks/opensensemap.md). Sie liefert Klimawerte für einen Ort deiner
 Wahl: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck,
-Globalstrahlung, Wind, Beleuchtungsstärke und Feinstaub, je nach
-Station.
+Globalstrahlung, Wind, Niederschlag, Beleuchtungsstärke und Feinstaub,
+je nach Station.
 
 Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die nächste
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen

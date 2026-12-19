@@ -8,11 +8,14 @@ from collections import deque
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
 from .const import (
+    CONF_ALLOW_UNLIMITED_REQUESTS,
     CONF_AREA,
     CONF_EXTRA_NETWORK,
     CONF_NETWORK,
@@ -24,6 +27,7 @@ from .const import (
     MEASUREMENT_CACHE_TTL,
     NEW_STATION_PERIOD,
     SENSOR_LIST_MAX_AGE,
+    SETTINGS_KEY,
     STORAGE_KEY,
     STORAGE_VERSION,
 )
@@ -36,6 +40,7 @@ from .provider import (
     required,
 )
 from .providers import AREA_PROVIDERS, PROVIDERS, async_create_provider
+from .providers.mannheim import MANNHEIM
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -51,6 +56,7 @@ DATA_HUBS: HassKey[dict[str, asyncio.Task[ClimateHub]]] = HassKey(DOMAIN)
 # Networks turned off in the YAML configuration: no request is sent to them.
 DATA_TURNED_OFF: HassKey[frozenset[str]] = HassKey(f"{DOMAIN}_turned_off")
 MINUTES_PER_HOUR = 60
+SECONDS_PER_HOUR = 3600
 
 
 def network_active(hass: HomeAssistant, network_id: str) -> bool:
@@ -80,6 +86,7 @@ class RateLimiter:
 
     def __init__(self, windows: tuple[tuple[int, float], ...]) -> None:
         """Take (max requests, window seconds) pairs."""
+        self.enforce_hourly_limit = True
         self._windows = windows
         self._longest = max(seconds for _, seconds in windows)
         self._history: deque[float] = deque()
@@ -92,6 +99,9 @@ class RateLimiter:
             self._history.popleft()
         wait = max(0.0, self._blocked_until - now)
         for limit, seconds in self._windows:
+            # Keep the history so restoring the limit takes effect immediately.
+            if seconds == SECONDS_PER_HOUR and not self.enforce_hourly_limit:
+                continue
             recent = [t for t in self._history if t > now - seconds]
             if len(recent) >= limit:
                 wait = max(wait, recent[-limit] + seconds - now)
@@ -195,6 +205,7 @@ class ClimateHub:
         self.provider = provider
         self.area = area
         self._store = store
+        self._settings: Store[dict[str, bool]] | None = None
         limits = provider.network.limits
         self._measurement_limiter = RateLimiter(limits.measurements)
         self._sensor_limiter = RateLimiter(limits.station_list)
@@ -208,6 +219,40 @@ class ClimateHub:
         self._sensors: dict[str, ApiSensor] = {}
         self._first_seen: dict[str, str | None] = {}
         self._rate_limit_logged = False
+
+    async def async_load_settings(self) -> None:
+        """Load the optional hourly limit override shared by all Mannheim locations."""
+        if self.provider.network.id == MANNHEIM.id:
+            self._settings = Store(
+                self._hass, STORAGE_VERSION, SETTINGS_KEY.format(network=MANNHEIM.id)
+            )
+            try:
+                settings = await self._settings.async_load()
+            except HomeAssistantError as err:
+                LOGGER.warning(
+                    "Could not read the request limit setting, the limit stays on: %s",
+                    err,
+                )
+                return
+            self._measurement_limiter.enforce_hourly_limit = not (
+                isinstance(settings, dict)
+                and settings.get(CONF_ALLOW_UNLIMITED_REQUESTS) is True
+            )
+
+    @property
+    def allow_unlimited_requests(self) -> bool:
+        """Return whether the hourly measurement limit has been lifted."""
+        return not self._measurement_limiter.enforce_hourly_limit
+
+    @callback
+    def async_set_allow_unlimited_requests(self, *, allow: bool) -> None:
+        """Change only the hourly measurement limit, preserving Retry-After."""
+        if self._settings is not None and allow != self.allow_unlimited_requests:
+            # Do not yield between validation and saving the entry options.
+            self._measurement_limiter.enforce_hourly_limit = not allow
+            self._hass.async_create_task(
+                self._settings.async_save({CONF_ALLOW_UNLIMITED_REQUESTS: allow})
+            )
 
     async def async_get_stations(self) -> list[Station]:
         """Return all stations, refreshing the list a day after the last success."""
@@ -452,7 +497,9 @@ async def _async_create_hub(
     store = Store[dict[str, Any]](
         hass, STORAGE_VERSION, STORAGE_KEY.format(network=hub_key(network_id, area))
     )
-    return ClimateHub(hass, provider, store, area)
+    hub = ClimateHub(hass, provider, store, area)
+    await hub.async_load_settings()
+    return hub
 
 
 async def async_get_hub(

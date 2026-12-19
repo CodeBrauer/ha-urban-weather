@@ -10,7 +10,7 @@
 
 Klimawerte für deinen Standort aus dichten Stadtklima-Messnetzen: Temperatur, Luftfeuchte,
 Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck, Globalstrahlung, Wind,
-Beleuchtungsstärke und Feinstaub, je nach Station.
+Niederschlag, Beleuchtungsstärke und Feinstaub, je nach Station.
 Unterstützte Messnetze:
 
 - [Smart City Mannheim](https://smartmannheim.de/) (über 400 Stationen)
@@ -90,7 +90,7 @@ Home Assistant nutzbar.
   bewölkt) wird tagsüber aus der Globalstrahlung geschätzt, wenn mindestens 3 Stationen sie
   liefern. Gemessener Niederschlag über 0 °C ergibt Regen, auch nachts; sonst ist der
   Zustand nachts unbekannt.
-- **Hält die API-Limits ein** (gemeinsames Abfrage-Budget und Cache für alle Standorte).
+- **Hält standardmäßig die API-Limits ein** (gemeinsames Abfrage-Budget und Cache für alle Standorte).
 - **Mehrere Standorte** (Zuhause, Arbeit, …), jeder als eigenes Gerät.
 - **Reparaturhinweise**, wenn eine gewählte Station keine Daten mehr liefert oder
   verschwindet, mit Ersatzvorschlag zum direkten Übernehmen, und **Vorschläge**, wenn neue
@@ -178,8 +178,7 @@ erst bei einem anderen Vorschlag wieder.
 
 ## API-Limits
 
-Die APIs sind öffentlich und brauchen keinen Schlüssel. Jedes Messnetz hat eigene Limits;
-die Integration bleibt deutlich darunter:
+Die APIs sind öffentlich und brauchen keinen Schlüssel. Jedes Messnetz hat eigene Limits.
 
 - Stationslisten werden täglich geladen und lokal gespeichert. Liefert ein städtisches
   Messnetz keine Stationen, bleibt die letzte nutzbare Liste erhalten. Der nächste
@@ -192,8 +191,11 @@ die Integration bleibt deutlich darunter:
   Aktualisierungsintervall oder stündlichen Messnetzen). Danach werden die Entitäten nicht
   verfügbar. Zeitstempel, die zu weit in der Zukunft liegen, werden ignoriert.
 
-Andere Skripte oder Geräte am selben Internetanschluss teilen sich die Limits. Zahlen pro
-Messnetz: [API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/).
+Andere Skripte oder Geräte am selben Internetanschluss teilen sich die
+[API-Limits](https://codebrauer.github.io/ha-urban-weather/de/user/api-limits/).
+In [Mannheim](https://codebrauer.github.io/ha-urban-weather/de/networks/mannheim/#limits)
+kannst du unter *Konfigurieren* das Stundenlimit der Integration für alle Mannheimer
+Standorte aufheben. Die API setzt ihre eigenen Limits weiterhin durch.
 
 ## Wenn keine Daten mehr kommen
 

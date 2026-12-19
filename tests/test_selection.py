@@ -40,7 +40,9 @@ def make_selection(
     """Return the selection for HOME (the hub is only needed for wind options)."""
     return StationSelection(
         hass,
-        MagicMock(provider=mannheim_provider(), area=None),
+        MagicMock(
+            provider=mannheim_provider(), area=None, allow_unlimited_requests=False
+        ),
         STATIONS if stations is None else stations,
         (*HOME, 3000.0, Environment.OPEN_BUILT),
         entry_id=entry_id,
@@ -84,7 +86,7 @@ async def test_planned_requests_exclude_reconfigured_location(
     ("count", "wind", "min_interval", "expected"),
     [
         (4, WIND, 15, 15),  # 5 sensors: 20/h
-        (6, WIND, 15, 20),  # 7 sensors: 28/h at 15 min, 21/h at 20 min
+        (6, WIND, 15, 15),  # 7 sensors: 28/h
         (1, NO_WIND_SENSOR, 15, 15),  # 10 min would fit but is below the minimum
         (1, NO_WIND_SENSOR, 10, 10),
     ],
@@ -92,7 +94,7 @@ async def test_planned_requests_exclude_reconfigured_location(
 async def test_fitting_interval(
     hass: HomeAssistant, count: int, wind: str, min_interval: int, expected: int
 ) -> None:
-    """The shortest allowed interval within 24 requests per hour is used."""
+    """The shortest allowed interval within 28 requests per hour is used."""
     selection = make_selection(hass, min_interval=min_interval)
     assert selection.fitting_interval(count, wind) == expected
 
@@ -100,8 +102,9 @@ async def test_fitting_interval(
 async def test_no_fitting_interval_when_others_use_the_budget(
     hass: HomeAssistant,
 ) -> None:
-    """Another location using 21 of 24 requests leaves room for one sensor only."""
+    """Two locations using 25 of 28 requests leave room for one sensor only."""
     add_location(hass, 6, 20)
+    add_location(hass, 1, 30)
     selection = make_selection(hass)
     assert selection.fitting_interval(1, NO_WIND_SENSOR) == 20
     assert selection.fitting_interval(1, WIND) is None
@@ -111,13 +114,32 @@ async def test_no_fitting_interval_when_others_use_the_budget(
 
 @pytest.mark.parametrize(
     ("interval", "expected"),
-    [(None, 6), (15, 5), (10, 3)],
+    [(None, 6), (15, 6), (10, 3)],
 )
 async def test_max_stations(
     hass: HomeAssistant, interval: int | None, expected: int
 ) -> None:
     """Stations that fit with wind: any interval (capped at 6) or a fixed one."""
     assert make_selection(hass).max_stations(WIND, interval) == expected
+
+
+async def test_selection_without_hourly_limit(hass: HomeAssistant) -> None:
+    """Even with the usual budget spent, setup keeps 15 min and caps stations at 15."""
+    add_location(hass, 6, 15)
+    stations = [make_station(f"s{i}", 400 + i * 100, wind=i == 0) for i in range(16)]
+    selection = make_selection(hass, stations)
+    selection.preview_request_limit(allow=True)
+    assert selection.validate(sensor_ids(15), WIND) == {}
+    assert selection.validate(sensor_ids(16), WIND) == {
+        CONF_TEMPERATURE_SENSORS: "too_many_unlimited_stations"
+    }
+    placeholders = await selection.async_placeholders(sensor_ids(15), WIND)
+    assert placeholders["interval"] == "15"
+    assert placeholders["request_count"] == "92 API requests per hour"
+    payload = await selection.async_map_payload(sensor_ids(15), WIND)
+    assert payload["budget"]["per_hour"] is None
+    assert payload["budget"]["max_stations"] == 15
+    assert payload["budget"]["requests"] == list(range(17))
 
 
 async def test_map_counts_one_request_per_sensor(hass: HomeAssistant) -> None:
@@ -174,6 +196,7 @@ async def test_recommendation_fits_budget(hass: HomeAssistant) -> None:
 async def test_recommendation_does_not_fit_used_budget(hass: HomeAssistant) -> None:
     """Station + wind need 4 requests per hour at least, only 3 are left."""
     add_location(hass, 6, 20)
+    add_location(hass, 1, 30)
     assert not make_selection(hass).recommendation_fits()
 
 
@@ -189,6 +212,7 @@ async def test_fitting_choice_is_the_recommendation_if_it_fits(
 async def test_fitting_choice_drops_wind_first(hass: HomeAssistant) -> None:
     """3 requests left: the station fits, the wind station does not."""
     add_location(hass, 6, 20)
+    add_location(hass, 1, 30)
     selection = make_selection(hass)
     assert selection.fitting_choice() == (["s0-t"], NO_WIND_SENSOR)
     assert not selection.budget_used()
@@ -196,7 +220,7 @@ async def test_fitting_choice_drops_wind_first(hass: HomeAssistant) -> None:
 
 async def test_fitting_choice_cuts_stations(hass: HomeAssistant) -> None:
     """4 requests left: 1 of 4 recommended stations and wind fit at 30 min."""
-    add_location(hass, 4, 15)  # 5 sensors every 15 min: 20 of 24
+    add_location(hass, 5, 15)  # 6 sensors every 15 min: 24 of 28
     far = [make_station(f"s{i}", 1500 + i * 100, wind=i == 0) for i in range(5)]
     selection = make_selection(hass, far)
     assert len(selection.recommended_sensor_ids()) == 4
@@ -204,7 +228,7 @@ async def test_fitting_choice_cuts_stations(hass: HomeAssistant) -> None:
 
 
 async def test_budget_used(hass: HomeAssistant) -> None:
-    """Another location using 42 of 24 requests leaves no room for one station."""
+    """Another location using 42 of 28 requests leaves no room for one station."""
     add_location(hass, 6, 10)
     selection = make_selection(hass)
     assert selection.budget_used()
@@ -212,7 +236,7 @@ async def test_budget_used(hass: HomeAssistant) -> None:
     assert selection.budget_used_placeholders() == {
         "network": mannheim_provider().network.name,
         "others": "42",
-        "budget": "24",
+        "budget": "28",
     }
 
 

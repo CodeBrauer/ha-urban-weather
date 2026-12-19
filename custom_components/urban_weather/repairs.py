@@ -165,6 +165,8 @@ class StationRepairFlow(RepairsFlow):
     ) -> RepairsFlowResult:
         """Use the recommendation without the sensor."""
         selection = required(self._selection)
+        if not selection.recommendation_fits(self._extra_selected):
+            return await self.async_step_init()
         return self._async_save(
             selection.recommended_sensor_ids(),
             selection.recommended_wind_sensor_id(),

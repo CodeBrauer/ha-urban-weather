@@ -16,6 +16,7 @@ from homeassistant.helpers.translation import async_get_translations
 
 from .const import (
     CANDIDATE_STATIONS,
+    CONF_ALLOW_UNLIMITED_REQUESTS,
     CONF_EXTRA_SENSORS,
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
@@ -39,6 +40,7 @@ from .hub import (
     async_get_hub,
     hub_entries,
     network_active,
+    network_entries,
     requests_per_hour,
 )
 from .provider import Area, BulkProvider, required
@@ -137,10 +139,13 @@ class StationSelection:
         min_interval: int = DEFAULT_SCAN_INTERVAL_MIN,
         extra: ExtraStations | None = None,
     ) -> None:
-        """Compute the recommendation and the budget used by other entries once."""
+        """Compute the recommendation and initial usage of the shared budgets."""
         self._hass = hass
+        self._entry_id = entry_id
         self._hub = hub
         self._budget = hub.provider.network.limits.planned_per_hour
+        self._initial_override = hub.allow_unlimited_requests
+        self._allow_unlimited_requests: bool | None = None
         self._stations = stations
         self.latitude, self.longitude, self.radius, environment = location
         self.min_interval = min_interval
@@ -161,6 +166,41 @@ class StationSelection:
 
     # Budget
 
+    @property
+    def allow_unlimited_requests(self) -> bool:
+        """Use the proposed value in the options form and the shared value elsewhere."""
+        if self._allow_unlimited_requests is not None:
+            return self._allow_unlimited_requests
+        return self._hub.allow_unlimited_requests
+
+    def preview_request_limit(self, *, allow: bool) -> dict[str, str]:
+        """Check a proposed setting against the other locations as of submission."""
+        if self._initial_override != self._hub.allow_unlimited_requests:
+            self._initial_override = self._hub.allow_unlimited_requests
+            self._allow_unlimited_requests = None
+            return {CONF_ALLOW_UNLIMITED_REQUESTS: "limit_changed"}
+        self._allow_unlimited_requests = allow
+        if (
+            self._hub.allow_unlimited_requests
+            and not allow
+            and any(
+                len(other.options.get(CONF_TEMPERATURE_SENSORS, []))
+                > MAX_SELECTED_STATIONS
+                for other in network_entries(self._hass, self._hub.provider.network.id)
+                if other.entry_id != self._entry_id
+            )
+        ):
+            return {CONF_ALLOW_UNLIMITED_REQUESTS: "too_many_stations_elsewhere"}
+        return {}
+
+    @property
+    def _station_limit(self) -> int:
+        return (
+            CANDIDATE_STATIONS
+            if self.allow_unlimited_requests
+            else MAX_SELECTED_STATIONS
+        )
+
     def planned_requests(self, count: int, wind: str, interval: int) -> int:
         """Return planned requests per hour of all entries with this selection."""
         sensors = count + (wind != NO_WIND_SENSOR)
@@ -179,7 +219,10 @@ class StationSelection:
 
     def _fits(self, count: int, wind: str, interval: int, extra_count: int) -> bool:
         """Return True if the selection keeps every network it uses in budget."""
-        if self.planned_requests(count, wind, interval) > self._budget:
+        if (
+            not self.allow_unlimited_requests
+            and self.planned_requests(count, wind, interval) > self._budget
+        ):
             return False
         return (
             not extra_count
@@ -203,7 +246,7 @@ class StationSelection:
     ) -> int:
         """Return how many stations fit the budget (at a fixed or any interval)."""
         best = 0
-        for count in range(1, MAX_SELECTED_STATIONS + 1):
+        for count in range(1, self._station_limit + 1):
             fits = (
                 self.fitting_interval(count, wind, extra_count) is not None
                 if interval is None
@@ -221,6 +264,12 @@ class StationSelection:
         extra_selected: list[str] | None = None,
     ) -> dict[str, str]:
         """Return form errors for a selection (interval None = pick automatically)."""
+        # A second location can change the shared budget while a dialog is open.
+        self.others = planned_requests_of_others(self._hass, self._hub, self._entry_id)
+        if self.extra:
+            self.extra_others = planned_requests_of_others(
+                self._hass, self.extra.hub, self._entry_id
+            )
         extra_selected = extra_selected or []
         if not selected:
             return {CONF_TEMPERATURE_SENSORS: "no_station_selected"}
@@ -239,8 +288,13 @@ class StationSelection:
             or not set(extra_selected) <= extra_known
         ):
             return {"base": "unknown_station"}
-        if len(selected) > MAX_SELECTED_STATIONS:
-            return {CONF_TEMPERATURE_SENSORS: "too_many_stations"}
+        if len(selected) > self._station_limit:
+            error = (
+                "too_many_unlimited_stations"
+                if self.allow_unlimited_requests
+                else "too_many_stations"
+            )
+            return {CONF_TEMPERATURE_SENSORS: error}
         if len(extra_selected) > MAX_SELECTED_STATIONS:
             return {CONF_EXTRA_SENSORS: "too_many_stations"}
         fits = (
@@ -530,20 +584,27 @@ class StationSelection:
         shown_interval = used_interval or SCAN_INTERVAL_CHOICES_MIN[-1]
         budget_note = ""
         if (
-            self.others
+            not self.allow_unlimited_requests
+            and self.others
             and self.recommendation
             and not self.recommendation_fits(extra_selected)
         ):
             budget_note = "\n\n" + self.translate("budget", "others").format(
                 **self.budget_used_placeholders()
             )
+        planned = self.planned_requests(len(selected), wind, shown_interval)
+        count = self.translate(
+            "budget", "unlimited" if self.allow_unlimited_requests else "limited"
+        ).format(planned=planned, budget=self._budget)
         return {
+            "request_count": count,
+            "unlimited_stations": str(CANDIDATE_STATIONS),
             "recommendation": self.recommendation_text(),
             "budget_note": budget_note,
             "recommended_list": self.recommendation_list(),
             "max_stations": str(self.max_stations(wind, interval, extra_count)),
             "interval": str(shown_interval),
-            "planned": str(self.planned_requests(len(selected), wind, shown_interval)),
+            "planned": str(planned),
             "budget": str(self._budget),
             "api_limit": str(self._hub.provider.network.limits.per_hour),
             "access_note": self.access_note(),
@@ -622,17 +683,17 @@ class StationSelection:
             "wind": wind,
             "wind_options": self.wind_options(wind),
             "budget": {
-                "per_hour": self._budget,
+                "per_hour": None if self.allow_unlimited_requests else self._budget,
                 "others": self.others,
                 # True: locations plan one request together instead of adding up.
                 "shared": shares_requests(self._hub),
                 "intervals": list(SCAN_INTERVAL_CHOICES_MIN),
                 "min_interval": self.min_interval,
-                "max_stations": MAX_SELECTED_STATIONS,
+                "max_stations": self._station_limit,
                 # Requests per refresh by number of sensors (stations + wind).
                 "requests": [
                     self._hub.provider.requests_per_refresh(sensors)
-                    for sensors in range(MAX_SELECTED_STATIONS + 2)
+                    for sensors in range(self._station_limit + 2)
                 ],
                 "no_wind": NO_WIND_SENSOR,
                 "name": self._hub.provider.network.name,

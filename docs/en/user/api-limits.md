@@ -27,11 +27,12 @@ requests per hour = (stations + wind station) × 60 / update interval in minutes
 | 1 + 1 | 12 | **8** | 6 | 4 |
 | 2 + 1 | 18 | **12** | 9 | 6 |
 | 4 + 1 | 30 | **20** | 15 | 10 |
-| 6 + 1 | 42 | 28 | **21** | 14 |
+| 6 + 1 | 42 | **28** | 21 | 14 |
 
-Bold: the interval chosen automatically for a single location. 10 minutes can be
-chosen in the options if the budget allows it. Setup, map and options only allow selections
-that fit; disabled locations do not count.
+Bold values show the default for one Mannheim location. For openSenseMap, count only
+the boxes because there is no wind station. You can choose 10 minutes in the options
+if the budget allows it. Disabled locations do not count. Only
+[Mannheim](../networks/mannheim.md#limits) lets you lift the hourly limit.
 
 <a id="one-request-for-all-stations-dortmund-basel-zurich-karlsruhe-dresden-munster"></a>
 

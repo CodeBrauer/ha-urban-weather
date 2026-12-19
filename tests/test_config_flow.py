@@ -19,6 +19,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.urban_weather.const import (
+    CONF_ALLOW_UNLIMITED_REQUESTS,
     CONF_DEW_POINT_OFFSET,
     CONF_ENVIRONMENT,
     CONF_EXTRA_NETWORK,
@@ -30,7 +31,11 @@ from custom_components.urban_weather.const import (
     NO_WIND_SENSOR,
     Environment,
 )
-from custom_components.urban_weather.hub import DATA_TURNED_OFF, ExtraNetwork
+from custom_components.urban_weather.hub import (
+    DATA_TURNED_OFF,
+    ExtraNetwork,
+    async_get_hub,
+)
 from custom_components.urban_weather.provider import ApiConnectionError, Area
 from custom_components.urban_weather.providers import AREA_PROVIDERS
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
@@ -291,15 +296,16 @@ async def test_menu_without_accept_when_recommendation_does_not_fit(
     hass: HomeAssistant,
 ) -> None:
     """
-    Another location using 21 of 24 requests leaves no room for station + wind.
+    Two locations using 25 of 28 requests leave no room for station + wind.
 
     The menu says why; the list starts with the part of the recommendation that fits.
     """
     add_location(hass, 6, 20)
+    add_location(hass, 1, 30)
     result = await start_at_stations_menu(hass)
     assert result["menu_options"] == ["map", "list"]
     assert result["description_placeholders"]["budget_note"]
-    assert result["description_placeholders"]["planned"] == "24"
+    assert result["description_placeholders"]["planned"] == "28"
 
     result = await configure(hass, result, {"next_step_id": "list"})
     defaults = result["data_schema"]({})
@@ -318,7 +324,7 @@ async def test_no_budget_note_when_recommendation_fits(hass: HomeAssistant) -> N
 
 
 async def test_budget_used_by_other_locations(hass: HomeAssistant) -> None:
-    """Another location using 42 of 24 requests leaves no room: the setup stops."""
+    """Another location using 42 of 28 requests leaves no room: the setup stops."""
     add_location(hass, 6, 10)
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
@@ -330,7 +336,7 @@ async def test_budget_used_by_other_locations(hass: HomeAssistant) -> None:
     assert result["description_placeholders"] == {
         "network": MANNHEIM.name,
         "others": "42",
-        "budget": "24",
+        "budget": "28",
     }
 
 
@@ -397,6 +403,34 @@ async def open_map(hass: HomeAssistant) -> tuple[ConfigFlowResult, str]:
     url = urlparse(result["url"])
     assert url.netloc == "homeassistant.local:8123"
     return result, url.path
+
+
+async def test_map_rechecks_restored_limit(
+    hass: HomeAssistant, hass_client_no_auth: ClientSessionGenerator
+) -> None:
+    """A pending map choice cannot bypass a restored shared Mannheim limit."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    hub.async_set_allow_unlimited_requests(allow=True)
+    result, path = await open_map(hass)
+    client = await hass_client_no_auth()
+    ids = [
+        s.temperature_sensor_id
+        for s in await hub.async_get_stations()
+        if s.temperature_sensor
+    ][:7]
+    saved = await client.post(
+        path,
+        json={
+            CONF_TEMPERATURE_SENSORS: ids,
+            CONF_WIND_SENSOR: NO_WIND_SENSOR,
+        },
+    )
+    assert saved.status == HTTPStatus.OK
+    hub.async_set_allow_unlimited_requests(allow=False)
+    result = await configure(hass, result)
+    assert result["step_id"] == "list"
+    assert result["errors"] == {CONF_TEMPERATURE_SENSORS: "too_many_stations"}
+    assert result["data_schema"]({})[CONF_TEMPERATURE_SENSORS] == ids
 
 
 async def test_map_selection_continues_flow(
@@ -648,6 +682,62 @@ async def test_options_change_stations_and_offset(
         CONF_SHOW_ON_MAP: True,
     }
     assert setup_entry.await_count == 1, "reloaded"
+
+
+@pytest.mark.parametrize(
+    ("stations", "interval", "errors"),
+    [
+        (6, 15, {"base": "over_budget"}),
+        (7, 30, {CONF_ALLOW_UNLIMITED_REQUESTS: "too_many_stations_elsewhere"}),
+    ],
+)
+async def test_options_shared_request_limit(
+    hass: HomeAssistant, stations: int, interval: int, errors: dict[str, str]
+) -> None:
+    """Restoring the limit requires all enabled Mannheim locations to fit."""
+    entry = add_home_entry(hass)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    options = hass.config_entries.options
+    result = await options.async_init(entry.entry_id)
+    defaults = result["data_schema"]({})
+    assert defaults[CONF_ALLOW_UNLIMITED_REQUESTS] is False
+
+    other = add_location(hass, stations, interval)
+    result = await options.async_configure(
+        result["flow_id"], {**defaults, CONF_ALLOW_UNLIMITED_REQUESTS: True}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert CONF_ALLOW_UNLIMITED_REQUESTS not in entry.options
+    assert hub.allow_unlimited_requests
+
+    result = await options.async_init(entry.entry_id)
+    assert result["data_schema"]({})[CONF_ALLOW_UNLIMITED_REQUESTS] is True
+    assert result["description_placeholders"]["max_stations"] == "15"
+    result = await options.async_configure(result["flow_id"], defaults)
+    assert result["errors"] == errors
+    assert hub.allow_unlimited_requests
+
+    hass.config_entries.async_update_entry(
+        other, options={**other.options, CONF_TEMPERATURE_SENSORS: [SECOND_SENSOR]}
+    )
+    result = await options.async_configure(result["flow_id"], defaults)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert not hub.allow_unlimited_requests
+
+
+async def test_old_options_do_not_lift_a_restored_limit(hass: HomeAssistant) -> None:
+    """An unrelated options edit must not re-enable a stale shared override."""
+    entry = add_home_entry(hass)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    hub.async_set_allow_unlimited_requests(allow=True)
+    options = hass.config_entries.options
+    result = await options.async_init(entry.entry_id)
+    defaults = result["data_schema"]({})
+    hub.async_set_allow_unlimited_requests(allow=False)
+    result = await options.async_configure(result["flow_id"], defaults)
+    assert not hub.allow_unlimited_requests
+    assert result["errors"] == {CONF_ALLOW_UNLIMITED_REQUESTS: "limit_changed"}
+    assert not result["data_schema"]({})[CONF_ALLOW_UNLIMITED_REQUESTS]
 
 
 async def test_options_over_budget(hass: HomeAssistant) -> None:
