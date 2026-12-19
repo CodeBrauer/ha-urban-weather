@@ -170,7 +170,11 @@ def basel_records() -> list[dict[str, Any]]:
 
 
 def bern_geojson() -> dict[str, Any]:
-    """One current and one outdated Bern /latest feature from 2026-12-18."""
+    """
+    Return a real response of /api/v2/latest of Bern of 2026-12-18.
+
+    Trimmed to one current and one outdated feature.
+    """
     return json.loads((FIXTURES / "bern.json").read_text("utf-8"))
 
 

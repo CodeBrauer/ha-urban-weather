@@ -15,13 +15,13 @@ if TYPE_CHECKING:
 
 
 def _current_value(properties: Mapping[str, Any], name: str) -> float | None:
-    """Read only observations marked current and plausible by the operator."""
-    if (
-        properties.get("outdated") is False
-        and properties.get("measurementsPlausible") is True
-    ):
-        return number(properties, name)
-    return None
+    """Read only values the operator does not mark as outdated."""
+    return number(properties, name) if properties.get("outdated") is False else None
+
+
+def _plausible(properties: Mapping[str, Any], name: str) -> bool:  # noqa: ARG001
+    """Return whether the operator marks the observation as plausible."""
+    return properties.get("measurementsPlausible") is True
 
 
 FIELDS: dict[str, Field] = {
@@ -34,6 +34,7 @@ FEED = GeoJsonFeed(
     station_name="name",
     timestamp="dateObserved",
     parse_value=_current_value,
+    accept_value=_plausible,
 )
 
 MEASUREMENT_LIMITS = ((1, 900), (4, 3600))
