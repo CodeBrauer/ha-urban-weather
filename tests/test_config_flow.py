@@ -29,7 +29,7 @@ from custom_components.urban_weather.const import (
     NO_WIND_SENSOR,
     Environment,
 )
-from custom_components.urban_weather.hub import ExtraNetwork
+from custom_components.urban_weather.hub import DATA_TURNED_OFF, ExtraNetwork
 from custom_components.urban_weather.provider import ApiConnectionError, Area
 from custom_components.urban_weather.providers import AREA_PROVIDERS
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
@@ -234,6 +234,45 @@ async def test_area_after_city_outage(
         result = await configure(hass, result, {"next_step_id": "accept"})
         assert result["type"] is FlowResultType.CREATE_ENTRY
         assert result["data"][CONF_NETWORK] == OPENSENSEMAP.id
+
+
+async def test_empty_area_after_city_outage(
+    hass: HomeAssistant, api: MagicMock, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """An empty area keeps the form open; only a new flow asks the cities again."""
+    api.async_get_sensors_payload.side_effect = ApiConnectionError("timeout")
+    mock_opensensemap(aioclient_mock, [])
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}
+        )
+        for _ in range(2):
+            result = await configure(hass, result, location(*HOME))
+            assert result["type"] is FlowResultType.FORM
+            assert result["errors"] == {"base": "outside_coverage"}
+        api.async_get_sensors_payload.assert_awaited_once()
+
+        api.async_get_sensors_payload.side_effect = None
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}
+        )
+        result = await configure(hass, result, location(*HOME))
+        assert result["step_id"] == "environment"
+
+
+async def test_city_outage_with_area_turned_off(
+    hass: HomeAssistant, api: MagicMock
+) -> None:
+    """An area network turned off in YAML does not keep the flow open."""
+    api.async_get_sensors_payload.side_effect = ApiConnectionError("timeout")
+    hass.data[DATA_TURNED_OFF] = frozenset({OPENSENSEMAP.id})
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}
+        )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "cannot_connect"
+    assert result["description_placeholders"] == {"host": "api.smartmannheim.de"}
 
 
 async def test_cannot_connect(hass: HomeAssistant, api: MagicMock) -> None:
