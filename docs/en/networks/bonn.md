@@ -1,10 +1,21 @@
 # Klimamessnetz Bonn
 
-Bundesstadt Bonn · [dl-de/by-2-0](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv)
+| | |
+|---|---|
+| Operator | Bundesstadt Bonn |
+| Network | Klimamessnetz Bonn |
+| Platform | CSV file of the Bonn Urban Data Platform |
+| Endpoint | `https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv` |
+| Access | Public, no key |
+| Licence | dl-de/by-2-0 |
+| Attribution | Datengrundlage: Bundesstadt Bonn, www.bonn.de |
+| Map tiles | basemap.de |
+| Network id | `bonn` |
 
 ## Coverage
 
-45 stations in Bonn. The current export can omit silent stations. SHT35 stations have no pressure reading. The station recommendation uses distance.
+45 stations in Bonn, of the sensor types SMC30 and SHT35. All of them measure temperature
+and humidity; SHT35 stations have no air pressure.
 
 ## Station map
 
@@ -12,8 +23,26 @@ Bundesstadt Bonn · [dl-de/by-2-0](https://storage.udp.bonn.de/public/klimasenso
 
 ## Data
 
-Temperature, humidity and pressure at equipped stations. [storage.udp.bonn.de](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv)
+- The export holds one row per station with its newest values, position and time.
+- A measurement counts for 60 minutes instead of the usual 40.
+- The station id and name are the sensor name of the export, one sensor per station.
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits
 
-One request returns every station. Locations share 4 measurement requests per hour and a daily station list refresh.
+No limits are documented.
+
+| Measure | Value |
+|---|---|
+| Station list | Refreshed at most once a day and stored locally |
+| Measurement cache | 9 minutes, shared between all locations |
+| Requests sent | At most 1 per 15 minutes and 4 per hour |
+| Requests planned | At most 4 per hour for all locations together |
+
+One request returns all stations, so the number of stations costs nothing:
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
+
+## Quirks
+
+- The export can leave out silent stations. A station stays in the list for 3 days after
+  its last measurement.

@@ -1,11 +1,22 @@
-<!-- source: 5a78be54f65c68fc32854cc7ba037bf83319dab6 -->
+<!-- source: e180c0be4708578b5ef5aaf28c2b97d49c7acd87 -->
 # Klimamessnetz Bonn
 
-Bundesstadt Bonn · [dl-de/by-2-0](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv)
+| | |
+|---|---|
+| Betreiber | Bundesstadt Bonn |
+| Messnetz | Klimamessnetz Bonn |
+| Plattform | CSV-Datei der Urban Data Platform Bonn |
+| Endpunkt | `https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv` |
+| Zugriff | Öffentlich, kein Schlüssel |
+| Lizenz | dl-de/by-2-0 |
+| Quellenangabe | Datengrundlage: Bundesstadt Bonn, www.bonn.de |
+| Kartenkacheln | basemap.de |
+| Messnetz-ID | `bonn` |
 
 ## Abdeckung
 
-45 Stationen in Bonn. Der aktuelle Export kann verstummte Sensoren auslassen. Fehlender Luftdruck an SHT35-Stationen bleibt leer. Die Stationsempfehlung richtet sich nach der Entfernung.
+45 Stationen in Bonn, mit den Sensortypen SMC30 und SHT35. Alle messen Temperatur und
+Luftfeuchte; SHT35-Stationen haben keinen Luftdruck.
 
 ## Stationskarte
 
@@ -13,8 +24,26 @@ Bundesstadt Bonn · [dl-de/by-2-0](https://storage.udp.bonn.de/public/klimasenso
 
 ## Daten
 
-Temperatur, Luftfeuchte und teilweise Luftdruck. [storage.udp.bonn.de](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv)
+- Der Export enthält eine Zeile pro Station mit den neuesten Werten, Position und Zeit.
+- Ein Messwert gilt 60 statt der üblichen 40 Minuten.
+- Stations-ID und Name sind der Sensorname aus dem Export, ein Sensor pro Station.
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
-Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 4 Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.
+Es sind keine Limits dokumentiert.
+
+| Maßnahme | Wert |
+|---|---|
+| Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert |
+| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Gesendete Abfragen | Höchstens 1 pro 15 Minuten und 4 pro Stunde |
+| Geplante Abfragen | Höchstens 4 pro Stunde für alle Standorte zusammen |
+
+Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
+
+## Besonderheiten
+
+- Der Export kann verstummte Stationen auslassen. Eine Station bleibt nach ihrer letzten
+  Messung 3 Tage in der Liste.

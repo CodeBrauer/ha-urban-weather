@@ -1,4 +1,4 @@
-<!-- source: 5e453795777747ab07d26eedee6b306b806f505d -->
+<!-- source: de669ec527b64f777689d782c363cd06295037ee -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -27,7 +27,7 @@
 Details je Messnetz: [Unterstützte Messnetze](networks/index.md).
 
 Die Entitäten tragen die Quellenangabe ihres Messnetzes: *Smart City Mannheim GmbH,
-dl-de/by-2-0*, *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *Stadt Zürich (UGZ), CC0*, *Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0*,
+dl-de/by-2-0*, *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *Datengrundlage: Bundesstadt Bonn, www.bonn.de*, *Stadt Zürich (UGZ), CC0*, *Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0*,
 *Landeshauptstadt Dresden (KLIPS sensor network), dl-de/by-2-0*, *Stadt Münster, dl-de/by-2-0*,
 *© Landeshauptstadt Stuttgart, Amt für Umweltschutz*, *Städte Bürstadt und Lampertheim (dashboard.smartes-buerstadt.de)*, *Ayuntamiento de Madrid, CC BY 4.0 (datos.madrid.es)*,
 *Finnish Meteorological Institute (FMI), CC BY 4.0* oder *openSenseMap (opensensemap.org), PDDL 1.0*
