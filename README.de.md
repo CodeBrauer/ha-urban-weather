@@ -83,8 +83,8 @@ Home Assistant nutzbar.
 - **Niederschlagsintensität** aus Basel und Dortmund, falls die gewählten Stationen sie messen.
 - **Wetter-Entität** mit allen aktuellen Werten. Der Zustand (sonnig / teilweise bewölkt /
   bewölkt) wird tagsüber aus der Globalstrahlung geschätzt, wenn mindestens 3 Stationen sie
-  liefern. Das Netz hat keine Wolken- oder Regensensoren, nachts bleibt der Zustand daher
-  unbekannt.
+  liefern. Gemessener Niederschlag über 0 °C ergibt Regen, auch nachts; sonst ist der
+  Zustand nachts unbekannt.
 - **Hält die API-Limits ein** (gemeinsames Abfrage-Budget und Cache für alle Standorte).
 - **Mehrere Standorte** (Zuhause, Arbeit, …), jeder als eigenes Gerät.
 - **Reparaturhinweise**, wenn eine gewählte Station keine Daten mehr liefert oder

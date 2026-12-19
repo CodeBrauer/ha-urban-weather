@@ -61,9 +61,8 @@ def condition_from_irradiance(
     """
     Estimate cloudiness from measured vs. clear-sky irradiance (daytime only).
 
-    At night, with fewer
-    than MIN_IRRADIANCE_STATIONS stations or without irradiance the condition
-    stays unknown.
+    At night, with fewer than MIN_IRRADIANCE_STATIONS stations or without irradiance
+    the condition stays unknown.
     """
     if (
         irradiance is None
