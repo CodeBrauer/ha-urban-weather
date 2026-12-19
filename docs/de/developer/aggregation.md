@@ -1,4 +1,4 @@
-<!-- source: 2c4ab88e7ea0cde005eae30fc012e2ce474c608f -->
+<!-- source: aff7fadb33b4c122ea13db5b971b85d8b5f1a6f4 -->
 # Aggregation
 
 `aggregation.py` macht aus den letzten Messungen der gewählten Stationen eine `Estimate`.
@@ -111,6 +111,7 @@ Sie braucht Luftfeuchte und Wind; ohne Windstation gibt es keine gefühlte Tempe
   verschattet sind. Die Zahl der Stationen mit Strahlung wird für den Wetterzustand
   mitgeführt.
 - Bei der Beleuchtungsstärke zählt ebenfalls das Maximum der Stationen, die sie melden.
+- PM1, PM2,5 und PM10 verwenden jeweils den Median der Stationen,
   die nach der Ausreißerfilterung übrig bleiben und den Wert melden. Null und Werte nahe
   null fließen ein.
 - Wind wird nie gemittelt: Geschwindigkeit, Richtung und Böe kommen von der einen
