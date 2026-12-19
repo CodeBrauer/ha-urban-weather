@@ -135,6 +135,12 @@ OPENSENSEMAP_NEAREST = "591216ec51d3460011ec8174"  # Wessel Garten, 4.7 km
 OPENSENSEMAP_WARM = "5fc61bc54ad906001b14daeb"  # Feinstaub, 26.98 °C, 5.2 km
 
 
+# Bonn, Münsterplatz area; bonn.csv was exported at BONN_NOW.
+BONN_HOME = (50.735, 7.101)
+BONN_NOW = datetime(2026, 12, 19, 14, 1, 24, tzinfo=UTC)
+BONN_NEAREST = "BN-SHT35-017"  # 2.5 km
+
+
 def sensors_payload() -> dict[str, Any]:
     """
     Return a real /sensors response of 2026-10-20.
@@ -181,6 +187,15 @@ def bern_geojson() -> dict[str, Any]:
     Trimmed to one current and one outdated feature.
     """
     return json.loads((FIXTURES / "bern.json").read_text("utf-8"))
+
+
+def bonn_csv() -> str:
+    """
+    Return the real 15 minute CSV export of Bonn of 2026-12-19.
+
+    Trimmed to 2 of 45 stations, one SMC30 (with pressure) and one SHT35 (without).
+    """
+    return (FIXTURES / "bonn.csv").read_text("utf-8")
 
 
 def zurich_geojson() -> dict[str, Any]:

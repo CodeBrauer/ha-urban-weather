@@ -1,4 +1,4 @@
-<!-- source: 994542b5072e016408f172ef9451c23e0121e70e -->
+<!-- source: 768d66d41e5181e104dcf1aba69f0d3450a36fb8 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -51,3 +51,7 @@ mit dem kürzesten ihrer Aktualisierungsintervalle.
 ### Bern
 
 Eine GeoJSON-Abfrage liefert alle Stationen. Das gemeinsame Budget beträgt vier Messwertabfragen pro Stunde plus eine tägliche Stationsliste.
+
+### Bonn
+
+Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 4 Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.

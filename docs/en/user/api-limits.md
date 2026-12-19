@@ -49,3 +49,7 @@ their update intervals.
 ### Bern
 
 One GeoJSON request returns every station. Locations share four measurement requests per hour plus one daily station list refresh.
+
+### Bonn
+
+One request returns every station. Locations share 4 measurement requests per hour and a daily station list refresh.
