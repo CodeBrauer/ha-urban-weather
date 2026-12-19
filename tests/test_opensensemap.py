@@ -303,7 +303,7 @@ def test_future_sensor_does_not_hide_recent_temperature(
     }
     box["sensors"][:0] = [future_sensor, future_sensor]
     with caplog.at_level(logging.DEBUG):
-        measurements = parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW)
+        measurements = parse_measurements([box], OPENSENSEMAP_NOW)
     assert (
         caplog.messages.count("openSenseMap skipped 2 future-dated readings in a box")
         == 1
@@ -313,18 +313,17 @@ def test_future_sensor_does_not_hide_recent_temperature(
     assert reading.values[Field.TEMPERATURE] == 26.98
 
     box["sensors"] = [future_sensor]
-    assert parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW) == {}
+    assert parse_measurements([box], OPENSENSEMAP_NOW) == {}
     assert station_payload([box], AREA, OPENSENSEMAP_NOW) == {"boxes": []}
 
 
 def test_parse_measurements_normalises_the_pressure() -> None:
     """Pa labelled hPa is converted; sea level pressure and dew point are not used."""
-    measurements = parse_measurements(
-        opensensemap_boxes(),
-        {SILENT, ECOWITT, NO_TEMPERATURE, NEVER_SENT},
-        OPENSENSEMAP_NOW,
+    measurements = parse_measurements(opensensemap_boxes(), OPENSENSEMAP_NOW)
+    assert {SILENT, ECOWITT} <= set(measurements)
+    assert not {NO_TEMPERATURE, NEVER_SENT} & set(measurements), (
+        "no temperature, no measurement"
     )
-    assert set(measurements) == {SILENT, ECOWITT}, "no temperature, no measurement"
     silent = measurements[SILENT][0]
     assert silent.values[Field.PRESSURE] == pytest.approx(1020.78, abs=0.01)
     assert silent.timestamp.isoformat() == "2026-10-30T15:31:32.755000+00:00"
@@ -342,14 +341,12 @@ def test_parse_measurements_combines_values_measured_together() -> None:
             sensor["lastMeasurement"]["createdAt"] = "2026-12-18T17:30:00Z"
         if sensor["title"] == "Luftdruck":
             sensor["lastMeasurement"]["value"] = "n/a"
-    values = parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW)[
-        OPENSENSEMAP_WARM
-    ][0]
+    values = parse_measurements([box], OPENSENSEMAP_NOW)[OPENSENSEMAP_WARM][0]
     assert values.values == {Field.TEMPERATURE: 26.98}
     for sensor in box["sensors"]:
         if sensor["title"] == "Temperatur":
             sensor["lastMeasurement"]["value"] = None
-    assert parse_measurements([box], {OPENSENSEMAP_WARM}, OPENSENSEMAP_NOW) == {}
+    assert parse_measurements([box], OPENSENSEMAP_NOW) == {}
 
 
 @pytest.mark.parametrize(
@@ -427,6 +424,46 @@ async def test_provider_rejects_an_unexpected_response(
         await provider.async_get_station_payload()
     with pytest.raises(ApiError):
         await provider.async_get_all_measurements([_sensor(OPENSENSEMAP_NEAREST)])
+
+
+async def test_boxes_without_sensors_keep_the_stored_list(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A response without sensors, as of 2026-12-09, is no area without stations."""
+    hub = await async_get_hub(hass, OPENSENSEMAP.id, HOME_AREA)
+    listed = {station.code for station in await hub.async_get_stations()}
+    assert listed
+    boxes_at_home.clear_requests()
+    bare = [{"id": box_id, "exposure": "outdoor"} for box_id in sorted(listed)]
+    mock_opensensemap(boxes_at_home, bare)
+    freezer.tick(timedelta(days=1, seconds=1))
+    assert {station.code for station in await hub.async_get_stations()} == listed
+    with pytest.raises(ApiError):
+        await hub.async_get_measurements(BOX_COOL)
+
+
+async def test_box_back_after_it_left_the_list(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A box in use is read again at once, not only after the next list refresh."""
+    add_home_entry(hass, **with_boxes(BOX_COOL, BOX_PRESSURE))
+    hub = await async_get_hub(hass, OPENSENSEMAP.id, HOME_AREA)
+    await hub.async_get_stations()
+    boxes_at_home.clear_requests()
+    others = [box for box in boxes_near_home() if box["_id"] != BOX_COOL]
+    mock_opensensemap(boxes_at_home, others)
+    freezer.tick(timedelta(days=1, seconds=1))
+    await hub.async_get_stations()
+    assert hub.station_for_sensor(BOX_COOL) is None
+    assert await hub.async_get_measurements(BOX_COOL) == []
+    boxes_at_home.clear_requests()
+    mock_opensensemap(boxes_at_home, boxes_near_home())
+    freezer.tick(timedelta(minutes=15))
+    assert await hub.async_get_measurements(BOX_COOL)
 
 
 async def test_ids_of_old_and_new_boxes(

@@ -387,17 +387,17 @@ def build_stations(payload: Mapping[str, Any]) -> list[Station]:
 
 
 def parse_measurements(
-    boxes: Iterable[Any], box_ids: Collection[str], now: datetime
+    boxes: Iterable[Any], now: datetime
 ) -> dict[str, list[Measurement]]:
     """
-    Return the latest values of the requested boxes, one measurement each.
+    Return the latest values by box id, one measurement each.
 
     The measurement has the time of the temperature; other values are added if they
     were measured within MAX_VALUE_SPREAD of it.
     """
     result: dict[str, list[Measurement]] = {}
     for box in boxes:
-        if not isinstance(box, dict) or box.get(BOX_ID) not in box_ids:
+        if not isinstance(box, dict) or not isinstance(box.get(BOX_ID), str):
             continue
         readings = {
             field: reading
@@ -447,11 +447,16 @@ class OpenSenseMapProvider(BulkProvider):
         if not isinstance(boxes, list):
             msg = "Unexpected openSenseMap response"
             raise ApiError(msg)
-        return [
+        outdoor = [
             box
             for box in boxes
             if isinstance(box, dict) and box.get("exposure") == "outdoor"
         ]
+        # Without this, a changed format would look like an area without stations.
+        if outdoor and not any(BOX_ID in box and SENSORS in box for box in outdoor):
+            msg = "openSenseMap boxes without ids or sensors"
+            raise ApiError(msg)
+        return outdoor
 
     async def async_get_station_payload(self) -> dict[str, Any]:
         """Return the boxes of the area that measured the temperature recently."""
@@ -464,11 +469,13 @@ class OpenSenseMapProvider(BulkProvider):
         return build_stations(payload)
 
     async def async_get_all_measurements(
-        self, sensors: Collection[ApiSensor]
+        self,
+        sensors: Collection[ApiSensor],  # noqa: ARG002
     ) -> dict[str, list[Measurement]]:
-        """Return the latest values of the boxes in use."""
-        return parse_measurements(
-            await self._async_get_boxes(),
-            {sensor.id for sensor in sensors},
-            dt_util.utcnow(),
-        )
+        """
+        Return the latest values of all boxes.
+
+        `sensors` lacks a box in use that fell off the station list; returning all
+        boxes brings it back as soon as it sends again.
+        """
+        return parse_measurements(await self._async_get_boxes(), dt_util.utcnow())
