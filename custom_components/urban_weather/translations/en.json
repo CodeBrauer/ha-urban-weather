@@ -89,14 +89,16 @@
           "wind_sensor": "Station for wind",
           "scan_interval": "Update interval",
           "dew_point_offset": "Dew point correction",
-          "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
+          "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)",
+          "show_on_map": "Show station sensors on the map"
         },
         "data_description": {
           "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
           "wind_sensor": "Wind is not averaged; pick one station.",
           "scan_interval": "How often Home Assistant checks for new readings. Each network publishes readings on its own schedule.",
           "dew_point_offset": "Added to the dew point before humidity is calculated. Use it if the stations read too humid or too dry compared with a reference station, such as one of the DWD.",
-          "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
+          "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out.",
+          "show_on_map": "Adds coordinates to the station temperature sensors of this location for the Home Assistant map."
         }
       }
     },

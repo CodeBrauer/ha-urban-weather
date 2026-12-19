@@ -17,9 +17,11 @@ from homeassistant.const import (
     CONF_LOCATION,
     CONF_LONGITUDE,
     CONF_RADIUS,
+    CONF_SHOW_ON_MAP,
 )
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     LocationSelector,
     LocationSelectorConfig,
     NumberSelector,
@@ -758,8 +760,10 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
         extra_selected = self._extra_selected
         interval = int(options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN))
         offset = float(options.get(CONF_DEW_POINT_OFFSET, DEFAULT_DEW_POINT_OFFSET_K))
+        show_on_map = options.get(CONF_SHOW_ON_MAP, False)
         errors: dict[str, str] = {}
         if user_input is not None:
+            show_on_map = user_input[CONF_SHOW_ON_MAP]
             selected = list(user_input[CONF_TEMPERATURE_SENSORS])
             wind = user_input[CONF_WIND_SENSOR]
             interval = int(user_input[CONF_SCAN_INTERVAL])
@@ -775,9 +779,10 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
                         **_station_options(selected, wind, extra),
                         CONF_SCAN_INTERVAL: interval,
                         CONF_DEW_POINT_OFFSET: round(offset, 1),
+                        CONF_SHOW_ON_MAP: show_on_map,
                     }
                 )
-        fields = {
+        fields: dict[Any, Any] = {
             probatio.Required(
                 CONF_SCAN_INTERVAL, default=str(interval)
             ): SelectSelector(
@@ -789,6 +794,7 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
                     mode=SelectSelectorMode.DROPDOWN,
                 )
             ),
+            probatio.Required(CONF_SHOW_ON_MAP, default=show_on_map): BooleanSelector(),
             probatio.Required(CONF_DEW_POINT_OFFSET, default=offset): NumberSelector(
                 # No min/max: the selector would reject a value out of range with
                 # an untranslated message; the flow reports it with the range.

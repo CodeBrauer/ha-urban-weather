@@ -13,6 +13,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import (
     CONF_LATITUDE,
     CONF_LOCATION,
+    CONF_SHOW_ON_MAP,
 )
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
@@ -527,8 +528,8 @@ async def test_map_unknown_link(
 
 
 async def test_reconfigure_moves_location(hass: HomeAssistant) -> None:
-    """A moved location gets new stations; interval and humidity offset stay."""
-    entry = add_home_entry(hass)
+    """A moved location gets new stations; interval, humidity offset and map stay."""
+    entry = add_home_entry(hass, **{CONF_SHOW_ON_MAP: True})
     result = await entry.start_reconfigure_flow(hass)
     assert result["step_id"] == "reconfigure"
     assert result["data_schema"]({})[CONF_LOCATION][CONF_LATITUDE] == HOME[0]
@@ -543,6 +544,7 @@ async def test_reconfigure_moves_location(hass: HomeAssistant) -> None:
     assert entry.options[CONF_TEMPERATURE_SENSORS] == [DENSE_SENSOR]
     assert entry.options[CONF_SCAN_INTERVAL] == 30
     assert entry.options[CONF_DEW_POINT_OFFSET] == -1.3
+    assert entry.options[CONF_SHOW_ON_MAP] is True
 
 
 @pytest.mark.parametrize(
@@ -623,6 +625,7 @@ async def test_options_change_stations_and_offset(
     defaults = result["data_schema"]({})
     assert defaults[CONF_TEMPERATURE_SENSORS] == [CATALOG_SENSOR]
     assert defaults[CONF_WIND_SENSOR] == NO_WIND_SENSOR
+    assert defaults[CONF_SHOW_ON_MAP] is False
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
@@ -631,6 +634,7 @@ async def test_options_change_stations_and_offset(
             CONF_WIND_SENSOR: NEAREST_WIND_SENSOR,
             CONF_SCAN_INTERVAL: "10",
             CONF_DEW_POINT_OFFSET: -1.26,
+            CONF_SHOW_ON_MAP: True,
         },
     )
     await hass.async_block_till_done()
@@ -641,6 +645,7 @@ async def test_options_change_stations_and_offset(
         CONF_EXTRA_NETWORK: None,
         CONF_SCAN_INTERVAL: 10,
         CONF_DEW_POINT_OFFSET: -1.3,
+        CONF_SHOW_ON_MAP: True,
     }
     assert setup_entry.await_count == 1, "reloaded"
 

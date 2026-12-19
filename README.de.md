@@ -96,7 +96,8 @@ Home Assistant nutzbar.
   verschwindet, mit Ersatzvorschlag zum direkten Übernehmen, und **Vorschläge**, wenn neue
   Stationen in der Nähe hinzukommen.
 - **Neu konfigurieren**, um einen Standort zu verschieben, **Optionen** für Stationen,
-  Aktualisierungsintervall und eine Taupunkt-Korrektur.
+  Aktualisierungsintervall, Taupunkt-Korrektur und die Anzeige der Stationssensoren auf der
+  Home-Assistant-Karte.
 - **Diagnose-Download** (Koordinaten geschwärzt).
 - Deutsch und Englisch.
 
@@ -152,7 +153,9 @@ kopieren und Home Assistant neu starten.
 
 Später änderst du Stationen, Intervall und Taupunkt-Korrektur unter *Konfigurieren*. Die
 interaktive Karte erreichst du dort über *Neu konfigurieren* (Home Assistant zeigt externe
-Fenster in Options-Dialogen nicht zuverlässig an).
+Fenster in Options-Dialogen nicht zuverlässig an). Unter *Konfigurieren* kannst du auch
+[die Stationssensoren auf der Home-Assistant-Karte anzeigen](https://codebrauer.github.io/ha-urban-weather/de/user/entities/#stationssensoren)
+(standardmäßig aus).
 
 ### So entsteht die Empfehlung
 

@@ -90,8 +90,8 @@ usable in Home Assistant.
 - **Repairs** when a selected station stops delivering data or disappears, with a
   replacement you can apply directly, and **suggestions** when new stations are added
   nearby.
-- **Reconfigure** to move a location, **options** to change stations, update interval and
-  a dew point correction.
+- **Reconfigure** to move a location, **options** to change stations, update interval,
+  dew point correction and whether the station sensors show on the Home Assistant map.
 - **Diagnostics** download (coordinates redacted).
 - English and German.
 
@@ -147,7 +147,9 @@ restart Home Assistant.
 
 Later you change stations, update interval and dew point correction under *Configure*. The
 interactive map is available via *Reconfigure* (Home Assistant does not reliably show
-external windows in options dialogs).
+external windows in options dialogs). Under *Configure* you can also
+[show the station sensors on the Home Assistant map](https://codebrauer.github.io/ha-urban-weather/user/entities/#station-sensors)
+(off by default).
 
 ### How the recommendation works
 
