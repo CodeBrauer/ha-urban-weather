@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -32,6 +33,8 @@ from custom_components.urban_weather.provider import (
     ApiSensor,
 )
 from custom_components.urban_weather.providers import PROVIDERS, async_create_provider
+from custom_components.urban_weather.providers.bern import BERN
+from custom_components.urban_weather.providers.bern import FEED as BERN_FEED
 from custom_components.urban_weather.providers.common import parse_epoch_ms
 from custom_components.urban_weather.providers.dresden import (
     DRESDEN,
@@ -55,6 +58,7 @@ from .common import (
     ZURICH_HOME,
     ZURICH_NEAREST,
     ZURICH_NOW,
+    bern_geojson,
     configure,
     karlsruhe_geojson,
     location,
@@ -608,3 +612,34 @@ async def test_karlsruhe_daytime_weather_condition(
         "weather", DOMAIN, f"{entry.entry_id}_weather"
     )
     assert hass.states.get(weather).state == "sunny"
+
+
+def test_bern_uses_only_current_plausible_values() -> None:
+    """Outdated and implausible observations supply no values."""
+    features = bern_geojson()["features"]
+    station_id = features[0]["properties"]["stationId"]
+    [station] = build_stations(features, BERN_FEED, BERN.fields)
+    assert station.code == station_id, "the outdated station is not offered"
+    assert (station.latitude, station.longitude) == (46.95171, 7.43714)
+
+    measurements = parse_measurements(features, BERN_FEED, BERN.fields)
+    [current] = measurements[station_id]
+    assert current.timestamp == datetime(2026, 12, 18, 18, 43, 30, tzinfo=UTC)
+    assert current.values == {
+        Field.TEMPERATURE: 3.917754,
+        Field.HUMIDITY: 94.700005,
+    }
+    [outdated] = measurements[features[1]["properties"]["stationId"]]
+    assert not outdated.values
+
+
+@pytest.mark.parametrize("quality", [False, None])
+def test_bern_keeps_a_temporarily_implausible_station(*, quality: bool | None) -> None:
+    """A failed plausibility check drops the values, not the station."""
+    features = bern_geojson()["features"]
+    properties = features[0]["properties"]
+    properties["measurementsPlausible"] = quality
+    [station] = build_stations(features, BERN_FEED, BERN.fields)
+    assert station.code == properties["stationId"]
+    [measurement] = parse_measurements(features, BERN_FEED, BERN.fields)[station.code]
+    assert not measurement.values

@@ -1,4 +1,4 @@
-<!-- source: 6a2ce6d1f30c845a2f1404d3780fc7606dd62158 -->
+<!-- source: 994542b5072e016408f172ef9451c23e0121e70e -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -47,3 +47,7 @@ Abfragen pro Stunde = 60 / Aktualisierungsintervall in Minuten   (pro Standort)
 
 Standorte eines openSenseMap-Gebiets teilen sich diese Abfrage. Sie zählt deshalb nur einmal,
 mit dem kürzesten ihrer Aktualisierungsintervalle.
+
+### Bern
+
+Eine GeoJSON-Abfrage liefert alle Stationen. Das gemeinsame Budget beträgt vier Messwertabfragen pro Stunde plus eine tägliche Stationsliste.
