@@ -94,7 +94,7 @@
         "data_description": {
           "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen). Das Maximum ergibt sich aus dem API-Budget.",
           "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station.",
-          "scan_interval": "Neue Werte kommen alle 10 Minuten, mit 10–20 Minuten Verzögerung.",
+          "scan_interval": "Wie oft Home Assistant neue Messwerte abfragt. Jedes Messnetz veröffentlicht Werte in seinem eigenen Rhythmus.",
           "dew_point_offset": "Wird vor der Berechnung der Luftfeuchte auf den Taupunkt addiert. Nutze sie, wenn die Stationen im Vergleich mit einer Referenzstation, etwa des DWD, zu feucht oder zu trocken messen.",
           "extra_sensors": "Stationen von Privatpersonen, Schulen und Projekten in der Nähe. Sie werden mit den Stationen des Messnetzes kombiniert, die als Referenz dienen: Eine Station, die mehr als 2,5 K von ihnen abweicht, wird verworfen."
         }

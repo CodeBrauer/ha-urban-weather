@@ -101,6 +101,14 @@ The update interval is the shortest of 15, 20 and 30 minutes that fits the API b
 
 Entities the new selection no longer provides become unavailable and can be deleted.
 
+!!! tip "Update on your own schedule"
+    To update less often at night, for example, turn off *Enable polling for changes* in the
+    entry's *System options* and call `homeassistant.update_entity` in an automation
+    ([Home Assistant guide](https://www.home-assistant.io/common-tasks/general/#defining-a-custom-polling-interval)).
+    One entity per location is enough, it updates all of them. Do not call it more often than
+    the update interval set here: the API budget is planned for that interval, and readings
+    are reused for 9 minutes anyway.
+
 <div class="screenshots" markdown>
 
 ![Configure](../screenshots/08-options.png)
