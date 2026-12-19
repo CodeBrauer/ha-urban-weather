@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
@@ -225,9 +226,17 @@ class ClimateHub:
             self._settings = Store(
                 self._hass, STORAGE_VERSION, SETTINGS_KEY.format(network=MANNHEIM.id)
             )
-            settings = await self._settings.async_load() or {}
-            self._measurement_limiter.enforce_hourly_limit = (
-                settings.get(CONF_ALLOW_UNLIMITED_REQUESTS) is not True
+            try:
+                settings = await self._settings.async_load()
+            except HomeAssistantError as err:
+                LOGGER.warning(
+                    "Could not read the request limit setting, the limit stays on: %s",
+                    err,
+                )
+                return
+            self._measurement_limiter.enforce_hourly_limit = not (
+                isinstance(settings, dict)
+                and settings.get(CONF_ALLOW_UNLIMITED_REQUESTS) is True
             )
 
     @property

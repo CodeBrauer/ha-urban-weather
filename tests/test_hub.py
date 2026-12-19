@@ -11,7 +11,13 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.util import dt as dt_util
 
-from custom_components.urban_weather.const import NEW_STATION_PERIOD, STORAGE_KEY
+from custom_components.urban_weather.const import (
+    CONF_ALLOW_UNLIMITED_REQUESTS,
+    NEW_STATION_PERIOD,
+    SETTINGS_KEY,
+    STORAGE_KEY,
+    STORAGE_VERSION,
+)
 from custom_components.urban_weather.hub import (
     DATA_HUBS,
     ClimateHub,
@@ -142,6 +148,37 @@ async def test_lift_hourly_limit(
     assert hub.diagnostics()["seconds_until_next_request"] > 60, "kept hourly history"
     hub.async_set_allow_unlimited_requests(allow=True)
     assert hub.diagnostics()["seconds_until_next_request"] == 60, "kept Retry-After"
+
+
+@pytest.mark.parametrize(
+    ("version", "data"),
+    [
+        (STORAGE_VERSION, None),
+        (STORAGE_VERSION, [CONF_ALLOW_UNLIMITED_REQUESTS]),
+        (STORAGE_VERSION, {CONF_ALLOW_UNLIMITED_REQUESTS: "yes"}),
+        (STORAGE_VERSION + 1, {CONF_ALLOW_UNLIMITED_REQUESTS: True}),
+    ],
+)
+async def test_unusable_settings_keep_the_hourly_limit(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    api: MagicMock,  # noqa: ARG001
+    version: int,
+    data: Any,
+) -> None:
+    """Settings that cannot be read must not stop the hub or lift the limit."""
+    key = SETTINGS_KEY.format(network=MANNHEIM.id)
+    hass_storage[key] = {
+        "version": version,
+        "minor_version": 1,
+        "key": key,
+        "data": data,
+    }
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    assert not hub.allow_unlimited_requests
+    hub.async_set_allow_unlimited_requests(allow=True)
+    await hass.async_block_till_done()
+    assert hass_storage[key]["data"] == {CONF_ALLOW_UNLIMITED_REQUESTS: True}
 
 
 async def test_measurements_are_cached_for_nine_minutes(
