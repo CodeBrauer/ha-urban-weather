@@ -53,7 +53,7 @@ Home Assistant nutzbar.
 | [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine |
 | [Smart Climate Luftklima Basel](networks/basel.md) | etwa 70 | Temperatur | Keine |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | Etwa 100 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung | Keine (Temperatur meist in 4,5 m Höhe in 5 m Höhe) |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | Etwa 100 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung | Keine (Temperatur meist in 4,5 m Höhe) |
 | [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine (meist Laternenmasten über 3 m) |
 | [Stadt Temperatur Münster](networks/muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine |
 | [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine |

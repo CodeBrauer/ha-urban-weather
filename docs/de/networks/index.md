@@ -17,7 +17,7 @@ auswählst. Alle Stationen auf einer Karte: [Stationskarte](map.md).
 | [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine | Opendatasoft | `open-data.dortmund.de` |
 | [Smart Climate Luftklima Basel](basel.md) | etwa 70 | Temperatur | Keine | Opendatasoft | `data.bs.ch` |
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `stadtklima-zuerich.ch` |
-| [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | Etwa 100 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung | Keine pro Station; Temperatur meist in 4,5 m Höhe in 5 m Höhe | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
+| [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | Etwa 100 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung | Keine pro Station; Temperatur meist in 4,5 m Höhe | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
 | [KLIPS Dresden](dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine pro Station; Höhe für alle: meist Laternenmasten über 3 m | WFS (GeoJSON) | `kommisdd.dresden.de` |
 | [Stadt Temperatur Münster](muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine | WFS (GeoJSON) | `geo.stadt-muenster.de` |
 | [Stadtklima Stuttgart](stuttgart.md) (inoffiziell) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine | ArcGIS FeatureServer (GeoJSON) | `services-eu1.arcgis.com` |
