@@ -1,4 +1,4 @@
-<!-- source: 75b994acce4ba11c074be5d125b25b322e0ef68a -->
+<!-- source: 66261ae945321e4f9501432705fbf14579d9b8ee -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
@@ -55,7 +55,7 @@ Home Assistant nutzbar.
 | [Smart Urban Heat Map Bern](networks/bern.md) | etwa 40 | Temperatur und Luftfeuchte | Keine |
 | [Klimamessnetz Bonn](networks/bonn.md) | 45 | Temperatur, Luftfeuchte und teilweise Luftdruck | Keine |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | Etwa 100 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung | Keine (Temperatur meist in 4,5 m Höhe) |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | Etwa 100 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung, Wind | Keine (Temperatur meist in 4,5 m Höhe, Wind in 5 m Höhe) |
 | [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine (meist Laternenmasten über 3 m) |
 | [Stadt Temperatur Münster](networks/muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine |
 | [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine |

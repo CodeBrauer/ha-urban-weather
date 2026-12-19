@@ -97,6 +97,7 @@ KARLSRUHE_NOW = datetime(2026, 12, 18, 18, 46, tzinfo=UTC)
 KARLSRUHE_NEAREST = (
     "836952e2-1e16-4f5c-864f-471e0c6995f9"  # 173 - Schlossplatz 3, 316 m
 )
+KARLSRUHE_WIND = "936d857c-5c6f-4fdc-aed3-39bd48ab33ea"  # 108 - Durlacher Tor
 
 # Dresden, Altmarkt; dresden.json was exported at 2026-11-26 22:30 UTC.
 DRESDEN_HOME = (51.0505, 13.7383)
@@ -213,7 +214,7 @@ def karlsruhe_geojson() -> dict[str, Any]:
     Return the real query response of layer 1 of Karlsruhe of 2026-12-18.
 
     The request of `providers/karlsruhe.py`, trimmed to 7 temperature stations
-    within 1 km of KARLSRUHE_HOME, keeping only the temperature sensor fields.
+    within 1 km and 2 wind stations within 1.2 km of KARLSRUHE_HOME.
     """
     return json.loads((FIXTURES / "karlsruhe.json").read_text("utf-8"))
 

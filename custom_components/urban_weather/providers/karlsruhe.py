@@ -4,7 +4,7 @@ Sensor City network of the city of Karlsruhe (CityCLIM).
 Run by the Stadt Karlsruhe. The ArcGIS FeatureServer "Sensordaten_NodeRED" holds the
 latest values of each sensor in layer 1; a query returns them as GeoJSON. The layer
 also holds soil, water level and rain sensors, so the query selects the air
-temperature sensors.
+temperature and wind sensors.
 """
 
 from __future__ import annotations
@@ -20,23 +20,31 @@ FIELDS: dict[str, Field] = {
     "luftfeuchte": Field.HUMIDITY,
     "press": Field.PRESSURE,
     "sonnenstrahlung": Field.IRRADIANCE,
+    "wind_average_kmh": Field.WIND_SPEED,
+    "windgust_3s_kmh": Field.WIND_GUST,
+    "windgust_1s_kmh": Field.WIND_GUST_1S,
+    "wind_direction_degree": Field.WIND_DIRECTION,
 }
 
-AIR_TEMPERATURE_SENSORS = "beschreibung = 'Temperatur-Sensor'"
+WEATHER_SENSORS = "beschreibung IN ('Temperatur-Sensor','Wind-Sensor')"
 PA_TO_HPA = 0.01
+KMH_TO_MPS = 1 / 3.6
 
 FEED = GeoJsonFeed(
     station_id="device_id",
     station_name="name",
     timestamp="measured_at",
     params={
-        "where": AIR_TEMPERATURE_SENSORS,
+        "where": WEATHER_SENSORS,
         "outFields": "device_id,name,measured_at," + ",".join(FIELDS),
         "f": "geojson",
     },
     parse_time=parse_epoch_ms,
     factors={
         "press": PA_TO_HPA,
+        "wind_average_kmh": KMH_TO_MPS,
+        "windgust_3s_kmh": KMH_TO_MPS,
+        "windgust_1s_kmh": KMH_TO_MPS,
     },
 )
 

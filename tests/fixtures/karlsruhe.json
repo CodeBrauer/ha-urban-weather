@@ -12,11 +12,15 @@
       "type": "Feature",
       "properties": {
         "sonnenstrahlung": 0,
+        "windgust_1s_kmh": null,
         "measured_at": 1797618950262,
         "temp": 6.2,
         "device_id": "e9102a9b-fc11-4c90-b7f7-fc42debe0220",
+        "windgust_3s_kmh": null,
         "name": "107 - Kreuzung Ludwig-Erhard-Allee - Fritz-Erler-Straße",
         "luftfeuchte": 90,
+        "wind_direction_degree": null,
+        "wind_average_kmh": null,
         "press": 98985
       }
     },
@@ -32,11 +36,15 @@
       "type": "Feature",
       "properties": {
         "sonnenstrahlung": 0,
+        "windgust_1s_kmh": null,
         "measured_at": 1797619092223,
         "temp": 4.4,
         "device_id": "a977022d-505d-4360-9bd9-bbc03dcc8027",
+        "windgust_3s_kmh": null,
         "name": "071 - Hagsfelder Allee - Fasanengarten",
         "luftfeuchte": 97.8,
+        "wind_direction_degree": null,
+        "wind_average_kmh": null,
         "press": 99000
       }
     },
@@ -52,11 +60,15 @@
       "type": "Feature",
       "properties": {
         "sonnenstrahlung": 0,
+        "windgust_1s_kmh": null,
         "measured_at": 1797619134468,
         "temp": 5.7,
         "device_id": "836952e2-1e16-4f5c-864f-471e0c6995f9",
+        "windgust_3s_kmh": null,
         "name": "173 - Schlossplatz 3 (Kreuzung Kronenstraße)",
         "luftfeuchte": 92.6,
+        "wind_direction_degree": null,
+        "wind_average_kmh": null,
         "press": 98990
       }
     },
@@ -72,11 +84,15 @@
       "type": "Feature",
       "properties": {
         "sonnenstrahlung": 0,
+        "windgust_1s_kmh": null,
         "measured_at": 1797619166735,
         "temp": 6,
         "device_id": "dac82f23-a9c4-4e03-bce9-f08aaef200e9",
+        "windgust_3s_kmh": null,
         "name": "108 - Kreuzung Kaiserstraße - Kappellenstraße - Durlacher Tor",
         "luftfeuchte": 91.4,
+        "wind_direction_degree": null,
+        "wind_average_kmh": null,
         "press": 98890
       }
     },
@@ -92,12 +108,40 @@
       "type": "Feature",
       "properties": {
         "sonnenstrahlung": 0,
+        "windgust_1s_kmh": null,
         "measured_at": 1797619193823,
         "temp": 6.1,
         "device_id": "64bf6306-c9f0-4e44-af9b-625bbf6d6ee9",
+        "windgust_3s_kmh": null,
         "name": "105 - Ettlinger Straße - Kreuzung Kriegsstraße",
         "luftfeuchte": 89.8,
+        "wind_direction_degree": null,
+        "wind_average_kmh": null,
         "press": 99005
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.417317430000026,
+          49.00913110000005
+        ],
+        "crs": null
+      },
+      "type": "Feature",
+      "properties": {
+        "sonnenstrahlung": null,
+        "windgust_1s_kmh": 3.492,
+        "measured_at": 1797619154425,
+        "temp": null,
+        "device_id": "936d857c-5c6f-4fdc-aed3-39bd48ab33ea",
+        "windgust_3s_kmh": 3.492,
+        "name": "108 - Kreuzung Kaiserstraße - Kappellenstraße - Durlacher Tor",
+        "luftfeuchte": null,
+        "wind_direction_degree": 73,
+        "wind_average_kmh": 1.44,
+        "press": null
       }
     },
     {
@@ -112,11 +156,15 @@
       "type": "Feature",
       "properties": {
         "sonnenstrahlung": 0,
+        "windgust_1s_kmh": null,
         "measured_at": 1797619322702,
         "temp": 6.4,
         "device_id": "8d771f8c-0937-4965-b01b-3d98e6dc07e5",
+        "windgust_3s_kmh": null,
         "name": "106 - Kreuzung Waldhornstraße - Kaiserstraße",
         "luftfeuchte": 89.6,
+        "wind_direction_degree": null,
+        "wind_average_kmh": null,
         "press": 98930
       }
     },
@@ -132,12 +180,40 @@
       "type": "Feature",
       "properties": {
         "sonnenstrahlung": 0,
+        "windgust_1s_kmh": null,
         "measured_at": 1797618985629,
         "temp": 4.9,
         "device_id": "4c97b7d2-a3c8-4134-9698-3904c2745c72",
+        "windgust_3s_kmh": null,
         "name": "069 - Willy-Brandt-Allee - Kreuzung Moltkestraße",
         "luftfeuchte": 95.8,
+        "wind_direction_degree": null,
+        "wind_average_kmh": null,
         "press": 99030
+      }
+    },
+    {
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.387502346000076,
+          49.010623370000076
+        ],
+        "crs": null
+      },
+      "type": "Feature",
+      "properties": {
+        "sonnenstrahlung": null,
+        "windgust_1s_kmh": 7.992,
+        "measured_at": 1797619174838,
+        "temp": null,
+        "device_id": "8ef62305-604c-4c8a-a867-ea37deb7d949",
+        "windgust_3s_kmh": 7.308,
+        "name": "100 - Kreuzung Kaiserallee - Reinhold-Frank-Straße",
+        "luftfeuchte": null,
+        "wind_direction_degree": 321,
+        "wind_average_kmh": 3.672,
+        "press": null
       }
     }
   ],

@@ -53,7 +53,7 @@ usable in Home Assistant.
 | [Smart Urban Heat Map Bern](networks/bern.md) | about 40 | Temperature and humidity | None |
 | [Klimamessnetz Bonn](networks/bonn.md) | 45 | Temperature, humidity and pressure at equipped stations | None |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperature and humidity | None |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | About 100 | Temperature, humidity, pressure, irradiance | None (temperature typically at 4.5 m) |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | About 100 | Temperature, humidity, pressure, irradiance, wind | None (temperature typically at 4.5 m, wind at 5 m) |
 | [KLIPS Dresden](networks/dresden.md) | about 120 | Temperature and humidity (hourly) | None (mostly lamp posts above 3 m) |
 | [Stadt Temperatur Münster](networks/muenster.md) | about 35 | Temperature and humidity | None |
 | [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None |

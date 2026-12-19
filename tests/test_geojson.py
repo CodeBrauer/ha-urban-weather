@@ -22,7 +22,6 @@ from custom_components.urban_weather.const import (
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
-    NO_WIND_SENSOR,
     Environment,
     Field,
 )
@@ -55,6 +54,7 @@ from .common import (
     KARLSRUHE_HOME,
     KARLSRUHE_NEAREST,
     KARLSRUHE_NOW,
+    KARLSRUHE_WIND,
     ZURICH_HOME,
     ZURICH_NEAREST,
     ZURICH_NOW,
@@ -435,14 +435,14 @@ def karlsruhe_features() -> list[dict[str, Any]]:
     return karlsruhe_geojson()["features"]
 
 
-async def test_karlsruhe_query_selects_air_temperature(
+async def test_karlsruhe_query_selects_temperature_and_wind(
     karlsruhe_provider: GeoJsonProvider, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """One query selects the air temperature sensors as GeoJSON."""
+    """One query selects the air temperature and wind sensors as GeoJSON."""
     aioclient_mock.get(KARLSRUHE.endpoint, json=karlsruhe_geojson())
     await karlsruhe_provider.async_get_station_payload()
     [(_, url, _, _)] = aioclient_mock.mock_calls
-    assert url.query["where"] == "beschreibung = 'Temperatur-Sensor'"
+    assert url.query["where"] == "beschreibung IN ('Temperatur-Sensor','Wind-Sensor')"
     assert url.query["f"] == "geojson"
     assert set(url.query["outFields"].split(",")) == {
         "device_id",
@@ -452,13 +452,17 @@ async def test_karlsruhe_query_selects_air_temperature(
         "luftfeuchte",
         "press",
         "sonnenstrahlung",
+        "wind_average_kmh",
+        "windgust_3s_kmh",
+        "windgust_1s_kmh",
+        "wind_direction_degree",
     }, "only the properties the integration reads"
 
 
 async def test_karlsruhe_measurements(
     karlsruhe_provider: GeoJsonProvider, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """The provider reads UTC timestamps and converts pressure."""
+    """The provider reads UTC timestamps and converts pressure and wind speeds."""
     aioclient_mock.get(KARLSRUHE.endpoint, json=karlsruhe_geojson())
     sensors = [ApiSensor(KARLSRUHE_NEAREST, "Station", *KARLSRUHE_HOME, frozenset())]
     measurements = await karlsruhe_provider.async_get_all_measurements(sensors)
@@ -471,13 +475,20 @@ async def test_karlsruhe_measurements(
         Field.PRESSURE: 989.9,
         Field.IRRADIANCE: 0.0,
     }
+    [wind] = measurements["8ef62305-604c-4c8a-a867-ea37deb7d949"]
+    assert wind.values == {
+        Field.WIND_SPEED: 1.02,
+        Field.WIND_GUST: 2.03,
+        Field.WIND_GUST_1S: 2.22,
+        Field.WIND_DIRECTION: 321.0,
+    }
     assert karlsruhe_provider.requests_per_refresh(len(measurements)) == 1
 
 
 def test_karlsruhe_stations() -> None:
     """Each sensor is a station of its own, named by the label of the city."""
     stations = build_stations(karlsruhe_features(), KARLSRUHE_FEED, KARLSRUHE.fields)
-    assert len(stations) == 7
+    assert len(stations) == 9
     nearest = next(s for s in stations if s.code == KARLSRUHE_NEAREST)
     assert (nearest.latitude, nearest.longitude) == pytest.approx(
         (49.011285, 8.406802)
@@ -492,6 +503,11 @@ def test_karlsruhe_stations() -> None:
     assert nearest.wind_sensor is None
     assert nearest.label == (
         f"173 - Schlossplatz 3 (Kreuzung Kronenstraße) ({KARLSRUHE_NEAREST})"
+    )
+    wind = next(s for s in stations if s.code == KARLSRUHE_WIND)
+    assert wind.temperature_sensor is None
+    assert wind.wind_sensor.parameters == frozenset(
+        {Field.WIND_SPEED, Field.WIND_GUST, Field.WIND_GUST_1S, Field.WIND_DIRECTION}
     )
 
 
@@ -532,7 +548,7 @@ def test_karlsruhe_recommendation_by_distance() -> None:
     )
     assert recommendation.reason is RecommendationReason.NEAREST_CLOSE
     assert [s.code for s in recommendation.stations] == [KARLSRUHE_NEAREST]
-    assert recommendation.wind_station is None
+    assert recommendation.wind_station.code == KARLSRUHE_WIND
 
 
 async def test_location_in_karlsruhe(
@@ -553,7 +569,7 @@ async def test_location_in_karlsruhe(
     entry = result["result"]
     assert entry.data[CONF_NETWORK] == KARLSRUHE.id
     assert entry.options[CONF_TEMPERATURE_SENSORS] == [KARLSRUHE_NEAREST]
-    assert entry.options[CONF_WIND_SENSOR] is None
+    assert entry.options[CONF_WIND_SENSOR] == KARLSRUHE_WIND
     await hass.async_block_till_done()
     assert karlsruhe.call_count == 2, "station list and one measurement request"
 
@@ -570,6 +586,9 @@ async def test_location_in_karlsruhe(
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == KARLSRUHE.attribution
     assert states["pressure"].state == "989.9"
     assert states["irradiance"].state == "0.0"
+    assert states["wind_speed"].state == "1.44", "0.4 m/s shown in km/h"
+    assert states["wind_direction"].state == "73.0"
+    assert states["apparent_temperature"].state != "unknown"
 
 
 async def test_karlsruhe_daytime_weather_condition(
@@ -602,7 +621,7 @@ async def test_karlsruhe_daytime_weather_condition(
         result = await configure(
             hass,
             result,
-            {CONF_TEMPERATURE_SENSORS: selected, CONF_WIND_SENSOR: NO_WIND_SENSOR},
+            {CONF_TEMPERATURE_SENSORS: selected, CONF_WIND_SENSOR: KARLSRUHE_WIND},
         )
         assert result["type"] is FlowResultType.CREATE_ENTRY
         await hass.async_block_till_done()
