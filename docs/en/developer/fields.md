@@ -39,11 +39,14 @@ Combination, plausible ranges and calculated values: [Aggregation](aggregation.m
 
 | `Field` | Unit | Entity (device class) | Combined | Planned with |
 |---|---|---|---|---|
-| `NITROGEN_DIOXIDE` | µg/m³ | Nitrogen dioxide (`nitrogen_dioxide`) | Median | Wien |
-| `OZONE` | µg/m³ | Ozone (`ozone`), also on the weather entity | Median | Wien |
-| `SULPHUR_DIOXIDE` | µg/m³ | Sulphur dioxide (`sulphur_dioxide`) | Median | Wien |
-| `CARBON_MONOXIDE` | mg/m³ | Carbon monoxide (`carbon_monoxide`) | Median | Wien |
+| `NITROGEN_DIOXIDE` | µg/m³ | Nitrogen dioxide (`nitrogen_dioxide`) | Median | Wien (MA 22) |
+| `OZONE` | µg/m³ | Ozone (`ozone`), also on the weather entity | Median | Wien (MA 22) |
+| `SULPHUR_DIOXIDE` | µg/m³ | Sulphur dioxide (`sulphur_dioxide`) | Median | Wien (MA 22) |
+| `CARBON_MONOXIDE` | mg/m³ | Carbon monoxide (`carbon_monoxide`) | Median | Wien (MA 22) |
 
+- **Gaseous pollutants** are not delivered by any network yet. GeoSphere Austria, the source of
+  Wien, measures weather only; the air quality network of the City of Vienna (MA 22) would
+  be a second source.
 - **Precipitation** is an intensity, not an amount per interval, because networks report
   over different intervals: the precipitation of the last hour in mm is the mean intensity
   in mm/h, an amount per 5 minutes is multiplied by 12.

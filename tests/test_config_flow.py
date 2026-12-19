@@ -758,6 +758,34 @@ async def test_options_over_budget(hass: HomeAssistant) -> None:
     assert result["errors"] == {"base": "over_budget"}
 
 
+async def test_second_overlapping_flow_cannot_exceed_budget(
+    hass: HomeAssistant,
+) -> None:
+    """The budget is checked again on save: another flow may have used it since."""
+    add_location(hass, 6, 20)
+    first = await start_at_stations_menu(hass)
+    first = await configure(hass, first, {"next_step_id": "list"})
+    second = await start_at_stations_menu(hass, DENSE_PLACE)
+    second = await configure(hass, second, {"next_step_id": "list"})
+    second_choice = second["data_schema"]({})
+
+    result = await configure(
+        hass,
+        first,
+        {
+            CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR, SECOND_SENSOR],
+            CONF_WIND_SENSOR: NEAREST_WIND_SENSOR,
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"][CONF_SCAN_INTERVAL] == 30
+
+    result = await configure(hass, second, second_choice)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "over_budget"}
+    assert result["data_schema"]({}) == second_choice, "choice kept"
+
+
 @pytest.mark.parametrize("offset", [50, -3.1])
 async def test_options_dew_point_offset_out_of_range(
     hass: HomeAssistant, offset: float

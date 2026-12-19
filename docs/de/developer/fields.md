@@ -1,4 +1,4 @@
-<!-- source: 41a165c7eefd739fb79356873875346c36fe4d65 -->
+<!-- source: e2d4a425a08224ca8c2827e3f54dca6604636631 -->
 # Felder
 
 Ein Netz ordnet seine eigenen Feldnamen den `Field`-Werten der Integration (`const.py`) zu,
@@ -40,11 +40,14 @@ Kombination, Plausibilitätsbereiche und berechnete Werte: [Aggregation](aggrega
 
 | `Field` | Einheit | Entität (Geräteklasse) | Kombiniert | Geplant mit |
 |---|---|---|---|---|
-| `NITROGEN_DIOXIDE` | µg/m³ | Stickstoffdioxid (`nitrogen_dioxide`) | Median | Wien |
-| `OZONE` | µg/m³ | Ozon (`ozone`), auch an der Wetter-Entität | Median | Wien |
-| `SULPHUR_DIOXIDE` | µg/m³ | Schwefeldioxid (`sulphur_dioxide`) | Median | Wien |
-| `CARBON_MONOXIDE` | mg/m³ | Kohlenmonoxid (`carbon_monoxide`) | Median | Wien |
+| `NITROGEN_DIOXIDE` | µg/m³ | Stickstoffdioxid (`nitrogen_dioxide`) | Median | Wien (MA 22) |
+| `OZONE` | µg/m³ | Ozon (`ozone`), auch an der Wetter-Entität | Median | Wien (MA 22) |
+| `SULPHUR_DIOXIDE` | µg/m³ | Schwefeldioxid (`sulphur_dioxide`) | Median | Wien (MA 22) |
+| `CARBON_MONOXIDE` | mg/m³ | Kohlenmonoxid (`carbon_monoxide`) | Median | Wien (MA 22) |
 
+- **Gasförmige Schadstoffe** liefert noch kein Netzwerk. GeoSphere Austria, die Quelle für
+  Wien, misst nur Wetterwerte; das Luftmessnetz der Stadt Wien (MA 22) wäre eine zweite
+  Quelle.
 - **Niederschlag** ist eine Intensität, keine Menge pro Intervall, weil Netze über
   verschiedene Intervalle melden: Der Niederschlag der letzten Stunde in mm ist die mittlere
   Intensität in mm/h, eine Menge pro 5 Minuten wird mit 12 multipliziert.
