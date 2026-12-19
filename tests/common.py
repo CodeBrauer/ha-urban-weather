@@ -4,12 +4,10 @@ from __future__ import annotations
 
 import json
 import math
-import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
-from urllib.parse import parse_qs
 
 from homeassistant.const import (
     CONF_LATITUDE,
@@ -19,7 +17,6 @@ from homeassistant.const import (
 )
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry
-from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse
 
 from custom_components.urban_weather.const import (
     CONF_DEW_POINT_OFFSET,
@@ -49,7 +46,6 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntryDisabler, ConfigFlowResult
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
-    from yarl import URL
 
     from custom_components.urban_weather.provider import Network
 
@@ -95,12 +91,13 @@ ZURICH_HOME = (47.3662, 8.5410)
 ZURICH_NOW = datetime(2026, 11, 22, 23, 45, tzinfo=UTC)
 ZURICH_NEAREST = "96"  # Bootsanleger Bürkliplatz, 93 m
 
-# Karlsruhe, Marktplatz; karlsruhe.json was exported at 2026-11-23 16:21 UTC.
+# Karlsruhe, Marktplatz; karlsruhe.json was exported at 2026-12-18 18:45 UTC.
 KARLSRUHE_HOME = (49.0093, 8.4037)
-KARLSRUHE_NOW = datetime(2026, 11, 23, 16, 25, tzinfo=UTC)
+KARLSRUHE_NOW = datetime(2026, 12, 18, 18, 46, tzinfo=UTC)
 KARLSRUHE_NEAREST = (
     "836952e2-1e16-4f5c-864f-471e0c6995f9"  # 173 - Schlossplatz 3, 316 m
 )
+KARLSRUHE_WIND = "936d857c-5c6f-4fdc-aed3-39bd48ab33ea"  # 108 - Durlacher Tor
 
 # Dresden, Altmarkt; dresden.json was exported at 2026-11-26 22:30 UTC.
 DRESDEN_HOME = (51.0505, 13.7383)
@@ -132,11 +129,17 @@ BUERSTADT_HOME = (49.6425, 8.4560)
 BUERSTADT_NOW = datetime(2026, 12, 6, 10, 5, tzinfo=UTC)
 BUERSTADT_NEAREST = "Milesight-lub-em320-31"  # Gabionenwand bei Dreyß, 150 m
 
-# Dortmund, east of the centre; opensensemap.json was fetched at 2026-12-04 19:18 UTC.
+# Dortmund, east of the centre; opensensemap.json was fetched at 2026-12-18 18:40 UTC.
 OPENSENSEMAP_HOME = (51.5136, 7.48)
-OPENSENSEMAP_NOW = datetime(2026, 12, 4, 19, 20, tzinfo=UTC)
+OPENSENSEMAP_NOW = datetime(2026, 12, 18, 18, 41, tzinfo=UTC)
 OPENSENSEMAP_NEAREST = "591216ec51d3460011ec8174"  # Wessel Garten, 4.7 km
-OPENSENSEMAP_WARM = "5fc61bc54ad906001b14daeb"  # Feinstaub, 22.86 °C, 5.2 km
+OPENSENSEMAP_WARM = "5fc61bc54ad906001b14daeb"  # Feinstaub, 26.98 °C, 5.2 km
+
+
+# Bonn, Münsterplatz area; bonn.csv was exported at BONN_NOW.
+BONN_HOME = (50.735, 7.101)
+BONN_NOW = datetime(2026, 12, 19, 14, 1, 24, tzinfo=UTC)
+BONN_NEAREST = "BN-SHT35-017"  # 2.5 km
 
 
 def sensors_payload() -> dict[str, Any]:
@@ -180,6 +183,24 @@ def basel_records() -> list[dict[str, Any]]:
     return json.loads((FIXTURES / "basel.json").read_text("utf-8"))
 
 
+def bern_geojson() -> dict[str, Any]:
+    """
+    Return a real response of /api/v2/latest of Bern of 2026-12-18.
+
+    Trimmed to one current and one outdated feature.
+    """
+    return json.loads((FIXTURES / "bern.json").read_text("utf-8"))
+
+
+def bonn_csv() -> str:
+    """
+    Return the real 15 minute CSV export of Bonn of 2026-12-19.
+
+    Trimmed to 2 of 45 stations, one SMC30 (with pressure) and one SHT35 (without).
+    """
+    return (FIXTURES / "bonn.csv").read_text("utf-8")
+
+
 def zurich_geojson() -> dict[str, Any]:
     """
     Return the real latest.geojson of Zürich of 2026-11-22 (gzip decoded).
@@ -192,11 +213,10 @@ def zurich_geojson() -> dict[str, Any]:
 
 def karlsruhe_geojson() -> dict[str, Any]:
     """
-    Return the real query response of layer 1 of Karlsruhe of 2026-11-23.
+    Return the real query response of layer 1 of Karlsruhe of 2026-12-18.
 
-    The request of `providers/karlsruhe.py` (air temperature sensors as GeoJSON),
-    trimmed to the 7 of 94 stations within 1.3 km of KARLSRUHE_HOME; the geometry's
-    `crs` is dropped.
+    The request of `providers/karlsruhe.py`, trimmed to 7 temperature stations
+    within 1 km and 2 wind stations within 1.2 km of KARLSRUHE_HOME.
     """
     return json.loads((FIXTURES / "karlsruhe.json").read_text("utf-8"))
 
@@ -288,104 +308,24 @@ def buerstadt_lampertheim_dashboard() -> dict[str, Any]:
 
 def opensensemap_boxes() -> list[dict[str, Any]]:
     """
-    Return a real /boxes response of openSenseMap of 2026-12-04.
+    Return a real /boxes response of openSenseMap of 2026-12-18.
 
     The request of `providers/opensensemap.py` for the bbox `7.30,51.43,7.65,51.60`
-    (`exposure=outdoor&full=true`), trimmed to 12 of 66 boxes. Inside the area of
+    (`exposure=outdoor&full=true`), trimmed to 12 of 63 boxes. Inside the area of
     OPENSENSEMAP_HOME: 4 with values of the last minutes (OPENSENSEMAP_WARM reads
-    13 K above the others), one silent since October (Pa labelled hPa) and one without
-    temperature. Outside: 5 with fresh values, among them an Ecowitt station with sea
-    level pressure, dew point and wind in km/h, and one listed 54 km away (it was in
-    the bbox once). `description` and `image` removed.
+    16 K above the others), one silent since October (Pa labelled hPa), one without
+    temperature and one that never sent a value (`lastMeasurement` null). Outside: 4
+    with fresh values and an Ecowitt station, silent for 11 days, with sea level
+    pressure, dew point and wind in km/h. `description`, `image` and `link` removed.
     """
     return json.loads((FIXTURES / "opensensemap.json").read_text("utf-8"))
-
-
-def opensensemap_api() -> dict[str, Any]:
-    """
-    Return real responses of openSenseMap of 2026-12-11 16:20 UTC (new platform).
-
-    `boxes`: 4 of the 20 boxes of `/boxes?bbox=7.4027,51.43,7.5973,51.57&limit=20`
-    (outdoor reporting and silent, indoor, mobile). `data`: the last 3 rows of
-    `/boxes/data` (phenomenon Temperatur, last hour) for its outdoor boxes. `box`:
-    `/boxes/{id}` of the reporting one, without owner data, image and description.
-    """
-    return json.loads((FIXTURES / "opensensemap_api.json").read_text("utf-8"))
-
-
-def _query(url: URL) -> dict[str, str]:
-    return {key: values[0] for key, values in parse_qs(url.query_string).items()}
 
 
 def mock_opensensemap(
     aioclient_mock: AiohttpClientMocker, boxes: list[dict[str, Any]]
 ) -> None:
-    """
-    Serve the three openSenseMap requests from boxes in the `/boxes/{id}` format.
-
-    The listing returns the boxes inside the bbox up to the limit, the data query
-    the temperature of the named boxes within the dates, 404 without rows.
-    """
-    by_id = {box["_id"]: box for box in boxes}
-
-    def position(box: dict[str, Any]) -> tuple[float, float]:
-        longitude, latitude = box["currentLocation"]["coordinates"][:2]
-        return latitude, longitude
-
-    async def listing(
-        method: str,
-        url: URL,
-        data: Any,  # noqa: ARG001
-    ) -> AiohttpClientMockResponse:
-        query = _query(url)
-        west, south, east, north = (float(edge) for edge in query["bbox"].split(","))
-        found = [
-            {
-                "id": box_id,
-                "name": box.get("name"),
-                "exposure": box.get("exposure"),
-                "latitude": position(box)[0],
-                "longitude": position(box)[1],
-            }
-            for box_id, box in by_id.items()
-            if south <= position(box)[0] <= north and west <= position(box)[1] <= east
-        ]
-        return AiohttpClientMockResponse(method, url, json=found[: int(query["limit"])])
-
-    async def rows(
-        method: str,
-        url: URL,
-        data: Any,  # noqa: ARG001
-    ) -> AiohttpClientMockResponse:
-        query = _query(url)
-        start, end = (
-            datetime.fromisoformat(query[key]) for key in ("fromDate", "toDate")
-        )
-        found = [
-            {
-                "sensorId": sensor.get("_id"),
-                "boxName": box.get("name"),
-                "lat": position(box)[0],
-                "lon": position(box)[1],
-                "createdAt": last["createdAt"],
-                "value": last["value"],
-            }
-            for box_id in query["boxid"].split(",")
-            if (box := by_id.get(box_id))
-            for sensor in box["sensors"]
-            if sensor.get("title") == query["phenomenon"]
-            and (last := sensor.get("lastMeasurement"))
-            and start <= datetime.fromisoformat(last["createdAt"]) <= end
-        ]
-        status = 200 if found else 404
-        return AiohttpClientMockResponse(method, url, status=status, json=found)
-
-    aioclient_mock.get(OPENSENSEMAP.endpoint, side_effect=listing)
-    aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/data", side_effect=rows)
-    for box_id, box in by_id.items():
-        aioclient_mock.get(f"{OPENSENSEMAP.endpoint}/{box_id}", json=box)
-    unknown = re.compile(rf"^{re.escape(OPENSENSEMAP.endpoint)}/[0-9a-z]{{24}}$")
-    aioclient_mock.get(unknown, status=404)
+    """Answer every openSenseMap request with these boxes."""
+    aioclient_mock.get(OPENSENSEMAP.endpoint, json=boxes)
 
 
 def mannheim_provider(network: Network = MANNHEIM) -> MannheimProvider:

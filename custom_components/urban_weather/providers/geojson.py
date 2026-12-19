@@ -22,7 +22,7 @@ payload, not to now, as the hub also builds stations from a stored copy.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.util import dt as dt_util
@@ -39,6 +39,7 @@ from custom_components.urban_weather.stations import Station, pick_sensor
 from .common import (
     OLDEST,
     async_get_json,
+    convert_value,
     fill_hourly_values,
     is_number,
     latest_observation_time,
@@ -121,6 +122,8 @@ class GeoJsonFeed:
     # Long format only: a value missing at a station's newest time is taken from an
     # older time up to this much earlier; None fills nothing.
     fill_within: timedelta | None = None
+    # Field name -> factor to the unit of the integration.
+    factors: Mapping[str, float] = field(default_factory=dict)
 
 
 def _features(features: Any) -> list[dict[str, Any]]:
@@ -399,7 +402,7 @@ def parse_measurements(
         if not station_id or timestamp is None:
             continue
         values: dict[str, float] = {
-            mapped: value
+            mapped: convert_value(value, feed.factors.get(name))
             for name, mapped in fields.items()
             if (value := feed.parse_value(properties, name)) is not None
             and feed.accept_value(properties, name)

@@ -1,4 +1,4 @@
-<!-- source: 1276b3d46e35d4856cc3d73250dbff5be9599525 -->
+<!-- source: b59a8df26102fbc86f73b06528ab59ad55ad23d9 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -72,7 +72,9 @@ Der Limiter setzt nur die harten Limits durch. Im normalen Betrieb darunter zu b
 Aufgabe des geplanten Budgets (`PLANNED_BUDGET_PER_HOUR`), das `StationSelection` bei der
 Stationswahl prüft. Jeder Standort kostet pro Aktualisierung `requests_per_refresh()` des
 Providers: eine Abfrage pro Sensor, oder eine bei einem Bulk-Provider, wo nur
-`MAX_SELECTED_STATIONS` die Zahl der Stationen begrenzt.
+`MAX_SELECTED_STATIONS` die Zahl der Stationen begrenzt. Die Standorte eines Messnetzes
+summieren sich; die eines Gebiets teilen sich eine Sammelabfrage, deshalb zählt nur die
+häufigste (`combined_requests()`).
 
 ## Stationsliste
 
@@ -106,9 +108,7 @@ als erfolgreich, wenn die zusammengeführte Liste mindestens eine Station enthä
 Scheitert der Abruf, behält die Integration eine nutzbare gespeicherte Liste samt
 Abrufzeitpunkt und versucht es im Rahmen des Abfrage-Budgets erneut. Bei einem
 gebietsbezogenen Messnetz kann sie eine leere Liste speichern, die er nach
-`EMPTY_AREA_LIST_MAX_AGE` erneut abfragt. Vor einer Aktualisierung nennt der Hub dem Provider
-die gelisteten und genutzten Sensoren (`set_known_sensors()`); openSenseMap liest diese Boxen
-in jedem Fall.
+`EMPTY_AREA_LIST_MAX_AGE` erneut abfragt.
 
 ## Gehaltene Werte und Verfügbarkeit
 

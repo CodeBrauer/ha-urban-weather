@@ -1,0 +1,43 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.43714,
+          46.95171
+        ]
+      },
+      "properties": {
+        "stationId": "11059",
+        "name": "Vordere Länggasse",
+        "dateObserved": "2026-12-18T18:43:30Z",
+        "outdated": false,
+        "measurementsPlausible": true,
+        "temperature": 3.917754,
+        "relativeHumidity": 94.700005
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.477217,
+          46.974644
+        ]
+      },
+      "properties": {
+        "stationId": "11117",
+        "name": "Ittigen Papiermühle Kreisel",
+        "dateObserved": "2026-11-06T15:25:26Z",
+        "outdated": true,
+        "measurementsPlausible": true,
+        "temperature": 9.958037,
+        "relativeHumidity": 74.10033
+      }
+    }
+  ]
+}

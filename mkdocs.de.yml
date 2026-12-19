@@ -24,6 +24,7 @@ nav:
       - networks/status.md
       - Städte/Messnetze:
           - Basel: networks/basel.md
+          - Bonn: networks/bonn.md
           - Bürstadt/Lampertheim: networks/buerstadt_lampertheim.md
           - Dortmund: networks/dortmund.md
           - Dresden: networks/dresden.md
@@ -34,6 +35,7 @@ nav:
           - Münster: networks/muenster.md
           - openSenseMap: networks/opensensemap.md
           - Stuttgart: networks/stuttgart.md
+          - Bern: networks/bern.md
           - Zürich: networks/zurich.md
   - Entwicklung:
       - developer/architecture.md

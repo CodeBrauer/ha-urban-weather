@@ -70,7 +70,9 @@ The limiter only enforces the hard limits. Staying below them in normal operatio
 of the planned budget (`PLANNED_BUDGET_PER_HOUR`), which `StationSelection` checks when
 stations are chosen. Each location costs `requests_per_refresh()` of the provider per
 refresh: one request per sensor, or one for a bulk provider, where only
-`MAX_SELECTED_STATIONS` limits the number of stations.
+`MAX_SELECTED_STATIONS` limits the number of stations. The locations of a network add up;
+those of an area share one bulk request, so only the most frequent one counts
+(`combined_requests()`).
 
 ## Station list
 
@@ -101,8 +103,7 @@ located station of the network. A city network needs at least one
 station in the merged list to count the refresh as successful. On failure it keeps any
 usable stored list, including its fetch time, and retries within the station list
 budget. An area network can save an empty list, which it looks up again after
-`EMPTY_AREA_LIST_MAX_AGE`. Before a refresh the hub tells the provider which sensors are
-listed or in use (`set_known_sensors()`); openSenseMap reads these boxes in any case.
+`EMPTY_AREA_LIST_MAX_AGE`.
 
 ## Kept values and availability
 

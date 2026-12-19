@@ -1,7 +1,7 @@
 # Urban Weather (Stadtklima)
 
 Home Assistant integration for dense urban climate networks, starting with
-[Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid and Helsinki](networks/index.md),
+[Mannheim, Dortmund, Basel, Bern, Bonn, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid and Helsinki](networks/index.md),
 and the crowd-sourced [openSenseMap](networks/opensensemap.md). It provides climate values for a location of
 your choice: temperature, humidity, dew point, absolute humidity, apparent temperature, air
 pressure, global irradiance and wind.
@@ -50,8 +50,10 @@ usable in Home Assistant.
 | [Smart City Mannheim](networks/mannheim.md) | 400+ | All values; wind on some masts | Surroundings, roof and high point |
 | [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; some stations also measure air pressure, global irradiance, wind or precipitation | Sensor installation height |
 | [Smart Climate Luftklima Basel](networks/basel.md) | about 70 | Temperature and precipitation | None |
+| [Smart Urban Heat Map Bern](networks/bern.md) | about 40 | Temperature and humidity | None |
+| [Klimamessnetz Bonn](networks/bonn.md) | 45 | Temperature, humidity and pressure at equipped stations | None |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperature and humidity | None |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperature and humidity | None (mostly 4.5 m high) |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | About 100 | Temperature, humidity, pressure, irradiance, wind | None (temperature typically at 4.5 m, wind at 5 m) |
 | [KLIPS Dresden](networks/dresden.md) | about 120 | Temperature and humidity (hourly) | None (mostly lamp posts above 3 m) |
 | [Stadt Temperatur Münster](networks/muenster.md) | about 35 | Temperature and humidity | None |
 | [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None |

@@ -23,7 +23,7 @@ from custom_components.urban_weather.provider import (
 )
 from custom_components.urban_weather.stations import Station, pick_sensor
 
-from .common import OLDEST, async_get_json, is_number, parse_timestamp
+from .common import OLDEST, async_get_json, convert_value, is_number, parse_timestamp
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Mapping
@@ -32,9 +32,6 @@ if TYPE_CHECKING:
     import aiohttp
 
     from custom_components.urban_weather.provider import Network
-
-# Drops float artifacts of unit conversions (100.59 kPa x 10 = 1005.9000000000001).
-CONVERTED_DIGITS = 6
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,10 +190,6 @@ def _current(
     return current or [sensor for sensor, _ in members]
 
 
-def _convert(value: float, factor: float | None) -> float:
-    return round(value * factor, CONVERTED_DIGITS) if factor else value
-
-
 def parse_measurements(
     records: list[dict[str, Any]],
     dataset: OpendatasoftDataset,
@@ -218,7 +211,7 @@ def parse_measurements(
             if converter := dataset.converters.get(name):
                 value = converter(sensor_id, raw)
             else:
-                value = _convert(raw, dataset.factors.get(name))
+                value = convert_value(raw, dataset.factors.get(name))
             if value is not None:
                 values[mapped] = value
         measurements.setdefault(sensor_id, []).append(

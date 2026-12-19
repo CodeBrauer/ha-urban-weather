@@ -1,4 +1,4 @@
-<!-- source: 4e954c48a4ad1440eba8ac0933c7b3699fb88284 -->
+<!-- source: 79c3961dc100efffc22c30cf5b117849df0d5cd0 -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -59,6 +59,30 @@ Standort niemand prüft; wähle mehrere davon.
 - Höchstens 6 Stationen pro Standort; wie viele passen, hängt vom API-Budget ab.
 - Bis zu 6 [openSenseMap-Boxen](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)
   lassen sich zu einem Standort eines städtischen Messnetzes hinzufügen.
+
+## So wird ein Messwert geprüft
+
+Im Attribut `station_checks` des Temperatursensors findest du für jede gewählte Station
+das Messnetz und den Code. Fehlt die Station in der Liste (`unlisted`), bleibt nur die
+Sensor-ID als Code. Sonst siehst du auch den Namen oder ersatzweise den Code.
+
+Das Messnetz bestimmt, welche Felder eine Station liefert. Bei openSenseMap zählen Titel
+und Einheit. Die Integration kombiniert dort nur Werte, die höchstens 15 Minuten von der
+Temperaturmessung entfernt sind. Sie sucht die neueste plausible Temperatur innerhalb
+der [Alters- und Wertebereiche](../developer/aggregation.md). Gibt es keine, erklärt
+`reason` den Ausschluss mit `missing` (keine Temperatur verfügbar), `too_old` (zu alt),
+`future` (mehr als zwei Minuten in der Zukunft) oder `implausible` (außerhalb des Bereichs).
+
+Ab vier eigenen Stationen prüft die Integration schrittweise, welche Temperatur mehr als
+2,5 K vom Median abweicht. Sie verwirft dabei immer weniger als die Hälfte. Zusätzliche
+Boxen vergleicht sie schon ab einer nutzbaren eigenen Station mit dem Median der eigenen
+Stationen. Ohne eigene Werte prüft sie die Boxen untereinander. Ausreißer tragen den
+Grund `outlier`. Fehlt `reason`, zählt die Station mit.
+
+Soweit verfügbar siehst du Temperatur, Luftfeuchte und Messzeit. `deviation_k` ist die
+Temperatur der Station minus dem endgültigen Median in Kelvin. Dieser kann sich vom
+Median im jeweiligen Prüfschritt unterscheiden. Die Temperatur-Spannweite zeigt den
+Unterschied zwischen der wärmsten und kältesten verwendeten Station.
 
 ## Neue Stationen
 
