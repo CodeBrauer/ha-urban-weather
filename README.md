@@ -79,7 +79,7 @@ usable in Home Assistant.
 - **Weather entity** with all current values. The condition (sunny / partly cloudy /
   cloudy) is estimated from irradiance during the day when at least 3 stations deliver it;
   the network has no cloud or rain sensors, so it stays unknown at night.
-- **Respects the API limits** (shared request budget and cache across all locations).
+- **Respects the API limits by default** (shared request budget and cache across all locations).
 - **Several locations** (home, work, ...), each as its own device.
 - **Repairs** when a selected station stops delivering data or disappears, with a
   replacement you can apply directly, and **suggestions** when new stations are added
@@ -162,8 +162,7 @@ keep your stations, it only comes back for a different suggestion.
 
 ## API limits
 
-The APIs are public and need no key. Each network has its own limits; the integration stays
-well below them:
+The APIs are public and need no key. Each network has its own limits.
 
 - station lists are refreshed daily and stored on disk. A city network keeps its last
   usable list when a refresh returns no stations, and retries within its request limits,
@@ -174,8 +173,11 @@ well below them:
   is at least 60 minutes old (longer for long update intervals or hourly networks), then
   the entities become unavailable. A timestamp too far in the future is ignored.
 
-Other scripts or devices on the same internet connection share the limits. Numbers per
-network: [API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/).
+Other scripts or devices on the same internet connection share the
+[API limits](https://codebrauer.github.io/ha-urban-weather/user/api-limits/).
+In [Mannheim](https://codebrauer.github.io/ha-urban-weather/networks/mannheim/#limits),
+you can lift the integration's hourly limit for all Mannheim locations under *Configure*.
+The API still enforces its own limits.
 
 ## When data stops
 

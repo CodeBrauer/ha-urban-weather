@@ -1,4 +1,4 @@
-<!-- source: b97e8bb58ac620d114e1801ae55300ffea2d15d9 -->
+<!-- source: 6e13786fa5185981c17df0138387f91369fb2e2a -->
 # Smart City Mannheim
 
 | | |
@@ -44,11 +44,18 @@ pro 2 Minuten) und antwortet mit `429` und einem `Retry-After`-Header.
 |---|---|
 | Stationsliste | Höchstens einmal am Tag geladen und lokal gespeichert; ist die API nicht erreichbar, wird die gespeicherte Kopie verwendet |
 | Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
-| Gesendete Abfragen | Höchstens 4 pro 2 Minuten und 30 pro Stunde; übersprungene Stationen werden kurz danach nachgeholt |
-| Geplante Abfragen | Höchstens 24 pro Stunde für alle Standorte zusammen, 6 bleiben also für andere Clients frei |
+| Gesendete Abfragen | Höchstens 4 pro 2 Minuten und standardmäßig 30 pro Stunde. Übersprungene Stationen werden kurz danach nachgeholt. |
+| Geplante Abfragen | Standardmäßig 28 pro Stunde für alle Standorte zusammen, 2 bleiben für andere Clients frei |
 | Nach einer `429` | Keine Abfragen, bis `Retry-After` abgelaufen ist |
 
 Jede Station kostet bei jeder Aktualisierung eine Abfrage: [wie viele Stationen passen](../user/api-limits.md#eine-abfrage-pro-station-mannheim).
+
+Unter *Konfigurieren* kannst du mit **Abfragelimit aufheben** das Stundenbudget für
+alle Mannheimer Standorte überschreiten und je Standort bis zu 15 Stationen wählen.
+Neue Standorte starten weiterhin mit 15 Minuten. Das Kurzzeitlimit und die Pause nach
+einem `429` bleiben bestehen. Das API-Limit überschreitest du auf eigene Verantwortung.
+Um das Limit wieder einzuschalten, wähle pro aktiviertem Standort höchstens 6 Stationen
+und plane für alle zusammen höchstens 28 Abfragen pro Stunde.
 
 ## Verwandte Integration
 

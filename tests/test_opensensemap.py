@@ -33,6 +33,7 @@ from custom_components.urban_weather.config_flow import (
 )
 from custom_components.urban_weather.const import (
     AREA_RADIUS_M,
+    CONF_ALLOW_UNLIMITED_REQUESTS,
     CONF_AREA,
     CONF_DEW_POINT_OFFSET,
     CONF_ENVIRONMENT,
@@ -1121,7 +1122,12 @@ async def test_boxes_share_the_budget_of_their_area(
         CONF_DEW_POINT_OFFSET: 0,
     }
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {**user_input, CONF_EXTRA_SENSORS: [BOX_PRESSURE]}
+        result["flow_id"],
+        {
+            **user_input,
+            CONF_EXTRA_SENSORS: [BOX_PRESSURE],
+            CONF_ALLOW_UNLIMITED_REQUESTS: True,
+        },
     )
     assert result["errors"] == {"base": "over_budget"}
     result = await hass.config_entries.options.async_configure(

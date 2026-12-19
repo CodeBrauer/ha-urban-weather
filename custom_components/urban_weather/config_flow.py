@@ -20,6 +20,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     LocationSelector,
     LocationSelectorConfig,
     NumberSelector,
@@ -33,6 +34,7 @@ from homeassistant.helpers.selector import (
 from homeassistant.helpers.translation import async_get_translations
 
 from .const import (
+    CONF_ALLOW_UNLIMITED_REQUESTS,
     CONF_AREA,
     CONF_DEW_POINT_OFFSET,
     CONF_ENVIRONMENT,
@@ -74,6 +76,7 @@ from .map_view import (
 )
 from .provider import Area, required
 from .providers import AREA_PROVIDERS, PROVIDERS
+from .providers.mannheim import MANNHEIM
 from .selection import (
     METRES_PER_KM,
     StationSelection,
@@ -580,10 +583,12 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Use the recommendation as is."""
         selection = required(self._selection)
-        return self._async_finish(
-            selection.recommended_sensor_ids(),
-            selection.recommended_wind_sensor_id(),
-            self._extra_selected,
+        return await self.async_step_list(
+            {
+                CONF_TEMPERATURE_SENSORS: selection.recommended_sensor_ids(),
+                CONF_WIND_SENSOR: selection.recommended_wind_sensor_id(),
+                CONF_EXTRA_SENSORS: self._extra_selected,
+            }
         )
 
     async def async_step_map(
@@ -608,12 +613,8 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         user_input: dict[str, Any] | None = None,  # noqa: ARG002
     ) -> ConfigFlowResult:
         """Create or update the entry with the stations chosen on the map."""
-        choice = required(self._map_choice)
-        return self._async_finish(
-            choice[CONF_TEMPERATURE_SENSORS],
-            choice[CONF_WIND_SENSOR],
-            choice[CONF_EXTRA_SENSORS],
-        )
+        # The shared limit may have changed since the external page submitted.
+        return await self.async_step_list(required(self._map_choice))
 
     async def async_step_list(
         self, user_input: dict[str, Any] | None = None
@@ -734,8 +735,8 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
         entry = self.config_entry
         if not network_active(self.hass, str(entry.data.get(CONF_NETWORK))):
             return self.async_abort(reason="opensensemap_turned_off")
+        hub = await async_get_entry_hub(self.hass, entry.data)
         if self._selection is None:
-            hub = await async_get_entry_hub(self.hass, entry.data)
             try:
                 stations = await hub.async_get_stations()
             except StationListUnavailableError:
@@ -760,10 +761,17 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
             interval = int(user_input[CONF_SCAN_INTERVAL])
             offset = float(user_input[CONF_DEW_POINT_OFFSET])
             extra_selected = list(user_input.get(CONF_EXTRA_SENSORS, []))
-            errors = selection.validate(selected, wind, interval, extra_selected)
+            if hub.provider.network.id == MANNHEIM.id:
+                errors = selection.preview_request_limit(
+                    allow=user_input[CONF_ALLOW_UNLIMITED_REQUESTS]
+                )
+            errors.update(selection.validate(selected, wind, interval, extra_selected))
             if abs(offset) > DEW_POINT_OFFSET_LIMIT_K:
                 errors[CONF_DEW_POINT_OFFSET] = "dew_point_offset_out_of_range"
             if not errors:
+                hub.async_set_allow_unlimited_requests(
+                    allow=selection.allow_unlimited_requests
+                )
                 extra = extra_option(selection, extra_selected, options)
                 return self.async_create_entry(
                     data={
@@ -772,7 +780,7 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
                         CONF_DEW_POINT_OFFSET: round(offset, 1),
                     }
                 )
-        fields = {
+        fields: dict[Any, Any] = {
             probatio.Required(
                 CONF_SCAN_INTERVAL, default=str(interval)
             ): SelectSelector(
@@ -794,6 +802,13 @@ class UrbanWeatherOptionsFlow(OptionsFlowWithReload):
                 )
             ),
         }
+        if hub.provider.network.id == MANNHEIM.id:
+            fields[
+                probatio.Required(
+                    CONF_ALLOW_UNLIMITED_REQUESTS,
+                    default=selection.allow_unlimited_requests,
+                )
+            ] = BooleanSelector()
         return self.async_show_form(
             step_id="init",
             data_schema=await selection.async_list_schema(

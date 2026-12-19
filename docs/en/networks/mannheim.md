@@ -42,11 +42,17 @@ and answers `429` with a `Retry-After` header.
 |---|---|
 | Station list | Refreshed at most once a day and stored locally; a stored copy is used if the API is unavailable |
 | Measurement cache | 9 minutes, shared between all locations |
-| Requests sent | At most 4 per 2 minutes and 30 per hour; skipped stations are fetched shortly afterwards |
-| Requests planned | At most 24 per hour for all locations together, so 6 stay free for other clients |
+| Requests sent | At most 4 per 2 minutes and, by default, 30 per hour. Skipped stations are fetched shortly afterwards. |
+| Requests planned | By default, 28 per hour for all locations together, leaving 2 for other clients |
 | After a `429` | No requests until `Retry-After` has passed |
 
 Each station costs a request per update: [how many stations fit](../user/api-limits.md#one-request-per-station-mannheim).
+
+Under *Configure*, **Lift the request limit** lets all Mannheim locations exceed the
+hourly budget and select up to 15 stations each. New locations still start at 15 minutes.
+The short window and the pause after a `429` still apply. The API limit stays in force
+and you are responsible for any excess. To restore the limit, reduce each enabled
+location to at most 6 stations and keep the combined plan within 28 requests per hour.
 
 ## Related integration
 

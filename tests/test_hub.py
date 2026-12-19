@@ -13,6 +13,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.urban_weather.const import NEW_STATION_PERIOD, STORAGE_KEY
 from custom_components.urban_weather.hub import (
+    DATA_HUBS,
     ClimateHub,
     RateLimiter,
     RequestDeferredError,
@@ -111,6 +112,36 @@ def test_rate_limiter_blocks_after_rate_limit(freezer: FrozenDateTimeFactory) ->
 async def hub(api: MagicMock) -> ClimateHub:  # noqa: ARG001
     """Return a hub using the mocked API (reference data and store are unused)."""
     return ClimateHub(MagicMock(), mannheim_provider(), MagicMock())
+
+
+async def test_lift_hourly_limit(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """The override survives a restart and preserves the short window and 429s."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    hub.async_set_allow_unlimited_requests(allow=True)
+    await hass.async_block_till_done()
+    hass.data.pop(DATA_HUBS)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    assert hub.allow_unlimited_requests
+    for i in range(30):
+        await hub.async_get_measurements(str(i))
+        freezer.tick(40)
+    freezer.tick(120)
+    for i in range(30, 34):
+        await hub.async_get_measurements(str(i))
+    with pytest.raises(RequestDeferredError) as deferred:
+        await hub.async_get_measurements("another")
+    assert deferred.value.wait == pytest.approx(120)
+
+    freezer.tick(120)
+    api.async_get_measurements.side_effect = ApiRateLimitError(60)
+    with pytest.raises(RequestDeferredError):
+        await hub.async_get_measurements("another")
+    hub.async_set_allow_unlimited_requests(allow=False)
+    assert hub.diagnostics()["seconds_until_next_request"] > 60, "kept hourly history"
+    hub.async_set_allow_unlimited_requests(allow=True)
+    assert hub.diagnostics()["seconds_until_next_request"] == 60, "kept Retry-After"
 
 
 async def test_measurements_are_cached_for_nine_minutes(

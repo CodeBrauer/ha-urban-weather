@@ -1,4 +1,4 @@
-<!-- source: c2d6c182a86197b3bc8bc46586f9e5ee7dafc95f -->
+<!-- source: c9a5f259948b36624c9fa9bcc9ff81354b5c0e83 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -31,11 +31,12 @@ Abfragen pro Stunde = (Stationen + Windstation) × 60 / Aktualisierungsintervall
 | 1 + 1 | 12 | **8** | 6 | 4 |
 | 2 + 1 | 18 | **12** | 9 | 6 |
 | 4 + 1 | 30 | **20** | 15 | 10 |
-| 6 + 1 | 42 | 28 | **21** | 14 |
+| 6 + 1 | 42 | **28** | 21 | 14 |
 
-Fett: das Intervall, das für einen einzelnen Standort automatisch gewählt wird. 10 Minuten
-lassen sich in den Optionen wählen, wenn das Budget es zulässt. Einrichtung, Karte und
-Optionen lassen nur Auswahlen zu, die passen; deaktivierte Standorte zählen nicht.
+Die fett gedruckten Werte zeigen den Standard für einen einzelnen Mannheimer Standort.
+Bei openSenseMap zählst du nur die Boxen, da es keine Windstation gibt. In den Optionen
+kannst du 10 Minuten wählen, wenn das Budget es zulässt. Deaktivierte Standorte zählen
+nicht. Nur in [Mannheim](../networks/mannheim.md#limits) kannst du das Stundenlimit aufheben.
 
 <a id="eine-abfrage-fur-alle-stationen-dortmund-basel-zurich-karlsruhe-dresden-munster"></a>
 

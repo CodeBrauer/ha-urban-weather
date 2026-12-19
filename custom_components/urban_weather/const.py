@@ -27,6 +27,10 @@ STORAGE_VERSION = 1
 # Stored station list, one per network id.
 STORAGE_KEY = f"{DOMAIN}.{{network}}.stations"
 
+# Shared settings of a network, independent of individual config entries.
+SETTINGS_KEY = f"{DOMAIN}.{{network}}.settings"
+CONF_ALLOW_UNLIMITED_REQUESTS = "allow_unlimited_requests"
+
 # YAML option: `urban_weather: opensensemap: false` turns openSenseMap off.
 CONF_OPENSENSEMAP = "opensensemap"
 

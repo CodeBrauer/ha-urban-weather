@@ -201,7 +201,7 @@ async def test_fix_list_preselects_current_stations_without_sensor(
 async def test_fix_menu_without_accept_when_recommendation_does_not_fit(
     hass: HomeAssistant, api: MagicMock, client: TestClient
 ) -> None:
-    """Another location using 21 of 24 requests leaves only the list."""
+    """Two locations using 25 of 28 requests leave only the list."""
     entry = await set_up(
         hass,
         api,
@@ -209,6 +209,7 @@ async def test_fix_menu_without_accept_when_recommendation_does_not_fit(
         **{CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR, SECOND_SENSOR]},
     )
     add_location(hass, 6, 20)
+    add_location(hass, 1, 30)
     result = await start_fix(
         client, issue_id(entry.entry_id, "station_removed", SECOND_SENSOR)
     )

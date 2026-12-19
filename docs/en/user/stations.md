@@ -52,7 +52,8 @@ checks; choose several of them.
 - One station gives exactly its values, including short local effects.
 - Several stations give their median, which is steadier. With 4 or more, outliers are left
   out.
-- At most 6 stations per location; how many fit depends on the API budget.
+- Up to 6 stations per location, depending on the API budget. In
+  [Mannheim](../networks/mannheim.md#limits) you can lift the hourly limit for up to 15.
 - Up to 6 [openSenseMap boxes](../networks/opensensemap.md#added-to-a-city-network-location)
   can be added to a city network location.
 

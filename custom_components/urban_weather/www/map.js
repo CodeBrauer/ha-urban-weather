@@ -40,7 +40,7 @@
   const extraRequestsPerHour = (count, interval) =>
     perHour(extraBudget.requests[count], interval) + extraBudget.others;
   const fits = (count, extra, interval) =>
-    requestsPerHour(count, interval) + budget.others <= budget.per_hour &&
+    (budget.per_hour === null || requestsPerHour(count, interval) + budget.others <= budget.per_hour) &&
     (extra === 0 || extraRequestsPerHour(extra, interval) <= extraBudget.per_hour);
   const fittingInterval = (count, extra = extraCount()) =>
     budget.intervals.find(
@@ -168,7 +168,7 @@
       $("budget").textContent = text("over_budget");
     } else if (own) {
       const parts = [
-        text("budget", {
+        text(budget.per_hour === null ? "unlimited" : "budget", {
           interval,
           requests: requestsPerHour(own, interval) + budget.others,
           budget: budget.per_hour,

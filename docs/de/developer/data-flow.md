@@ -1,4 +1,4 @@
-<!-- source: e3e3bad0ff131156bef73d072329892fd53d69b4 -->
+<!-- source: 133134847b6d2aadcf056bc73a475bfb54bb737f -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -73,6 +73,12 @@ Aufgabe des geplanten Budgets (`PLANNED_BUDGET_PER_HOUR`), das `StationSelection
 Stationswahl prüft. Jeder Standort kostet pro Aktualisierung `requests_per_refresh()` des
 Providers: eine Abfrage pro Sensor, oder eine bei einem Bulk-Provider, wo nur
 `MAX_SELECTED_STATIONS` die Zahl der Stationen begrenzt.
+
+Der Mannheimer Hub speichert `allow_unlimited_requests` in `urban_weather.mannheim.settings`.
+Bei aktivierter Option überspringt die Auswahl die Mannheimer Budgetprüfung und erlaubt
+`CANDIDATE_STATIONS`. Der Limiter für Messwerte überspringt das Stundenfenster, behält
+aber den Verlauf für das Wiedereinschalten des Limits. Hinzugefügte openSenseMap-Stationen
+behalten ihre eigenen Limits.
 
 ## Stationsliste
 

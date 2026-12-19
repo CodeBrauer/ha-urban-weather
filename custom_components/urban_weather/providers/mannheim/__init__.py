@@ -46,7 +46,7 @@ MEASUREMENT_BUDGET_PER_HOUR = 30
 MEASUREMENT_LIMITS = ((4, 120), (MEASUREMENT_BUDGET_PER_HOUR, 3600))
 SENSOR_LIST_LIMITS = ((2, 900), (4, 3600))
 # Keep part of the hourly budget free for other clients behind the same IP.
-PLANNED_BUDGET_PER_HOUR = 24
+PLANNED_BUDGET_PER_HOUR = 28
 
 MANNHEIM = Network(
     id="mannheim",

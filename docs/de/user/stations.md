@@ -1,4 +1,4 @@
-<!-- source: 4e954c48a4ad1440eba8ac0933c7b3699fb88284 -->
+<!-- source: 1f939365162eb664d119276994ef155825acf036 -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -56,7 +56,8 @@ Standort niemand prüft; wähle mehrere davon.
 
 - Eine Station liefert genau ihre Werte, einschließlich kurzer lokaler Effekte.
 - Mehrere Stationen liefern ihren Median, der ruhiger ist. Ab 4 werden Ausreißer verworfen.
-- Höchstens 6 Stationen pro Standort; wie viele passen, hängt vom API-Budget ab.
+- Je nach API-Budget bis zu 6 Stationen pro Standort. In
+  [Mannheim](../networks/mannheim.md#limits) kannst du das Stundenlimit aufheben und bis zu 15 wählen.
 - Bis zu 6 [openSenseMap-Boxen](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)
   lassen sich zu einem Standort eines städtischen Messnetzes hinzufügen.
 

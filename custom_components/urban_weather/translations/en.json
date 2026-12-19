@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Stations",
-        "description": "{recommendation}\n\n{recommended_list}{budget_note}\n\nWith this choice the location is updated every {interval} min ({planned} of at most {budget} API requests per hour; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}{access_note}",
+        "description": "{recommendation}\n\n{recommended_list}{budget_note}\n\nWith this choice the location is updated every {interval} min ({request_count}). The API limit of {api_limit} per hour applies per internet connection.{extra_budget}{access_note}",
         "menu_options": {
           "accept": "Use the recommendation",
           "map": "Choose on the interactive map",
@@ -47,14 +47,14 @@
       },
       "list": {
         "title": "Stations",
-        "description": "{recommendation}{budget_note}\n\nThe recommendation is pre-selected. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}",
+        "description": "{recommendation}{budget_note}\n\nThe recommendation is pre-selected. Updates every {interval} min ({request_count}). The API limit of {api_limit} per hour applies per internet connection.{extra_budget}",
         "data": {
           "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
           "wind_sensor": "Station for wind",
           "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
         },
         "data_description": {
-          "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
+          "temperature_sensors": "One station is used as is, several are combined (median, outliers removed).",
           "wind_sensor": "Wind is not averaged; pick one station.",
           "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
         }
@@ -68,7 +68,8 @@
       "too_many_stations": "Select at most 6 stations.",
       "over_budget": "Too many API requests per hour. Select fewer stations or a longer update interval in the options.",
       "unknown_station": "One of the selected stations is unknown. Reload the page and try again.",
-      "radius_out_of_range": "Choose a search radius between {min_radius} m and {max_radius} km."
+      "radius_out_of_range": "Choose a search radius between {min_radius} m and {max_radius} km.",
+      "too_many_unlimited_stations": "Select at most {unlimited_stations} stations."
     },
     "abort": {
       "already_configured": "This location is already configured.",
@@ -83,20 +84,22 @@
     "step": {
       "init": {
         "title": "Stations and settings",
-        "description": "{recommendation}\n\nPlanned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}\n\nTo choose stations on the interactive map, use *Reconfigure* in the integration's menu.",
+        "description": "{recommendation}\n\nUpdates every {interval} min ({request_count}). The API limit of {api_limit} per hour applies per internet connection.{extra_budget}\n\nTo choose stations on the interactive map, use *Reconfigure* in the integration's menu.",
         "data": {
           "temperature_sensors": "Stations for temperature and humidity (at most {max_stations} at {interval} min)",
           "wind_sensor": "Station for wind",
           "scan_interval": "Update interval",
           "dew_point_offset": "Dew point correction",
-          "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
+          "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)",
+          "allow_unlimited_requests": "Lift the request limit"
         },
         "data_description": {
-          "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
+          "temperature_sensors": "One station is used as is, several are combined (median, outliers removed).",
           "wind_sensor": "Wind is not averaged; pick one station.",
           "scan_interval": "New values arrive every 10 minutes with 10-20 minutes delay.",
           "dew_point_offset": "Added to the dew point before humidity is calculated. Use it if the stations read too humid or too dry compared with a reference station, such as one of the DWD.",
-          "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
+          "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out.",
+          "allow_unlimited_requests": "Applies to all Mannheim locations and lets you choose up to {unlimited_stations} stations per location. The API allows {api_limit} requests per hour per public IP address. Other devices and scripts on the same internet connection share this limit. Exceeding it is your responsibility. HTTP 429 pauses all Mannheim locations until the API’s waiting period (Retry-After) has passed."
         }
       }
     },
@@ -105,7 +108,10 @@
       "too_many_stations": "Select at most 6 stations.",
       "over_budget": "Too many API requests per hour. Select fewer stations or a longer update interval.",
       "unknown_station": "One of the selected stations is unknown. Reload the page and try again.",
-      "dew_point_offset_out_of_range": "Enter a value between -{dew_point_limit} and {dew_point_limit} K."
+      "dew_point_offset_out_of_range": "Enter a value between -{dew_point_limit} and {dew_point_limit} K.",
+      "limit_changed": "The shared request limit changed at another location. Check the setting and save again.",
+      "too_many_stations_elsewhere": "Reduce each other Mannheim location to at most 6 stations first.",
+      "too_many_unlimited_stations": "Select at most {unlimited_stations} stations."
     },
     "abort": {
       "cannot_connect": "The station list could not be loaded from {host}. Try again later.",
@@ -164,7 +170,7 @@
         "title": "Choose stations",
         "hint": "Click a station to select or deselect it. Zoom in where stations are close together.",
         "counter": "Stations selected: {count} of at most {max}",
-        "limit_reached": "The API budget allows at most {max} here. Deselect a station first.",
+        "limit_reached": "You can select up to {max} stations here. Deselect a station first.",
         "none_selected": "Select at least one station.",
         "over_budget": "This choice does not fit the API budget. Select fewer stations or no wind station.",
         "budget": "Updates every {interval} min · {requests} of {budget} API requests per hour",
@@ -183,14 +189,17 @@
         "extra_station": "{network}, crowd-sourced, experimental",
         "extra_counter": "{network} stations: {count} of at most {max}",
         "extra_budget": "{network}: {requests} of {budget} requests per hour",
-        "legend_extra": "{network} station (crowd-sourced, experimental)"
+        "legend_extra": "{network} station (crowd-sourced, experimental)",
+        "unlimited": "Updates every {interval} min · {requests} API requests per hour"
       }
     },
     "budget": {
       "options": {
         "extra": "**{network} stations nearby** can be added; they are never pre-selected. {network}: {planned} of at most {budget} API requests per hour, shared with locations nearby.",
         "others": "Other locations of {network} already use {others} of the {budget} API requests per hour, so the recommendation does not fit in full. The pre-selection is cut down to what still fits; for more stations, choose a longer update interval or fewer stations for the other locations.",
-        "extra_experimental": "openSenseMap support is experimental ([details]({url}))."
+        "extra_experimental": "openSenseMap support is experimental ([details]({url})).",
+        "limited": "{planned} of at most {budget} API requests per hour",
+        "unlimited": "{planned} API requests per hour"
       }
     }
   },
@@ -261,7 +270,7 @@
         "step": {
           "init": {
             "title": "Station {station} sends no data",
-            "description": "The station {station} used by \"{entry}\" has not delivered data for 24 hours. The other selected stations are still used.\n\nWithout this station: {recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({planned} of at most {budget} API requests per hour).",
+            "description": "The station {station} used by \"{entry}\" has not delivered data for 24 hours. The other selected stations are still used.\n\nWithout this station: {recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count}).",
             "menu_options": {
               "accept": "Use the recommendation",
               "list": "Choose from a list"
@@ -269,14 +278,14 @@
           },
           "list": {
             "title": "Stations",
-            "description": "{recommendation}\n\nThe current stations are pre-selected, without the one that sends no data. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}",
+            "description": "{recommendation}\n\nThe current stations are pre-selected, without the one that sends no data. Updates every {interval} min ({request_count}). The API limit of {api_limit} per hour applies per internet connection.{extra_budget}",
             "data": {
               "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
               "wind_sensor": "Station for wind",
               "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
             },
             "data_description": {
-              "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
+              "temperature_sensors": "One station is used as is, several are combined (median, outliers removed).",
               "wind_sensor": "Wind is not averaged; pick one station.",
               "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
             }
@@ -290,7 +299,8 @@
           "no_station_selected": "Select at least one station.",
           "too_many_stations": "Select at most 6 stations.",
           "over_budget": "Too many API requests per hour. Select fewer stations or a longer update interval.",
-          "unknown_station": "One of the selected stations is unknown. Reload the page and try again."
+          "unknown_station": "One of the selected stations is unknown. Reload the page and try again.",
+          "too_many_unlimited_stations": "Select at most {unlimited_stations} stations."
         },
         "abort": {
           "cannot_connect": "The station list could not be loaded from {host}. Try again later.",
@@ -304,7 +314,7 @@
         "step": {
           "init": {
             "title": "Station {station} no longer exists",
-            "description": "The API no longer knows the station {station} used by \"{entry}\".\n\nWithout this station: {recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({planned} of at most {budget} API requests per hour).",
+            "description": "The API no longer knows the station {station} used by \"{entry}\".\n\nWithout this station: {recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count}).",
             "menu_options": {
               "accept": "Use the recommendation",
               "list": "Choose from a list"
@@ -312,14 +322,14 @@
           },
           "list": {
             "title": "Stations",
-            "description": "{recommendation}\n\nThe current stations are pre-selected, without the removed one. Planned API requests: {planned} per hour at an update interval of {interval} min (at most {budget}; the API limit of {api_limit} per hour applies per internet connection).{extra_budget}",
+            "description": "{recommendation}\n\nThe current stations are pre-selected, without the removed one. Updates every {interval} min ({request_count}). The API limit of {api_limit} per hour applies per internet connection.{extra_budget}",
             "data": {
               "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
               "wind_sensor": "Station for wind",
               "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
             },
             "data_description": {
-              "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
+              "temperature_sensors": "One station is used as is, several are combined (median, outliers removed).",
               "wind_sensor": "Wind is not averaged; pick one station.",
               "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
             }
@@ -333,7 +343,8 @@
           "no_station_selected": "Select at least one station.",
           "too_many_stations": "Select at most 6 stations.",
           "over_budget": "Too many API requests per hour. Select fewer stations or a longer update interval.",
-          "unknown_station": "One of the selected stations is unknown. Reload the page and try again."
+          "unknown_station": "One of the selected stations is unknown. Reload the page and try again.",
+          "too_many_unlimited_stations": "Select at most {unlimited_stations} stations."
         },
         "abort": {
           "cannot_connect": "The station list could not be loaded from {host}. Try again later.",
@@ -347,7 +358,7 @@
         "step": {
           "init": {
             "title": "New stations near \"{entry}\"",
-            "description": "New stations were added near \"{entry}\" and are part of the current recommendation: {stations}.\n\n{recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({planned} of at most {budget} API requests per hour). Other stations change the values, which can show as a jump in long-term statistics.\n\n*Keep my current stations* leaves everything as it is. To pick stations yourself, use *Configure* in the integration's menu.",
+            "description": "New stations were added near \"{entry}\" and are part of the current recommendation: {stations}.\n\n{recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count}). Other stations change the values, which can show as a jump in long-term statistics.\n\n*Keep my current stations* leaves everything as it is. To pick stations yourself, use *Configure* in the integration's menu.",
             "menu_options": {
               "accept": "Use the recommendation",
               "keep": "Keep my current stations"

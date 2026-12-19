@@ -485,12 +485,13 @@ async def test_suggestion_withdrawn_when_recommendation_no_longer_fits(
     hass_storage: dict[str, Any],
     issue_registry: ir.IssueRegistry,
 ) -> None:
-    """Another location using 21 of 24 requests leaves no room for the suggestion."""
+    """Two locations using 25 of 28 requests leave no room for the suggestion."""
     store_sensor_list(hass_storage, timedelta(days=3), new=NEAREST_SENSOR)
     coordinator = await set_up(hass, api, [SECOND_SENSOR])
     issue = issue_id(coordinator.config_entry.entry_id, "new_stations", NEAREST_SENSOR)
     assert issue_registry.async_get_issue(DOMAIN, issue) is not None
 
     add_location(hass, 6, 20)
+    add_location(hass, 1, 30)
     await coordinator.async_refresh()
     assert issue_registry.async_get_issue(DOMAIN, issue) is None
