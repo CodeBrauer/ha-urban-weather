@@ -35,6 +35,7 @@ nav:
           - Münster: networks/muenster.md
           - openSenseMap: networks/opensensemap.md
           - Stuttgart: networks/stuttgart.md
+          - Bern: networks/bern.md
           - Zürich: networks/zurich.md
   - Entwicklung:
       - developer/architecture.md

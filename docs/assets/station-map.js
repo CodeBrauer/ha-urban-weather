@@ -20,6 +20,7 @@
     "#257de0", // Mannheim
     "#ec4647", // Dortmund
     "#6a4ce2", // Basel
+    "#008899", // Bern
     "#f2a600", // Zürich
     "#f47230", // Karlsruhe
     "#ee7fac", // Dresden

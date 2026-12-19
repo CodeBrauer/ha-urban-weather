@@ -1,4 +1,4 @@
-<!-- source: e2945dfd321027ab9ceaae5851172e1538198062 -->
+<!-- source: 768d66d41e5181e104dcf1aba69f0d3450a36fb8 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -16,9 +16,7 @@ Die Abfragen aller aktivierten Standorte eines Messnetzes müssen in seine gepla
 pro Stunde passen (*Limits* auf der Messnetz-Seite). Wie viele ein Standort braucht, hängt vom
 Messnetz ab.
 
-<a id="eine-abfrage-pro-station-mannheim"></a>
-
-### Eine Abfrage pro Station (Mannheim, openSenseMap)
+### Eine Abfrage pro Station (Mannheim)
 
 Jeder Standort braucht pro Station und Aktualisierung eine Abfrage; die Windstation zählt mit:
 
@@ -46,6 +44,13 @@ Eine Abfrage liefert alle Stationen, die Zahl der Stationen kostet also nichts:
 ```text
 Abfragen pro Stunde = 60 / Aktualisierungsintervall in Minuten   (pro Standort)
 ```
+
+Standorte eines openSenseMap-Gebiets teilen sich diese Abfrage. Sie zählt deshalb nur einmal,
+mit dem kürzesten ihrer Aktualisierungsintervalle.
+
+### Bern
+
+Eine GeoJSON-Abfrage liefert alle Stationen. Das gemeinsame Budget beträgt vier Messwertabfragen pro Stunde plus eine tägliche Stationsliste.
 
 ### Bonn
 
