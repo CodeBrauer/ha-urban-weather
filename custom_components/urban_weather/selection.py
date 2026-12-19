@@ -41,7 +41,7 @@ from .hub import (
     network_active,
     requests_per_hour,
 )
-from .provider import Area, required
+from .provider import Area, BulkProvider, required
 from .providers import AREA_PROVIDERS
 from .stations import Recommendation, Station, nearest, recommend
 
@@ -55,20 +55,39 @@ if TYPE_CHECKING:
 METRES_PER_KM = 1000
 
 
+def shares_requests(hub: ClimateHub) -> bool:
+    """
+    Return True if the hub's locations plan one request together.
+
+    Locations of an area read the same bulk response from the cache. The budgets of
+    city networks are planned per location, even if they read in bulk.
+    """
+    return hub.area is not None and isinstance(hub.provider, BulkProvider)
+
+
+def combined_requests(hub: ClimateHub, per_location: Iterable[int]) -> int:
+    """Return the planned requests per hour of locations of the hub together."""
+    if shares_requests(hub):
+        return max(per_location, default=0)
+    return sum(per_location)
+
+
 def planned_requests_of_others(
     hass: HomeAssistant, hub: ClimateHub, exclude_entry_id: str | None
 ) -> int:
     """Return planned requests per hour of the other enabled entries of the hub."""
     provider = hub.provider
-    total = 0
-    for entry, sensor_ids in hub_entries(hass, provider.network.id, hub.area):
-        if entry.entry_id == exclude_entry_id:
-            continue
-        total += requests_per_hour(
-            provider.requests_per_refresh(len(sensor_ids)),
-            entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN),
-        )
-    return total
+    return combined_requests(
+        hub,
+        [
+            requests_per_hour(
+                provider.requests_per_refresh(len(sensor_ids)),
+                entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN),
+            )
+            for entry, sensor_ids in hub_entries(hass, provider.network.id, hub.area)
+            if entry.entry_id != exclude_entry_id
+        ],
+    )
 
 
 @dataclass(slots=True)
@@ -146,14 +165,16 @@ class StationSelection:
         """Return planned requests per hour of all entries with this selection."""
         sensors = count + (wind != NO_WIND_SENSOR)
         requests = self._hub.provider.requests_per_refresh(sensors)
-        return requests_per_hour(requests, interval) + self.others
+        return combined_requests(
+            self._hub, (requests_per_hour(requests, interval), self.others)
+        )
 
     def extra_planned_requests(self, count: int, interval: int) -> int:
         """Return planned requests per hour of the added network's hub."""
-        provider = required(self.extra).hub.provider
-        return (
-            requests_per_hour(provider.requests_per_refresh(count), interval)
-            + self.extra_others
+        hub = required(self.extra).hub
+        requests = hub.provider.requests_per_refresh(count)
+        return combined_requests(
+            hub, (requests_per_hour(requests, interval), self.extra_others)
         )
 
     def _fits(self, count: int, wind: str, interval: int, extra_count: int) -> bool:
@@ -556,6 +577,7 @@ class StationSelection:
             "name": provider.network.name,
             "per_hour": provider.network.limits.planned_per_hour,
             "others": self.extra_others,
+            "shared": shares_requests(self.extra.hub),
             "max_stations": MAX_SELECTED_STATIONS,
             # Requests per refresh by number of added stations.
             "requests": [
@@ -602,6 +624,8 @@ class StationSelection:
             "budget": {
                 "per_hour": self._budget,
                 "others": self.others,
+                # True: locations plan one request together instead of adding up.
+                "shared": shares_requests(self._hub),
                 "intervals": list(SCAN_INTERVAL_CHOICES_MIN),
                 "min_interval": self.min_interval,
                 "max_stations": MAX_SELECTED_STATIONS,
