@@ -1,8 +1,8 @@
-<!-- source: 1e527566e8f2286fabcaacd96279ab0578267e66 -->
+<!-- source: 349ab2aec9d8da6a70382e5b3a8bfdc0451b4a16 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
-[Mannheim, Dortmund, Basel, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid und Helsinki](networks/index.md),
+[Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid und Helsinki](networks/index.md),
 dazu das Crowdsourcing-Messnetz [openSenseMap](networks/opensensemap.md). Sie liefert Klimawerte für einen Ort deiner
 Wahl: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck,
 Globalstrahlung, Wind, Beleuchtungsstärke und Feinstaub, je nach
@@ -50,11 +50,14 @@ Home Assistant nutzbar.
 
 | Messnetz | Stationen | Werte | Standortdaten |
 |---|---|---|---|
-| [Smart City Mannheim](networks/mannheim.md) | über 400 | Alle Werte; Wind an einigen Masten | Umgebung, Dach und Hochpunkt |
-| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine |
-| [Smart Climate Luftklima Basel](networks/basel.md) | etwa 70 | Temperatur | Keine |
+| [Smart City Mannheim](networks/mannheim.md) | über 400 | Temperatur, Luftfeuchte, Luftdruck und Globalstrahlung; Wind an einigen Masten | Umgebung, Dach und Hochpunkt |
+| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; manche Stationen messen auch Luftdruck, Globalstrahlung, Wind oder Niederschlag | Installationshöhe der Sensoren |
+| [Smart Climate Luftklima Basel](networks/basel.md) | etwa 70 | Temperatur und Niederschlag | Keine |
+| [Smart Urban Heat Map Bern](networks/bern.md) | etwa 40 | Temperatur und Luftfeuchte | Keine |
+| [Klimamessnetz Bonn](networks/bonn.md) | 45 | Temperatur, Luftfeuchte und teilweise Luftdruck | Keine |
+| [GeoSphere Austria Wien](networks/vienna.md) | 7 | Temperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag | Keine |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperatur und Luftfeuchte | Keine (meist 4,5 m hoch) |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | Etwa 100 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung, Wind | Keine (Temperatur meist in 4,5 m Höhe, Wind in 5 m Höhe) |
 | [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine (meist Laternenmasten über 3 m) |
 | [Stadt Temperatur Münster](networks/muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine |
 | [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine |

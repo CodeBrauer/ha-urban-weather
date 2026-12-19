@@ -162,6 +162,7 @@ def test_network_measurements_come_from_the_field_mapping() -> None:
     """A network measures what its field mapping names."""
     assert FAKE_NETWORK.measurements == {Field.TEMPERATURE, Field.HUMIDITY}
     assert MANNHEIM.measurements == set(Field) - {
+        Field.PRECIPITATION,
         Field.PM1,
         Field.PM25,
         Field.PM10,

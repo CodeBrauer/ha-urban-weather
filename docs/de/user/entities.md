@@ -1,4 +1,4 @@
-<!-- source: 7d299aa7aff137f42eca53c7cc85c6f3ba669f24 -->
+<!-- source: 36ce22316b4dd59aebe055ab533ddb36d8be1164 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -21,6 +21,7 @@ Ein Sensor wird nur angelegt, wenn eine der gewählten Stationen seinen Wert mis
 | Gefühlte Temperatur | °C | Luftfeuchte und eine Windstation | Temperatur, wie sie sich anfühlt, mit Luftfeuchte und Wind |
 | Luftdruck | hPa | die Stationen ihn messen | Median der Stationen |
 | Globalstrahlung | W/m² | die Stationen sie messen | Maximum der Stationen, weil Sensoren im Straßenraum oft verschattet sind |
+| Niederschlagsintensität | mm/h | die Stationen sie messen (Basel, Dortmund, Wien) | Median der Stationen, die sie melden |
 | Beleuchtungsstärke | lx | openSenseMap-Boxen sie messen | Maximum der Boxen, die sie melden |
 | PM1, PM2,5, PM10 | µg/m³ | openSenseMap-Boxen die jeweilige Partikelgröße messen | Median der Boxen, die diese Größe melden |
 | Windgeschwindigkeit | km/h | Windstation | Mittlere Windgeschwindigkeit (die API liefert m/s) |
@@ -39,6 +40,7 @@ Wie Stationen kombiniert werden: [Aggregation](../developer/aggregation.md).
 | Attribut | Inhalt |
 |---|---|
 | `stations` | Pro Stationscode (Box-Id bei hinzugefügten openSenseMap-Boxen): `temperature`, `humidity` (nur wenn die Stationen sie messen), `distance_km` und `timestamp` der verwendeten Messung |
+| `station_checks` | [Prüfung jeder gewählten Station](stations.md#so-wird-ein-messwert-gepruft) mit Name, Messwerten, Abweichung und gegebenenfalls Ausschlussgrund. Nur im aktuellen Zustand, ohne Verlauf. |
 | `dropped_outliers` | Codes der Stationen, die als Ausreißer verworfen wurden |
 | `humidity_uncorrected` | Luftfeuchte ohne Taupunkt-Korrektur (nur wenn die Stationen Luftfeuchte messen) |
 
@@ -56,11 +58,11 @@ Station eine große Temperatur-Spannweite verursacht, zum Beispiel eine in der S
 
 ## Wetter-Entität
 
-Die Wetter-Entität zeigt die aktuellen Werte, die die gewählten Stationen messen. Eine
-Vorhersage hat sie nicht.
+Die Wetter-Entität zeigt Temperatur, gefühlte Temperatur, Taupunkt, Luftfeuchte, Luftdruck
+und Wind, soweit verfügbar. Eine Vorhersage hat sie nicht.
 
-Die Messnetze haben keine Wolken- oder Regensensoren, deshalb wird der Zustand aus der
-Globalstrahlung geschätzt. Ohne Strahlungsstationen bleibt er unbekannt.
+Liegt die Niederschlagsintensität über 0 mm/h und die Temperatur über 0 °C, zeigt die
+Entität auch nachts Regen. Sonst wird der Zustand aus der Globalstrahlung geschätzt.
 
 | Zustand | Gemessene Strahlung im Vergleich zu wolkenlosem Himmel |
 |---|---|

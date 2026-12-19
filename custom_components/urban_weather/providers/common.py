@@ -35,6 +35,9 @@ if TYPE_CHECKING:
 # Sorts records without a time last.
 OLDEST = datetime.min.replace(tzinfo=UTC)
 
+# Drops float artifacts of unit conversions (100.59 kPa x 10 = 1005.9000000000001).
+CONVERTED_DIGITS = 6
+
 HTTP_BAD_REQUEST = 400
 HTTP_NOT_FOUND = 404
 HTTP_TOO_MANY_REQUESTS = 429
@@ -78,6 +81,11 @@ def is_number(value: Any) -> TypeGuard[float]:
         and not isinstance(value, bool)
         and math.isfinite(value)
     )
+
+
+def convert_value(value: float, factor: float | None) -> float:
+    """Apply the field's unit conversion factor when configured."""
+    return round(value * factor, CONVERTED_DIGITS) if factor else value
 
 
 def fill_hourly_values(

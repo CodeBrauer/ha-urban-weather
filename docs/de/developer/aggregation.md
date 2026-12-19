@@ -1,4 +1,4 @@
-<!-- source: aff7fadb33b4c122ea13db5b971b85d8b5f1a6f4 -->
+<!-- source: 1890c31b40c5377588e0dff989910f8da7543b65 -->
 # Aggregation
 
 `aggregation.py` macht aus den letzten Messungen der gewählten Stationen eine `Estimate`.
@@ -31,6 +31,7 @@ Messung versucht.
 | Luftfeuchte | 1 bis 100 % |
 | Luftdruck | 850 bis 1100 hPa |
 | Strahlung | 0 bis 1500 W/m² |
+| Niederschlagsintensität | 0 bis 150 mm/h |
 | Beleuchtungsstärke | 0 bis 200.000 lx |
 | PM1, PM2,5, PM10 | 0 bis 1000 µg/m³ |
 | Windgeschwindigkeit | 0 bis 60 m/s |

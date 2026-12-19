@@ -56,6 +56,30 @@ checks; choose several of them.
 - Up to 6 [openSenseMap boxes](../networks/opensensemap.md#added-to-a-city-network-location)
   can be added to a city network location.
 
+## How a reading is checked
+
+The temperature sensor's `station_checks` attribute lists the network and code of each
+selected station. If a station is absent from the list (`unlisted`), its sensor ID stands
+in for the code. Otherwise you also see its name, falling back to the code.
+
+The network defines what each station measures. For openSenseMap the title and unit
+identify the value, and only values within 15 minutes of the temperature are combined.
+The integration looks for the newest plausible temperature within the
+[age and value limits](../developer/aggregation.md). If none qualifies, `reason` explains
+why with `missing` (no temperature available), `too_old`, `future` (more than two minutes
+ahead) or `implausible` (outside the range).
+
+With at least four stations of its own, the location checks in rounds for temperatures
+more than 2.5 K from the median. It always drops fewer than half. Added boxes are checked
+against the median of the location's own stations as soon as one is usable. Without own
+readings the boxes are checked among themselves. Outliers have the reason `outlier`.
+Stations without a `reason` contribute to the estimate.
+
+Where available, you see temperature, humidity and measurement time. `deviation_k` is the
+station temperature minus the final median in kelvin. That median can differ from the
+one used in a filtering round. Temperature spread is the difference between the warmest
+and coldest stations used.
+
 ## New stations
 
 When a station added in the last 30 days becomes part of a location's recommendation, a

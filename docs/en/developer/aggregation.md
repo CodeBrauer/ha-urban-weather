@@ -29,6 +29,7 @@ ranges are dropped; if nothing is left, the next older measurement is tried.
 | Humidity | 1 to 100 % |
 | Pressure | 850 to 1100 hPa |
 | Irradiance | 0 to 1500 W/m² |
+| Precipitation intensity | 0 to 150 mm/h |
 | Illuminance | 0 to 200,000 lx |
 | PM1, PM2.5, PM10 | 0 to 1000 µg/m³ |
 | Wind speed | 0 to 60 m/s |

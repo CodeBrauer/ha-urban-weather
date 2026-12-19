@@ -24,6 +24,7 @@ network, so all of them map a value the same way.
 | `DEW_POINT` | °C | None, the dew point is calculated from temperature and humidity | Not used |
 | `PRESSURE` | hPa | Atmospheric pressure (`atmospheric_pressure`) | Median |
 | `IRRADIANCE` | W/m² | Global irradiance (`irradiance`) | Maximum |
+| `PRECIPITATION` | mm/h | Precipitation intensity (`precipitation_intensity`) | Median |
 | `ILLUMINANCE` | lx | Illuminance (`illuminance`) | Maximum |
 | `PM1` | µg/m³ | PM1 (`pm1`) | Median |
 | `PM25` | µg/m³ | PM2.5 (`pm25`) | Median |
@@ -38,7 +39,6 @@ Combination, plausible ranges and calculated values: [Aggregation](aggregation.m
 
 | `Field` | Unit | Entity (device class) | Combined | Planned with |
 |---|---|---|---|---|
-| `PRECIPITATION` | mm/h | Precipitation intensity (`precipitation_intensity`) | Median | Basel, Dortmund ([#103](https://github.com/CodeBrauer/ha-urban-weather/issues/103)) |
 | `NITROGEN_DIOXIDE` | µg/m³ | Nitrogen dioxide (`nitrogen_dioxide`) | Median | Wien |
 | `OZONE` | µg/m³ | Ozone (`ozone`), also on the weather entity | Median | Wien |
 | `SULPHUR_DIOXIDE` | µg/m³ | Sulphur dioxide (`sulphur_dioxide`) | Median | Wien |

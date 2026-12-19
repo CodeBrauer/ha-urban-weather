@@ -19,6 +19,7 @@ A sensor is only created if one of the selected stations measures its value.
 | Apparent temperature | °C | humidity and a wind station | Temperature as felt, including humidity and wind |
 | Atmospheric pressure | hPa | stations measure it | Median of the stations |
 | Global irradiance | W/m² | stations measure it | Maximum of the stations, because street-level sensors are often shaded |
+| Precipitation intensity | mm/h | stations measure it (Basel, Dortmund, Wien) | Median of the stations reporting it |
 | Illuminance | lx | openSenseMap boxes measure it | Maximum of the boxes reporting it |
 | PM1, PM2.5, PM10 | µg/m³ | openSenseMap boxes measure the respective particle size | Median of the boxes reporting that size |
 | Wind speed | km/h | wind station | Mean wind speed (the API delivers m/s) |
@@ -37,6 +38,7 @@ How stations are combined: [Aggregation](../developer/aggregation.md).
 | Attribute | Content |
 |---|---|
 | `stations` | Per station code (box id for added openSenseMap boxes): `temperature`, `humidity` (only if stations measure it), `distance_km` and `timestamp` of the reading used |
+| `station_checks` | [Checks for each selected station](stations.md#how-a-reading-is-checked) with name, readings, deviation and any exclusion reason. Only available in the current state, without history. |
 | `dropped_outliers` | Codes of stations left out as outliers |
 | `humidity_uncorrected` | Humidity without the dew point correction (only if stations measure humidity) |
 
@@ -54,11 +56,12 @@ station causes a large temperature spread, for example one in the sun.
 
 ## Weather entity
 
-The weather entity shows the current values the selected stations measure. It has no
-forecast.
+The weather entity shows current temperature, apparent temperature, dew point, humidity,
+air pressure and wind where available. It has no forecast.
 
-The networks have no cloud or rain sensors, so the condition is estimated from the global
-irradiance. Without irradiance stations it stays unknown.
+If the precipitation intensity is above 0 mm/h and the temperature is above 0 °C, the
+condition is rainy, including at night. Otherwise the condition is estimated from global
+irradiance.
 
 | Condition | Measured irradiance compared to a clear sky |
 |---|---|

@@ -94,7 +94,7 @@
         "data_description": {
           "temperature_sensors": "One station is used as is, several are combined (median, outliers removed). The maximum follows from the API budget.",
           "wind_sensor": "Wind is not averaged; pick one station.",
-          "scan_interval": "New values arrive every 10 minutes with 10-20 minutes delay.",
+          "scan_interval": "How often Home Assistant checks for new readings. Each network publishes readings on its own schedule.",
           "dew_point_offset": "Added to the dew point before humidity is calculated. Use it if the stations read too humid or too dry compared with a reference station, such as one of the DWD.",
           "extra_sensors": "Stations of private persons, schools and projects near the location. They are combined with the network's stations, which serve as reference: a station that deviates more than 2.5 K from them is left out."
         }
@@ -141,7 +141,7 @@
       "options": {
         "unofficial": "**Unofficial source:** this network publishes its values without a documented interface or a stated licence. It may stop working or be removed in a later release.",
         "crowd_sourced": "**Crowd-sourced network:** the stations belong to private persons, schools and projects, and their siting is not checked. Values can read too high in the sun or stay at 100 % humidity. Choose several stations: the median and the outlier filter make up for part of it.",
-        "experimental": "**Experimental:** openSenseMap changed its API, so the integration finds and reads the stations in a workaround that may miss some or stop working. [Details]({url})"
+        "experimental": "**Experimental:** openSenseMap moved to a new platform with a new API that may still change, so stations may be missing or stop working for a while. [Details]({url})"
       }
     },
     "network_kind": {

@@ -23,9 +23,12 @@ from custom_components.urban_weather.const import (
     CONF_WIND_SENSOR,
     DOMAIN,
     MAX_MEASUREMENT_AGE,
+    STORAGE_KEY,
+    STORAGE_VERSION,
     Environment,
     Field,
 )
+from custom_components.urban_weather.hub import RequestDeferredError, async_get_hub
 from custom_components.urban_weather.provider import (
     ApiConnectionError,
     ApiError,
@@ -36,7 +39,11 @@ from custom_components.urban_weather.providers import PROVIDERS, async_create_pr
 from custom_components.urban_weather.providers.basel import BASEL
 from custom_components.urban_weather.providers.basel import DATASET as BASEL_DATASET
 from custom_components.urban_weather.providers.common import parse_timestamp
-from custom_components.urban_weather.providers.dortmund import DATASET, DORTMUND
+from custom_components.urban_weather.providers.dortmund import (
+    DATASET,
+    DORTMUND,
+    DortmundProvider,
+)
 from custom_components.urban_weather.providers.opendatasoft import (
     OpendatasoftProvider,
     build_stations,
@@ -53,6 +60,7 @@ from .common import (
     DORTMUND_NOW,
     basel_records,
     configure,
+    dortmund_locations,
     dortmund_records,
     location,
 )
@@ -71,6 +79,9 @@ EXPORT_URL = (
     f"{DORTMUND.endpoint}/catalog/datasets/klimasensoren-aktuelle-messungen"
     "/exports/json"
 )
+LOCATION_URL = (
+    f"{DORTMUND.endpoint}/catalog/datasets/klimasensoren-standorte/exports/json"
+)
 FIELDS = DORTMUND.fields
 ALL_FIELDS = frozenset(FIELDS.values())
 STALE_SENSOR = "fc70122c-3c93-478a-96a6-9fdff796d16f"  # DOBDKP, last value in May
@@ -88,6 +99,7 @@ def dortmund(
     """Offer Dortmund (export answered from the fixture) at the time of the export."""
     freezer.move_to(DORTMUND_NOW)
     aioclient_mock.get(EXPORT_URL, json=dortmund_records())
+    aioclient_mock.get(LOCATION_URL, json=dortmund_locations())
     with patch.dict(PROVIDERS, {DORTMUND.id: CREATE_DORTMUND}):
         yield aioclient_mock
 
@@ -96,9 +108,9 @@ def dortmund(
 async def provider(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,  # noqa: ARG001
-) -> OpendatasoftProvider:
+) -> DortmundProvider:
     """Return the Dortmund provider using the mocked aiohttp session."""
-    return OpendatasoftProvider(DORTMUND, DATASET, async_get_clientsession(hass))
+    return DortmundProvider(DORTMUND, DATASET, async_get_clientsession(hass))
 
 
 def query(aioclient_mock: AiohttpClientMocker, call: int = -1) -> dict[str, str]:
@@ -113,20 +125,6 @@ def sensor(sensor_id: str) -> ApiSensor:
 
 
 # Requests
-
-
-async def test_station_list_is_one_export_without_black_globes(
-    provider: OpendatasoftProvider, aioclient_mock: AiohttpClientMocker
-) -> None:
-    """The station list selects ids, position, time and the mapped fields."""
-    aioclient_mock.get(EXPORT_URL, json=dortmund_records())
-    assert await provider.async_get_station_payload() == {"records": dortmund_records()}
-    assert aioclient_mock.call_count == 1
-    assert query(aioclient_mock) == {
-        "select": "device_id,data_station_id,sensormodell,standort,measured_at,"
-        + ",".join(FIELDS),
-        "where": 'sensormodell != "Blackglobe"',
-    }
 
 
 async def test_measurements_are_one_export_of_the_sensors_in_use(
@@ -147,6 +145,63 @@ async def test_measurements_are_one_export_of_the_sensors_in_use(
     assert nearest.timestamp.isoformat() == "2026-11-21T11:07:33+00:00"
     assert nearest.values[Field.PRESSURE] == 1008.4, "100.84 kPa"
     assert nearest.values[Field.TEMPERATURE] == 6.7
+
+
+async def test_dortmund_station_list_includes_locations(
+    hass: HomeAssistant, dortmund: AiohttpClientMocker
+) -> None:
+    """The daily list stores both exports and joins by station and selected sensor."""
+    provider = await async_create_provider(hass, DORTMUND.id)
+    payload = await provider.async_get_station_payload()
+    assert dortmund.call_count == 2
+    assert query(dortmund, 0) == {
+        "select": "device_id,data_station_id,sensormodell,standort,measured_at,"
+        + ",".join(FIELDS),
+        "where": 'sensormodell != "Blackglobe"',
+    }
+    assert query(dortmund, 1)["where"] == 'sensorstatus = "aktiv"'
+    stations = {station.code: station for station in provider.build_stations(payload)}
+    assert len(stations) == 6
+    assert stations["DOBDKP"].label == "Uhlandstraße 195 (DOBDKP)"
+    assert stations["DOBHAP"].label == "Hansaplatz (DOBHAP)"
+    assert stations["DOBHAP"].temperature_height == 3.3
+    assert not stations["DOBHAP"].is_elevated
+    assert stations["DODFRP"].label == "DODFRP"
+
+
+@pytest.mark.parametrize(
+    "response", [{"status": 500}, {"json": []}, {"json": [{"body_item_id": []}]}]
+)
+async def test_dortmund_locations_failure_falls_back_to_cached_metadata(
+    provider: DortmundProvider,
+    aioclient_mock: AiohttpClientMocker,
+    response: dict[str, Any],
+) -> None:
+    """Keep refreshing sensors even when the optional locations endpoint fails."""
+    aioclient_mock.get(EXPORT_URL, json=dortmund_records())
+    aioclient_mock.get(LOCATION_URL, **response)
+    payload = await provider.async_get_station_payload()
+    assert "locations" not in payload
+    assert all(station.name is None for station in provider.build_stations(payload))
+    merged = provider.merge_station_payloads(
+        {"locations": dortmund_locations()}, payload
+    )
+    station = next(s for s in provider.build_stations(merged) if s.code == "DOBHAP")
+    assert station.label == "Hansaplatz (DOBHAP)"
+
+
+async def test_dortmund_locations_rate_limit_reaches_the_hub(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Rate limiting the locations export also affects measurements on the portal."""
+    aioclient_mock.get(EXPORT_URL, json=dortmund_records())
+    aioclient_mock.get(LOCATION_URL, status=429)
+    with patch.dict(PROVIDERS, {DORTMUND.id: CREATE_DORTMUND}):
+        hub = await async_get_hub(hass, DORTMUND.id)
+        assert len(await hub.async_get_stations()) == 6
+        with pytest.raises(RequestDeferredError):
+            await hub.async_get_measurements(DORTMUND_NEAREST)
+    assert aioclient_mock.call_count == 2
 
 
 async def test_no_request_without_sensors(
@@ -310,6 +365,8 @@ async def test_location_in_dortmund(
     result = await configure(hass, result, location(*DORTMUND_HOME))
     assert result["step_id"] == "environment", "Mannheim is out of range"
     result = await configure(hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT})
+    recommended = result["description_placeholders"]["recommended_list"]
+    assert "Hansaplatz (DOBHAP)" in recommended
     assert "accept" in result["menu_options"]
     result = await configure(hass, result, {"next_step_id": "accept"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -320,7 +377,7 @@ async def test_location_in_dortmund(
     assert entry.options[CONF_WIND_SENSOR] == DORTMUND_NEAREST, "ATM41 measures wind"
     assert entry.options[CONF_SCAN_INTERVAL] == 15
     await hass.async_block_till_done()
-    assert dortmund.call_count == 2, "station list and one measurement request"
+    assert dortmund.call_count == 3, "two station exports and one measurement request"
 
     states = {
         registry_entry.unique_id.removeprefix(f"{entry.entry_id}_"): hass.states.get(
@@ -332,9 +389,62 @@ async def test_location_in_dortmund(
     }
     assert states["temperature"].state == "6.7"
     assert states["pressure"].state == "1008.4"
+    assert float(states["precipitation"].state) == 0
     assert states["wind_speed"].state == "3.78", "1.05 m/s in km/h"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == DORTMUND.attribution
     assert "min_temperature" not in states, "Dortmund has no min/max values"
+
+
+@pytest.mark.parametrize(
+    ("sensor_id", "amount", "expected"),
+    [
+        (CURRENT_SENSOR, 0.017, 0.017),
+        (DORTMUND_NEAREST, 0.017, 0.204),
+        (CURRENT_SENSOR, 32.767, None),
+        (DORTMUND_NEAREST, 17.9, None),
+    ],
+)
+def test_gauge_intervals(sensor_id: str, amount: float, expected: float | None) -> None:
+    """An hourly gauge, a five-minute gauge and two observed faults."""
+    row = next(r for r in dortmund_records() if r["device_id"] == sensor_id)
+    row["data_precipitation"] = amount
+    series = parse_measurements([row], DATASET, FIELDS)[sensor_id]
+    latest = latest_valid(series, series[0].timestamp, DORTMUND.max_age)
+    assert latest is not None
+    assert latest.values.get(Field.PRECIPITATION) == expected
+
+
+@pytest.mark.parametrize("refresh_fails", [False, True])
+async def test_stored_list_without_a_new_field_is_refreshed(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    dortmund: AiohttpClientMocker,
+    *,
+    refresh_fails: bool,
+) -> None:
+    """A fresh list of a version without precipitation is requested again."""
+    key = STORAGE_KEY.format(network=DORTMUND.id)
+    records = dortmund_records()
+    for record in records:
+        del record["data_precipitation"]
+    hass_storage[key] = {
+        "version": STORAGE_VERSION,
+        "minor_version": 1,
+        "key": key,
+        "data": {
+            "fetched_at": DORTMUND_NOW.isoformat(),
+            "payload": {"records": records},
+        },
+    }
+    if refresh_fails:
+        dortmund.clear_requests()
+        dortmund.get(EXPORT_URL, status=500)
+    hub = await async_get_hub(hass, DORTMUND.id)
+    await hub.async_get_stations()
+    station = hub.station_for_sensor(DORTMUND_NEAREST)
+    assert station is not None, "the stored list stays the fallback"
+    parameters = station.temperature_sensor.parameters
+    assert (Field.PRECIPITATION in parameters) is not refresh_fails
 
 
 # Time series (Basel)
@@ -380,7 +490,7 @@ def test_time_series_gives_one_station_per_sensor() -> None:
     assert len(stations) == 6, "36 records"
     nearest = next(s for s in stations if s.code == BASEL_NEAREST)
     assert nearest.temperature_sensor.name == "Schulhaus Leonhard 2"
-    assert nearest.wind_sensor is None, "temperature only"
+    assert nearest.wind_sensor is None, "no wind in Basel"
 
 
 def test_station_survives_a_newest_record_without_value() -> None:
@@ -437,6 +547,7 @@ def test_measurements_of_a_sensor_are_newest_first(newest_first: bool) -> None: 
     )
     measurements = parse_measurements(records, BASEL_DATASET, BASEL_FIELDS)
     assert len(measurements) == 6
+    assert measurements["034001A7"][0].values[Field.PRECIPITATION] == 0.4
     series = measurements[BASEL_NEAREST]
     assert len(series) == 6
     assert series[0].timestamp.isoformat() == "2026-11-23T15:58:22+00:00"
@@ -454,7 +565,12 @@ def test_missing_newest_value_falls_back_to_the_previous_record() -> None:
     )
     newest["meta_airtemp"] = None
     series = parse_measurements(records, BASEL_DATASET, BASEL_FIELDS)[BASEL_NEAREST]
-    latest = latest_valid(series, BASEL_NOW + timedelta(minutes=30), BASEL.max_age)
+    latest = latest_valid(
+        series,
+        BASEL_NOW + timedelta(minutes=30),
+        BASEL.max_age,
+        needs=Field.TEMPERATURE,
+    )
     assert latest is not None
     assert latest.timestamp < parse_timestamp(newest["dates_max_date"])
     assert Field.TEMPERATURE in latest.values

@@ -1,0 +1,52 @@
+# GeoSphere Austria Wien
+
+| | |
+|---|---|
+| Operator | GeoSphere Austria |
+| Network | TAWES, the automatic weather stations of the Austrian weather service |
+| Platform | GeoSphere Data Hub (dataset `tawes-v1-10min`), [dataset page](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) |
+| Endpoint | `https://dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min` |
+| Access | Public, no key |
+| Licence | CC BY 4.0 |
+| Attribution | GeoSphere Austria, CC BY 4.0 |
+| Map tiles | OpenStreetMap |
+| Network id | `vienna` |
+
+## Coverage
+
+7 stations in Vienna, with wider spacing than a dense municipal network. They measure air
+temperature, humidity, wind, air pressure and precipitation.
+
+## Station map
+
+<div class="station-map"></div>
+
+## Data
+
+- Values cover 10 minutes; all stations share the same measurement time.
+- The integration reads a fixed list of the stations within Vienna.
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
+
+## Limits
+
+GeoSphere [documents](https://dataset.api.hub.geosphere.at/v1/docs/user-guide/request-limit.html)
+5 requests per second and 240 per hour. The integration stays far below that:
+
+| Measure | Value |
+|---|---|
+| Station list | Refreshed at most once a day and stored locally |
+| Measurement cache | 9 minutes, shared between all locations |
+| Requests sent | At most one per 10 minutes, plus the daily station list |
+| Requests planned | At most 6 per hour for all locations together |
+
+Each location counts with its own update interval, for example one location every
+10 minutes or three every 30 minutes:
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
+
+## Quirks
+
+- Air pressure is measured at the station and not reduced to sea level. The stations lie at
+  different altitudes, so their values differ.
+- Precipitation is published as the amount of the last 10 minutes and shown as mm/h.
+- A value a station has not delivered is left out of that update. A station that reports
+  nothing stays in the station list for 3 days.
