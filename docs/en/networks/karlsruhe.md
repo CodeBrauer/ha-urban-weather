@@ -55,3 +55,5 @@ One request returns all stations, so the number of stations costs nothing:
 - Stations without a temperature value are left out.
 - Most sensors are mounted 4.5 m above ground, not at the usual 2 m. The city does not
   calibrate them or check the raw values for plausibility.
+
+The temperature sensors also measure pressure in Pa and global irradiance in W/m². The integration converts pressure to hPa. Select at least three stations for a daytime weather condition. [Stadt Karlsruhe](https://www.karlsruhe.de/fileadmin/user_upload/03_Umwelt_Klima/031_Klimaschutz_und_Klimawandel/Klimaanpassung/Klimasensoren_Hinweise_zur_Datennutzung.pdf)

@@ -18,9 +18,12 @@ from .geojson import GeoJsonFeed
 FIELDS: dict[str, Field] = {
     "temp": Field.TEMPERATURE,
     "luftfeuchte": Field.HUMIDITY,
+    "press": Field.PRESSURE,
+    "sonnenstrahlung": Field.IRRADIANCE,
 }
 
 AIR_TEMPERATURE_SENSORS = "beschreibung = 'Temperatur-Sensor'"
+PA_TO_HPA = 0.01
 
 FEED = GeoJsonFeed(
     station_id="device_id",
@@ -32,10 +35,13 @@ FEED = GeoJsonFeed(
         "f": "geojson",
     },
     parse_time=parse_epoch_ms,
+    factors={
+        "press": PA_TO_HPA,
+    },
 )
 
 # No limits are documented; the city tolerates this interface at a moderate request
-# rate until its official interface is available. The sensors report every few
+# rate until its official interface is available. The sensors report about every ten
 # minutes and one request returns all stations, so a few requests per hour are
 # enough. The cap is the integration's own, below the 60 per hour of the other bulk
 # networks.

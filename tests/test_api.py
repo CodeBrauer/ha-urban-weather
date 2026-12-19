@@ -137,7 +137,9 @@ async def test_rate_limit_retry_after(
 
 def test_parse_real_sensor_list() -> None:
     """The recorded list: one sensor without position is skipped, swaps are fixed."""
-    sensors = {s.name: s for s in parse_sensors(sensors_payload(), FIELDS)}
+    payload = sensors_payload()
+    payload["sensors"].insert(0, None)
+    sensors = {s.name: s for s in parse_sensors(payload, FIELDS)}
     assert len(sensors) == 53
     assert "2303LH085" not in sensors
     swapped = sensors["2306LH126"]
@@ -176,6 +178,32 @@ def test_parse_sensors_unknown_param_set(param_set: Any) -> None:
     assert sensor.id == "s1"
     assert sensor.name == "s1", "falls back to the id"
     assert sensor.parameters == frozenset()
+
+
+@pytest.mark.parametrize(
+    ("param_sets", "expected"),
+    [
+        (None, set()),
+        (7, set()),
+        ({"a": []}, set()),
+        ([None], set()),
+        ([5], set()),
+        ([[{"a": 1}, None, "temperature"]], {Field.TEMPERATURE}),
+    ],
+    ids=["null", "number", "object", "null_set", "number_set", "bad_names"],
+)
+def test_parse_sensors_malformed_param_sets(
+    param_sets: Any, expected: set[Field]
+) -> None:
+    """A malformed parameter set costs the parameters, not the sensor list."""
+    [sensor] = parse_sensors(
+        {
+            "paramSets": param_sets,
+            "sensors": [{"id": "s1", "position": [8.5, 49.5], "paramSet": 0}],
+        },
+        FIELDS,
+    )
+    assert sensor.parameters == expected
 
 
 def test_api_fields_are_mapped() -> None:
@@ -222,6 +250,7 @@ def test_parse_measurements() -> None:
             "data": [
                 {"timestamp": "2026-10-26T11:50:00Z", "temperature": 12.1},
                 {"timestamp": "2026-10-26T12:00:00Z", "temperature": 12.3, "x": None},
+                {"timestamp": "2026-10-26T12:10:00", "temperature": 99},
                 {"timestamp": "yesterday", "temperature": 99},
                 {"temperature": 99},
                 {"timestamp": "2026-10-26T11:40:00Z", "airHumidity": "80", "ok": True},

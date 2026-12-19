@@ -34,6 +34,8 @@ class ApiRateLimitError(ApiError):
         """Store how long the API asks us to wait."""
         super().__init__(f"Rate limited, retry after {retry_after:.0f} s")
         self.retry_after = retry_after
+        # A follow-up metadata request may be limited after the list succeeded.
+        self.station_payload: dict[str, Any] | None = None
 
 
 class SensorNotFoundError(ApiError):
@@ -201,7 +203,7 @@ class Network:
     max_age: timedelta = MAX_MEASUREMENT_AGE
     # Stations of private persons with uncontrolled siting; never pre-selected.
     crowd_sourced: bool = False
-    # Works around a limitation of the source; may change or be removed.
+    # The source or its API is new and may still change; so may its support here.
     experimental: bool = False
 
     @property
@@ -242,11 +244,6 @@ class Provider(ABC):
     ) -> dict[str, Any]:
         """Return the raw station list to use after a refresh: the fresh one."""
         return fresh
-
-    def set_known_sensors(  # noqa: B027
-        self, sensor_ids: Collection[str], in_use: Collection[str] = ()
-    ) -> None:
-        """Take the sensors listed and the ones in use before a refresh."""
 
     @abstractmethod
     def requests_per_refresh(self, sensors: int) -> int:
