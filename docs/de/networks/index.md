@@ -3,7 +3,7 @@ hide:
   - navigation
   - toc
 ---
-<!-- source: 010e198984a64caf79fbc122857f6c480ceb166c -->
+<!-- source: be8afb1db25e62db1cc0f25d891904487eb9c4eb -->
 # Unterstützte Messnetze
 
 Ein Messnetz ist eine Reihe von Stationen in einer Stadt, ohne Login veröffentlicht. Ein
@@ -16,7 +16,7 @@ auswählst. Alle Stationen auf einer Karte: [Stationskarte](map.md).
 | [Smart City Mannheim](mannheim.md) | über 400 | Alle Werte; Wind an einigen Masten | Umgebung, Dach und Hochpunkt | Eigene API | `api.smartmannheim.de` |
 | [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine | Opendatasoft | `open-data.dortmund.de` |
 | [Smart Climate Luftklima Basel](basel.md) | etwa 70 | Temperatur | Keine | Opendatasoft | `data.bs.ch` |
-| [Smart Urban Heat Map Bern](bern.md) | 60 | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `smart-urban-heat-map.ch` |
+| [Smart Urban Heat Map Bern](bern.md) | etwa 40 | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `smart-urban-heat-map.ch` |
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `stadtklima-zuerich.ch` |
 | [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | 90+ | Temperatur und Luftfeuchte | Keine pro Station; Höhe für alle: meist 4,5 m | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
 | [KLIPS Dresden](dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine pro Station; Höhe für alle: meist Laternenmasten über 3 m | WFS (GeoJSON) | `kommisdd.dresden.de` |

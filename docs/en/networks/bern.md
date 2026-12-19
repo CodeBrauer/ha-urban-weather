@@ -1,6 +1,21 @@
 # Smart Urban Heat Map Bern
 
-On 18 December 2026, 38 of the 60 stations reported current observations. Only current readings marked plausible are used. Stations are recommended by distance.
+| | |
+|---|---|
+| Operator | Meteotest / Universität Bern |
+| Network | Smart Urban Heat Map of Bern and region, latest measurements |
+| Platform | GeoJSON, [smart-urban-heat-map.ch](https://smart-urban-heat-map.ch/api/v2/latest) |
+| Endpoint | `https://smart-urban-heat-map.ch/api/v2/latest` |
+| Access | Public, no key |
+| Licence | CC BY 4.0 |
+| Attribution | Meteotest / Universität Bern, CC BY 4.0 |
+| Map tiles | osm.ch (OpenStreetMap, Swiss style) |
+| Network id | `bern` |
+
+## Coverage
+
+On 18 December 2026, 38 of the 60 stations in the feed reported current observations. All of
+them measure temperature and humidity; the integration reads no other values.
 
 ## Station map
 
@@ -8,8 +23,21 @@ On 18 December 2026, 38 of the 60 stations reported current observations. Only c
 
 ## Data
 
-Temperature and humidity. [Meteotest / Universität Bern](https://smart-urban-heat-map.ch/api/v2/latest), CC BY 4.0.
+- One GeoJSON point per station with its latest observation.
+- Stations the operator marks as outdated are left out of the station list.
+- Observations marked implausible are not used; the station stays in the list.
+- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits
 
-One GeoJSON request returns every station. Locations share four measurement requests per hour plus one daily station list refresh.
+No limits are documented.
+
+| Measure | Value |
+|---|---|
+| Station list | Refreshed at most once a day and stored locally |
+| Measurement cache | 9 minutes, shared between all locations |
+| Requests sent | At most 1 per 15 minutes and 4 per hour |
+| Requests planned | At most 4 per hour for all locations together |
+
+One request returns all stations, so the number of stations costs nothing:
+[how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).

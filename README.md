@@ -15,7 +15,7 @@ Supported networks:
 - [Smart City Mannheim](https://smartmannheim.de/) (400+ stations)
 - [Klimamessnetz Dortmund](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/) (76 stations)
 - [Smart Climate Luftklima Basel](https://data.bs.ch/explore/dataset/100009/) (about 70 stations)
-- [Smart Urban Heat Map Bern](https://smart-urban-heat-map.ch/api/v2/latest) (60 stations)
+- [Smart Urban Heat Map Bern](https://smart-urban-heat-map.ch/api/v2/latest) (about 40 stations)
 - [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ stations)
 - [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (90+ stations, unofficial)
 - [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (about 120 stations, hourly values)
