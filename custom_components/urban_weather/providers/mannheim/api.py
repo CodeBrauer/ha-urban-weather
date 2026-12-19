@@ -35,7 +35,9 @@ def parse_sensors(payload: Any, fields: Mapping[str, Field]) -> list[ApiSensor]:
     if not isinstance(payload, dict):
         msg = "Unexpected sensor list format"
         raise ApiError(msg)
-    param_sets = payload.get("paramSets") or []
+    param_sets = payload.get("paramSets")
+    if not isinstance(param_sets, list):
+        param_sets = []
     sensors = []
     for raw in payload.get("sensors") or []:
         if not isinstance(raw, dict):
@@ -60,13 +62,19 @@ def parse_sensors(payload: Any, fields: Mapping[str, Field]) -> list[ApiSensor]:
             if isinstance(param_set, int) and 0 <= param_set < len(param_sets)
             else []
         )
+        if not isinstance(parameters, list):
+            parameters = []
         sensors.append(
             ApiSensor(
                 id=sensor_id,
                 name=str(raw.get("name") or sensor_id).strip(),
                 latitude=float(latitude),
                 longitude=float(longitude),
-                parameters=frozenset(fields.get(name, name) for name in parameters),
+                parameters=frozenset(
+                    fields.get(name, name)
+                    for name in parameters
+                    if isinstance(name, str)
+                ),
             )
         )
     return sensors

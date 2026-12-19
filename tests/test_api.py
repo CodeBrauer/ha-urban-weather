@@ -180,6 +180,32 @@ def test_parse_sensors_unknown_param_set(param_set: Any) -> None:
     assert sensor.parameters == frozenset()
 
 
+@pytest.mark.parametrize(
+    ("param_sets", "expected"),
+    [
+        (None, set()),
+        (7, set()),
+        ({"a": []}, set()),
+        ([None], set()),
+        ([5], set()),
+        ([[{"a": 1}, None, "temperature"]], {Field.TEMPERATURE}),
+    ],
+    ids=["null", "number", "object", "null_set", "number_set", "bad_names"],
+)
+def test_parse_sensors_malformed_param_sets(
+    param_sets: Any, expected: set[Field]
+) -> None:
+    """A malformed parameter set costs the parameters, not the sensor list."""
+    [sensor] = parse_sensors(
+        {
+            "paramSets": param_sets,
+            "sensors": [{"id": "s1", "position": [8.5, 49.5], "paramSet": 0}],
+        },
+        FIELDS,
+    )
+    assert sensor.parameters == expected
+
+
 def test_api_fields_are_mapped() -> None:
     """Known API fields get the integration's names, others keep their API name."""
     [sensor] = parse_sensors(
