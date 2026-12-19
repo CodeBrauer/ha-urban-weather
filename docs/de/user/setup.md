@@ -1,4 +1,4 @@
-<!-- source: 24c3f6ca08d7f3544ee45e5a23d1696813b0dd7e -->
+<!-- source: 8f7d8409234efe752126af439c4632c23dab60b2 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -110,9 +110,9 @@ löschen.
     Eintrags *Abfrage von Änderungen aktivieren* aus und rufe `homeassistant.update_entity` in
     einer Automation auf
     ([Anleitung von Home Assistant, englisch](https://www.home-assistant.io/common-tasks/general/#defining-a-custom-polling-interval)).
-    Eine Entität pro Standort genügt, sie aktualisiert alle. Messwerte werden 9 Minuten lang
-    wiederverwendet, häufigere Aufrufe bringen also nichts Neues. Das API-Budget rechnet
-    weiter mit dem hier eingestellten Aktualisierungsintervall.
+    Eine Entität pro Standort genügt, sie aktualisiert alle. Rufe die Aktion nicht öfter auf,
+    als das hier eingestellte Aktualisierungsintervall vorgibt: Das API-Budget ist für dieses
+    Intervall geplant, und Messwerte werden ohnehin 9 Minuten lang wiederverwendet.
 
 <div class="screenshots" markdown>
 

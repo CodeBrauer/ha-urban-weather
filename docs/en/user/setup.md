@@ -105,9 +105,9 @@ Entities the new selection no longer provides become unavailable and can be dele
     To update less often at night, for example, turn off *Enable polling for changes* in the
     entry's *System options* and call `homeassistant.update_entity` in an automation
     ([Home Assistant guide](https://www.home-assistant.io/common-tasks/general/#defining-a-custom-polling-interval)).
-    One entity per location is enough, it updates all of them. Readings are reused for
-    9 minutes, so calling it more often brings nothing new. The API budget still counts the
-    update interval set here.
+    One entity per location is enough, it updates all of them. Do not call it more often than
+    the update interval set here: the API budget is planned for that interval, and readings
+    are reused for 9 minutes anyway.
 
 <div class="screenshots" markdown>
 
