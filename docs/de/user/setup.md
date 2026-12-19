@@ -1,4 +1,4 @@
-<!-- source: 8f7d8409234efe752126af439c4632c23dab60b2 -->
+<!-- source: 8b4bcc06f9201b4d51483742bcf3113291b97f24 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -136,4 +136,7 @@ hinzu.
 
 Füge die Integration für jeden Ort erneut hinzu. Standorte eines Messnetzes teilen sich sein
 API-Budget: Jeder lässt den anderen weniger Stationen oder ein längeres Intervall. Lassen sie
-keinen Platz für eine einzige Station, bricht die Einrichtung mit einem Hinweis ab.
+keinen Platz für eine einzige Station, bricht die Einrichtung mit einem Hinweis ab. Nahe
+openSenseMap-Standorte teilen sich
+[eine Abfrage](api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze) und
+schränken sich nicht gegenseitig ein.
