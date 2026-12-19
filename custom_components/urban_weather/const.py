@@ -142,6 +142,7 @@ class Field(StrEnum):
     HUMIDITY = "humidity"
     DEW_POINT = "dew_point"
     PRESSURE = "pressure"
+    PRECIPITATION = "precipitation"
     IRRADIANCE = "irradiance"
     WIND_SPEED = "wind_speed"
     WIND_GUST = "wind_gust"

@@ -76,6 +76,7 @@ usable in Home Assistant.
   stations measure it), plus diagnostic sensors (stations used, temperature spread, last
   measurement, the temperature of each station). Disabled by default: minimum and maximum
   temperature of the last 10-minute interval and the gust direction.
+- **Precipitation intensity** from Basel and Dortmund when the selected stations measure it.
 - **Weather entity** with all current values. The condition (sunny / partly cloudy /
   cloudy) is estimated from irradiance during the day when at least 3 stations deliver it;
   the network has no cloud or rain sensors, so it stays unknown at night.

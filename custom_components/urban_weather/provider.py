@@ -133,6 +133,7 @@ PLAUSIBLE_RANGES: dict[str, tuple[float, float]] = {
     Field.MAX_TEMPERATURE: (-45.0, 55.0),
     Field.HUMIDITY: (1.0, 100.0),
     Field.PRESSURE: (850.0, 1100.0),
+    Field.PRECIPITATION: (0.0, 150.0),
     Field.IRRADIANCE: (0.0, 1500.0),
     Field.WIND_SPEED: (0.0, 60.0),
     Field.WIND_GUST: (0.0, 80.0),

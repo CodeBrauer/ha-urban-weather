@@ -275,6 +275,33 @@ async def test_attributes_name_only_what_is_measured(
     assert ("humidity" in hass.states.get(station).attributes) is humidity
 
 
+@pytest.mark.parametrize(
+    ("temperature", "rain", "condition"),
+    [
+        (1, 0.2, "rainy"),
+        (0, 0.2, STATE_UNKNOWN),
+        (-1, 0.2, STATE_UNKNOWN),
+        (2, 0, STATE_UNKNOWN),
+    ],
+)
+async def test_measured_rain_at_night(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    temperature: float,
+    rain: float,
+    condition: str,
+) -> None:
+    """Only precipitation above freezing overrides unknown cloudiness."""
+    with patch("custom_components.urban_weather.weather.elevation", return_value=-10):
+        entry_id = await set_up_fake(
+            hass, {Field.TEMPERATURE: temperature, Field.PRECIPITATION: rain}
+        )
+        weather = entity_registry.async_get_entity_id(
+            "weather", DOMAIN, f"{entry_id}_weather"
+        )
+        assert hass.states.get(weather).state == condition
+
+
 async def test_full_mannheim_set(
     hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
 ) -> None:
@@ -291,7 +318,7 @@ async def test_full_mannheim_set(
     )
     assert await hass.config_entries.async_setup(entry.entry_id)
     assert sensor_keys(entity_registry, entry.entry_id) == {
-        *(s.key for s in SENSORS),
+        *(s.key for s in SENSORS if s.key != "precipitation"),
         f"station_{MANNHEIM.id}_{NEAREST_SENSOR}",
     }, "a station sensor for the temperature station, none for the wind station"
     attributes = weather_attributes(hass, entity_registry, entry.entry_id)

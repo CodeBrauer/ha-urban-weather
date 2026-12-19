@@ -154,7 +154,8 @@ def dortmund_records() -> list[dict[str, Any]]:
     Return a real export of the Dortmund dataset of 2026-11-21 (station list query).
 
     Trimmed to the 8 sensors of the 6 stations within 1.1 km of DORTMUND_HOME; DOBDKP
-    has a sensor that stopped in May next to its successor.
+    has a sensor that stopped in May next to its successor. Join data_precipitation
+    from klimasensoren-historie by device_id and measured_at (2026-12-18).
     """
     return json.loads((FIXTURES / "dortmund.json").read_text("utf-8"))
 
@@ -174,6 +175,7 @@ def basel_records() -> list[dict[str, Any]]:
 
     A time series: trimmed to the 6 newest records (about hourly, over 6 h) of each of
     the 6 sensors within 940 m of BASEL_HOME, in the order of the export.
+    Join meta_rain_1h_val by name_original and dates_max_date (2026-12-18).
     """
     return json.loads((FIXTURES / "basel.json").read_text("utf-8"))
 

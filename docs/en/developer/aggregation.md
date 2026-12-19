@@ -29,6 +29,7 @@ ranges are dropped; if nothing is left, the next older measurement is tried.
 | Humidity | 1 to 100 % |
 | Pressure | 850 to 1100 hPa |
 | Irradiance | 0 to 1500 W/m² |
+| Precipitation intensity | 0 to 150 mm/h |
 | Wind speed | 0 to 60 m/s |
 | Gusts (3 s, 1 s) | 0 to 80 m/s |
 | Directions | 0 to 360° |

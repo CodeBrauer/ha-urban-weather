@@ -1,4 +1,4 @@
-<!-- source: 82e4c48eab85a7144df4a169c5186069d760dcd0 -->
+<!-- source: 1c20dead5c16f7c28813ab1eb8cc64485ca0116b -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -21,6 +21,7 @@ Ein Sensor wird nur angelegt, wenn eine der gewählten Stationen seinen Wert mis
 | Gefühlte Temperatur | °C | Luftfeuchte und eine Windstation | Temperatur, wie sie sich anfühlt, mit Luftfeuchte und Wind |
 | Luftdruck | hPa | die Stationen ihn messen | Median der Stationen |
 | Globalstrahlung | W/m² | die Stationen sie messen | Maximum der Stationen, weil Sensoren im Straßenraum oft verschattet sind |
+| Niederschlagsintensität | mm/h | die Stationen sie messen (Basel, Dortmund) | Median der Stationen, die sie melden |
 | Windgeschwindigkeit | km/h | Windstation | Mittlere Windgeschwindigkeit (die API liefert m/s) |
 | Windböe | km/h | die Windstation eine Böe misst | 3-Sekunden-Böe, sonst 1-Sekunden-Böe |
 | Windrichtung | ° | die Windstation sie misst | Mittlere Windrichtung |
@@ -54,11 +55,11 @@ Station eine große Temperatur-Spannweite verursacht, zum Beispiel eine in der S
 
 ## Wetter-Entität
 
-Die Wetter-Entität zeigt die aktuellen Werte, die die gewählten Stationen messen. Eine
-Vorhersage hat sie nicht.
+Die Wetter-Entität zeigt Temperatur, gefühlte Temperatur, Taupunkt, Luftfeuchte, Luftdruck
+und Wind, soweit verfügbar. Eine Vorhersage hat sie nicht.
 
-Die Messnetze haben keine Wolken- oder Regensensoren, deshalb wird der Zustand aus der
-Globalstrahlung geschätzt. Ohne Strahlungsstationen bleibt er unbekannt.
+Liegt die Niederschlagsintensität über 0 mm/h und die Temperatur über 0 °C, zeigt die
+Entität auch nachts Regen. Sonst wird der Zustand aus der Globalstrahlung geschätzt.
 
 | Zustand | Gemessene Strahlung im Vergleich zu wolkenlosem Himmel |
 |---|---|

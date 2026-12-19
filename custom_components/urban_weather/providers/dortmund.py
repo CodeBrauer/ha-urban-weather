@@ -29,11 +29,26 @@ FIELDS: dict[str, Field] = {
     "air_temperature": Field.TEMPERATURE,
     "data_relative_humidity": Field.HUMIDITY,
     "data_atmospheric_pressure": Field.PRESSURE,
+    "data_precipitation": Field.PRECIPITATION,
     "data_solar_radiation": Field.IRRADIANCE,
     "data_wind_speed": Field.WIND_SPEED,
     "data_maximum_wind_speed": Field.WIND_GUST,
     "data_wind_direction": Field.WIND_DIRECTION,
 }
+
+# DOBDKP's current ATM41 reports hourly instead of every five minutes.
+HOURLY_GAUGE = "cbdfeec3-ca72-4141-ac07-7f0ec93edc84"
+GAUGE_ERROR = 32.767
+FIVE_MINUTE_INTERVALS_PER_HOUR = 12
+
+
+def _rain_rate(sensor_id: str, amount: float) -> float | None:
+    if amount == GAUGE_ERROR:
+        return None
+    if sensor_id == HOURLY_GAUGE:
+        return amount
+    return round(amount * FIVE_MINUTE_INTERVALS_PER_HOUR, 3)
+
 
 DATASET = OpendatasoftDataset(
     id="klimasensoren-aktuelle-messungen",
@@ -45,6 +60,7 @@ DATASET = OpendatasoftDataset(
     # Black globe sensors report a radiant temperature as air_temperature; it reads
     # several kelvin above the air temperature in sunshine.
     where='sensormodell != "Blackglobe"',
+    converters={"data_precipitation": _rain_rate},
     factors={"data_atmospheric_pressure": 10.0},  # kPa -> hPa
 )
 

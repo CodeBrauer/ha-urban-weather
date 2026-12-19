@@ -161,7 +161,7 @@ def two_networks(
 def test_network_measurements_come_from_the_field_mapping() -> None:
     """A network measures what its field mapping names."""
     assert FAKE_NETWORK.measurements == {Field.TEMPERATURE, Field.HUMIDITY}
-    assert MANNHEIM.measurements == set(Field)
+    assert MANNHEIM.measurements == set(Field) - {Field.PRECIPITATION}
 
 
 def test_required_returns_a_set_value_and_rejects_a_missing_one() -> None:

@@ -387,9 +387,29 @@ async def test_location_in_dortmund(
     }
     assert states["temperature"].state == "6.7"
     assert states["pressure"].state == "1008.4"
+    assert float(states["precipitation"].state) == 0
     assert states["wind_speed"].state == "3.78", "1.05 m/s in km/h"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == DORTMUND.attribution
     assert "min_temperature" not in states, "Dortmund has no min/max values"
+
+
+@pytest.mark.parametrize(
+    ("sensor_id", "amount", "expected"),
+    [
+        (CURRENT_SENSOR, 0.017, 0.017),
+        (DORTMUND_NEAREST, 0.017, 0.204),
+        (CURRENT_SENSOR, 32.767, None),
+        (DORTMUND_NEAREST, 17.9, None),
+    ],
+)
+def test_gauge_intervals(sensor_id: str, amount: float, expected: float | None) -> None:
+    """An hourly gauge, a five-minute gauge and two observed faults."""
+    row = next(r for r in dortmund_records() if r["device_id"] == sensor_id)
+    row["data_precipitation"] = amount
+    series = parse_measurements([row], DATASET, FIELDS)[sensor_id]
+    latest = latest_valid(series, series[0].timestamp, DORTMUND.max_age)
+    assert latest is not None
+    assert latest.values.get(Field.PRECIPITATION) == expected
 
 
 # Time series (Basel)
@@ -435,7 +455,7 @@ def test_time_series_gives_one_station_per_sensor() -> None:
     assert len(stations) == 6, "36 records"
     nearest = next(s for s in stations if s.code == BASEL_NEAREST)
     assert nearest.temperature_sensor.name == "Schulhaus Leonhard 2"
-    assert nearest.wind_sensor is None, "temperature only"
+    assert nearest.wind_sensor is None, "no wind in Basel"
 
 
 def test_station_survives_a_newest_record_without_value() -> None:
@@ -492,6 +512,7 @@ def test_measurements_of_a_sensor_are_newest_first(newest_first: bool) -> None: 
     )
     measurements = parse_measurements(records, BASEL_DATASET, BASEL_FIELDS)
     assert len(measurements) == 6
+    assert measurements["034001A7"][0].values[Field.PRECIPITATION] == 0.4
     series = measurements[BASEL_NEAREST]
     assert len(series) == 6
     assert series[0].timestamp.isoformat() == "2026-11-23T15:58:22+00:00"
@@ -509,7 +530,12 @@ def test_missing_newest_value_falls_back_to_the_previous_record() -> None:
     )
     newest["meta_airtemp"] = None
     series = parse_measurements(records, BASEL_DATASET, BASEL_FIELDS)[BASEL_NEAREST]
-    latest = latest_valid(series, BASEL_NOW + timedelta(minutes=30), BASEL.max_age)
+    latest = latest_valid(
+        series,
+        BASEL_NOW + timedelta(minutes=30),
+        BASEL.max_age,
+        needs=Field.TEMPERATURE,
+    )
     assert latest is not None
     assert latest.timestamp < parse_timestamp(newest["dates_max_date"])
     assert Field.TEMPERATURE in latest.values
