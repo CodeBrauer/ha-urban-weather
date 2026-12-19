@@ -34,6 +34,8 @@ class ApiRateLimitError(ApiError):
         """Store how long the API asks us to wait."""
         super().__init__(f"Rate limited, retry after {retry_after:.0f} s")
         self.retry_after = retry_after
+        # A follow-up metadata request may be limited after the list succeeded.
+        self.station_payload: dict[str, Any] | None = None
 
 
 class SensorNotFoundError(ApiError):
