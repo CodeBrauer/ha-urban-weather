@@ -9,14 +9,18 @@
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/07138bad942d41b39ab46b6f3760580e)](https://app.codacy.com/gh/CodeBrauer/ha-urban-weather/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
 Klimawerte für deinen Standort aus dichten Stadtklima-Messnetzen: Temperatur, Luftfeuchte,
-Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck, Globalstrahlung und Wind.
+Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck, Globalstrahlung, Wind,
+Niederschlag, Beleuchtungsstärke und Feinstaub, je nach Station.
 Unterstützte Messnetze:
 
 - [Smart City Mannheim](https://smartmannheim.de/) (über 400 Stationen)
 - [Klimamessnetz Dortmund](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/) (76 Stationen)
 - [Smart Climate Luftklima Basel](https://data.bs.ch/explore/dataset/100009/) (etwa 70 Stationen)
+- [Smart Urban Heat Map Bern](https://smart-urban-heat-map.ch/api/v2/latest) (etwa 40 Stationen)
+- [Klimamessnetz Bonn](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv) (45 Stationen)
+- [GeoSphere Austria Wien](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) (7 Stationen)
 - [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ Stationen)
-- [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (90+ Stationen, inoffiziell)
+- [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (etwa 100 Stationen, darunter separate Windstationen, inoffiziell)
 - [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (etwa 120 Stationen, Stundenwerte)
 - [Stadt Temperatur Münster](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) (etwa 35 Stationen)
 - [Stadtklima Stuttgart](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu) (6 Stationen, inoffiziell)
@@ -75,22 +79,25 @@ Home Assistant nutzbar.
   Messnetzes kann openSenseMap-Boxen in der Nähe hinzunehmen; die Stationen des Messnetzes
   dienen ihnen als Referenz.
 - **Sensoren**: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur,
-  Luftdruck\*, Globalstrahlung\*, Windgeschwindigkeit, Böe und Windrichtung (\*wenn die
-  gewählten Stationen sie messen), dazu Diagnose-Sensoren (verwendete Stationen,
-  Temperatur-Spannweite, letzte Messung, Temperatur jeder Station). Standardmäßig
+  Luftdruck, Globalstrahlung, Windgeschwindigkeit, Böe und Windrichtung,
+  Beleuchtungsstärke und PM1, PM2,5 und PM10
+  (openSenseMap), je nach gewählten Stationen. Diagnose-Sensoren zeigen verwendete Stationen,
+  Temperatur-Spannweite, letzte Messung und die Temperatur jeder Station. Standardmäßig
   deaktiviert: Minimum und Maximum der Temperatur im letzten 10-Minuten-Intervall und die
   Böenrichtung.
+- **Niederschlagsintensität** aus Basel, Dortmund und Wien, falls die gewählten Stationen sie messen.
 - **Wetter-Entität** mit allen aktuellen Werten. Der Zustand (sonnig / teilweise bewölkt /
   bewölkt) wird tagsüber aus der Globalstrahlung geschätzt, wenn mindestens 3 Stationen sie
-  liefern. Das Netz hat keine Wolken- oder Regensensoren, nachts bleibt der Zustand daher
-  unbekannt.
+  liefern. Gemessener Niederschlag über 0 °C ergibt Regen, auch nachts; sonst ist der
+  Zustand nachts unbekannt.
 - **Hält standardmäßig die API-Limits ein** (gemeinsames Abfrage-Budget und Cache für alle Standorte).
 - **Mehrere Standorte** (Zuhause, Arbeit, …), jeder als eigenes Gerät.
 - **Reparaturhinweise**, wenn eine gewählte Station keine Daten mehr liefert oder
   verschwindet, mit Ersatzvorschlag zum direkten Übernehmen, und **Vorschläge**, wenn neue
   Stationen in der Nähe hinzukommen.
 - **Neu konfigurieren**, um einen Standort zu verschieben, **Optionen** für Stationen,
-  Aktualisierungsintervall und eine Taupunkt-Korrektur.
+  Aktualisierungsintervall, Taupunkt-Korrektur und die Anzeige der Stationssensoren auf der
+  Home-Assistant-Karte.
 - **Diagnose-Download** (Koordinaten geschwärzt).
 - Deutsch und Englisch.
 
@@ -146,7 +153,9 @@ kopieren und Home Assistant neu starten.
 
 Später änderst du Stationen, Intervall und Taupunkt-Korrektur unter *Konfigurieren*. Die
 interaktive Karte erreichst du dort über *Neu konfigurieren* (Home Assistant zeigt externe
-Fenster in Options-Dialogen nicht zuverlässig an).
+Fenster in Options-Dialogen nicht zuverlässig an). Unter *Konfigurieren* kannst du auch
+[die Stationssensoren auf der Home-Assistant-Karte anzeigen](https://codebrauer.github.io/ha-urban-weather/de/user/entities/#stationssensoren)
+(standardmäßig aus).
 
 ### So entsteht die Empfehlung
 
@@ -220,7 +229,11 @@ actions:
 |---|---|---|
 | Messwerte, Stationsliste (Mannheim) | [Klima-API Smart City Mannheim](https://opendata.smartmannheim.de/dataset/klimadaten-echtzeit-api) | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Dortmund) | [Stadt Dortmund, Klimasensoren - Aktuelle Messung](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/), Messnetz des Projekts Data2Resilience | dl-de/zero-2-0 |
+| Stationsadressen und Sensorhöhen (Dortmund) | [Stadt Dortmund, Klimasensoren - Standorte](https://open-data.dortmund.de/explore/dataset/klimasensoren-standorte/) | dl-de/zero-2-0 |
 | Messwerte, Stationsliste (Basel) | [Kanton Basel-Stadt, Smart Climate Luftklima](https://data.bs.ch/explore/dataset/100009/) | CC BY 4.0 |
+| Messwerte, Stationsliste (Bern) | [Meteotest / Universität Bern](https://smart-urban-heat-map.ch/api/v2/latest) | CC BY 4.0 |
+| Messwerte, Stationsliste (Bonn) | [Datengrundlage: Bundesstadt Bonn, www.bonn.de](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv) | dl-de/by-2-0 |
+| Messwerte, Stationsliste (Wien) | [GeoSphere Austria](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) | CC BY 4.0 |
 | Messwerte, Stationsliste (Zürich) | [Stadt Zürich, Stadtklima Zürich](https://stadtklima-zuerich.ch/), Umwelt- und Gesundheitsschutz (UGZ) | CC0 |
 | Messwerte, Stationsliste (Karlsruhe) | [Stadt Karlsruhe, Datensatz „Klimasensoren“](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Dresden) | [Landeshauptstadt Dresden, KLIPS-Temperatursensoren](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS), Umweltamt | dl-de/by-2-0 |

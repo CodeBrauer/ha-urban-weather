@@ -91,14 +91,16 @@
           "scan_interval": "Aktualisierungsintervall",
           "dew_point_offset": "Taupunkt-Korrektur",
           "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)",
+          "show_on_map": "Stationssensoren auf der Karte anzeigen",
           "allow_unlimited_requests": "Abfragelimit aufheben"
         },
         "data_description": {
           "temperature_sensors": "Eine Station wird direkt verwendet, mehrere werden kombiniert (Median, Ausreißer werden verworfen).",
           "wind_sensor": "Wind wird nicht gemittelt, wähle eine Station.",
-          "scan_interval": "Neue Werte kommen alle 10 Minuten, mit 10–20 Minuten Verzögerung.",
+          "scan_interval": "Wie oft Home Assistant neue Messwerte abfragt. Jedes Messnetz veröffentlicht Werte in seinem eigenen Rhythmus.",
           "dew_point_offset": "Wird vor der Berechnung der Luftfeuchte auf den Taupunkt addiert. Nutze sie, wenn die Stationen im Vergleich mit einer Referenzstation, etwa des DWD, zu feucht oder zu trocken messen.",
           "extra_sensors": "Stationen von Privatpersonen, Schulen und Projekten in der Nähe. Sie werden mit den Stationen des Messnetzes kombiniert, die als Referenz dienen: Eine Station, die mehr als 2,5 K von ihnen abweicht, wird verworfen.",
+          "show_on_map": "Fügt den Temperatursensoren der Stationen dieses Standorts Koordinaten für die Home-Assistant-Karte hinzu.",
           "allow_unlimited_requests": "Gilt für alle Mannheimer Standorte und erlaubt bis zu {unlimited_stations} Stationen pro Standort. Die API erlaubt {api_limit} Abfragen pro Stunde und öffentlicher IP-Adresse. Andere Geräte und Skripte am selben Internetanschluss teilen sich dieses Limit. Du überschreitest es auf eigene Verantwortung. Bei HTTP 429 pausieren alle Mannheimer Standorte, bis die Wartezeit der API (Retry-After) abgelaufen ist."
         }
       }
@@ -147,7 +149,7 @@
       "options": {
         "unofficial": "**Inoffizielle Quelle:** Dieses Netzwerk veröffentlicht seine Werte ohne dokumentierte Schnittstelle oder angegebene Lizenz. Es kann ausfallen oder in einer späteren Version entfernt werden.",
         "crowd_sourced": "**Crowdsourcing-Messnetz:** Die Stationen gehören Privatpersonen, Schulen und Projekten, ihr Standort wird nicht geprüft. Werte können in der Sonne zu hoch sein oder bei 100 % Luftfeuchte hängen bleiben. Wähle mehrere Stationen: Der Median und der Ausreißerfilter gleichen einen Teil davon aus.",
-        "experimental": "**Experimentell:** openSenseMap hat seine Schnittstelle geändert. Die Integration findet und liest die Stationen daher über einen Umweg, der Stationen übersehen oder ausfallen kann. [Details]({url})"
+        "experimental": "**Experimentell:** openSenseMap läuft auf einer neuen Plattform mit neuer Schnittstelle, die sich noch ändern kann. Stationen können deshalb zeitweise fehlen oder ausfallen. [Details]({url})"
       }
     },
     "network_kind": {

@@ -1,12 +1,10 @@
-<!-- source: ee4d1bb18c821d1b091ded3ef4f2b96a339c5ee7 -->
+<!-- source: cacd58e7c300f375f2fa8aae1cfc61abb556a862 -->
 # openSenseMap
 
 !!! warning "Experimentell"
-    openSenseMap hat seine Schnittstelle geändert: Die Abfrage, die alle Boxen eines Gebiets
-    mit ihren Werten geliefert hat, tut das nicht mehr
-    ([#210](https://github.com/CodeBrauer/ha-urban-weather/issues/210)). Die Integration
-    findet und liest die Boxen stattdessen einzeln. Dabei können Boxen fehlen, und Optionen
-    und Verhalten können sich in jeder Version ändern oder wegfallen.
+    openSenseMap läuft auf einer neuen Plattform, deren Schnittstelle sich noch ändern kann.
+    Boxen können zeitweise fehlen oder keine neuen Werte liefern, und Optionen und Verhalten
+    können sich in jeder Version ändern oder wegfallen.
 
 | | |
 |---|---|
@@ -24,18 +22,16 @@
 
 Boxen weltweit, die meisten in Deutschland. Wie viele aktuelle Werte senden, schwankt je
 nach Region stark, von einer Handvoll bis zu einigen Dutzend pro 10 × 10 km. Die Integration liest
-Temperatur, Luftfeuchte und Luftdruck; Feinstaub, Beleuchtungsstärke oder UV werden noch
-nicht angeboten.
+Temperatur, Luftfeuchte, Luftdruck, Beleuchtungsstärke und Feinstaub (PM1, PM2,5 und PM10)
+von Boxen, die diese Werte messen.
 
-Gefunden wird eine Box, wenn sie im Freien steht und ein Sensor mit dem Titel `Temperatur`
-(Standardtitel der senseBox) beim Aktualisieren der Stationsliste in der letzten Stunde
-einen Wert gesendet hat. Boxen mit anderen Titeln werden nicht gefunden. Eine gelistete Box
-bleibt, solange sich ihre Temperatur in den letzten 3 Tagen gemeldet hat. In sehr dichten
-Gebieten werden nur die 60 Boxen gelesen, die der Mitte des Gebiets am nächsten liegen.
+Gelistet werden nur Outdoor-Boxen, deren Temperatur sich in den letzten 3 Tagen gemeldet hat.
 
 Eine Stationskarte gibt es hier nicht: Die Boxen ändern sich zu oft.
 
 ## Crowdsourcing
+
+[So wird ein Messwert geprüft](../user/stations.md#so-wird-ein-messwert-gepruft)
 
 Wo die Besitzer ihre Boxen aufstellen, prüft niemand: Eine Box auf einem sonnigen Balkon oder
 dicht an einer Wand misst zu warm. Viele Feuchtesensoren (DHT22, HDC1080) bleiben nach
@@ -76,26 +72,19 @@ Zeile ist alles wieder da.
 
 ## Daten
 
-- Ein Gebiet ist ein Quadrat von etwa 15 × 15 km um einen Rasterpunkt und reicht mindestens
-  5 km über jeden Standort seiner Rasterzelle hinaus (`AREA_GRID_DEG`, `AREA_RADIUS_M`). Nahe
+- Eine Abfrage liefert alle Outdoor-Boxen eines Gebiets mit ihren neuesten Werten. Ein
+  Gebiet ist ein Quadrat von etwa 15 × 15 km um einen Rasterpunkt und reicht mindestens 5 km
+  über jeden Standort seiner Rasterzelle hinaus (`AREA_GRID_DEG`, `AREA_RADIUS_M`). Nahe
   Standorte teilen sich ein Gebiet und seine Abfragen. Weiter entfernte Boxen werden nicht
   gelesen, egal wie groß der Suchradius ist.
-- Die Stationsliste braucht mehrere Abfragen:
-    1. `/boxes` listet die Boxen des Gebiets. Die Antwort enthält höchstens 20 Boxen und keine
-       Sensoren, ein volles Quadrat wird deshalb geviertelt und erneut gelistet.
-    2. `/boxes/data` nennt die Outdoor-Boxen, die in der letzten Stunde eine Temperatur
-       gesendet haben.
-    3. `/boxes/{id}` liest jede dieser Boxen und jede bereits gelistete oder genutzte Box.
-- Jede Messung ist eine `/boxes/{id}`-Abfrage pro Box.
 - Die Einrichtung liest das Gebiet jedes eingegebenen Orts, um zu zeigen, ob Boxen in
-  Reichweite sind. Die Abfragen enthalten nur Teile des Gebietsrahmens und Box-Ids, nicht den
-  Ort.
+  Reichweite sind. Die Abfrage enthält nur den Rahmen des Gebiets, nicht den Ort.
 - Jede Box ist eine eigene Station; ihr `station_code` ist die Box-Id, der Name der, den ihr
   Besitzer gewählt hat. Die Stationsliste wird einmal am Tag pro Gebiet aktualisiert,
-  eine leere nach einer Stunde. Eine Box, die sich dabei nicht lesen lässt, behält ihren
-  Eintrag.
+  eine leere nach einer Stunde.
 - Sensortitel sind Freitext. Ein Wert wird deshalb zuerst an seiner Einheit erkannt (°C, %,
-  Pa, hPa, mbar) und dann am Titel (zum Beispiel `Temperatur`, `Lufttemperatur`,
+  Pa, hPa, mbar, lx, µg/m³) und dann am Titel (zum Beispiel `Temperatur`, `Lufttemperatur`,
+  `Beleuchtungsstärke`, `PM2.5`,
   `rel. Luftfeuchte`, `Humidity`, `Luftdruck`, `Barometer`). Boden-, Wasser-, Innen- und
   Gerätewerte, Taupunkt, Minimum und Maximum fallen weg, ebenso Sensoren, die die Integration
   nicht erkennt. Hat eine Box mehrere Sensoren für einen Wert, wird der mit einem
@@ -104,18 +93,18 @@ Zeile ist alles wieder da.
 
 ## Limits
 
-openSenseMap dokumentiert kein Abfragelimit. Die Integration wendet ein eigenes an; eine Box
-ist etwa 2 KB groß. Die Limits gelten pro Gebiet.
+openSenseMap dokumentiert kein Abfragelimit. Die Integration wendet ein eigenes an. Die
+Limits gelten pro Gebiet.
 
 | Maßnahme | Wert |
 |---|---|
-| Stationsliste | Einmal am Tag pro Gebiet aktualisiert und lokal gespeichert; bis zu etwa 130 Abfragen, meist weit weniger |
+| Stationsliste | Einmal am Tag pro Gebiet mit einer Abfrage aktualisiert und lokal gespeichert |
 | Messwert-Cache | 9 Minuten, gemeinsam für alle Standorte eines Gebiets |
-| Gesendete Messwert-Abfragen | Höchstens 6 pro Minute und 30 pro Stunde |
-| Geplante Messwert-Abfragen | Höchstens 24 pro Stunde für alle Standorte eines Gebiets zusammen |
+| Gesendete Messwert-Abfragen | Höchstens 1 pro Minute und 12 pro Stunde |
+| Geplante Messwert-Abfragen | Höchstens 6 pro Stunde für alle Standorte eines Gebiets zusammen; sie teilen sich eine Abfrage, deshalb zählt das kürzeste Aktualisierungsintervall |
 
-Jede Box kostet eine Abfrage pro Aktualisierung:
-[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-pro-station-mannheim).
+Eine Abfrage liefert alle Boxen, die Anzahl der Stationen kostet also nichts:
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten
 
@@ -125,7 +114,7 @@ Jede Box kostet eine Abfrage pro Aktualisierung:
 - Auf Meereshöhe umgerechneter Luftdruck (Titel wie `rel. Luftdruck` oder `Luftdruck N.N.`)
   fällt weg: Die anderen Messnetze liefern den Luftdruck an der Station, und beide
   unterscheiden sich um etwa 12 hPa pro 100 m Höhe.
-- Die API liefert auch Boxen, die einmal im Gebiet standen und inzwischen umgezogen sind; die
-  Integration nutzt die aktuelle Position.
 - Werte kommen als Text, manchmal mit vielen Nachkommastellen (`4.21964836120605`).
+- Günstige Feinstaubsensoren können bei hoher Luftfeuchte zu viel anzeigen. Die Integration
+  übernimmt die gemeldeten Werte.
 - Box-Namen wählen ihre Besitzer; sie können eine Straße oder eine Person nennen.

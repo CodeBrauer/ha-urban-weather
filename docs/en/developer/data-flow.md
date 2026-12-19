@@ -70,7 +70,9 @@ The limiter only enforces the hard limits. Staying below them in normal operatio
 of the planned budget (`PLANNED_BUDGET_PER_HOUR`), which `StationSelection` checks when
 stations are chosen. Each location costs `requests_per_refresh()` of the provider per
 refresh: one request per sensor, or one for a bulk provider, where only
-`MAX_SELECTED_STATIONS` limits the number of stations.
+`MAX_SELECTED_STATIONS` limits the number of stations. The locations of a network add up;
+those of an area share one bulk request, so only the most frequent one counts
+(`combined_requests()`).
 
 The Mannheim hub stores `allow_unlimited_requests` in `urban_weather.mannheim.settings`.
 When enabled, selection skips the Mannheim budget and allows `CANDIDATE_STATIONS`.
@@ -99,14 +101,14 @@ and the time each sensor first appeared. On the first fetch without history all 
 count as known, so only sensors added later are new. A sensor is new for
 `NEW_STATION_PERIOD`. Before it is saved, the provider can merge the fresh payload with the
 stored one (`merge_station_payloads()`); the FMI provider keeps stations that fell silent
-recently. Before carrying over old readings, a GeoJSON provider requires a located
+recently. A stored list that predates a newly mapped field is refreshed regardless of its
+age (`has_all_fields()`, used by the Opendatasoft provider). Before carrying over old readings, a GeoJSON provider requires a located
 station with a fresh mapped value. FMI requires recent measurements for at least one
 located station of the network. A city network needs at least one
 station in the merged list to count the refresh as successful. On failure it keeps any
 usable stored list, including its fetch time, and retries within the station list
 budget. An area network can save an empty list, which it looks up again after
-`EMPTY_AREA_LIST_MAX_AGE`. Before a refresh the hub tells the provider which sensors are
-listed or in use (`set_known_sensors()`); openSenseMap reads these boxes in any case.
+`EMPTY_AREA_LIST_MAX_AGE`.
 
 ## Kept values and availability
 

@@ -13,6 +13,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import (
     CONF_LATITUDE,
     CONF_LOCATION,
+    CONF_SHOW_ON_MAP,
 )
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
@@ -22,6 +23,7 @@ from custom_components.urban_weather.const import (
     CONF_DEW_POINT_OFFSET,
     CONF_ENVIRONMENT,
     CONF_EXTRA_NETWORK,
+    CONF_NETWORK,
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
@@ -29,8 +31,13 @@ from custom_components.urban_weather.const import (
     NO_WIND_SENSOR,
     Environment,
 )
-from custom_components.urban_weather.hub import ExtraNetwork, async_get_hub
+from custom_components.urban_weather.hub import (
+    DATA_TURNED_OFF,
+    ExtraNetwork,
+    async_get_hub,
+)
 from custom_components.urban_weather.provider import ApiConnectionError, Area
+from custom_components.urban_weather.providers import AREA_PROVIDERS
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
 from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
 
@@ -41,12 +48,16 @@ from .common import (
     HOME_UNIQUE_ID,
     NEAREST_SENSOR,
     NEAREST_WIND_SENSOR,
+    OPENSENSEMAP_HOME,
     OPENSENSEMAP_NEAREST,
+    OPENSENSEMAP_NOW,
     SECOND_SENSOR,
     add_home_entry,
     add_location,
     configure,
     location,
+    mock_opensensemap,
+    opensensemap_boxes,
 )
 
 if TYPE_CHECKING:
@@ -61,6 +72,7 @@ if TYPE_CHECKING:
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations", "api")
 
+CREATE_OPENSENSEMAP = AREA_PROVIDERS[OPENSENSEMAP.id]
 MUNICH = (48.137, 11.575)
 DENSE_PLACE = (49.498952, 8.467278)  # 2306LH126, LCZ 2
 DENSE_SENSOR = "846c0b2b-4a6f-48ed-9383-d975cae2823f"  # 2306LH126
@@ -189,6 +201,84 @@ async def test_location_already_configured(hass: HomeAssistant) -> None:
     result = await configure(hass, result, location(HOME[0] + 0.0002, HOME[1]))
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+
+
+@pytest.mark.parametrize("available", [True, False])
+async def test_area_after_city_outage(
+    hass: HomeAssistant,
+    api: MagicMock,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    *,
+    available: bool,
+) -> None:
+    """Try the area before declaring all networks unreachable."""
+    freezer.move_to(OPENSENSEMAP_NOW)
+    api.async_get_sensors_payload.side_effect = ApiConnectionError("timeout")
+    if available:
+        mock_opensensemap(aioclient_mock, opensensemap_boxes())
+    else:
+        aioclient_mock.get(OPENSENSEMAP.endpoint, status=HTTPStatus.SERVICE_UNAVAILABLE)
+
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}
+        )
+        assert result["step_id"] == "user"
+        result = await configure(hass, result, location(*OPENSENSEMAP_HOME))
+        api.async_get_sensors_payload.assert_awaited_once()
+        if not available:
+            assert result["type"] is FlowResultType.ABORT
+            assert result["reason"] == "cannot_connect"
+            assert OPENSENSEMAP.host in result["description_placeholders"]["host"]
+            return
+        assert result["step_id"] == "network"
+        result = await configure(hass, result, {CONF_NETWORK: OPENSENSEMAP.id})
+        result = await configure(
+            hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT}
+        )
+        result = await configure(hass, result, {"next_step_id": "accept"})
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        assert result["data"][CONF_NETWORK] == OPENSENSEMAP.id
+
+
+async def test_empty_area_after_city_outage(
+    hass: HomeAssistant, api: MagicMock, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """An empty area keeps the form open; only a new flow asks the cities again."""
+    api.async_get_sensors_payload.side_effect = ApiConnectionError("timeout")
+    mock_opensensemap(aioclient_mock, [])
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}
+        )
+        for _ in range(2):
+            result = await configure(hass, result, location(*HOME))
+            assert result["type"] is FlowResultType.FORM
+            assert result["errors"] == {"base": "outside_coverage"}
+        api.async_get_sensors_payload.assert_awaited_once()
+
+        api.async_get_sensors_payload.side_effect = None
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}
+        )
+        result = await configure(hass, result, location(*HOME))
+        assert result["step_id"] == "environment"
+
+
+async def test_city_outage_with_area_turned_off(
+    hass: HomeAssistant, api: MagicMock
+) -> None:
+    """An area network turned off in YAML does not keep the flow open."""
+    api.async_get_sensors_payload.side_effect = ApiConnectionError("timeout")
+    hass.data[DATA_TURNED_OFF] = frozenset({OPENSENSEMAP.id})
+    with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}
+        )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "cannot_connect"
+    assert result["description_placeholders"] == {"host": "api.smartmannheim.de"}
 
 
 async def test_cannot_connect(hass: HomeAssistant, api: MagicMock) -> None:
@@ -472,8 +562,8 @@ async def test_map_unknown_link(
 
 
 async def test_reconfigure_moves_location(hass: HomeAssistant) -> None:
-    """A moved location gets new stations; interval and humidity offset stay."""
-    entry = add_home_entry(hass)
+    """A moved location gets new stations; interval, humidity offset and map stay."""
+    entry = add_home_entry(hass, **{CONF_SHOW_ON_MAP: True})
     result = await entry.start_reconfigure_flow(hass)
     assert result["step_id"] == "reconfigure"
     assert result["data_schema"]({})[CONF_LOCATION][CONF_LATITUDE] == HOME[0]
@@ -488,6 +578,7 @@ async def test_reconfigure_moves_location(hass: HomeAssistant) -> None:
     assert entry.options[CONF_TEMPERATURE_SENSORS] == [DENSE_SENSOR]
     assert entry.options[CONF_SCAN_INTERVAL] == 30
     assert entry.options[CONF_DEW_POINT_OFFSET] == -1.3
+    assert entry.options[CONF_SHOW_ON_MAP] is True
 
 
 @pytest.mark.parametrize(
@@ -568,6 +659,7 @@ async def test_options_change_stations_and_offset(
     defaults = result["data_schema"]({})
     assert defaults[CONF_TEMPERATURE_SENSORS] == [CATALOG_SENSOR]
     assert defaults[CONF_WIND_SENSOR] == NO_WIND_SENSOR
+    assert defaults[CONF_SHOW_ON_MAP] is False
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
@@ -576,6 +668,7 @@ async def test_options_change_stations_and_offset(
             CONF_WIND_SENSOR: NEAREST_WIND_SENSOR,
             CONF_SCAN_INTERVAL: "10",
             CONF_DEW_POINT_OFFSET: -1.26,
+            CONF_SHOW_ON_MAP: True,
         },
     )
     await hass.async_block_till_done()
@@ -586,6 +679,7 @@ async def test_options_change_stations_and_offset(
         CONF_EXTRA_NETWORK: None,
         CONF_SCAN_INTERVAL: 10,
         CONF_DEW_POINT_OFFSET: -1.3,
+        CONF_SHOW_ON_MAP: True,
     }
     assert setup_entry.await_count == 1, "reloaded"
 

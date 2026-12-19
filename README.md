@@ -9,14 +9,18 @@
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/07138bad942d41b39ab46b6f3760580e)](https://app.codacy.com/gh/CodeBrauer/ha-urban-weather/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
 Climate values for your location from dense urban climate networks: temperature, humidity,
-dew point, absolute humidity, apparent temperature, air pressure, global irradiance and wind.
+dew point, absolute humidity, apparent temperature, air pressure, global irradiance, wind,
+precipitation, illuminance and particulate matter, depending on the stations.
 Supported networks:
 
 - [Smart City Mannheim](https://smartmannheim.de/) (400+ stations)
 - [Klimamessnetz Dortmund](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/) (76 stations)
 - [Smart Climate Luftklima Basel](https://data.bs.ch/explore/dataset/100009/) (about 70 stations)
+- [Smart Urban Heat Map Bern](https://smart-urban-heat-map.ch/api/v2/latest) (about 40 stations)
+- [Klimamessnetz Bonn](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv) (45 stations)
+- [GeoSphere Austria Wien](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) (7 stations)
 - [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ stations)
-- [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (90+ stations, unofficial)
+- [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (about 100 stations, including separate wind stations; unofficial)
 - [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (about 120 stations, hourly values)
 - [Stadt Temperatur Münster](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) (about 35 stations)
 - [Stadtklima Stuttgart](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu) (6 stations, unofficial)
@@ -72,20 +76,22 @@ usable in Home Assistant.
   humidity is derived from the median dew point. A location of a city network can add
   openSenseMap boxes nearby; the network's stations serve as their reference.
 - **Sensors**: temperature, humidity, dew point, absolute humidity, apparent temperature,
-  air pressure*, global irradiance*, wind speed, gust and direction (*if the selected
-  stations measure it), plus diagnostic sensors (stations used, temperature spread, last
-  measurement, the temperature of each station). Disabled by default: minimum and maximum
+  air pressure, global irradiance, wind speed, gust and direction, illuminance and PM1, PM2.5 and PM10 (openSenseMap), depending on the
+  selected stations. Diagnostic sensors show stations used, temperature spread, last
+  measurement and the temperature of each station. Disabled by default: minimum and maximum
   temperature of the last 10-minute interval and the gust direction.
+- **Precipitation intensity** from Basel, Dortmund and Wien when the selected stations measure it.
 - **Weather entity** with all current values. The condition (sunny / partly cloudy /
-  cloudy) is estimated from irradiance during the day when at least 3 stations deliver it;
-  the network has no cloud or rain sensors, so it stays unknown at night.
+  cloudy) is estimated from irradiance during the day when at least 3 stations deliver it.
+  Measured precipitation above 0 °C shows rainy, also at night; otherwise the condition is
+  unknown at night.
 - **Respects the API limits by default** (shared request budget and cache across all locations).
 - **Several locations** (home, work, ...), each as its own device.
 - **Repairs** when a selected station stops delivering data or disappears, with a
   replacement you can apply directly, and **suggestions** when new stations are added
   nearby.
-- **Reconfigure** to move a location, **options** to change stations, update interval and
-  a dew point correction.
+- **Reconfigure** to move a location, **options** to change stations, update interval,
+  dew point correction and whether the station sensors show on the Home Assistant map.
 - **Diagnostics** download (coordinates redacted).
 - English and German.
 
@@ -141,7 +147,9 @@ restart Home Assistant.
 
 Later you change stations, update interval and dew point correction under *Configure*. The
 interactive map is available via *Reconfigure* (Home Assistant does not reliably show
-external windows in options dialogs).
+external windows in options dialogs). Under *Configure* you can also
+[show the station sensors on the Home Assistant map](https://codebrauer.github.io/ha-urban-weather/user/entities/#station-sensors)
+(off by default).
 
 ### How the recommendation works
 
@@ -209,7 +217,11 @@ actions:
 |---|---|---|
 | Measurements, station list (Mannheim) | [Smart City Mannheim Klima API](https://opendata.smartmannheim.de/dataset/klimadaten-echtzeit-api) | dl-de/by-2-0 |
 | Measurements, station list (Dortmund) | [Stadt Dortmund, Klimasensoren - Aktuelle Messung](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/), network of the project Data2Resilience | dl-de/zero-2-0 |
+| Station addresses and sensor heights (Dortmund) | [Stadt Dortmund, Klimasensoren - Standorte](https://open-data.dortmund.de/explore/dataset/klimasensoren-standorte/) | dl-de/zero-2-0 |
 | Measurements, station list (Basel) | [Kanton Basel-Stadt, Smart Climate Luftklima](https://data.bs.ch/explore/dataset/100009/) | CC BY 4.0 |
+| Measurements, station list (Bern) | [Meteotest / Universität Bern](https://smart-urban-heat-map.ch/api/v2/latest) | CC BY 4.0 |
+| Measurements, station list (Bonn) | [Datengrundlage: Bundesstadt Bonn, www.bonn.de](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv) | dl-de/by-2-0 |
+| Measurements, station list (Wien) | [GeoSphere Austria](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) | CC BY 4.0 |
 | Measurements, station list (Zürich) | [Stadt Zürich, Stadtklima Zürich](https://stadtklima-zuerich.ch/), Umwelt- und Gesundheitsschutz (UGZ) | CC0 |
 | Measurements, station list (Karlsruhe) | [Stadt Karlsruhe, Datensatz „Klimasensoren“](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) | dl-de/by-2-0 |
 | Measurements, station list (Dresden) | [Landeshauptstadt Dresden, KLIPS temperature sensors](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS), Umweltamt | dl-de/by-2-0 |

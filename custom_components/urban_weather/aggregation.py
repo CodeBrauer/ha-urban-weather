@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import statistics
 from dataclasses import dataclass, field, replace
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from .const import (
@@ -125,6 +126,43 @@ class StationReading:
         return required(self.get(Field.TEMPERATURE))
 
 
+class Exclusion(StrEnum):
+    """Why a selected temperature did not contribute to the estimate."""
+
+    OUTLIER = "outlier"
+    TOO_OLD = "too_old"
+    FUTURE = "future"
+    IMPLAUSIBLE = "implausible"
+    MISSING = "missing"
+    UNLISTED = "unlisted"
+
+
+@dataclass(frozen=True, slots=True)
+class RejectedReading:
+    """The newest rejected observation, if the station returned one."""
+
+    reason: Exclusion
+    measurement: Measurement | None = None
+
+
+def rejected_temperature(
+    measurements: list[Measurement], now: datetime, max_age: timedelta
+) -> RejectedReading:
+    """Explain a series only after the search for a valid temperature failed."""
+    for row in measurements:
+        if Field.TEMPERATURE not in row.values:
+            continue
+        timestamp = row.temperature_time or row.timestamp
+        if now - row.timestamp < -MAX_MEASUREMENT_CLOCK_SKEW:
+            reason = Exclusion.FUTURE
+        elif now - timestamp > max_age:
+            reason = Exclusion.TOO_OLD
+        else:
+            reason = Exclusion.IMPLAUSIBLE
+        return RejectedReading(reason, replace(row, timestamp=timestamp))
+    return RejectedReading(Exclusion.MISSING)
+
+
 @dataclass(slots=True)
 class Estimate:
     """Combined values for the configured location."""
@@ -138,6 +176,11 @@ class Estimate:
     absolute_humidity: float | None = None
     apparent_temperature: float | None = None
     pressure: float | None = None
+    precipitation: float | None = None
+    illuminance: float | None = None
+    pm1: float | None = None
+    pm25: float | None = None
+    pm10: float | None = None
     irradiance: float | None = None
     irradiance_stations: int = 0
     wind_speed: float | None = None
@@ -148,6 +191,8 @@ class Estimate:
     last_measurement: datetime | None = None
     used: list[StationReading] = field(default_factory=list)
     dropped: list[StationReading] = field(default_factory=list)
+    # Station codes can coincide between the main and added networks.
+    rejected: dict[tuple[bool, str], RejectedReading] = field(default_factory=dict)
 
 
 def _outliers(
@@ -229,6 +274,10 @@ def estimate(
     with_temperature = [r for r in readings if r.get(Field.TEMPERATURE) is not None]
     used, result.dropped = _drop_outliers(with_temperature)
     result.used = sorted(used, key=lambda r: r.distance_m)
+    result.rejected = {
+        (r.reference, r.code): RejectedReading(Exclusion.OUTLIER, r.measurement)
+        for r in result.dropped
+    }
 
     if used:
         temperatures = [r.temperature for r in used]
@@ -254,6 +303,14 @@ def estimate(
             )
             result.absolute_humidity = absolute_humidity(temperature, humidity)
         result.pressure = _median(used, Field.PRESSURE)
+        result.precipitation = _median(used, Field.PRECIPITATION)
+        result.pm1 = _median(used, Field.PM1)
+        result.pm25 = _median(used, Field.PM25)
+        result.pm10 = _median(used, Field.PM10)
+        result.illuminance = max(
+            (v for r in used if (v := r.get(Field.ILLUMINANCE)) is not None),
+            default=None,
+        )
         irradiances = [v for r in used if (v := r.get(Field.IRRADIANCE)) is not None]
         result.irradiance = max(irradiances) if irradiances else None
         result.irradiance_stations = len(irradiances)

@@ -34,6 +34,8 @@ class ApiRateLimitError(ApiError):
         """Store how long the API asks us to wait."""
         super().__init__(f"Rate limited, retry after {retry_after:.0f} s")
         self.retry_after = retry_after
+        # A follow-up metadata request may be limited after the list succeeded.
+        self.station_payload: dict[str, Any] | None = None
 
 
 class SensorNotFoundError(ApiError):
@@ -131,6 +133,11 @@ PLAUSIBLE_RANGES: dict[str, tuple[float, float]] = {
     Field.MAX_TEMPERATURE: (-45.0, 55.0),
     Field.HUMIDITY: (1.0, 100.0),
     Field.PRESSURE: (850.0, 1100.0),
+    Field.PRECIPITATION: (0.0, 150.0),
+    Field.ILLUMINANCE: (0.0, 200_000.0),
+    Field.PM1: (0.0, 1_000.0),
+    Field.PM25: (0.0, 1_000.0),
+    Field.PM10: (0.0, 1_000.0),
     Field.IRRADIANCE: (0.0, 1500.0),
     Field.WIND_SPEED: (0.0, 60.0),
     Field.WIND_GUST: (0.0, 80.0),
@@ -201,7 +208,7 @@ class Network:
     max_age: timedelta = MAX_MEASUREMENT_AGE
     # Stations of private persons with uncontrolled siting; never pre-selected.
     crowd_sourced: bool = False
-    # Works around a limitation of the source; may change or be removed.
+    # The source or its API is new and may still change; so may its support here.
     experimental: bool = False
 
     @property
@@ -235,6 +242,10 @@ class Provider(ABC):
     def build_stations(self, payload: dict[str, Any]) -> list[Station]:
         """Return the stations of a raw station list (fresh or stored)."""
 
+    def has_all_fields(self, payload: dict[str, Any]) -> bool:  # noqa: ARG002
+        """Return False if a stored station list predates a field the network maps."""
+        return True
+
     def merge_station_payloads(
         self,
         previous: dict[str, Any] | None,  # noqa: ARG002
@@ -242,11 +253,6 @@ class Provider(ABC):
     ) -> dict[str, Any]:
         """Return the raw station list to use after a refresh: the fresh one."""
         return fresh
-
-    def set_known_sensors(  # noqa: B027
-        self, sensor_ids: Collection[str], in_use: Collection[str] = ()
-    ) -> None:
-        """Take the sensors listed and the ones in use before a refresh."""
 
     @abstractmethod
     def requests_per_refresh(self, sensors: int) -> int:

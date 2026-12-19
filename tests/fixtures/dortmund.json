@@ -14,7 +14,8 @@
     "data_solar_radiation": 137,
     "data_wind_speed": 2.96,
     "data_maximum_wind_speed": 4.3,
-    "data_wind_direction": 241.6
+    "data_wind_direction": 241.6,
+    "data_precipitation": 0.0
   },
   {
     "device_id": "6da26775-2b8e-4396-ade6-282e659fdfcb",
@@ -31,7 +32,8 @@
     "data_solar_radiation": 133,
     "data_wind_speed": 1.05,
     "data_maximum_wind_speed": 3.34,
-    "data_wind_direction": 136.8
+    "data_wind_direction": 136.8,
+    "data_precipitation": 0.0
   },
   {
     "device_id": "fc70122c-3c93-478a-96a6-9fdff796d16f",
@@ -48,7 +50,8 @@
     "data_solar_radiation": 2,
     "data_wind_speed": 1.26,
     "data_maximum_wind_speed": 4.78,
-    "data_wind_direction": 28.9
+    "data_wind_direction": 28.9,
+    "data_precipitation": 0.0
   },
   {
     "device_id": "3f7964d9-a03c-4756-942a-a65093951555",
@@ -65,7 +68,8 @@
     "data_solar_radiation": null,
     "data_wind_speed": null,
     "data_maximum_wind_speed": null,
-    "data_wind_direction": null
+    "data_wind_direction": null,
+    "data_precipitation": null
   },
   {
     "device_id": "0126d246-05e1-43c7-a0df-3765cf982022",
@@ -82,7 +86,8 @@
     "data_solar_radiation": null,
     "data_wind_speed": null,
     "data_maximum_wind_speed": null,
-    "data_wind_direction": null
+    "data_wind_direction": null,
+    "data_precipitation": null
   },
   {
     "device_id": "f11f62d0-4909-4e45-be5d-41be660f11b7",
@@ -99,7 +104,8 @@
     "data_solar_radiation": 302,
     "data_wind_speed": 2.49,
     "data_maximum_wind_speed": 4.61,
-    "data_wind_direction": 225.7
+    "data_wind_direction": 225.7,
+    "data_precipitation": 0.0
   },
   {
     "device_id": "e72cb7ea-f187-4f77-a2bd-43917ca50d92",
@@ -116,7 +122,8 @@
     "data_solar_radiation": 55,
     "data_wind_speed": 0.85,
     "data_maximum_wind_speed": 2.47,
-    "data_wind_direction": 164.4
+    "data_wind_direction": 164.4,
+    "data_precipitation": 0.0
   },
   {
     "device_id": "cbdfeec3-ca72-4141-ac07-7f0ec93edc84",
@@ -133,6 +140,7 @@
     "data_solar_radiation": 62,
     "data_wind_speed": 0.88,
     "data_maximum_wind_speed": 3.14,
-    "data_wind_direction": 210.1
+    "data_wind_direction": 210.1,
+    "data_precipitation": 0.0
   }
 ]

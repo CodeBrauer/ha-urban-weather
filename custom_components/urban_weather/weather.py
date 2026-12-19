@@ -10,6 +10,7 @@ from astral.sun import elevation
 from homeassistant.components.weather import (
     ATTR_CONDITION_CLOUDY,
     ATTR_CONDITION_PARTLYCLOUDY,
+    ATTR_CONDITION_RAINY,
     ATTR_CONDITION_SUNNY,
     WeatherEntity,
 )
@@ -60,9 +61,8 @@ def condition_from_irradiance(
     """
     Estimate cloudiness from measured vs. clear-sky irradiance (daytime only).
 
-    The network has no cloud or precipitation sensors, so at night, with fewer
-    than MIN_IRRADIANCE_STATIONS stations or without irradiance the condition
-    stays unknown.
+    At night, with fewer than MIN_IRRADIANCE_STATIONS stations or without irradiance
+    the condition stays unknown.
     """
     if (
         irradiance is None
@@ -103,9 +103,17 @@ class ClimateWeather(UrbanWeatherEntity, WeatherEntity):
 
     @property
     def condition(self) -> str | None:
-        """Return the estimated cloudiness during the day."""
-        sun = elevation(self._observer, dt_util.utcnow())
+        """Prefer measured rain over estimated cloudiness, including at night."""
         data = self.coordinator.data
+        # Unheated gauges can report melting snow.
+        if (
+            data.precipitation is not None
+            and data.precipitation > 0
+            and data.temperature is not None
+            and data.temperature > 0
+        ):
+            return ATTR_CONDITION_RAINY
+        sun = elevation(self._observer, dt_util.utcnow())
         return condition_from_irradiance(data.irradiance, data.irradiance_stations, sun)
 
     @property

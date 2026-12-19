@@ -16,6 +16,7 @@
 
 76 stations across Dortmund. All of them measure temperature and humidity; about a third
 also measure air pressure, global irradiance and wind (speed, gust and direction).
+The network also reports precipitation.
 
 ## Station map
 
@@ -27,7 +28,12 @@ also measure air pressure, global irradiance and wind (speed, gust and direction
   every 5 minutes.
 - Sensors are grouped into stations by the station id of the dataset, which is also the
   station code (e.g. `DOBHAP`). Within a station the sensor with the most values is used.
-- No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
+- The [locations dataset](https://open-data.dortmund.de/explore/dataset/klimasensoren-standorte/)
+  supplies the address and temperature sensor height. Where several devices share a
+  station code, the address comes from the device used by the integration.
+- The sensors are [mounted on lamp posts](https://dashboard.data2resilience.de/en/stations).
+  The location dataset has no Local Climate Zones, so stations are
+  [recommended by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits
 
@@ -36,12 +42,12 @@ limits are documented.
 
 | Measure | Value |
 |---|---|
-| Station list | Refreshed at most once a day and stored locally |
+| Station list | Two exports at most once a day (sensor list and locations), stored locally |
 | Measurement cache | 9 minutes, shared between all locations |
 | Requests sent | At most 2 per minute and 60 per hour |
 | Requests planned | At most 60 per hour for all locations together |
 
-One request returns all stations, so the number of stations costs nothing:
+One measurement request returns all stations, so the number of stations costs nothing:
 [how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
 
 ## Quirks
@@ -49,5 +55,8 @@ One request returns all stations, so the number of stations costs nothing:
 - Black globe sensors are left out: they report a radiant temperature as air temperature,
   which reads several kelvin above the air temperature in sunshine.
 - Air pressure is delivered in kPa and converted to hPa.
+- The integration multiplies the five-minute amounts in `data_precipitation` by 12 to get
+  mm/h. Dortmund's current ATM41 at `DOBDKP` reports hourly amounts, which already give
+  the mean intensity in mm/h. The raw value `32.767` marks a gauge error and is skipped.
 - A sensor that has been silent for 24 hours is left out of its station if the station has a
   current sensor, so a sensor that stopped sending does not shadow its replacement.

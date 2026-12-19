@@ -97,10 +97,19 @@ The update interval is the shortest of 15, 20 and 30 minutes that fits the API b
 | Station for wind | One station or none. Wind is not averaged. |
 | Added openSenseMap stations | Only for a city network with boxes nearby: up to 6 boxes, combined with the network's stations as reference ([details](../networks/opensensemap.md#added-to-a-city-network-location)). |
 | Update interval | 10, 15, 20 or 30 minutes, as long as the API budget allows it. |
+| Show station sensors on the map | Adds coordinates to the station temperature sensors for the [map](entities.md#station-sensors). Off by default. |
 | Dew point correction | −3.0 to +3.0 K added to the dew point, for stations that read too humid or too dry. Known cases are under *Quirks* on the [network pages](../networks/index.md). |
 
 | Lift the request limit | [Mannheim only](../networks/mannheim.md#limits). Lifts the hourly limit for all Mannheim locations and allows up to 15 stations per location. The API may still pause all of them. |
 Entities the new selection no longer provides become unavailable and can be deleted.
+
+!!! tip "Update on your own schedule"
+    To update less often at night, for example, turn off *Enable polling for changes* in the
+    entry's *System options* and call `homeassistant.update_entity` in an automation
+    ([Home Assistant guide](https://www.home-assistant.io/common-tasks/general/#defining-a-custom-polling-interval)).
+    One entity per location is enough, it updates all of them. Do not call it more often than
+    the update interval set here: the API budget is planned for that interval, and readings
+    are reused for 9 minutes anyway.
 
 <div class="screenshots" markdown>
 
@@ -123,4 +132,6 @@ A location stays in its network; for another network, add a new location.
 
 Add the integration again for each place. Locations of one network share its API budget:
 each one leaves fewer stations or a longer interval for the others. If they leave no room
-for even one station, the setup stops and says so.
+for even one station, the setup stops and says so. Nearby openSenseMap locations share
+[one request](api-limits.md#one-request-for-all-stations-all-other-networks) and do not limit
+each other.

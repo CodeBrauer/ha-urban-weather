@@ -1,4 +1,4 @@
-<!-- source: 6e43f777d5bfe30d21b2876d5d079f160158d356 -->
+<!-- source: ec4983b67eead70c398740116d67ffb19f3fbec6 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -100,11 +100,21 @@ passt.
 | Station für Wind | Eine Station oder keine. Wind wird nicht gemittelt. |
 | Hinzugefügte openSenseMap-Stationen | Nur bei einem städtischen Messnetz mit Boxen in der Nähe: bis zu 6 Boxen, kombiniert mit den Stationen des Messnetzes als Referenz ([Details](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)). |
 | Aktualisierungsintervall | 10, 15, 20 oder 30 Minuten, soweit das API-Budget es zulässt. |
+| Stationssensoren auf der Karte anzeigen | Fügt den Temperatursensoren der Stationen Koordinaten für die [Karte](entities.md#stationssensoren) hinzu. Standardmäßig aus. |
 | Taupunkt-Korrektur | −3,0 bis +3,0 K auf den Taupunkt, für Stationen, die zu feucht oder zu trocken messen. Bekannte Fälle stehen unter *Besonderheiten* auf den [Messnetz-Seiten](../networks/index.md). |
 
 | Abfragelimit aufheben | [Nur in Mannheim](../networks/mannheim.md#limits). Hebt das Stundenlimit für alle Mannheimer Standorte auf und erlaubt bis zu 15 Stationen je Standort. Die API kann weiterhin alle Standorte pausieren. |
 Entitäten, die die neue Auswahl nicht mehr liefert, werden nicht verfügbar und lassen sich
 löschen.
+
+!!! tip "Nach eigenem Zeitplan aktualisieren"
+    Um zum Beispiel nachts seltener zu aktualisieren, schalte in den *Systemoptionen* des
+    Eintrags *Abfrage von Änderungen aktivieren* aus und rufe `homeassistant.update_entity` in
+    einer Automation auf
+    ([Anleitung von Home Assistant, englisch](https://www.home-assistant.io/common-tasks/general/#defining-a-custom-polling-interval)).
+    Eine Entität pro Standort genügt, sie aktualisiert alle. Rufe die Aktion nicht öfter auf,
+    als das hier eingestellte Aktualisierungsintervall vorgibt: Das API-Budget ist für dieses
+    Intervall geplant, und Messwerte werden ohnehin 9 Minuten lang wiederverwendet.
 
 <div class="screenshots" markdown>
 
@@ -128,4 +138,7 @@ hinzu.
 
 Füge die Integration für jeden Ort erneut hinzu. Standorte eines Messnetzes teilen sich sein
 API-Budget: Jeder lässt den anderen weniger Stationen oder ein längeres Intervall. Lassen sie
-keinen Platz für eine einzige Station, bricht die Einrichtung mit einem Hinweis ab.
+keinen Platz für eine einzige Station, bricht die Einrichtung mit einem Hinweis ab. Nahe
+openSenseMap-Standorte teilen sich
+[eine Abfrage](api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze) und
+schränken sich nicht gegenseitig ein.

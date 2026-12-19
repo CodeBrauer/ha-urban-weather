@@ -35,10 +35,16 @@
   // Same budget rules as StationSelection in selection.py; the cost per refresh
   // comes from the provider (budget.requests), indexed by the number of sensors.
   const perHour = (requests, interval) => Math.round(((requests ?? Infinity) * 60) / interval);
+  // What this location adds to the others: where they share a request, only the part
+  // above the most frequent one.
+  const addedPerHour = (network, sensors, interval) => {
+    const own = perHour(network.requests[sensors], interval);
+    return network.shared ? Math.max(own - network.others, 0) : own;
+  };
   const requestsPerHour = (count, interval) =>
-    perHour(budget.requests[count + (wind === budget.no_wind ? 0 : 1)], interval);
+    addedPerHour(budget, count + (wind === budget.no_wind ? 0 : 1), interval);
   const extraRequestsPerHour = (count, interval) =>
-    perHour(extraBudget.requests[count], interval) + extraBudget.others;
+    addedPerHour(extraBudget, count, interval) + extraBudget.others;
   const fits = (count, extra, interval) =>
     (budget.per_hour === null || requestsPerHour(count, interval) + budget.others <= budget.per_hour) &&
     (extra === 0 || extraRequestsPerHour(extra, interval) <= extraBudget.per_hour);
