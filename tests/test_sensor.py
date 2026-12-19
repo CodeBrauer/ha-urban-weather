@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, patch
@@ -16,6 +17,7 @@ from custom_components.urban_weather.const import (
     DOMAIN,
     Field,
 )
+from custom_components.urban_weather.hub import async_get_hub
 from custom_components.urban_weather.provider import Measurement, SensorProvider
 from custom_components.urban_weather.providers import PROVIDERS
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
@@ -345,6 +347,32 @@ async def test_station_sensors_follow_the_selection(
     )
 
 
+async def test_six_station_checks_fit_state_attributes(
+    hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
+) -> None:
+    """A partial refresh explains all six selections without a large state."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    ids = [
+        s.temperature_sensor_id
+        for s in await hub.async_get_stations()
+        if s.temperature_sensor
+    ][:6]
+    values = dict.fromkeys(ids, FULL_TEMPERATURE_VALUES)
+    values[ids[0]] = {Field.TEMPERATURE: 120.0}
+    api.async_get_measurements.side_effect = respond(values)
+    entry = add_home_entry(hass, **{CONF_TEMPERATURE_SENSORS: ids})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    combined = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_temperature"
+    )
+    attributes = dict(hass.states.get(combined).attributes)
+    checks = attributes["station_checks"]
+    assert len(checks) == 6
+    assert checks[0]["reason"] == "implausible"
+    assert checks[0]["temperature"] == 120
+    assert len(json.dumps(attributes).encode()) < 4096
+
+
 async def test_station_sensor_without_a_reading(
     hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
 ) -> None:
@@ -363,6 +391,14 @@ async def test_station_sensor_without_a_reading(
     assert state.state == STATE_UNKNOWN
     assert state.attributes["used"] is False
     assert state.attributes["timestamp"] is None
+    combined = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_temperature"
+    )
+    checks = hass.states.get(combined).attributes["station_checks"]
+    assert checks[0]["deviation_k"] == 0
+    assert checks[0]["name"] == "Seckenheim"
+    assert checks[1]["reason"] == "missing"
+    assert "temperature" not in checks[1]
 
 
 async def test_station_missing_from_the_list_keeps_its_sensor(
@@ -387,3 +423,9 @@ async def test_station_missing_from_the_list_keeps_its_sensor(
         "the sensor of a selected station must survive while the list lacks it"
     )
     assert entity_registry.async_get(deselected.entity_id) is None
+    combined = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_temperature"
+    )
+    checks = hass.states.get(combined).attributes["station_checks"]
+    assert checks[-1]["reason"] == "unlisted"
+    assert checks[-1]["code"] == "unlisted"

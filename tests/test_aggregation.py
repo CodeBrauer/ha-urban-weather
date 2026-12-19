@@ -16,6 +16,7 @@ from custom_components.urban_weather.aggregation import (
     dew_point,
     estimate,
     latest_valid,
+    rejected_temperature,
     relative_humidity,
 )
 from custom_components.urban_weather.const import MAX_MEASUREMENT_AGE, Field
@@ -85,6 +86,22 @@ def test_apparent_temperature_decreases_with_wind() -> None:
 
 
 # latest_valid
+
+
+@pytest.mark.parametrize(
+    ("minutes", "temperature", "reason"),
+    [
+        (100, 18, "too_old"),
+        (-10, 17, "future"),
+        (1, 150, "implausible"),
+    ],
+)
+def test_rejected_temperature(minutes: int, temperature: float, reason: str) -> None:
+    """Explain the rejected value without using it in the estimate."""
+    row = measurement(minutes, {Field.TEMPERATURE: temperature})
+    rejected = rejected_temperature([row], NOW, MAX_MEASUREMENT_AGE)
+    assert rejected.measurement == row
+    assert rejected.reason == reason
 
 
 def test_latest_valid_returns_newest_measurement() -> None:

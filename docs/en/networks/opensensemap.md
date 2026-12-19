@@ -34,6 +34,8 @@ There is no station map here: the boxes change too often.
 
 ## Crowd-sourced
 
+[How a reading is checked](../user/stations.md#how-a-reading-is-checked)
+
 Nobody checks where the owners put their boxes: one on a sunny balcony or close to a wall
 reads too warm. Many humidity sensors (DHT22, HDC1080) stick at 99.9 or 100 % after
 condensation until they dry. Because of this:

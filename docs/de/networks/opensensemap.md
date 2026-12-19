@@ -1,4 +1,4 @@
-<!-- source: ee4d1bb18c821d1b091ded3ef4f2b96a339c5ee7 -->
+<!-- source: 6cdaa5071b5d7612f34fdd8a3c5d2095bffe8b8a -->
 # openSenseMap
 
 !!! warning "Experimentell"
@@ -36,6 +36,8 @@ Gebieten werden nur die 60 Boxen gelesen, die der Mitte des Gebiets am nächsten
 Eine Stationskarte gibt es hier nicht: Die Boxen ändern sich zu oft.
 
 ## Crowdsourcing
+
+[So wird ein Messwert geprüft](../user/stations.md#so-wird-ein-messwert-gepruft)
 
 Wo die Besitzer ihre Boxen aufstellen, prüft niemand: Eine Box auf einem sonnigen Balkon oder
 dicht an einer Wand misst zu warm. Viele Feuchtesensoren (DHT22, HDC1080) bleiben nach
