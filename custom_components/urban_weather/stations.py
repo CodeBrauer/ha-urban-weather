@@ -54,7 +54,7 @@ class Station:
     lcz_source: LczSource | None
     zone: MountZone | None
     height_above_ground: int | None
-    temperature_height: int | None
+    temperature_height: float | None
     # Readable name for networks that publish one; the district takes precedence.
     name: str | None = None
 

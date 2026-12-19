@@ -159,6 +159,15 @@ def dortmund_records() -> list[dict[str, Any]]:
     return json.loads((FIXTURES / "dortmund.json").read_text("utf-8"))
 
 
+def dortmund_locations() -> list[dict[str, Any]]:
+    """
+    Return an export of klimasensoren-standorte from 2026-12-18.
+
+    Trimmed to the location fields of DOBDKP, DOBHAP, DOBHBF and DOTKLS.
+    """
+    return json.loads((FIXTURES / "dortmund_locations.json").read_text("utf-8"))
+
+
 def basel_records() -> list[dict[str, Any]]:
     """
     Return a real export of dataset 100009 of Basel of 2026-11-23 (station list query).

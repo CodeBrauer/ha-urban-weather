@@ -283,7 +283,8 @@ class ClimateHub:
             return await self.provider.async_get_station_payload()
         except ApiRateLimitError as err:
             self._block(err.retry_after)
-            LOGGER.debug("Sensor list rate limited, using stored copy")
+            LOGGER.debug("Station list request rate limited")
+            return err.station_payload
         except ApiError as err:
             LOGGER.warning("Could not refresh the station list: %s", err)
         return None
