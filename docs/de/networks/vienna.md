@@ -1,11 +1,22 @@
-<!-- source: 248007108f7efa2faebdb2e98185c7d3f453662c -->
+<!-- source: 89ed3aa8282c44d92354b6640cbdc3094f463f81 -->
 # GeoSphere Austria Wien
 
-GeoSphere Austria · [CC BY 4.0](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min)
+| | |
+|---|---|
+| Betreiber | GeoSphere Austria |
+| Messnetz | TAWES, die automatischen Wetterstationen des österreichischen Wetterdienstes |
+| Plattform | GeoSphere Data Hub (Datensatz `tawes-v1-10min`), [Datensatzseite](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) |
+| Endpunkt | `https://dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min` |
+| Zugriff | Öffentlich, kein Schlüssel |
+| Lizenz | CC BY 4.0 |
+| Quellenangabe | GeoSphere Austria, CC BY 4.0 |
+| Kartenkacheln | OpenStreetMap |
+| Messnetz-ID | `vienna` |
 
 ## Abdeckung
 
-7 Stationen in Wien. Sieben Stationen, mit größerem Abstand als bei einem dichten städtischen Netz. Fehlende Messwerte werden übersprungen.
+7 Stationen in Wien, mit größerem Abstand als bei einem dichten städtischen Netz. Sie messen
+Lufttemperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag.
 
 ## Stationskarte
 
@@ -13,8 +24,30 @@ GeoSphere Austria · [CC BY 4.0](https://data.hub.geosphere.at/de/dataset/tawes-
 
 ## Daten
 
-Temperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag. [dataset.api.hub.geosphere.at](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min)
+- Die Werte umfassen 10 Minuten; alle Stationen haben denselben Messzeitpunkt.
+- Die Integration liest eine feste Liste der Stationen in Wien.
+- Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits
 
-Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 6 Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.
+GeoSphere [dokumentiert](https://dataset.api.hub.geosphere.at/v1/docs/user-guide/request-limit.html)
+5 Abfragen pro Sekunde und 240 pro Stunde. Die Integration bleibt weit darunter:
+
+| Maßnahme | Wert |
+|---|---|
+| Stationsliste | Höchstens einmal täglich abgerufen und lokal gespeichert |
+| Messwert-Cache | 9 Minuten, für alle Standorte gemeinsam |
+| Gesendete Abfragen | Höchstens eine pro 10 Minuten, dazu die tägliche Stationsliste |
+| Geplante Abfragen | Höchstens 6 pro Stunde für alle Standorte zusammen |
+
+Jeder Standort zählt mit seinem Abfrageintervall, zum Beispiel ein Standort alle 10 Minuten
+oder drei alle 30 Minuten:
+[wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
+
+## Besonderheiten
+
+- Der Luftdruck wird an der Station gemessen und nicht auf Meereshöhe umgerechnet. Die
+  Stationen liegen unterschiedlich hoch, ihre Werte weichen daher voneinander ab.
+- Der Niederschlag wird als Menge der letzten 10 Minuten veröffentlicht und als mm/h angezeigt.
+- Ein Wert, den eine Station nicht geliefert hat, fehlt in dieser Aktualisierung. Eine Station,
+  die nichts meldet, bleibt 3 Tage in der Stationsliste.

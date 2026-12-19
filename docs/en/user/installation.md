@@ -38,5 +38,3 @@ restart Home Assistant. Updates work the same way: replace the folder and restar
 
 The cached station lists stay in `.storage/urban_weather.<network>.stations` (for example
 `urban_weather.dortmund.stations`); you can delete the files.
-
-For Wien, allow access to `dataset.api.hub.geosphere.at`.

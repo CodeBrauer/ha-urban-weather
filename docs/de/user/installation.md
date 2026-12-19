@@ -1,4 +1,4 @@
-<!-- source: 06ab3954bdfa2c192639b4ea2a7fba3f282c3c50 -->
+<!-- source: 64483585a1f815b40668b01def6272ed7be2f9f6 -->
 # Installation
 
 ## Voraussetzungen
@@ -42,5 +42,3 @@ starten.
 
 Die zwischengespeicherten Stationslisten bleiben in `.storage/urban_weather.<network>.stations`
 (zum Beispiel `urban_weather.dortmund.stations`); die Dateien kannst du löschen.
-
-Für Wien muss `dataset.api.hub.geosphere.at` erreichbar sein.
