@@ -1,4 +1,4 @@
-<!-- source: c2176ae8d54035b4dc65fd106267f413a50c2cfa -->
+<!-- source: 8dabc74b322cd2f0f7c3cd17a6d42e187f412e0f -->
 # openSenseMap
 
 !!! warning "Experimentell"
@@ -98,7 +98,7 @@ Limits gelten pro Gebiet.
 | Stationsliste | Einmal am Tag pro Gebiet mit einer Abfrage aktualisiert und lokal gespeichert |
 | Messwert-Cache | 9 Minuten, gemeinsam für alle Standorte eines Gebiets |
 | Gesendete Messwert-Abfragen | Höchstens 1 pro Minute und 12 pro Stunde |
-| Geplante Messwert-Abfragen | Höchstens 6 pro Stunde für alle Standorte eines Gebiets zusammen |
+| Geplante Messwert-Abfragen | Höchstens 6 pro Stunde für alle Standorte eines Gebiets zusammen; sie teilen sich eine Abfrage, deshalb zählt das kürzeste Aktualisierungsintervall |
 
 Eine Abfrage liefert alle Boxen, die Anzahl der Stationen kostet also nichts:
 [wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).

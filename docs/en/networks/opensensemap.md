@@ -94,7 +94,7 @@ limits apply per area.
 | Station list | Refreshed once a day per area with one request and stored locally |
 | Measurement cache | 9 minutes, shared between all locations of an area |
 | Measurement requests sent | At most 1 per minute and 12 per hour |
-| Measurement requests planned | At most 6 per hour for all locations of an area together |
+| Measurement requests planned | At most 6 per hour for all locations of an area together; they share one request, so the shortest update interval counts |
 
 One request returns all boxes, so the number of stations costs nothing:
 [how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).

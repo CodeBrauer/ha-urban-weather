@@ -42,3 +42,6 @@ One request returns all stations, so the number of stations costs nothing:
 ```text
 requests per hour = 60 / update interval in minutes   (per location)
 ```
+
+Locations of one openSenseMap area share this request, so it counts once, at the shortest of
+their update intervals.

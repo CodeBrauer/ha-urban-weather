@@ -122,4 +122,6 @@ A location stays in its network; for another network, add a new location.
 
 Add the integration again for each place. Locations of one network share its API budget:
 each one leaves fewer stations or a longer interval for the others. If they leave no room
-for even one station, the setup stops and says so.
+for even one station, the setup stops and says so. Nearby openSenseMap locations share
+[one request](api-limits.md#one-request-for-all-stations-all-other-networks) and do not limit
+each other.

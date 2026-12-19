@@ -1,4 +1,4 @@
-<!-- source: 012cbee8078e29621281f72abc95c6230e1b9b91 -->
+<!-- source: b908b88eab3a5c9ea844f39f5a1b70630cfcbc06 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -72,7 +72,9 @@ Der Limiter setzt nur die harten Limits durch. Im normalen Betrieb darunter zu b
 Aufgabe des geplanten Budgets (`PLANNED_BUDGET_PER_HOUR`), das `StationSelection` bei der
 Stationswahl prüft. Jeder Standort kostet pro Aktualisierung `requests_per_refresh()` des
 Providers: eine Abfrage pro Sensor, oder eine bei einem Bulk-Provider, wo nur
-`MAX_SELECTED_STATIONS` die Zahl der Stationen begrenzt.
+`MAX_SELECTED_STATIONS` die Zahl der Stationen begrenzt. Die Standorte eines Messnetzes
+summieren sich; die eines Gebiets teilen sich eine Sammelabfrage, deshalb zählt nur die
+häufigste (`combined_requests()`).
 
 ## Stationsliste
 

@@ -70,7 +70,9 @@ The limiter only enforces the hard limits. Staying below them in normal operatio
 of the planned budget (`PLANNED_BUDGET_PER_HOUR`), which `StationSelection` checks when
 stations are chosen. Each location costs `requests_per_refresh()` of the provider per
 refresh: one request per sensor, or one for a bulk provider, where only
-`MAX_SELECTED_STATIONS` limits the number of stations.
+`MAX_SELECTED_STATIONS` limits the number of stations. The locations of a network add up;
+those of an area share one bulk request, so only the most frequent one counts
+(`combined_requests()`).
 
 ## Station list
 

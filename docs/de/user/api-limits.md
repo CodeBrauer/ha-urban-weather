@@ -1,4 +1,4 @@
-<!-- source: fc8be69bf5cdccc6fd552cf428b8cb3070928a6d -->
+<!-- source: 6a2ce6d1f30c845a2f1404d3780fc7606dd62158 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -44,3 +44,6 @@ Eine Abfrage liefert alle Stationen, die Zahl der Stationen kostet also nichts:
 ```text
 Abfragen pro Stunde = 60 / Aktualisierungsintervall in Minuten   (pro Standort)
 ```
+
+Standorte eines openSenseMap-Gebiets teilen sich diese Abfrage. Sie zählt deshalb nur einmal,
+mit dem kürzesten ihrer Aktualisierungsintervalle.

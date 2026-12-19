@@ -6,6 +6,7 @@ import copy
 import json
 import logging
 from collections import defaultdict
+from dataclasses import replace
 from datetime import timedelta
 from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
@@ -86,6 +87,7 @@ from custom_components.urban_weather.providers.opensensemap import (
     parse_measurements,
     station_payload,
 )
+from custom_components.urban_weather.selection import StationSelection
 
 from .common import (
     CATALOG_SENSOR,
@@ -992,21 +994,117 @@ async def test_city_location_adds_boxes_in_the_options(
     ]
 
 
-async def test_boxes_share_the_budget_of_their_area(
-    hass: HomeAssistant,
-    boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
-) -> None:
-    """Boxes of a city location count against the area's budget, like its locations."""
-    other = MockConfigEntry(
+def add_area_entry(hass: HomeAssistant, interval: int) -> MockConfigEntry:
+    """Add an openSenseMap location of HOME_AREA."""
+    entry = MockConfigEntry(
         domain=DOMAIN,
         data={**HOME_DATA, CONF_NETWORK: OPENSENSEMAP.id, CONF_AREA: [49.45, 8.55]},
         options={
             CONF_TEMPERATURE_SENSORS: FOUR_BOXES,
             CONF_WIND_SENSOR: None,
-            CONF_SCAN_INTERVAL: 10,  # 6 requests per hour, the whole budget
+            CONF_SCAN_INTERVAL: interval,
         },
     )
-    other.add_to_hass(hass)
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def set_planned_budget(hass: HomeAssistant, per_hour: int) -> None:
+    """Change the planned budget of HOME_AREA."""
+    hub = await async_get_hub(hass, OPENSENSEMAP.id, HOME_AREA)
+    limits = replace(OPENSENSEMAP.limits, planned_per_hour=per_hour)
+    hub.provider.network = replace(OPENSENSEMAP, limits=limits)
+
+
+@pytest.mark.parametrize("city", [False, True], ids=["area", "city_with_boxes"])
+async def test_locations_of_an_area_share_its_request(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
+    city: bool,  # noqa: FBT001
+) -> None:
+    """Locations with different intervals plan one request and can all be changed."""
+    if city:
+        entries = [
+            add_home_entry(hass, **with_boxes(BOX_COOL), **{CONF_SCAN_INTERVAL: 10}),
+            add_home_entry(hass, **with_boxes(BOX_COOL), **{CONF_SCAN_INTERVAL: 15}),
+        ]
+        stations = {
+            CONF_TEMPERATURE_SENSORS: [CATALOG_SENSOR],
+            CONF_EXTRA_SENSORS: [BOX_COOL],
+        }
+    else:
+        entries = [add_area_entry(hass, 10), add_area_entry(hass, 15)]
+        stations = {CONF_TEMPERATURE_SENSORS: FOUR_BOXES}
+    for entry in entries:
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        placeholders = result["description_placeholders"]
+        if city:
+            assert "openSenseMap: 6 of at most 6" in placeholders["extra_budget"]
+        else:
+            assert placeholders["planned"] == "6", "the shortest interval counts"
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {
+                **stations,
+                CONF_WIND_SENSOR: NO_WIND_SENSOR,
+                CONF_SCAN_INTERVAL: str(entry.options[CONF_SCAN_INTERVAL]),
+                CONF_DEW_POINT_OFFSET: 0.5,
+            },
+        )
+        assert result["type"] is FlowResultType.CREATE_ENTRY, result["errors"]
+        await hass.async_block_till_done()
+
+
+async def test_new_location_in_a_used_area(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
+) -> None:
+    """Other locations of an area leave room for the default interval."""
+    add_area_entry(hass, 10)
+    add_area_entry(hass, 15)
+    hub = await async_get_hub(hass, OPENSENSEMAP.id, HOME_AREA)
+    selection = StationSelection(
+        hass,
+        hub,
+        await hub.async_get_stations(),
+        (*HOME, 3000.0, Environment.OPEN_BUILT),
+    )
+    assert selection.others == 6
+    assert not selection.budget_used()
+    assert selection.recommendation_fits()
+    assert selection.fitting_interval(4, NO_WIND_SENSOR) == 15
+    budget = (await selection.async_map_payload(FOUR_BOXES, NO_WIND_SENSOR))["budget"]
+    assert (budget["others"], budget["shared"]) == (6, True)
+
+
+async def test_polling_of_many_locations_stays_within_the_limits(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Polled every minute, the cache lets at most 7 requests an hour through."""
+    add_home_entry(hass, **with_boxes(BOX_COOL))
+    hub = await async_get_hub(hass, OPENSENSEMAP.id, HOME_AREA)
+    await hub.async_get_stations()
+    requests = []
+    for minute in range(180):
+        before = boxes_at_home.call_count
+        await hub.async_get_measurements(BOX_COOL)  # raises if deferred
+        if boxes_at_home.call_count > before:
+            requests.append(minute)
+        freezer.tick(timedelta(minutes=1))
+    per_hour = [sum(0 <= r - start < 60 for r in requests) for start in requests]
+    assert max(per_hour) == 7
+    assert max(per_hour) <= OPENSENSEMAP.limits.per_hour
+
+
+async def test_boxes_share_the_budget_of_their_area(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
+) -> None:
+    """Boxes of a city location count against the area's budget, like its locations."""
+    await set_planned_budget(hass, 5)
+    other = add_area_entry(hass, 10)  # 6 requests per hour, over the budget
     entry = add_home_entry(hass, **with_boxes(BOX_PRESSURE))
     assert hub_entries(hass, OPENSENSEMAP.id, HOME_AREA) == [
         (other, FOUR_BOXES),
@@ -1038,15 +1136,8 @@ async def test_moved_location_offers_no_recommendation_over_the_area_budget(
     boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
 ) -> None:
     """The recommendation is not offered if the kept boxes exceed the area budget."""
-    MockConfigEntry(
-        domain=DOMAIN,
-        data={**HOME_DATA, CONF_NETWORK: OPENSENSEMAP.id, CONF_AREA: [49.45, 8.55]},
-        options={
-            CONF_TEMPERATURE_SENSORS: FOUR_BOXES,
-            CONF_WIND_SENSOR: None,
-            CONF_SCAN_INTERVAL: 10,  # 6 requests per hour, the whole budget
-        },
-    ).add_to_hass(hass)
+    await set_planned_budget(hass, 5)
+    add_area_entry(hass, 10)  # 6 requests per hour, over the budget
     entry = add_home_entry(hass, **with_boxes(BOX_PRESSURE))
     result = await entry.start_reconfigure_flow(hass)
     result = await configure(hass, result, location(*HOME))
@@ -1141,6 +1232,8 @@ async def test_new_city_location_with_boxes_from_the_map(
     assert config["extra_selected"] == []
     assert config["budget"]["extra"]["name"] == "openSenseMap"
     assert config["budget"]["extra"]["requests"][:3] == [0, 1, 1]
+    assert config["budget"]["extra"]["shared"] is True
+    assert config["budget"]["shared"] is False, "city locations add up"
     assert "{network}" in config["text"]["legend_extra"]
 
     body = {CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR], CONF_WIND_SENSOR: "none"}
