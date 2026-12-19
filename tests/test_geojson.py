@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
@@ -44,6 +46,8 @@ from custom_components.urban_weather.providers.karlsruhe import (
     FEED as KARLSRUHE_FEED,
 )
 from custom_components.urban_weather.providers.karlsruhe import KARLSRUHE
+from custom_components.urban_weather.providers.vienna import FEED as VIENNA_FEED
+from custom_components.urban_weather.providers.vienna import VIENNA, ViennaProvider
 from custom_components.urban_weather.providers.zurich import FEED, ZURICH
 from custom_components.urban_weather.stations import RecommendationReason, recommend
 
@@ -555,3 +559,34 @@ async def test_location_in_karlsruhe(
     assert states["humidity"].state == "74.0"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == KARLSRUHE.attribution
     assert "pressure" not in states, "pressure is not read"
+
+
+async def test_vienna_bulk_station_and_measurement_feed(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """One request supplies positions and fresh readings for all stations."""
+    freezer.move_to("2026-12-18T18:47:12Z")
+    payload = json.loads(
+        (Path(__file__).parent / "fixtures" / "vienna.json").read_text("utf-8")
+    )
+    payload["features"][0]["properties"]["parameters"]["RR"]["data"] = [0.2]
+    payload["features"][1]["properties"]["parameters"]["RF"] = {"data": [None]}
+    aioclient_mock.get(VIENNA.endpoint, json=payload)
+    provider = ViennaProvider(VIENNA, VIENNA_FEED, async_get_clientsession(hass))
+    stations = provider.build_stations(await provider.async_get_station_payload())
+    assert len(stations) == 2
+    assert aioclient_mock.call_count == 1
+    measurements = await provider.async_get_all_measurements(
+        [
+            station.temperature_sensor
+            for station in stations
+            if station.temperature_sensor
+        ]
+    )
+    assert aioclient_mock.call_count == 2
+    reading = measurements[stations[0].temperature_sensor_id]
+    assert reading[0].values[Field.PRECIPITATION] == pytest.approx(1.2)
+    assert reading[0].values[Field.WIND_SPEED] == 7.1
+    assert Field.HUMIDITY not in measurements["11035"][0].values

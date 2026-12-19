@@ -15,6 +15,7 @@ its crowd-sourced boxes are used only when you choose them. All stations on one 
 | [Smart City Mannheim](mannheim.md) | 400+ | All values; wind on some masts | Surroundings, roof and high point | Own API | `api.smartmannheim.de` |
 | [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperature and humidity; some stations also measure air pressure, global irradiance, wind or precipitation | Sensor installation height | Opendatasoft | `open-data.dortmund.de` |
 | [Smart Climate Luftklima Basel](basel.md) | about 70 | Temperature and precipitation | None | Opendatasoft | `data.bs.ch` |
+| [GeoSphere Austria Wien](vienna.md) | 7 | Temperature, humidity, wind, pressure and precipitation | None | GeoJSON | `dataset.api.hub.geosphere.at` |
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperature and humidity | None | GeoJSON file | `stadtklima-zuerich.ch` |
 | [Sensor City Karlsruhe](karlsruhe.md) (unofficial) | 90+ | Temperature and humidity | None per station; height for all: mostly 4.5 m | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
 | [KLIPS Dresden](dresden.md) | about 120 | Temperature and humidity (hourly) | None per station; height for all: mostly lamp posts above 3 m | WFS (GeoJSON) | `kommisdd.dresden.de` |

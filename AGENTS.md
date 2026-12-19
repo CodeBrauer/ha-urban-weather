@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents (and humans) working on this repository.
 
-Home Assistant custom integration `urban_weather` ("Urban Weather (Stadtklima)"). It combines stations of an urban climate network (Smart City Mannheim, Klimamessnetz Dortmund, Smart Climate Luftklima Basel, Stadtklimamessnetz Zürich, Sensor City Karlsruhe, KLIPS Dresden, Stadt Temperatur Münster, Stadtklima Stuttgart, Smart City Bürstadt und Lampertheim, Estaciones meteorológicas de Madrid, FMI City Weather Helsinki, or the crowd-sourced openSenseMap) into values for one location. The repository is public and installed by other people via HACS, so every release reaches real installations.
+Home Assistant custom integration `urban_weather` ("Urban Weather (Stadtklima)"). It combines stations of an urban climate network (Smart City Mannheim, Klimamessnetz Dortmund, Smart Climate Luftklima Basel, GeoSphere Austria Wien, Stadtklimamessnetz Zürich, Sensor City Karlsruhe, KLIPS Dresden, Stadt Temperatur Münster, Stadtklima Stuttgart, Smart City Bürstadt und Lampertheim, Estaciones meteorológicas de Madrid, FMI City Weather Helsinki, or the crowd-sourced openSenseMap) into values for one location. The repository is public and installed by other people via HACS, so every release reaches real installations.
 
 ## Layout
 
@@ -13,6 +13,7 @@ Home Assistant custom integration `urban_weather` ("Urban Weather (Stadtklima)")
 | `providers/` | `PROVIDERS` registry; `common.py`: HTTP helpers and map tile layers shared by the providers |
 | `providers/mannheim/` | Mannheim provider: HTTP client and response parsing, sensors grouped into stations, siting metadata (`data/`) |
 | `providers/opendatasoft.py`, `providers/dortmund.py`, `providers/basel.py` | Generic Opendatasoft provider (all stations in one request; a time series is read with a window per request); the Dortmund network with an extra location export and the Basel network |
+| `providers/vienna.py` | GeoSphere Austria Wien, 6 measurement requests per hour and a daily station list |
 | `providers/geojson.py`, `providers/zurich.py`, `providers/karlsruhe.py`, `providers/dresden.py`, `providers/muenster.py`, `providers/stuttgart.py` | Generic GeoJSON provider (a file or query with a point per station, all stations in one request; optionally long format, a time window per request and parsers for times and values); the Zürich, Karlsruhe and Stuttgart (ArcGIS FeatureServer queries), Dresden (WFS, long format, time window) and Münster (WFS, values as text with quality flags) networks as its configuration |
 | `providers/madrid.py` | Madrid provider: live JSON in wide format (a value and validity flag per hour of the day), positions from the station CSV of another dataset |
 | `providers/buerstadt_lampertheim.py` | Bürstadt and Lampertheim provider and network: NGSI-LD `WeatherObserved` entities of the towns' map dashboard (JSON of the dashboard backend, all stations in one request) |

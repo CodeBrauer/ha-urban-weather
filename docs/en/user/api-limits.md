@@ -44,3 +44,7 @@ One request returns all stations, so the number of stations costs nothing:
 ```text
 requests per hour = 60 / update interval in minutes   (per location)
 ```
+
+### Wien
+
+One request returns every station. Locations share 6 measurement requests per hour and a daily station list refresh.

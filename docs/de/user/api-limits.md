@@ -1,4 +1,4 @@
-<!-- source: c2d6c182a86197b3bc8bc46586f9e5ee7dafc95f -->
+<!-- source: 0667c013c593fd0ab4480bec7a9c2b43b73859e4 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -46,3 +46,7 @@ Eine Abfrage liefert alle Stationen, die Zahl der Stationen kostet also nichts:
 ```text
 Abfragen pro Stunde = 60 / Aktualisierungsintervall in Minuten   (pro Standort)
 ```
+
+### Wien
+
+Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 6 Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.

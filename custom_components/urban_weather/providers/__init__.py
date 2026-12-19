@@ -28,6 +28,8 @@ from .opendatasoft import OpendatasoftProvider
 from .opensensemap import OPENSENSEMAP, OpenSenseMapProvider
 from .stuttgart import FEED as STUTTGART_FEED
 from .stuttgart import STUTTGART
+from .vienna import FEED as VIENNA_FEED
+from .vienna import VIENNA, ViennaProvider
 from .zurich import FEED as ZURICH_FEED
 from .zurich import ZURICH
 
@@ -50,6 +52,10 @@ async def _async_create_basel(hass: HomeAssistant) -> Provider:
 
 async def _async_create_dortmund(hass: HomeAssistant) -> Provider:
     return DortmundProvider(DORTMUND, DORTMUND_DATASET, async_get_clientsession(hass))
+
+
+async def _async_create_vienna(hass: HomeAssistant) -> Provider:
+    return ViennaProvider(VIENNA, VIENNA_FEED, async_get_clientsession(hass))
 
 
 async def _async_create_zurich(hass: HomeAssistant) -> Provider:
@@ -91,6 +97,7 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     MANNHEIM.id: _async_create_mannheim,
     DORTMUND.id: _async_create_dortmund,
     BASEL.id: _async_create_basel,
+    VIENNA.id: _async_create_vienna,
     ZURICH.id: _async_create_zurich,
     KARLSRUHE.id: _async_create_karlsruhe,
     DRESDEN.id: _async_create_dresden,
