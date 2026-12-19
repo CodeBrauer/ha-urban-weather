@@ -1,4 +1,4 @@
-<!-- source: 253d7a9e121b56e24bfa495227c0368f3b4b9fcb -->
+<!-- source: 64483585a1f815b40668b01def6272ed7be2f9f6 -->
 # Installation
 
 ## Voraussetzungen
@@ -42,5 +42,3 @@ starten.
 
 Die zwischengespeicherten Stationslisten bleiben in `.storage/urban_weather.<network>.stations`
 (zum Beispiel `urban_weather.dortmund.stations`); die Dateien kannst du löschen.
-
-Für Bonn muss `storage.udp.bonn.de` erreichbar sein.

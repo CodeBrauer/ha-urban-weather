@@ -53,12 +53,19 @@ BONN = Network(
 
 def csv_features(text: str, latest: datetime) -> list[dict[str, Any]]:
     """Read valid station positions and observation times from the current export."""
-    reader = csv.DictReader(StringIO(text))
-    if not {ID, TIME, LAT, LON, *FIELDS} <= set(reader.fieldnames or ()):
+    try:
+        reader = csv.DictReader(StringIO(text))
+        columns = set(reader.fieldnames or ())
+        rows = list(reader)
+    except csv.Error as err:
+        # E.g. an error page on one long line.
+        msg = f"Invalid Bonn station CSV: {err}"
+        raise ApiError(msg) from err
+    if not {ID, TIME, LAT, LON, *FIELDS} <= columns:
         msg = "Unexpected Bonn station CSV header"
         raise ApiError(msg)
     features = []
-    for row in reader:
+    for row in rows:
         station = (row[ID] or "").strip()
         timestamp = parse_timestamp(row[TIME])
         latitude, longitude = parse_value(row, LAT), parse_value(row, LON)
