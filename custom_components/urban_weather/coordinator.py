@@ -13,7 +13,13 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .aggregation import Estimate, StationReading, estimate, latest_valid
+from .aggregation import (
+    Estimate,
+    StationReading,
+    estimate,
+    latest_valid,
+    rejected_temperature,
+)
 from .config_flow import Location
 from .const import (
     CATCH_UP_MARGIN_S,
@@ -256,15 +262,17 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         self._deferred_wait = 0.0
         self._request_error = None
         readings: list[StationReading] = []
-        failed = 0
+        rejected = {}
         stations = self.temperature_stations
         for hub, station in stations:
             sensor = required(station.temperature_sensor)
-            latest = await self._async_latest(
+            latest, series = await self._async_latest(
                 hub, station, sensor, now, needs=Field.TEMPERATURE
             )
             if latest is None:
-                failed += 1
+                rejected[hub is self.hub, station.code] = rejected_temperature(
+                    series, now, hub.provider.network.max_age
+                )
                 continue
             readings.append(
                 StationReading(
@@ -284,7 +292,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             wind_sensor = self.wind_station.wind_sensor
             # A sensor serving both roles is judged by its temperature only.
             judged = {station.temperature_sensor_id for _, station in stations}
-            wind = await self._async_latest(
+            wind, _ = await self._async_latest(
                 self.hub,
                 self.wind_station,
                 wind_sensor,
@@ -293,9 +301,13 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             )
         if self._deferred_wait:
             self._schedule_catch_up(self._deferred_wait)
-        if failed:
-            LOGGER.debug("%s of %s stations without recent data", failed, len(stations))
-        return estimate(readings, wind, self._dew_point_offset)
+        if rejected:
+            LOGGER.debug(
+                "%s of %s stations without recent data", len(rejected), len(stations)
+            )
+        result = estimate(readings, wind, self._dew_point_offset)
+        result.rejected.update(rejected)
+        return result
 
     def _without_readings(self, now: datetime) -> Estimate:
         """Keep the last values while recent, otherwise fail with the cause."""
@@ -344,7 +356,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         *,
         needs: Field | None = None,
         track_availability: bool = True,
-    ) -> Measurement | None:
+    ) -> tuple[Measurement | None, list[Measurement]]:
         is_extra = hub is not self.hub
         label = (
             (station.name or station.code)
@@ -363,17 +375,17 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         except SensorNotFoundError:
             if not is_extra:
                 self._set_issue("station_removed", sensor.id, label, active=True)
-                return None
+                return None, []
             measurements = []
         except ApiError as err:
             LOGGER.debug("Fetching %s failed: %s", sensor.name, err)
             self._request_error = (hub, err)
-            return None
+            return None, []
         latest = latest_valid(
             measurements, now, hub.provider.network.max_age, needs=needs
         )
         if not track_availability:
-            return latest
+            return latest, measurements
         if latest:
             self._last_seen[sensor.id] = now
         offline = now - self._last_seen[sensor.id] > STATION_OFFLINE_AFTER
@@ -388,7 +400,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         else:
             self._set_issue("station_offline", sensor.id, label, active=offline)
             self._set_issue("station_removed", sensor.id, label, active=False)
-        return latest
+        return latest, measurements
 
     def _schedule_catch_up(self, wait: float) -> None:
         if self._catch_up_unsub:

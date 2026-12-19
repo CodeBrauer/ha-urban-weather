@@ -8,6 +8,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .basel import BASEL
 from .basel import DATASET as BASEL_DATASET
+from .bern import BERN
+from .bern import FEED as BERN_FEED
+from .bonn import BONN, BonnProvider
+from .bonn import FEED as BONN_FEED
 from .buerstadt_lampertheim import BUERSTADT_LAMPERTHEIM, BuerstadtLampertheimProvider
 from .dortmund import DATASET as DORTMUND_DATASET
 from .dortmund import DORTMUND, DortmundProvider
@@ -54,6 +58,14 @@ async def _async_create_dortmund(hass: HomeAssistant) -> Provider:
     return DortmundProvider(DORTMUND, DORTMUND_DATASET, async_get_clientsession(hass))
 
 
+async def _async_create_bern(hass: HomeAssistant) -> Provider:
+    return GeoJsonProvider(BERN, BERN_FEED, async_get_clientsession(hass))
+
+
+async def _async_create_bonn(hass: HomeAssistant) -> Provider:
+    return BonnProvider(BONN, BONN_FEED, async_get_clientsession(hass))
+
+
 async def _async_create_vienna(hass: HomeAssistant) -> Provider:
     return ViennaProvider(VIENNA, VIENNA_FEED, async_get_clientsession(hass))
 
@@ -97,6 +109,8 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     MANNHEIM.id: _async_create_mannheim,
     DORTMUND.id: _async_create_dortmund,
     BASEL.id: _async_create_basel,
+    BERN.id: _async_create_bern,
+    BONN.id: _async_create_bonn,
     VIENNA.id: _async_create_vienna,
     ZURICH.id: _async_create_zurich,
     KARLSRUHE.id: _async_create_karlsruhe,

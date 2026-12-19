@@ -11,7 +11,9 @@ LOGGER: Logger = getLogger(__package__)
 DOMAIN = "urban_weather"
 REPOSITORY_URL = "https://github.com/CodeBrauer/ha-urban-weather"
 # Why openSenseMap is experimental and what is limited.
-EXPERIMENTAL_INFO_URL = f"{REPOSITORY_URL}/issues/210"
+EXPERIMENTAL_INFO_URL = (
+    "https://codebrauer.github.io/ha-urban-weather/networks/opensensemap/"
+)
 
 REQUEST_TIMEOUT_S = 15
 DEFAULT_RETRY_AFTER_S = 120
