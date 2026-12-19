@@ -3,7 +3,7 @@ hide:
   - navigation
   - toc
 ---
-<!-- source: 93cf00a93126dbb2c5cd4146c885316db03d25de -->
+<!-- source: d9a631716e699c956f5760d025fa9603c5a0ba83 -->
 # Unterstützte Messnetze
 
 Ein Messnetz ist eine Reihe von Stationen in einer Stadt, ohne Login veröffentlicht. Ein
@@ -13,18 +13,21 @@ auswählst. Alle Stationen auf einer Karte: [Stationskarte](map.md).
 
 | Messnetz | Stationen | Werte | Standortdaten | Plattform | Endpunkt |
 |---|---|---|---|---|---|
-| [Smart City Mannheim](mannheim.md) | über 400 | Alle Werte; Wind an einigen Masten | Umgebung, Dach und Hochpunkt | Eigene API | `api.smartmannheim.de` |
-| [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine | Opendatasoft | `open-data.dortmund.de` |
-| [Smart Climate Luftklima Basel](basel.md) | etwa 70 | Temperatur | Keine | Opendatasoft | `data.bs.ch` |
+| [Smart City Mannheim](mannheim.md) | über 400 | Temperatur, Luftfeuchte, Luftdruck und Globalstrahlung; Wind an einigen Masten | Umgebung, Dach und Hochpunkt | Eigene API | `api.smartmannheim.de` |
+| [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperatur und Luftfeuchte; manche Stationen messen auch Luftdruck, Globalstrahlung, Wind oder Niederschlag | Installationshöhe der Sensoren | Opendatasoft | `open-data.dortmund.de` |
+| [Smart Climate Luftklima Basel](basel.md) | etwa 70 | Temperatur und Niederschlag | Keine | Opendatasoft | `data.bs.ch` |
+| [Smart Urban Heat Map Bern](bern.md) | etwa 40 | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `smart-urban-heat-map.ch` |
+| [Klimamessnetz Bonn](bonn.md) | 45 | Temperatur, Luftfeuchte und teilweise Luftdruck | Keine | CSV | `storage.udp.bonn.de` |
+| [GeoSphere Austria Wien](vienna.md) | 7 | Temperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag | Keine | GeoJSON | `dataset.api.hub.geosphere.at` |
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `stadtklima-zuerich.ch` |
-| [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | 90+ | Temperatur und Luftfeuchte | Keine pro Station; Höhe für alle: meist 4,5 m | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
+| [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | Etwa 100 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung, Wind | Keine pro Station; Temperatur meist in 4,5 m Höhe, Wind in 5 m Höhe | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
 | [KLIPS Dresden](dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine pro Station; Höhe für alle: meist Laternenmasten über 3 m | WFS (GeoJSON) | `kommisdd.dresden.de` |
 | [Stadt Temperatur Münster](muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine | WFS (GeoJSON) | `geo.stadt-muenster.de` |
 | [Stadtklima Stuttgart](stuttgart.md) (inoffiziell) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine | ArcGIS FeatureServer (GeoJSON) | `services-eu1.arcgis.com` |
 | [Smart City Bürstadt und Lampertheim](buerstadt_lampertheim.md) (inoffiziell) | etwa 145 | Temperatur und Luftfeuchte; 44 auch Wind | Keine | Dashboard-Backend (NGSI-LD-JSON) | `dashboard-service.dashboard.smartes-buerstadt.de` |
 | [Estaciones meteorológicas de Madrid](madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine | Open-Data-API (JSON) | `ciudadesabiertas.madrid.es` |
 | [FMI City Weather Helsinki](helsinki.md) (inoffiziell) | 31 (13 senden) | Temperatur | Keine pro Station; Höhe für alle: 3 m | FMI-Timeseries-Dienst | `opendata.fmi.fi` |
-| [openSenseMap](opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck (was die jeweilige Box misst) | Keine | openSenseMap-API | `api.opensensemap.org` |
+| [openSenseMap](opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck, Beleuchtungsstärke und PM1, PM2,5 und PM10, je nach Box | Keine | openSenseMap-API | `api.opensensemap.org` |
 
 Lizenzen: [Datenquellen](../data-sources.md).
 

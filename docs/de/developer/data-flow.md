@@ -1,4 +1,4 @@
-<!-- source: e3e3bad0ff131156bef73d072329892fd53d69b4 -->
+<!-- source: b59a8df26102fbc86f73b06528ab59ad55ad23d9 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -72,7 +72,9 @@ Der Limiter setzt nur die harten Limits durch. Im normalen Betrieb darunter zu b
 Aufgabe des geplanten Budgets (`PLANNED_BUDGET_PER_HOUR`), das `StationSelection` bei der
 Stationswahl prüft. Jeder Standort kostet pro Aktualisierung `requests_per_refresh()` des
 Providers: eine Abfrage pro Sensor, oder eine bei einem Bulk-Provider, wo nur
-`MAX_SELECTED_STATIONS` die Zahl der Stationen begrenzt.
+`MAX_SELECTED_STATIONS` die Zahl der Stationen begrenzt. Die Standorte eines Messnetzes
+summieren sich; die eines Gebiets teilen sich eine Sammelabfrage, deshalb zählt nur die
+häufigste (`combined_requests()`).
 
 ## Stationsliste
 
@@ -96,7 +98,9 @@ Abrufzeitpunkt und für jeden Sensor, wann er zum ersten Mal auftauchte. Beim er
 ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein
 Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den
 frischen Payload mit dem gespeicherten zusammenführen (`merge_station_payloads()`); der
-FMI-Provider behält so Stationen, die erst kürzlich verstummt sind. Ein GeoJSON-Provider
+FMI-Provider behält so Stationen, die erst kürzlich verstummt sind. Fehlt in der
+gespeicherten Liste ein neu zugeordnetes Feld, wird sie unabhängig von ihrem Alter
+aktualisiert (`has_all_fields()`, genutzt vom Opendatasoft-Provider). Ein GeoJSON-Provider
 übernimmt alte Messwerte nur, wenn die Antwort mindestens eine Station mit Position
 und einem erkannten Messwert enthält. FMI braucht aktuelle Messwerte für mindestens
 eine Station des Messnetzes mit Position. Bei einem städtischen Messnetz gilt der Abruf
@@ -104,9 +108,7 @@ als erfolgreich, wenn die zusammengeführte Liste mindestens eine Station enthä
 Scheitert der Abruf, behält die Integration eine nutzbare gespeicherte Liste samt
 Abrufzeitpunkt und versucht es im Rahmen des Abfrage-Budgets erneut. Bei einem
 gebietsbezogenen Messnetz kann sie eine leere Liste speichern, die er nach
-`EMPTY_AREA_LIST_MAX_AGE` erneut abfragt. Vor einer Aktualisierung nennt der Hub dem Provider
-die gelisteten und genutzten Sensoren (`set_known_sensors()`); openSenseMap liest diese Boxen
-in jedem Fall.
+`EMPTY_AREA_LIST_MAX_AGE` erneut abfragt.
 
 ## Gehaltene Werte und Verfügbarkeit
 

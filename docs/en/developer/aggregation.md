@@ -29,6 +29,9 @@ ranges are dropped; if nothing is left, the next older measurement is tried.
 | Humidity | 1 to 100 % |
 | Pressure | 850 to 1100 hPa |
 | Irradiance | 0 to 1500 W/m² |
+| Precipitation intensity | 0 to 150 mm/h |
+| Illuminance | 0 to 200,000 lx |
+| PM1, PM2.5, PM10 | 0 to 1000 µg/m³ |
 | Wind speed | 0 to 60 m/s |
 | Gusts (3 s, 1 s) | 0 to 80 m/s |
 | Directions | 0 to 360° |
@@ -103,6 +106,9 @@ It needs humidity and wind; without a wind station there is no apparent temperat
 
 - Irradiance uses the maximum of the stations, because street-level sensors are often
   shaded. The number of stations with irradiance is kept for the weather condition.
+- Illuminance also uses the maximum of the stations that report it.
+- PM1, PM2.5 and PM10 each use the median of the stations
+  retained after outlier filtering that report the field. Zero and near-zero readings count.
 - Wind is never averaged: speed, direction and gust come from the one wind station of the
   location's own network. The gust is the 3-second gust, or the 1-second gust if a station
   only has that.

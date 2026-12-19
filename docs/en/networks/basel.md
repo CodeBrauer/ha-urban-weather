@@ -15,9 +15,9 @@
 ## Coverage
 
 About 70 active stations in Basel and its surroundings; a few are across the border in
-Germany and France. Many are mounted on street lamps. All of them measure temperature. The
-network has no humidity, so there is no dew point or apparent temperature. Precipitation
-is published too, but not used yet.
+Germany and France. Many are mounted on street lamps. All of them measure temperature, and
+the network also publishes precipitation. Humidity-based values such as dew point and
+apparent temperature are unavailable.
 
 ## Station map
 
@@ -27,6 +27,8 @@ is published too, but not used yet.
 
 - The dataset is a time series, not one record per sensor: each sensor reports about once an
   hour, with gaps. The integration uses the newest record of each sensor that has a value.
+- The precipitation amount in the last hour (`meta_rain_1h_val`, in mm) gives the mean
+  intensity in mm/h over that hour.
 - Every request has a time window, because the whole dataset holds millions of records: the
   station list looks back 7 days, the measurements 3 hours. Sensors that fall silent for
   days stay in the list as offline stations.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -16,6 +17,7 @@ from homeassistant.const import (
     ATTR_LONGITUDE,
     CONF_SHOW_ON_MAP,
     DEGREE,
+    LIGHT_LUX,
     PERCENTAGE,
     EntityCategory,
     UnitOfDensity,
@@ -23,9 +25,11 @@ from homeassistant.const import (
     UnitOfPressure,
     UnitOfSpeed,
     UnitOfTemperature,
+    UnitOfVolumetricFlux,
 )
 from homeassistant.helpers import entity_registry as er
 
+from .aggregation import Exclusion
 from .const import CONF_TEMPERATURE_SENSORS, Field
 from .entity import UrbanWeatherEntity
 from .hub import ExtraNetwork
@@ -138,6 +142,51 @@ SENSORS: tuple[ClimateSensorDescription, ...] = (
         available_fn=_provides(Field.PRESSURE),
     ),
     ClimateSensorDescription(
+        key="precipitation",
+        device_class=SensorDeviceClass.PRECIPITATION_INTENSITY,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfVolumetricFlux.MILLIMETERS_PER_HOUR,
+        suggested_display_precision=3,
+        value_fn=lambda e: e.precipitation,
+        available_fn=_provides(Field.PRECIPITATION),
+    ),
+    ClimateSensorDescription(
+        key="illuminance",
+        device_class=SensorDeviceClass.ILLUMINANCE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=LIGHT_LUX,
+        suggested_display_precision=0,
+        value_fn=lambda e: e.illuminance,
+        available_fn=_provides(Field.ILLUMINANCE),
+    ),
+    ClimateSensorDescription(
+        key="pm1",
+        device_class=SensorDeviceClass.PM1,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
+        suggested_display_precision=1,
+        value_fn=lambda e: e.pm1,
+        available_fn=_provides(Field.PM1),
+    ),
+    ClimateSensorDescription(
+        key="pm25",
+        device_class=SensorDeviceClass.PM25,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
+        suggested_display_precision=1,
+        value_fn=lambda e: e.pm25,
+        available_fn=_provides(Field.PM25),
+    ),
+    ClimateSensorDescription(
+        key="pm10",
+        device_class=SensorDeviceClass.PM10,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfDensity.MICROGRAMS_PER_CUBIC_METER,
+        suggested_display_precision=1,
+        value_fn=lambda e: e.pm10,
+        available_fn=_provides(Field.PM10),
+    ),
+    ClimateSensorDescription(
         key="irradiance",
         translation_key="irradiance",
         device_class=SensorDeviceClass.IRRADIANCE,
@@ -233,19 +282,19 @@ def station_key(network_id: str, sensor_id: str) -> str:
     return f"{STATION_KEY_PREFIX}_{network_id}_{sensor_id}"
 
 
-def _selected_station_keys(coordinator: ClimateCoordinator) -> set[str]:
-    """Return the keys of all selected stations, also of those not listed right now."""
+def _selected_stations(coordinator: ClimateCoordinator) -> list[tuple[str, str]]:
+    """Return network and sensor ids, including those absent from the list."""
     options = coordinator.config_entry.options
     selected = [
         (coordinator.hub.provider.network.id, options.get(CONF_TEMPERATURE_SENSORS, []))
     ]
     if extra := ExtraNetwork.from_options(options):
         selected.append((extra.network_id, list(extra.sensor_ids)))
-    return {
-        station_key(network_id, sensor_id)
+    return [
+        (network_id, sensor_id)
         for network_id, sensor_ids in selected
         for sensor_id in sensor_ids
-    }
+    ]
 
 
 async def async_setup_entry(
@@ -284,7 +333,8 @@ def _remove_deselected_stations(
     registry = er.async_get(hass)
     prefix = f"{entry.entry_id}_{STATION_KEY_PREFIX}_"
     keep = {
-        f"{entry.entry_id}_{key}" for key in _selected_station_keys(entry.runtime_data)
+        f"{entry.entry_id}_{station_key(network_id, sensor_id)}"
+        for network_id, sensor_id in _selected_stations(entry.runtime_data)
     }
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if entity.unique_id.startswith(prefix) and entity.unique_id not in keep:
@@ -294,6 +344,7 @@ def _remove_deselected_stations(
 class ClimateSensor(UrbanWeatherEntity, SensorEntity):
     """A combined value of the selected stations."""
 
+    _unrecorded_attributes = frozenset({"station_checks"})
     entity_description: ClimateSensorDescription
 
     def __init__(
@@ -307,6 +358,53 @@ class ClimateSensor(UrbanWeatherEntity, SensorEntity):
     def native_value(self) -> float | int | datetime | None:
         """Return the combined value."""
         return self.entity_description.value_fn(self.coordinator.data)
+
+    def _station_checks(self) -> list[dict[str, Any]]:
+        """Describe this estimate without changing the historical used-only list."""
+        coordinator = self.coordinator
+        data = coordinator.data
+        used = {(r.reference, r.code): r.measurement for r in data.used}
+        # A selected sensor may only be its station's wind sensor by now.
+        listed = {
+            (hub.provider.network.id, sensor.id): station
+            for hub, station in coordinator.temperature_stations
+            for sensor in (station.temperature_sensor, station.wind_sensor)
+            if sensor
+        }
+        checks: list[dict[str, Any]] = []
+        for network, sensor_id in _selected_stations(coordinator):
+            station = listed.get((network, sensor_id))
+            if station is None:
+                checks.append(
+                    {
+                        "network": network,
+                        "code": sensor_id,
+                        "reason": Exclusion.UNLISTED.value,
+                    }
+                )
+                continue
+            key = (network == coordinator.hub.provider.network.id, station.code)
+            rejection = data.rejected.get(key)
+            row = rejection.measurement if rejection else used.get(key)
+            check: dict[str, Any] = {
+                "network": network,
+                "code": station.code,
+                "name": station.district or station.name or station.code,
+            }
+            if rejection:
+                check["reason"] = rejection.reason.value
+            if row:
+                check["timestamp"] = row.timestamp.isoformat()
+                for field in (Field.TEMPERATURE, Field.HUMIDITY):
+                    value = row.values.get(field)
+                    if value is not None and math.isfinite(value):
+                        check[field.value] = value
+                if "temperature" in check and data.temperature is not None:
+                    check["deviation_k"] = round(
+                        check["temperature"] - data.temperature, 2
+                    )
+            checks.append(check)
+        return checks
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
@@ -327,6 +425,7 @@ class ClimateSensor(UrbanWeatherEntity, SensorEntity):
             }
         attributes: dict[str, Any] = {
             "stations": stations,
+            "station_checks": self._station_checks(),
             "dropped_outliers": [reading.code for reading in data.dropped],
         }
         if humidity:

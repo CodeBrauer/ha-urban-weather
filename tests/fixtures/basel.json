@@ -7,7 +7,8 @@
   "coords": {
    "lon": 7.58294,
    "lat": 47.56335
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD8B",
@@ -17,7 +18,8 @@
   "coords": {
    "lon": 7.58068,
    "lat": 47.56157
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD71",
@@ -27,7 +29,8 @@
   "coords": {
    "lon": 7.586940062736751,
    "lat": 47.5544591200586
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "034001A7",
@@ -37,7 +40,8 @@
   "coords": {
    "lon": 7.586700005026201,
    "lat": 47.55445323222687
-  }
+  },
+  "meta_rain_1h_val": 0.4
  },
  {
   "name_original": "03409988",
@@ -47,7 +51,8 @@
   "coords": {
    "lon": 7.587,
    "lat": 47.55095
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD90",
@@ -57,7 +62,8 @@
   "coords": {
    "lon": 7.59474,
    "lat": 47.56191
-  }
+  },
+  "meta_rain_1h_val": 0.2
  },
  {
   "name_original": "03400161",
@@ -67,7 +73,8 @@
   "coords": {
    "lon": 7.58294,
    "lat": 47.56335
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD71",
@@ -77,7 +84,8 @@
   "coords": {
    "lon": 7.586940062736751,
    "lat": 47.5544591200586
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "034001A7",
@@ -87,7 +95,8 @@
   "coords": {
    "lon": 7.586700005026201,
    "lat": 47.55445323222687
-  }
+  },
+  "meta_rain_1h_val": 0.4
  },
  {
   "name_original": "0340AD90",
@@ -97,7 +106,8 @@
   "coords": {
    "lon": 7.59474,
    "lat": 47.56191
-  }
+  },
+  "meta_rain_1h_val": 1.2000000000000002
  },
  {
   "name_original": "03409988",
@@ -107,7 +117,8 @@
   "coords": {
    "lon": 7.587,
    "lat": 47.55095
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD8B",
@@ -117,7 +128,8 @@
   "coords": {
    "lon": 7.58068,
    "lat": 47.56157
-  }
+  },
+  "meta_rain_1h_val": 0.4
  },
  {
   "name_original": "03400161",
@@ -127,7 +139,8 @@
   "coords": {
    "lon": 7.58294,
    "lat": 47.56335
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD71",
@@ -137,7 +150,8 @@
   "coords": {
    "lon": 7.586940062736751,
    "lat": 47.5544591200586
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "034001A7",
@@ -147,7 +161,8 @@
   "coords": {
    "lon": 7.586700005026201,
    "lat": 47.55445323222687
-  }
+  },
+  "meta_rain_1h_val": 0.2
  },
  {
   "name_original": "0340AD90",
@@ -157,7 +172,8 @@
   "coords": {
    "lon": 7.59474,
    "lat": 47.56191
-  }
+  },
+  "meta_rain_1h_val": 0.8
  },
  {
   "name_original": "03409988",
@@ -167,7 +183,8 @@
   "coords": {
    "lon": 7.587,
    "lat": 47.55095
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD8B",
@@ -177,7 +194,8 @@
   "coords": {
    "lon": 7.58068,
    "lat": 47.56157
-  }
+  },
+  "meta_rain_1h_val": 0.8
  },
  {
   "name_original": "03400161",
@@ -187,7 +205,8 @@
   "coords": {
    "lon": 7.58294,
    "lat": 47.56335
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD71",
@@ -197,7 +216,8 @@
   "coords": {
    "lon": 7.586940062736751,
    "lat": 47.5544591200586
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "034001A7",
@@ -207,7 +227,8 @@
   "coords": {
    "lon": 7.586700005026201,
    "lat": 47.55445323222687
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD90",
@@ -217,7 +238,8 @@
   "coords": {
    "lon": 7.59474,
    "lat": 47.56191
-  }
+  },
+  "meta_rain_1h_val": 0.8
  },
  {
   "name_original": "03409988",
@@ -227,7 +249,8 @@
   "coords": {
    "lon": 7.587,
    "lat": 47.55095
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD8B",
@@ -237,7 +260,8 @@
   "coords": {
    "lon": 7.58068,
    "lat": 47.56157
-  }
+  },
+  "meta_rain_1h_val": 0.6
  },
  {
   "name_original": "03400161",
@@ -247,7 +271,8 @@
   "coords": {
    "lon": 7.58294,
    "lat": 47.56335
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD71",
@@ -257,7 +282,8 @@
   "coords": {
    "lon": 7.586940062736751,
    "lat": 47.5544591200586
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "034001A7",
@@ -267,7 +293,8 @@
   "coords": {
    "lon": 7.586700005026201,
    "lat": 47.55445323222687
-  }
+  },
+  "meta_rain_1h_val": 0.2
  },
  {
   "name_original": "0340AD90",
@@ -277,7 +304,8 @@
   "coords": {
    "lon": 7.59474,
    "lat": 47.56191
-  }
+  },
+  "meta_rain_1h_val": 0.4
  },
  {
   "name_original": "03409988",
@@ -287,7 +315,8 @@
   "coords": {
    "lon": 7.587,
    "lat": 47.55095
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD8B",
@@ -297,7 +326,8 @@
   "coords": {
    "lon": 7.58068,
    "lat": 47.56157
-  }
+  },
+  "meta_rain_1h_val": 0.4
  },
  {
   "name_original": "03400161",
@@ -307,7 +337,8 @@
   "coords": {
    "lon": 7.58294,
    "lat": 47.56335
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD8B",
@@ -317,7 +348,8 @@
   "coords": {
    "lon": 7.58068,
    "lat": 47.56157
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "0340AD71",
@@ -327,7 +359,8 @@
   "coords": {
    "lon": 7.586940062736751,
    "lat": 47.5544591200586
-  }
+  },
+  "meta_rain_1h_val": 0.0
  },
  {
   "name_original": "034001A7",
@@ -337,7 +370,8 @@
   "coords": {
    "lon": 7.586700005026201,
    "lat": 47.55445323222687
-  }
+  },
+  "meta_rain_1h_val": 0.2
  },
  {
   "name_original": "0340AD90",
@@ -347,7 +381,8 @@
   "coords": {
    "lon": 7.59474,
    "lat": 47.56191
-  }
+  },
+  "meta_rain_1h_val": 0.8
  },
  {
   "name_original": "03409988",
@@ -357,6 +392,7 @@
   "coords": {
    "lon": 7.587,
    "lat": 47.55095
-  }
+  },
+  "meta_rain_1h_val": 0.0
  }
 ]

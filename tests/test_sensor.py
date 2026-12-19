@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, patch
@@ -22,6 +23,7 @@ from custom_components.urban_weather.const import (
     DOMAIN,
     Field,
 )
+from custom_components.urban_weather.hub import async_get_hub
 from custom_components.urban_weather.provider import Measurement, SensorProvider
 from custom_components.urban_weather.providers import PROVIDERS
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
@@ -281,10 +283,37 @@ async def test_attributes_name_only_what_is_measured(
     assert ("humidity" in hass.states.get(station).attributes) is humidity
 
 
+@pytest.mark.parametrize(
+    ("temperature", "rain", "condition"),
+    [
+        (1, 0.2, "rainy"),
+        (0, 0.2, STATE_UNKNOWN),
+        (-1, 0.2, STATE_UNKNOWN),
+        (2, 0, STATE_UNKNOWN),
+    ],
+)
+async def test_measured_rain_at_night(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    temperature: float,
+    rain: float,
+    condition: str,
+) -> None:
+    """Only precipitation above freezing overrides unknown cloudiness."""
+    with patch("custom_components.urban_weather.weather.elevation", return_value=-10):
+        entry_id = await set_up_fake(
+            hass, {Field.TEMPERATURE: temperature, Field.PRECIPITATION: rain}
+        )
+        weather = entity_registry.async_get_entity_id(
+            "weather", DOMAIN, f"{entry_id}_weather"
+        )
+        assert hass.states.get(weather).state == condition
+
+
 async def test_full_mannheim_set(
     hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
 ) -> None:
-    """Mannheim stations measure everything, so every sensor exists."""
+    """Mannheim creates only sensors supported by its stations."""
     api.async_get_measurements.side_effect = respond(
         {NEAREST_SENSOR: FULL_TEMPERATURE_VALUES, NEAREST_WIND_SENSOR: FULL_WIND_VALUES}
     )
@@ -297,7 +326,11 @@ async def test_full_mannheim_set(
     )
     assert await hass.config_entries.async_setup(entry.entry_id)
     assert sensor_keys(entity_registry, entry.entry_id) == {
-        *(s.key for s in SENSORS),
+        *(
+            s.key
+            for s in SENSORS
+            if s.key not in {"precipitation", "pm1", "pm25", "pm10", "illuminance"}
+        ),
         f"station_{MANNHEIM.id}_{NEAREST_SENSOR}",
     }, "a station sensor for the temperature station, none for the wind station"
     attributes = weather_attributes(hass, entity_registry, entry.entry_id)
@@ -368,6 +401,52 @@ async def test_station_sensors_follow_the_selection(
     assert not {ATTR_LATITUDE, ATTR_LONGITUDE} & attributes.keys()
 
 
+async def test_six_station_checks_fit_state_attributes(
+    hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
+) -> None:
+    """A partial refresh explains all six selections without a large state."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    ids = [
+        s.temperature_sensor_id
+        for s in await hub.async_get_stations()
+        if s.temperature_sensor
+    ][:6]
+    values = dict.fromkeys(ids, FULL_TEMPERATURE_VALUES)
+    values[ids[0]] = {Field.TEMPERATURE: 120.0}
+    api.async_get_measurements.side_effect = respond(values)
+    entry = add_home_entry(hass, **{CONF_TEMPERATURE_SENSORS: ids})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    combined = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_temperature"
+    )
+    state = hass.states.get(combined)
+    assert "station_checks" in state.state_info["unrecorded_attributes"]
+    attributes = dict(state.attributes)
+    checks = attributes["station_checks"]
+    assert len(checks) == 6
+    assert checks[0]["reason"] == "implausible"
+    assert type(checks[0]["reason"]) is str, "templates would show an enum's repr"
+    assert checks[0]["temperature"] == 120
+    assert len(json.dumps(attributes).encode()) < 4096
+
+
+async def test_station_check_after_a_change_of_the_temperature_sensor(
+    hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
+) -> None:
+    """A selected sensor that is only its station's wind sensor now is not unlisted."""
+    api.async_get_measurements.side_effect = respond({NEAREST_SENSOR: TEMPERATURE})
+    entry = add_home_entry(hass, **{CONF_TEMPERATURE_SENSORS: [NEAREST_WIND_SENSOR]})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    combined = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_temperature"
+    )
+    attributes = hass.states.get(combined).attributes
+    [check] = attributes["station_checks"]
+    assert [check["code"]] == list(attributes["stations"])
+    assert "reason" not in check, "the station is used"
+    assert check["temperature"] == 20.0
+
+
 async def test_station_sensor_without_a_reading(
     hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
 ) -> None:
@@ -386,6 +465,14 @@ async def test_station_sensor_without_a_reading(
     assert state.state == STATE_UNKNOWN
     assert state.attributes["used"] is False
     assert state.attributes["timestamp"] is None
+    combined = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_temperature"
+    )
+    checks = hass.states.get(combined).attributes["station_checks"]
+    assert checks[0]["deviation_k"] == 0
+    assert checks[0]["name"] == "Seckenheim"
+    assert checks[1]["reason"] == "missing"
+    assert "temperature" not in checks[1]
 
 
 async def test_station_missing_from_the_list_keeps_its_sensor(
@@ -410,3 +497,10 @@ async def test_station_missing_from_the_list_keeps_its_sensor(
         "the sensor of a selected station must survive while the list lacks it"
     )
     assert entity_registry.async_get(deselected.entity_id) is None
+    combined = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_temperature"
+    )
+    checks = hass.states.get(combined).attributes["station_checks"]
+    assert checks[-1]["reason"] == "unlisted"
+    assert type(checks[-1]["reason"]) is str, "templates would show an enum's repr"
+    assert checks[-1]["code"] == "unlisted"

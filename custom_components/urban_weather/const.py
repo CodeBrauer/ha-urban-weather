@@ -11,7 +11,9 @@ LOGGER: Logger = getLogger(__package__)
 DOMAIN = "urban_weather"
 REPOSITORY_URL = "https://github.com/CodeBrauer/ha-urban-weather"
 # Why openSenseMap is experimental and what is limited.
-EXPERIMENTAL_INFO_URL = f"{REPOSITORY_URL}/issues/210"
+EXPERIMENTAL_INFO_URL = (
+    "https://codebrauer.github.io/ha-urban-weather/networks/opensensemap/"
+)
 
 REQUEST_TIMEOUT_S = 15
 DEFAULT_RETRY_AFTER_S = 120
@@ -142,6 +144,11 @@ class Field(StrEnum):
     HUMIDITY = "humidity"
     DEW_POINT = "dew_point"
     PRESSURE = "pressure"
+    PRECIPITATION = "precipitation"
+    ILLUMINANCE = "illuminance"
+    PM1 = "pm1"
+    PM25 = "pm25"
+    PM10 = "pm10"
     IRRADIANCE = "irradiance"
     WIND_SPEED = "wind_speed"
     WIND_GUST = "wind_gust"

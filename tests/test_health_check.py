@@ -381,13 +381,13 @@ def test_main_without_path_exits(script: ModuleType) -> None:
         script.main()
 
 
-async def test_check_lowers_the_discovery_of_opensensemap(
+async def test_check_of_opensensemap(
     hass: HomeAssistant,
     script: ModuleType,
     aioclient_mock: AiohttpClientMocker,
     freezer: FrozenDateTimeFactory,
 ) -> None:
-    """One tile, the data query, one box and its sample: 4 requests."""
+    """One request for the station list and one for all sampled boxes."""
     freezer.move_to(OPENSENSEMAP_NOW)
     mock_opensensemap(aioclient_mock, opensensemap_boxes())
     provider = OpenSenseMapProvider(
@@ -396,5 +396,5 @@ async def test_check_lowers_the_discovery_of_opensensemap(
         async_get_clientsession(hass),
     )
     result = await script.async_check(provider, OPENSENSEMAP_NOW)
-    assert (result.status, result.stations, result.fresh) == (script.Status.OK, 1, 1)
-    assert aioclient_mock.call_count == 4
+    assert (result.status, result.stations, result.fresh) == (script.Status.OK, 4, 4)
+    assert aioclient_mock.call_count == 2
