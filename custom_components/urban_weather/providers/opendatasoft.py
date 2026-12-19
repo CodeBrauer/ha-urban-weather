@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
     from custom_components.urban_weather.provider import Network
 
-
+# Drops float artifacts of unit conversions (100.59 kPa x 10 = 1005.9000000000001).
 CONVERTED_DIGITS = 6
 
 
@@ -193,6 +193,10 @@ def _current(
     return current or [sensor for sensor, _ in members]
 
 
+def _convert(value: float, factor: float | None) -> float:
+    return round(value * factor, CONVERTED_DIGITS) if factor else value
+
+
 def parse_measurements(
     records: list[dict[str, Any]],
     dataset: OpendatasoftDataset,
@@ -210,14 +214,11 @@ def parse_measurements(
             if not is_number(record.get(name)):
                 continue
             raw = float(record[name])
-            converter = dataset.converters.get(name)
-            value = (
-                converter(sensor_id, raw)
-                if converter
-                else round(raw * dataset.factors.get(name, 1.0), CONVERTED_DIGITS)
-                if name in dataset.factors
-                else raw
-            )
+            value: float | None
+            if converter := dataset.converters.get(name):
+                value = converter(sensor_id, raw)
+            else:
+                value = _convert(raw, dataset.factors.get(name))
             if value is not None:
                 values[mapped] = value
         measurements.setdefault(sensor_id, []).append(
@@ -286,6 +287,13 @@ class OpendatasoftProvider(BulkProvider):
         """Group the stored sensor records into stations."""
         return build_stations(
             _records(payload.get("records")), self.dataset, self.network.fields
+        )
+
+    def has_all_fields(self, payload: dict[str, Any]) -> bool:
+        """Return True if the stored records were requested with all current fields."""
+        records = _records(payload.get("records"))
+        return all(
+            any(name in record for record in records) for name in self.network.fields
         )
 
     async def async_get_all_measurements(

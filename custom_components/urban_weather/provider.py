@@ -238,6 +238,10 @@ class Provider(ABC):
     def build_stations(self, payload: dict[str, Any]) -> list[Station]:
         """Return the stations of a raw station list (fresh or stored)."""
 
+    def has_all_fields(self, payload: dict[str, Any]) -> bool:  # noqa: ARG002
+        """Return False if a stored station list predates a field the network maps."""
+        return True
+
     def merge_station_payloads(
         self,
         previous: dict[str, Any] | None,  # noqa: ARG002

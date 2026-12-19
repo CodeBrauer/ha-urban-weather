@@ -94,7 +94,8 @@ and the time each sensor first appeared. On the first fetch without history all 
 count as known, so only sensors added later are new. A sensor is new for
 `NEW_STATION_PERIOD`. Before it is saved, the provider can merge the fresh payload with the
 stored one (`merge_station_payloads()`); the FMI provider keeps stations that fell silent
-recently. Before carrying over old readings, a GeoJSON provider requires a located
+recently. A stored list that predates a newly mapped field is refreshed regardless of its
+age (`has_all_fields()`, used by the Opendatasoft provider). Before carrying over old readings, a GeoJSON provider requires a located
 station with a fresh mapped value. FMI requires recent measurements for at least one
 located station of the network. A city network needs at least one
 station in the merged list to count the refresh as successful. On failure it keeps any

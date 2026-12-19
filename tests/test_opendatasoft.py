@@ -23,6 +23,8 @@ from custom_components.urban_weather.const import (
     CONF_WIND_SENSOR,
     DOMAIN,
     MAX_MEASUREMENT_AGE,
+    STORAGE_KEY,
+    STORAGE_VERSION,
     Environment,
     Field,
 )
@@ -410,6 +412,39 @@ def test_gauge_intervals(sensor_id: str, amount: float, expected: float | None) 
     latest = latest_valid(series, series[0].timestamp, DORTMUND.max_age)
     assert latest is not None
     assert latest.values.get(Field.PRECIPITATION) == expected
+
+
+@pytest.mark.parametrize("refresh_fails", [False, True])
+async def test_stored_list_without_a_new_field_is_refreshed(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    dortmund: AiohttpClientMocker,
+    *,
+    refresh_fails: bool,
+) -> None:
+    """A fresh list of a version without precipitation is requested again."""
+    key = STORAGE_KEY.format(network=DORTMUND.id)
+    records = dortmund_records()
+    for record in records:
+        del record["data_precipitation"]
+    hass_storage[key] = {
+        "version": STORAGE_VERSION,
+        "minor_version": 1,
+        "key": key,
+        "data": {
+            "fetched_at": DORTMUND_NOW.isoformat(),
+            "payload": {"records": records},
+        },
+    }
+    if refresh_fails:
+        dortmund.clear_requests()
+        dortmund.get(EXPORT_URL, status=500)
+    hub = await async_get_hub(hass, DORTMUND.id)
+    await hub.async_get_stations()
+    station = hub.station_for_sensor(DORTMUND_NEAREST)
+    assert station is not None, "the stored list stays the fallback"
+    parameters = station.temperature_sensor.parameters
+    assert (Field.PRECIPITATION in parameters) is not refresh_fails
 
 
 # Time series (Basel)
