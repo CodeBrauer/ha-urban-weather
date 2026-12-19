@@ -122,6 +122,11 @@ MADRID_HOME = (40.4169, -3.7035)
 MADRID_NOW = datetime(2026, 12, 1, 18, 20, tzinfo=UTC)
 MADRID_NEAREST = "110"  # J.M.D.Centro, 634 m
 
+# Vienna, Stephansplatz; vienna.json holds the values of 2026-12-18 18:40 UTC.
+VIENNA_HOME = (48.2082, 16.3738)
+VIENNA_NOW = datetime(2026, 12, 18, 18, 47, tzinfo=UTC)
+VIENNA_NEAREST = "11034"  # Innere Stadt, 1.2 km
+
 # Helsinki, Kamppi; helsinki.json was exported at 2026-12-01 18:15 UTC.
 HELSINKI_HOME = (60.1690, 24.9320)
 HELSINKI_NOW = datetime(2026, 12, 1, 18, 15, tzinfo=UTC)
@@ -221,6 +226,16 @@ def dresden_geojson() -> dict[str, Any]:
     167 (silent since 06:00), 280 (humidity 0.0) and 550 (no geometry).
     """
     return json.loads((FIXTURES / "dresden.json").read_text("utf-8"))
+
+
+def vienna_geojson() -> dict[str, Any]:
+    """
+    Return the real `tawes-v1-10min` current response of GeoSphere of 2026-12-18.
+
+    The request of `providers/vienna.py`, trimmed to 2 of 7 stations: 11034 (Innere
+    Stadt) and 11035 (Hohe Warte).
+    """
+    return json.loads((FIXTURES / "vienna.json").read_text("utf-8"))
 
 
 def muenster_geojson() -> dict[str, Any]:

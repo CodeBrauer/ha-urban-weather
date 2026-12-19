@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from custom_components.urban_weather.const import Field, NetworkAccess
@@ -17,7 +18,7 @@ from .common import (
 from .geojson import GeoJsonFeed, GeoJsonProvider
 
 if TYPE_CHECKING:
-    from datetime import datetime, timedelta
+    from datetime import datetime
 
 FIELDS = {
     "TL": Field.TEMPERATURE,
@@ -43,7 +44,16 @@ NAMES = dict(
         strict=True,
     )
 )
-FEED = GeoJsonFeed(station_id="station", station_name="name", timestamp="time")
+# How long the station list remembers a silent station or sensor; after that it counts
+# as removed.
+KEPT_FOR = timedelta(days=3)
+FEED = GeoJsonFeed(
+    station_id="station",
+    station_name="name",
+    timestamp="time",
+    # A station reports null for a value it did not deliver in time.
+    keep_known_for=KEPT_FOR,
+)
 PARAMS = {
     "station_ids": ",".join(STATIONS),
     "parameters": ",".join(FIELDS),
