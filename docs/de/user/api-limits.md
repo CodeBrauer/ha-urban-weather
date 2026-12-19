@@ -1,4 +1,4 @@
-<!-- source: 768d66d41e5181e104dcf1aba69f0d3450a36fb8 -->
+<!-- source: 1bc2af5e838ed021abcb1202a0ad76ec9f6e4376 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -55,3 +55,7 @@ Eine GeoJSON-Abfrage liefert alle Stationen. Das gemeinsame Budget beträgt vier
 ### Bonn
 
 Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 4 Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.
+
+### Wien
+
+Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 6 Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.

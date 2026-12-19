@@ -17,6 +17,7 @@ Supported networks:
 - [Smart Climate Luftklima Basel](https://data.bs.ch/explore/dataset/100009/) (about 70 stations)
 - [Smart Urban Heat Map Bern](https://smart-urban-heat-map.ch/api/v2/latest) (about 40 stations)
 - [Klimamessnetz Bonn](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv) (45 stations)
+- [GeoSphere Austria Wien](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) (7 stations)
 - [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ stations)
 - [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (about 100 stations, including separate wind stations; unofficial)
 - [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (about 120 stations, hourly values)
@@ -215,6 +216,7 @@ actions:
 | Measurements, station list (Basel) | [Kanton Basel-Stadt, Smart Climate Luftklima](https://data.bs.ch/explore/dataset/100009/) | CC BY 4.0 |
 | Measurements, station list (Bern) | [Meteotest / Universität Bern](https://smart-urban-heat-map.ch/api/v2/latest) | CC BY 4.0 |
 | Measurements, station list (Bonn) | [Datengrundlage: Bundesstadt Bonn, www.bonn.de](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv) | dl-de/by-2-0 |
+| Measurements, station list (Wien) | [GeoSphere Austria](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) | CC BY 4.0 |
 | Measurements, station list (Zürich) | [Stadt Zürich, Stadtklima Zürich](https://stadtklima-zuerich.ch/), Umwelt- und Gesundheitsschutz (UGZ) | CC0 |
 | Measurements, station list (Karlsruhe) | [Stadt Karlsruhe, Datensatz „Klimasensoren“](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) | dl-de/by-2-0 |
 | Measurements, station list (Dresden) | [Landeshauptstadt Dresden, KLIPS temperature sensors](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS), Umweltamt | dl-de/by-2-0 |

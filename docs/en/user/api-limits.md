@@ -53,3 +53,7 @@ One GeoJSON request returns every station. Locations share four measurement requ
 ### Bonn
 
 One request returns every station. Locations share 4 measurement requests per hour and a daily station list refresh.
+
+### Wien
+
+One request returns every station. Locations share 6 measurement requests per hour and a daily station list refresh.

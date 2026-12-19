@@ -17,6 +17,7 @@ its crowd-sourced boxes are used only when you choose them. All stations on one 
 | [Smart Climate Luftklima Basel](basel.md) | about 70 | Temperature and precipitation | None | Opendatasoft | `data.bs.ch` |
 | [Smart Urban Heat Map Bern](bern.md) | about 40 | Temperature and humidity | None | GeoJSON file | `smart-urban-heat-map.ch` |
 | [Klimamessnetz Bonn](bonn.md) | 45 | Temperature, humidity and pressure at equipped stations | None | CSV | `storage.udp.bonn.de` |
+| [GeoSphere Austria Wien](vienna.md) | 7 | Temperature, humidity, wind, pressure and precipitation | None | GeoJSON | `dataset.api.hub.geosphere.at` |
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperature and humidity | None | GeoJSON file | `stadtklima-zuerich.ch` |
 | [Sensor City Karlsruhe](karlsruhe.md) (unofficial) | About 100 | Temperature, humidity, pressure, irradiance, wind | None per station; temperature typically at 4.5 m, wind at 5 m | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
 | [KLIPS Dresden](dresden.md) | about 120 | Temperature and humidity (hourly) | None per station; height for all: mostly lamp posts above 3 m | WFS (GeoJSON) | `kommisdd.dresden.de` |

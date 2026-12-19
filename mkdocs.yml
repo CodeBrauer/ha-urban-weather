@@ -36,6 +36,7 @@ nav:
           - openSenseMap: networks/opensensemap.md
           - Stuttgart: networks/stuttgart.md
           - Bern: networks/bern.md
+          - Wien: networks/vienna.md
           - Zürich: networks/zurich.md
   - Developer guide:
       - developer/architecture.md

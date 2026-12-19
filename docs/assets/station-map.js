@@ -30,6 +30,7 @@
     "#4b6584", // Helsinki
     "#b33771", // Bürstadt/Lampertheim (next to Mannheim's blue)
     "#78603d", // Bonn
+    "#465db6", // Vienna
   ];
   const FALLBACK_COLOR = "#757575";
   // A network page shows one network: one dark colour that stands out from streets,
