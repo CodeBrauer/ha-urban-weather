@@ -190,7 +190,7 @@ STANDARD_TITLES = frozenset(
         "air pressure",
     }
 )
-PARTICLE_SIZE = re.compile(r"\bpm\s*(01|1|2[.,_]5|10)(?!\w|[.,]\d)")
+PARTICLE_SIZE = re.compile(r"\bpm\s*(0?1|2[.,_]5|10)(?:[.,]0)?(?!\w|[.,]\d)")
 PARTICLE_FIELDS = {
     "01": Field.PM1,
     "1": Field.PM1,

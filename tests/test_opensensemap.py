@@ -186,6 +186,8 @@ def box_requests(mock: AiohttpClientMocker) -> list[str]:
         ("Feinstaub PM2.5", "μg/m³", Field.PM25),
         ("pm2_5", "ug/m³", Field.PM25),
         ("PM 10", "µg/m³", Field.PM10),
+        ("PM1.0", "µg/m³", Field.PM1),
+        ("PM10.0", "µg/m³", Field.PM10),
         ("Beleuchtungsstärke", "lux", Field.ILLUMINANCE),
         ("Luftdruck", "Pa", Field.PRESSURE),
         ("atm. Luftdruck", "hPa", Field.PRESSURE),
