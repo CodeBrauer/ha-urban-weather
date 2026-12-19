@@ -14,9 +14,7 @@ the same API share them.
 The requests of all enabled locations of a network must stay within its planned requests per
 hour (*Limits* on the network page). How many a location needs depends on the network.
 
-<a id="one-request-per-station-mannheim"></a>
-
-### One request per station (Mannheim, openSenseMap)
+### One request per station (Mannheim)
 
 Each location needs one request per station and update; the wind station counts too:
 
@@ -44,3 +42,14 @@ One request returns all stations, so the number of stations costs nothing:
 ```text
 requests per hour = 60 / update interval in minutes   (per location)
 ```
+
+Locations of one openSenseMap area share this request, so it counts once, at the shortest of
+their update intervals.
+
+### Bern
+
+One GeoJSON request returns every station. Locations share four measurement requests per hour plus one daily station list refresh.
+
+### Bonn
+
+One request returns every station. Locations share 4 measurement requests per hour and a daily station list refresh.

@@ -287,9 +287,9 @@ class OpendatasoftProvider(BulkProvider):
         return parse_measurements(records, dataset, self.network.fields)
 
     async def _async_export(
-        self, select: list[str], where: str
+        self, select: list[str], where: str, *, dataset_id: str | None = None
     ) -> list[dict[str, Any]]:
-        path = f"/catalog/datasets/{self.dataset.id}/exports/json"
+        path = f"/catalog/datasets/{dataset_id or self.dataset.id}/exports/json"
         params = {"select": ",".join(select)}
         if where:
             params["where"] = where

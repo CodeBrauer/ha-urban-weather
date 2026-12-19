@@ -51,7 +51,7 @@ async def async_get_config_entry_diagnostics(
         "estimate": {
             key: value
             for key, value in asdict(data).items()
-            if key not in ("used", "dropped")
+            if key not in ("used", "dropped", "rejected")
         }
         if data
         else None,
