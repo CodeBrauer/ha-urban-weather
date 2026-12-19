@@ -4,7 +4,8 @@ Home Assistant integration for dense urban climate networks, starting with
 [Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid and Helsinki](networks/index.md),
 and the crowd-sourced [openSenseMap](networks/opensensemap.md). It provides climate values for a location of
 your choice: temperature, humidity, dew point, absolute humidity, apparent temperature, air
-pressure, global irradiance and wind.
+pressure, global irradiance, wind, illuminance and particulate matter,
+depending on the stations.
 
 The integration picks the station that represents your place best. If the nearest one does
 not fit (too far away, different surroundings, mounted on a roof), it combines several
@@ -47,7 +48,7 @@ usable in Home Assistant.
 
 | Network | Stations | Values | Siting data |
 |---|---|---|---|
-| [Smart City Mannheim](networks/mannheim.md) | 400+ | All values; wind on some masts | Surroundings, roof and high point |
+| [Smart City Mannheim](networks/mannheim.md) | 400+ | Temperature, humidity, air pressure and global irradiance; wind on some masts | Surroundings, roof and high point |
 | [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; some stations also measure air pressure, global irradiance, wind or precipitation | Sensor installation height |
 | [Smart Climate Luftklima Basel](networks/basel.md) | about 70 | Temperature and precipitation | None |
 | [Smart Urban Heat Map Bern](networks/bern.md) | about 40 | Temperature and humidity | None |
@@ -61,7 +62,7 @@ usable in Home Assistant.
 | [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | about 145 | Temperature and humidity; 44 also wind | None |
 | [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None |
 | [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 sending) | Temperature | None (3 m high) |
-| [openSenseMap](networks/opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure (what each box measures) | None |
+| [openSenseMap](networks/opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure, illuminance and PM1, PM2.5 and PM10, depending on the box | None |
 
 Without siting data, stations are [recommended by distance](user/stations.md#networks-without-siting-data).
 A location uses the network with a station nearby. Details: [Supported networks](networks/index.md),

@@ -166,6 +166,14 @@ def opensensemap(
         ("rel. Luftfeuchte", "%", Field.HUMIDITY),
         ("Luftfeuchtigkeit", "%", Field.HUMIDITY),
         ("0 Humidity BME680", "%RH", Field.HUMIDITY),
+        ("PM01", "ug/m3", Field.PM1),
+        ("PM 1", "µg/m³", Field.PM1),
+        ("Feinstaub PM2.5", "μg/m³", Field.PM25),
+        ("pm2_5", "ug/m³", Field.PM25),
+        ("PM 10", "µg/m³", Field.PM10),
+        ("PM1.0", "µg/m³", Field.PM1),
+        ("PM10.0", "µg/m³", Field.PM10),
+        ("Beleuchtungsstärke", "lux", Field.ILLUMINANCE),
         ("Luftdruck", "Pa", Field.PRESSURE),
         ("atm. Luftdruck", "hPa", Field.PRESSURE),
         ("Barometer", "mbar", Field.PRESSURE),
@@ -197,7 +205,12 @@ def test_classify_known_titles(title: str, unit: str, field: Field) -> None:
         ("Luftdruck normalisiert", "hPa"),
         ("Pressione sul livello del mare", "hPa"),
         ("Höhe (barometrisch)", "hPa"),
-        ("PM2.5", "µg/m³"),
+        ("PM2.5", "#/cm³"),
+        ("PM1.5", "µg/m³"),
+        ("PM0.5", "µg/m³"),
+        ("PM4", "µg/m³"),
+        ("PM100", "µg/m³"),
+        ("PM10 indoor", "µg/m³"),
         (None, "°C"),
     ],
 )
@@ -254,6 +267,8 @@ def test_station_payload_lists_fresh_boxes_of_the_area() -> None:
     }
     assert listed[OPENSENSEMAP_WARM]["fields"] == [
         "humidity",
+        "pm10",
+        "pm25",
         "pressure",
         "temperature",
     ]
@@ -332,6 +347,7 @@ def test_parse_measurements_normalises_the_pressure() -> None:
     assert measurements[ECOWITT][0].values == {
         Field.TEMPERATURE: 4.1,
         Field.HUMIDITY: 93.0,
+        Field.ILLUMINANCE: 1958.0,
     }, "rel. Luftdruck, Taupunkt and wind (km/h) left out"
 
 
@@ -344,7 +360,11 @@ def test_parse_measurements_combines_values_measured_together() -> None:
         if sensor["title"] == "Luftdruck":
             sensor["lastMeasurement"]["value"] = "n/a"
     values = parse_measurements([box], OPENSENSEMAP_NOW)[OPENSENSEMAP_WARM][0]
-    assert values.values == {Field.TEMPERATURE: 26.98}
+    assert values.values == {
+        Field.TEMPERATURE: 26.98,
+        Field.PM10: 3.23,
+        Field.PM25: 1.9,
+    }
     for sensor in box["sensors"]:
         if sensor["title"] == "Temperatur":
             sensor["lastMeasurement"]["value"] = None
@@ -719,6 +739,9 @@ async def test_location_with_opensensemap(
     assert checks[OPENSENSEMAP_NEAREST]["name"] == "Wessel Garten"
     assert "reason" not in checks[OPENSENSEMAP_NEAREST]
     assert temperature.attributes[ATTR_ATTRIBUTION] == OPENSENSEMAP.attribution
+    assert float(states["pm25"].state) == 2.9, "median of 3.8, 1.98 and 2.9"
+    assert float(states["pm10"].state) == 4.2, "median of 4.2, 2.78 and 5.28"
+    assert "pm1" not in states
     assert float(states["pressure"].state) == pytest.approx(984.0, abs=0.05), (
         "Rüdinghausen in Pa; the warm box is dropped"
     )

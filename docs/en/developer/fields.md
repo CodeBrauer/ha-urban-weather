@@ -25,6 +25,10 @@ network, so all of them map a value the same way.
 | `PRESSURE` | hPa | Atmospheric pressure (`atmospheric_pressure`) | Median |
 | `IRRADIANCE` | W/m² | Global irradiance (`irradiance`) | Maximum |
 | `PRECIPITATION` | mm/h | Precipitation intensity (`precipitation_intensity`) | Median |
+| `ILLUMINANCE` | lx | Illuminance (`illuminance`) | Maximum |
+| `PM1` | µg/m³ | PM1 (`pm1`) | Median |
+| `PM25` | µg/m³ | PM2.5 (`pm25`) | Median |
+| `PM10` | µg/m³ | PM10 (`pm10`) | Median |
 | `WIND_SPEED` | m/s | Wind speed (`wind_speed`) | Wind station |
 | `WIND_GUST`, `WIND_GUST_1S` | m/s | Wind gust (`wind_speed`) | Wind station |
 | `WIND_DIRECTION`, `WIND_GUST_DIRECTION` | ° | Wind direction, gust direction (`wind_direction`) | Wind station |
@@ -35,10 +39,6 @@ Combination, plausible ranges and calculated values: [Aggregation](aggregation.m
 
 | `Field` | Unit | Entity (device class) | Combined | Planned with |
 |---|---|---|---|---|
-| `ILLUMINANCE` | lx | Illuminance (`illuminance`) | Maximum | openSenseMap ([#160](https://github.com/CodeBrauer/ha-urban-weather/issues/160)) |
-| `PM1` | µg/m³ | PM1 (`pm1`) | Median | openSenseMap ([#160](https://github.com/CodeBrauer/ha-urban-weather/issues/160)), sensor.community ([#65](https://github.com/CodeBrauer/ha-urban-weather/issues/65)) |
-| `PM25` | µg/m³ | PM2.5 (`pm25`) | Median | openSenseMap ([#160](https://github.com/CodeBrauer/ha-urban-weather/issues/160)), sensor.community, Wien ([#64](https://github.com/CodeBrauer/ha-urban-weather/issues/64)) |
-| `PM10` | µg/m³ | PM10 (`pm10`) | Median | openSenseMap, sensor.community, Wien |
 | `NITROGEN_DIOXIDE` | µg/m³ | Nitrogen dioxide (`nitrogen_dioxide`) | Median | Wien |
 | `OZONE` | µg/m³ | Ozone (`ozone`), also on the weather entity | Median | Wien |
 | `SULPHUR_DIOXIDE` | µg/m³ | Sulphur dioxide (`sulphur_dioxide`) | Median | Wien |

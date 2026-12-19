@@ -1,4 +1,4 @@
-<!-- source: 423c0fe520a702ecd5aecb0f7577367826c206d1 -->
+<!-- source: 1890c31b40c5377588e0dff989910f8da7543b65 -->
 # Aggregation
 
 `aggregation.py` macht aus den letzten Messungen der gewählten Stationen eine `Estimate`.
@@ -32,6 +32,8 @@ Messung versucht.
 | Luftdruck | 850 bis 1100 hPa |
 | Strahlung | 0 bis 1500 W/m² |
 | Niederschlagsintensität | 0 bis 150 mm/h |
+| Beleuchtungsstärke | 0 bis 200.000 lx |
+| PM1, PM2,5, PM10 | 0 bis 1000 µg/m³ |
 | Windgeschwindigkeit | 0 bis 60 m/s |
 | Böen (3 s, 1 s) | 0 bis 80 m/s |
 | Richtungen | 0 bis 360° |
@@ -109,6 +111,10 @@ Sie braucht Luftfeuchte und Wind; ohne Windstation gibt es keine gefühlte Tempe
 - Für die Strahlung zählt das Maximum der Stationen, weil Sensoren im Straßenraum oft
   verschattet sind. Die Zahl der Stationen mit Strahlung wird für den Wetterzustand
   mitgeführt.
+- Bei der Beleuchtungsstärke zählt ebenfalls das Maximum der Stationen, die sie melden.
+- PM1, PM2,5 und PM10 verwenden jeweils den Median der Stationen,
+  die nach der Ausreißerfilterung übrig bleiben und den Wert melden. Null und Werte nahe
+  null fließen ein.
 - Wind wird nie gemittelt: Geschwindigkeit, Richtung und Böe kommen von der einen
   Windstation aus dem eigenen Messnetz des Standorts. Die Böe ist die 3-Sekunden-Böe, oder
   die 1-Sekunden-Böe, wenn eine Station nur diese hat.

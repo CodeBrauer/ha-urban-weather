@@ -1,11 +1,12 @@
-<!-- source: 4717af38abbb121344b9a9b065b2caadbb5eb57b -->
+<!-- source: 349ab2aec9d8da6a70382e5b3a8bfdc0451b4a16 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
 [Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid und Helsinki](networks/index.md),
 dazu das Crowdsourcing-Messnetz [openSenseMap](networks/opensensemap.md). Sie liefert Klimawerte für einen Ort deiner
 Wahl: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck,
-Globalstrahlung und Wind.
+Globalstrahlung, Wind, Beleuchtungsstärke und Feinstaub, je nach
+Station.
 
 Die Integration wählt die Station, die deinen Ort am besten abbildet. Passt die nächste
 nicht (zu weit weg, andere Umgebung, auf einem Dach montiert), kombiniert sie stattdessen
@@ -49,7 +50,7 @@ Home Assistant nutzbar.
 
 | Messnetz | Stationen | Werte | Standortdaten |
 |---|---|---|---|
-| [Smart City Mannheim](networks/mannheim.md) | über 400 | Alle Werte; Wind an einigen Masten | Umgebung, Dach und Hochpunkt |
+| [Smart City Mannheim](networks/mannheim.md) | über 400 | Temperatur, Luftfeuchte, Luftdruck und Globalstrahlung; Wind an einigen Masten | Umgebung, Dach und Hochpunkt |
 | [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; manche Stationen messen auch Luftdruck, Globalstrahlung, Wind oder Niederschlag | Installationshöhe der Sensoren |
 | [Smart Climate Luftklima Basel](networks/basel.md) | etwa 70 | Temperatur und Niederschlag | Keine |
 | [Smart Urban Heat Map Bern](networks/bern.md) | etwa 40 | Temperatur und Luftfeuchte | Keine |
@@ -63,7 +64,7 @@ Home Assistant nutzbar.
 | [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | etwa 145 | Temperatur und Luftfeuchte; 44 auch Wind | Keine |
 | [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine |
 | [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 senden) | Temperatur | Keine (3 m hoch) |
-| [openSenseMap](networks/opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck (was die jeweilige Box misst) | Keine |
+| [openSenseMap](networks/opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck, Beleuchtungsstärke und PM1, PM2,5 und PM10, je nach Box | Keine |
 
 Ohne Standortdaten werden Stationen [nach Entfernung empfohlen](user/stations.md#messnetze-ohne-standortdaten).
 Ein Standort nutzt das Messnetz mit einer Station in der Nähe. Details:

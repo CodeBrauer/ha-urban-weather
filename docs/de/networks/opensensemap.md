@@ -1,4 +1,4 @@
-<!-- source: 417227d2c3d2896a1329ff69c3b08a31168f2a01 -->
+<!-- source: cacd58e7c300f375f2fa8aae1cfc61abb556a862 -->
 # openSenseMap
 
 !!! warning "Experimentell"
@@ -22,8 +22,8 @@
 
 Boxen weltweit, die meisten in Deutschland. Wie viele aktuelle Werte senden, schwankt je
 nach Region stark, von einer Handvoll bis zu einigen Dutzend pro 10 × 10 km. Die Integration liest
-Temperatur, Luftfeuchte und Luftdruck; Feinstaub, Beleuchtungsstärke oder UV werden noch
-nicht angeboten.
+Temperatur, Luftfeuchte, Luftdruck, Beleuchtungsstärke und Feinstaub (PM1, PM2,5 und PM10)
+von Boxen, die diese Werte messen.
 
 Gelistet werden nur Outdoor-Boxen, deren Temperatur sich in den letzten 3 Tagen gemeldet hat.
 
@@ -83,7 +83,8 @@ Zeile ist alles wieder da.
   Besitzer gewählt hat. Die Stationsliste wird einmal am Tag pro Gebiet aktualisiert,
   eine leere nach einer Stunde.
 - Sensortitel sind Freitext. Ein Wert wird deshalb zuerst an seiner Einheit erkannt (°C, %,
-  Pa, hPa, mbar) und dann am Titel (zum Beispiel `Temperatur`, `Lufttemperatur`,
+  Pa, hPa, mbar, lx, µg/m³) und dann am Titel (zum Beispiel `Temperatur`, `Lufttemperatur`,
+  `Beleuchtungsstärke`, `PM2.5`,
   `rel. Luftfeuchte`, `Humidity`, `Luftdruck`, `Barometer`). Boden-, Wasser-, Innen- und
   Gerätewerte, Taupunkt, Minimum und Maximum fallen weg, ebenso Sensoren, die die Integration
   nicht erkennt. Hat eine Box mehrere Sensoren für einen Wert, wird der mit einem
@@ -114,4 +115,6 @@ Eine Abfrage liefert alle Boxen, die Anzahl der Stationen kostet also nichts:
   fällt weg: Die anderen Messnetze liefern den Luftdruck an der Station, und beide
   unterscheiden sich um etwa 12 hPa pro 100 m Höhe.
 - Werte kommen als Text, manchmal mit vielen Nachkommastellen (`4.21964836120605`).
+- Günstige Feinstaubsensoren können bei hoher Luftfeuchte zu viel anzeigen. Die Integration
+  übernimmt die gemeldeten Werte.
 - Box-Namen wählen ihre Besitzer; sie können eine Straße oder eine Person nennen.

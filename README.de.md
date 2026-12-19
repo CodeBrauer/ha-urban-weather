@@ -9,7 +9,8 @@
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/07138bad942d41b39ab46b6f3760580e)](https://app.codacy.com/gh/CodeBrauer/ha-urban-weather/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
 Klimawerte für deinen Standort aus dichten Stadtklima-Messnetzen: Temperatur, Luftfeuchte,
-Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck, Globalstrahlung und Wind.
+Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck, Globalstrahlung, Wind,
+Beleuchtungsstärke und Feinstaub, je nach Station.
 Unterstützte Messnetze:
 
 - [Smart City Mannheim](https://smartmannheim.de/) (über 400 Stationen)
@@ -78,12 +79,13 @@ Home Assistant nutzbar.
   Messnetzes kann openSenseMap-Boxen in der Nähe hinzunehmen; die Stationen des Messnetzes
   dienen ihnen als Referenz.
 - **Sensoren**: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur,
-  Luftdruck\*, Globalstrahlung\*, Windgeschwindigkeit, Böe und Windrichtung (\*wenn die
-  gewählten Stationen sie messen), dazu Diagnose-Sensoren (verwendete Stationen,
-  Temperatur-Spannweite, letzte Messung, Temperatur jeder Station). Standardmäßig
+  Luftdruck, Globalstrahlung, Windgeschwindigkeit, Böe und Windrichtung,
+  Beleuchtungsstärke und PM1, PM2,5 und PM10
+  (openSenseMap), je nach gewählten Stationen. Diagnose-Sensoren zeigen verwendete Stationen,
+  Temperatur-Spannweite, letzte Messung und die Temperatur jeder Station. Standardmäßig
   deaktiviert: Minimum und Maximum der Temperatur im letzten 10-Minuten-Intervall und die
   Böenrichtung.
-- **Niederschlagsintensität** aus Basel und Dortmund, falls die gewählten Stationen sie messen.
+- **Niederschlagsintensität** aus Basel, Dortmund und Wien, falls die gewählten Stationen sie messen.
 - **Wetter-Entität** mit allen aktuellen Werten. Der Zustand (sonnig / teilweise bewölkt /
   bewölkt) wird tagsüber aus der Globalstrahlung geschätzt, wenn mindestens 3 Stationen sie
   liefern. Gemessener Niederschlag über 0 °C ergibt Regen, auch nachts; sonst ist der

@@ -9,7 +9,8 @@
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/07138bad942d41b39ab46b6f3760580e)](https://app.codacy.com/gh/CodeBrauer/ha-urban-weather/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
 Climate values for your location from dense urban climate networks: temperature, humidity,
-dew point, absolute humidity, apparent temperature, air pressure, global irradiance and wind.
+dew point, absolute humidity, apparent temperature, air pressure, global irradiance, wind,
+illuminance and particulate matter, depending on the stations.
 Supported networks:
 
 - [Smart City Mannheim](https://smartmannheim.de/) (400+ stations)
@@ -75,11 +76,11 @@ usable in Home Assistant.
   humidity is derived from the median dew point. A location of a city network can add
   openSenseMap boxes nearby; the network's stations serve as their reference.
 - **Sensors**: temperature, humidity, dew point, absolute humidity, apparent temperature,
-  air pressure*, global irradiance*, wind speed, gust and direction (*if the selected
-  stations measure it), plus diagnostic sensors (stations used, temperature spread, last
-  measurement, the temperature of each station). Disabled by default: minimum and maximum
+  air pressure, global irradiance, wind speed, gust and direction, illuminance and PM1, PM2.5 and PM10 (openSenseMap), depending on the
+  selected stations. Diagnostic sensors show stations used, temperature spread, last
+  measurement and the temperature of each station. Disabled by default: minimum and maximum
   temperature of the last 10-minute interval and the gust direction.
-- **Precipitation intensity** from Basel and Dortmund when the selected stations measure it.
+- **Precipitation intensity** from Basel, Dortmund and Wien when the selected stations measure it.
 - **Weather entity** with all current values. The condition (sunny / partly cloudy /
   cloudy) is estimated from irradiance during the day when at least 3 stations deliver it.
   Measured precipitation above 0 °C shows rainy, also at night; otherwise the condition is

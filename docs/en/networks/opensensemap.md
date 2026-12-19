@@ -21,7 +21,8 @@
 
 Boxes worldwide, most of them in Germany. How many send current values varies a lot by
 region, from a handful to a few dozen per 10 × 10 km. The integration reads temperature,
-humidity and air pressure; fine dust, illuminance or UV are not offered yet.
+humidity, air pressure, illuminance and particulate matter (PM1, PM2.5 and PM10) from
+boxes that measure them.
 
 Only outdoor boxes whose temperature reported in the last 3 days are listed.
 
@@ -79,7 +80,8 @@ the line is removed.
   owner chose. The station list is refreshed once a day per area, an empty one after an
   hour.
 - Sensor titles are free text, so a value is recognised by its unit first (°C, %, Pa,
-  hPa, mbar) and its title second (for example `Temperatur`, `Lufttemperatur`,
+  hPa, mbar, lx, µg/m³) and its title second (for example `Temperatur`, `Lufttemperatur`,
+  `Beleuchtungsstärke`, `PM2.5`,
   `rel. Luftfeuchte`, `Humidity`, `Luftdruck`, `Barometer`). Soil, water, indoor and device
   values, dew point, minimum and maximum are left out, as are sensors the integration does
   not recognise. With several sensors for one value, a box's sensor with a standard title
@@ -109,4 +111,5 @@ One request returns all boxes, so the number of stations costs nothing:
   left out: the other networks deliver the pressure at the station, and the two differ by
   about 12 hPa per 100 m of height.
 - Values come as text, sometimes with many decimals (`4.21964836120605`).
+- Low-cost particulate matter sensors can read high in humid air. Values are used as reported.
 - Box names are chosen by their owners and can name a street or a person.
