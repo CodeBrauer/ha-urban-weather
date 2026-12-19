@@ -12,7 +12,7 @@ from .bern import BERN
 from .bern import FEED as BERN_FEED
 from .buerstadt_lampertheim import BUERSTADT_LAMPERTHEIM, BuerstadtLampertheimProvider
 from .dortmund import DATASET as DORTMUND_DATASET
-from .dortmund import DORTMUND
+from .dortmund import DORTMUND, DortmundProvider
 from .dresden import DRESDEN
 from .dresden import FEED as DRESDEN_FEED
 from .fmi import FmiProvider
@@ -51,9 +51,7 @@ async def _async_create_basel(hass: HomeAssistant) -> Provider:
 
 
 async def _async_create_dortmund(hass: HomeAssistant) -> Provider:
-    return OpendatasoftProvider(
-        DORTMUND, DORTMUND_DATASET, async_get_clientsession(hass)
-    )
+    return DortmundProvider(DORTMUND, DORTMUND_DATASET, async_get_clientsession(hass))
 
 
 async def _async_create_bern(hass: HomeAssistant) -> Provider:

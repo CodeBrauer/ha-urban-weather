@@ -23,7 +23,7 @@ from custom_components.urban_weather.provider import (
 )
 from custom_components.urban_weather.stations import Station, pick_sensor
 
-from .common import OLDEST, async_get_json, is_number, parse_timestamp
+from .common import OLDEST, async_get_json, convert_value, is_number, parse_timestamp
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
@@ -32,9 +32,6 @@ if TYPE_CHECKING:
     import aiohttp
 
     from custom_components.urban_weather.provider import Network
-
-# Drops float artifacts of unit conversions (100.59 kPa x 10 = 1005.9000000000001).
-CONVERTED_DIGITS = 6
 
 
 @dataclass(frozen=True, slots=True)
@@ -184,10 +181,6 @@ def _current(
     return current or [sensor for sensor, _ in members]
 
 
-def _convert(value: float, factor: float | None) -> float:
-    return round(value * factor, CONVERTED_DIGITS) if factor else value
-
-
 def parse_measurements(
     records: list[dict[str, Any]],
     dataset: OpendatasoftDataset,
@@ -201,7 +194,7 @@ def parse_measurements(
         if not sensor_id or timestamp is None:
             continue
         values: dict[str, float] = {
-            mapped: _convert(float(record[name]), dataset.factors.get(name))
+            mapped: convert_value(float(record[name]), dataset.factors.get(name))
             for name, mapped in fields.items()
             if is_number(record.get(name))
         }
@@ -294,9 +287,9 @@ class OpendatasoftProvider(BulkProvider):
         return parse_measurements(records, dataset, self.network.fields)
 
     async def _async_export(
-        self, select: list[str], where: str
+        self, select: list[str], where: str, *, dataset_id: str | None = None
     ) -> list[dict[str, Any]]:
-        path = f"/catalog/datasets/{self.dataset.id}/exports/json"
+        path = f"/catalog/datasets/{dataset_id or self.dataset.id}/exports/json"
         params = {"select": ",".join(select)}
         if where:
             params["where"] = where

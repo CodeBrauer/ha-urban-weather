@@ -1,4 +1,4 @@
-<!-- source: d605e2a35fc92a087c59674e83a1bd058ea49920 -->
+<!-- source: 8b4bcc06f9201b4d51483742bcf3113291b97f24 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -105,6 +105,15 @@ passt.
 Entitäten, die die neue Auswahl nicht mehr liefert, werden nicht verfügbar und lassen sich
 löschen.
 
+!!! tip "Nach eigenem Zeitplan aktualisieren"
+    Um zum Beispiel nachts seltener zu aktualisieren, schalte in den *Systemoptionen* des
+    Eintrags *Abfrage von Änderungen aktivieren* aus und rufe `homeassistant.update_entity` in
+    einer Automation auf
+    ([Anleitung von Home Assistant, englisch](https://www.home-assistant.io/common-tasks/general/#defining-a-custom-polling-interval)).
+    Eine Entität pro Standort genügt, sie aktualisiert alle. Rufe die Aktion nicht öfter auf,
+    als das hier eingestellte Aktualisierungsintervall vorgibt: Das API-Budget ist für dieses
+    Intervall geplant, und Messwerte werden ohnehin 9 Minuten lang wiederverwendet.
+
 <div class="screenshots" markdown>
 
 ![Konfigurieren](../screenshots/08-options.png)
@@ -127,4 +136,7 @@ hinzu.
 
 Füge die Integration für jeden Ort erneut hinzu. Standorte eines Messnetzes teilen sich sein
 API-Budget: Jeder lässt den anderen weniger Stationen oder ein längeres Intervall. Lassen sie
-keinen Platz für eine einzige Station, bricht die Einrichtung mit einem Hinweis ab.
+keinen Platz für eine einzige Station, bricht die Einrichtung mit einem Hinweis ab. Nahe
+openSenseMap-Standorte teilen sich
+[eine Abfrage](api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze) und
+schränken sich nicht gegenseitig ein.
