@@ -16,7 +16,7 @@ its crowd-sourced boxes are used only when you choose them. All stations on one 
 | [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperature and humidity; about a third also air pressure, global irradiance and wind | None | Opendatasoft | `open-data.dortmund.de` |
 | [Smart Climate Luftklima Basel](basel.md) | about 70 | Temperature | None | Opendatasoft | `data.bs.ch` |
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperature and humidity | None | GeoJSON file | `stadtklima-zuerich.ch` |
-| [Sensor City Karlsruhe](karlsruhe.md) (unofficial) | 90+ | Temperature and humidity | None per station; height for all: mostly 4.5 m | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
+| [Sensor City Karlsruhe](karlsruhe.md) (unofficial) | About 100 | Temperature, humidity, pressure, irradiance | None per station; temperature typically at 4.5 m | ArcGIS FeatureServer (GeoJSON) | `geoportal.karlsruhe.de` |
 | [KLIPS Dresden](dresden.md) | about 120 | Temperature and humidity (hourly) | None per station; height for all: mostly lamp posts above 3 m | WFS (GeoJSON) | `kommisdd.dresden.de` |
 | [Stadt Temperatur Münster](muenster.md) | about 35 | Temperature and humidity | None | WFS (GeoJSON) | `geo.stadt-muenster.de` |
 | [Stadtklima Stuttgart](stuttgart.md) (unofficial) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None | ArcGIS FeatureServer (GeoJSON) | `services-eu1.arcgis.com` |

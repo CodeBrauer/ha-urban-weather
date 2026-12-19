@@ -51,7 +51,7 @@ usable in Home Assistant.
 | [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; about a third also air pressure, global irradiance and wind | Sensor installation height |
 | [Smart Climate Luftklima Basel](networks/basel.md) | about 70 | Temperature | None |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperature and humidity | None |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperature and humidity | None (mostly 4.5 m high) |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | About 100 | Temperature, humidity, pressure, irradiance | None (temperature typically at 4.5 m) |
 | [KLIPS Dresden](networks/dresden.md) | about 120 | Temperature and humidity (hourly) | None (mostly lamp posts above 3 m) |
 | [Stadt Temperatur Münster](networks/muenster.md) | about 35 | Temperature and humidity | None |
 | [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None |

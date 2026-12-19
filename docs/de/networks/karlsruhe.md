@@ -1,4 +1,4 @@
-<!-- source: 4b51b980455907079c4b1f2ae23c8f36dc830d6d -->
+<!-- source: 5848608ca7c015ada74cb8c5238166722de55690 -->
 # Sensor City Karlsruhe
 
 | | |
@@ -56,3 +56,5 @@ Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts
 - Stationen ohne Temperaturwert bleiben außen vor.
 - Die meisten Sensoren hängen 4,5 m über dem Boden statt in den üblichen 2 m. Die Stadt
   kalibriert sie nicht und prüft die Rohwerte nicht auf Plausibilität.
+
+Die Temperatursensoren messen auch Luftdruck in Pa und Globalstrahlung in W/m². Die Integration rechnet den Druck in hPa um. Wähle mindestens drei Stationen für den Wetterzustand am Tag. [Stadt Karlsruhe](https://www.karlsruhe.de/fileadmin/user_upload/03_Umwelt_Klima/031_Klimaschutz_und_Klimawandel/Klimaanpassung/Klimasensoren_Hinweise_zur_Datennutzung.pdf)
