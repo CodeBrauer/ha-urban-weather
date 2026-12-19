@@ -314,9 +314,12 @@ class ClimateSensor(UrbanWeatherEntity, SensorEntity):
         coordinator = self.coordinator
         data = coordinator.data
         used = {(r.reference, r.code): r.measurement for r in data.used}
+        # A selected sensor may only be its station's wind sensor by now.
         listed = {
-            (hub.provider.network.id, station.temperature_sensor_id): station
+            (hub.provider.network.id, sensor.id): station
             for hub, station in coordinator.temperature_stations
+            for sensor in (station.temperature_sensor, station.wind_sensor)
+            if sensor
         }
         checks: list[dict[str, Any]] = []
         for network, sensor_id in _selected_stations(coordinator):
@@ -326,7 +329,7 @@ class ClimateSensor(UrbanWeatherEntity, SensorEntity):
                     {
                         "network": network,
                         "code": sensor_id,
-                        "reason": Exclusion.UNLISTED,
+                        "reason": Exclusion.UNLISTED.value,
                     }
                 )
                 continue
@@ -339,7 +342,7 @@ class ClimateSensor(UrbanWeatherEntity, SensorEntity):
                 "name": station.district or station.name or station.code,
             }
             if rejection:
-                check["reason"] = rejection.reason
+                check["reason"] = rejection.reason.value
             if row:
                 check["timestamp"] = row.timestamp.isoformat()
                 for field in (Field.TEMPERATURE, Field.HUMIDITY):

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 
 import pytest
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
+from homeassistant.helpers.json import ExtendedJSONEncoder
 
 from custom_components.urban_weather.const import (
     CONF_TEMPERATURE_SENSORS,
@@ -75,3 +77,21 @@ async def test_network_and_its_access(hass: HomeAssistant, api: MagicMock) -> No
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
 
     assert diagnostics["network"] == {"id": MANNHEIM.id, "access": NetworkAccess.OPEN}
+
+
+async def test_download_with_a_station_left_out(
+    hass: HomeAssistant, api: MagicMock
+) -> None:
+    """The diagnostics can be downloaded while a station has no valid reading."""
+    api.async_get_measurements.side_effect = respond(
+        {NEAREST_SENSOR: {Field.TEMPERATURE: 12.0}, SECOND_SENSOR: {}}
+    )
+    entry = add_home_entry(
+        hass, **{CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR, SECOND_SENSOR]}
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+
+    # Encoded like the download; it fails for keys that are not JSON keys.
+    assert json.dumps(diagnostics, cls=ExtendedJSONEncoder)

@@ -365,12 +365,32 @@ async def test_six_station_checks_fit_state_attributes(
     combined = entity_registry.async_get_entity_id(
         "sensor", DOMAIN, f"{entry.entry_id}_temperature"
     )
-    attributes = dict(hass.states.get(combined).attributes)
+    state = hass.states.get(combined)
+    assert "station_checks" in state.state_info["unrecorded_attributes"]
+    attributes = dict(state.attributes)
     checks = attributes["station_checks"]
     assert len(checks) == 6
     assert checks[0]["reason"] == "implausible"
+    assert type(checks[0]["reason"]) is str, "templates would show an enum's repr"
     assert checks[0]["temperature"] == 120
     assert len(json.dumps(attributes).encode()) < 4096
+
+
+async def test_station_check_after_a_change_of_the_temperature_sensor(
+    hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
+) -> None:
+    """A selected sensor that is only its station's wind sensor now is not unlisted."""
+    api.async_get_measurements.side_effect = respond({NEAREST_SENSOR: TEMPERATURE})
+    entry = add_home_entry(hass, **{CONF_TEMPERATURE_SENSORS: [NEAREST_WIND_SENSOR]})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    combined = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_temperature"
+    )
+    attributes = hass.states.get(combined).attributes
+    [check] = attributes["station_checks"]
+    assert [check["code"]] == list(attributes["stations"])
+    assert "reason" not in check, "the station is used"
+    assert check["temperature"] == 20.0
 
 
 async def test_station_sensor_without_a_reading(
@@ -428,4 +448,5 @@ async def test_station_missing_from_the_list_keeps_its_sensor(
     )
     checks = hass.states.get(combined).attributes["station_checks"]
     assert checks[-1]["reason"] == "unlisted"
+    assert type(checks[-1]["reason"]) is str, "templates would show an enum's repr"
     assert checks[-1]["code"] == "unlisted"
