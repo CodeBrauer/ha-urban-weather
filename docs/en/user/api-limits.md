@@ -44,3 +44,7 @@ One request returns all stations, so the number of stations costs nothing:
 ```text
 requests per hour = 60 / update interval in minutes   (per location)
 ```
+
+### Bern
+
+One GeoJSON request returns every station. Locations share four measurement requests per hour plus one daily station list refresh.

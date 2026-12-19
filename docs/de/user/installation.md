@@ -1,4 +1,4 @@
-<!-- source: 64483585a1f815b40668b01def6272ed7be2f9f6 -->
+<!-- source: 7a49dde9b7693373150a04e15edf48ec389bcc15 -->
 # Installation
 
 ## Voraussetzungen
@@ -42,3 +42,5 @@ starten.
 
 Die zwischengespeicherten Stationslisten bleiben in `.storage/urban_weather.<network>.stations`
 (zum Beispiel `urban_weather.dortmund.stations`); die Dateien kannst du löschen.
+
+Für Bern muss `smart-urban-heat-map.ch` erreichbar sein.

@@ -50,6 +50,7 @@ usable in Home Assistant.
 | [Smart City Mannheim](networks/mannheim.md) | 400+ | All values; wind on some masts | Surroundings, roof and high point |
 | [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; about a third also air pressure, global irradiance and wind | None |
 | [Smart Climate Luftklima Basel](networks/basel.md) | about 70 | Temperature | None |
+| [Smart Urban Heat Map Bern](networks/bern.md) | 60 | Temperature and humidity | None |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperature and humidity | None |
 | [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperature and humidity | None (mostly 4.5 m high) |
 | [KLIPS Dresden](networks/dresden.md) | about 120 | Temperature and humidity (hourly) | None (mostly lamp posts above 3 m) |

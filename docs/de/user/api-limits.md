@@ -1,4 +1,4 @@
-<!-- source: c2d6c182a86197b3bc8bc46586f9e5ee7dafc95f -->
+<!-- source: 35c094e3b3ed13ada8ff9f7d7ade588ee74b305d -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -46,3 +46,7 @@ Eine Abfrage liefert alle Stationen, die Zahl der Stationen kostet also nichts:
 ```text
 Abfragen pro Stunde = 60 / Aktualisierungsintervall in Minuten   (pro Standort)
 ```
+
+### Bern
+
+Eine GeoJSON-Abfrage liefert alle Stationen. Das gemeinsame Budget beträgt vier Messwertabfragen pro Stunde plus eine tägliche Stationsliste.

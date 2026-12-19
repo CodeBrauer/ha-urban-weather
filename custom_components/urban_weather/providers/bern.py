@@ -1,0 +1,60 @@
+"""Smart Urban Heat Map of Bern and region."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from custom_components.urban_weather.const import Field, NetworkAccess
+from custom_components.urban_weather.provider import Network, RequestLimits
+
+from .common import OSM_CH
+from .geojson import GeoJsonFeed, number
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+
+def _current_value(properties: Mapping[str, Any], name: str) -> float | None:
+    """Read only observations marked current and plausible by the operator."""
+    if (
+        properties.get("outdated") is False
+        and properties.get("measurementsPlausible") is True
+    ):
+        return number(properties, name)
+    return None
+
+
+FIELDS: dict[str, Field] = {
+    "temperature": Field.TEMPERATURE,
+    "relativeHumidity": Field.HUMIDITY,
+}
+
+FEED = GeoJsonFeed(
+    station_id="stationId",
+    station_name="name",
+    timestamp="dateObserved",
+    parse_value=_current_value,
+)
+
+MEASUREMENT_LIMITS = ((1, 900), (4, 3600))
+STATION_LIST_LIMITS = ((1, 86400),)
+PER_HOUR = 4
+PLANNED_BUDGET_PER_HOUR = 4
+
+BERN = Network(
+    id="bern",
+    name="Smart Urban Heat Map Bern",
+    operator="Meteotest / Universität Bern",
+    area="Bern",
+    endpoint="https://smart-urban-heat-map.ch/api/v2/latest",
+    fields=FIELDS,
+    attribution="Meteotest / Universität Bern, CC BY 4.0",
+    access=NetworkAccess.OPEN,
+    limits=RequestLimits(
+        measurements=MEASUREMENT_LIMITS,
+        station_list=STATION_LIST_LIMITS,
+        per_hour=PER_HOUR,
+        planned_per_hour=PLANNED_BUDGET_PER_HOUR,
+    ),
+    tiles=OSM_CH,
+)

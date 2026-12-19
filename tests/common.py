@@ -169,6 +169,11 @@ def basel_records() -> list[dict[str, Any]]:
     return json.loads((FIXTURES / "basel.json").read_text("utf-8"))
 
 
+def bern_geojson() -> dict[str, Any]:
+    """One current and one outdated Bern /latest feature from 2026-12-18."""
+    return json.loads((FIXTURES / "bern.json").read_text("utf-8"))
+
+
 def zurich_geojson() -> dict[str, Any]:
     """
     Return the real latest.geojson of Zürich of 2026-11-22 (gzip decoded).

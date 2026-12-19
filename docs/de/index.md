@@ -1,4 +1,4 @@
-<!-- source: 99c0b701cd53975332d668564294b51d8dc77d8d -->
+<!-- source: 20bd7db3899e4c746dcf459a6d8cde085e850557 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
@@ -52,6 +52,7 @@ Home Assistant nutzbar.
 | [Smart City Mannheim](networks/mannheim.md) | über 400 | Alle Werte; Wind an einigen Masten | Umgebung, Dach und Hochpunkt |
 | [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine |
 | [Smart Climate Luftklima Basel](networks/basel.md) | etwa 70 | Temperatur | Keine |
+| [Smart Urban Heat Map Bern](networks/bern.md) | 60 | Temperatur und Luftfeuchte | Keine |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine |
 | [Sensor City Karlsruhe](networks/karlsruhe.md) | 90+ | Temperatur und Luftfeuchte | Keine (meist 4,5 m hoch) |
 | [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine (meist Laternenmasten über 3 m) |

@@ -31,6 +31,8 @@ from custom_components.urban_weather.provider import (
     ApiSensor,
 )
 from custom_components.urban_weather.providers import PROVIDERS, async_create_provider
+from custom_components.urban_weather.providers.bern import BERN
+from custom_components.urban_weather.providers.bern import FEED as BERN_FEED
 from custom_components.urban_weather.providers.common import parse_epoch_ms
 from custom_components.urban_weather.providers.dresden import (
     DRESDEN,
@@ -54,6 +56,7 @@ from .common import (
     ZURICH_HOME,
     ZURICH_NEAREST,
     ZURICH_NOW,
+    bern_geojson,
     configure,
     karlsruhe_geojson,
     location,
@@ -555,3 +558,13 @@ async def test_location_in_karlsruhe(
     assert states["humidity"].state == "74.0"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == KARLSRUHE.attribution
     assert "pressure" not in states, "pressure is not read"
+
+
+def test_bern_uses_only_current_plausible_stations() -> None:
+    """Outdated, missing quality and implausible observations supply no values."""
+    features = bern_geojson()["features"]
+    [station] = build_stations(features, BERN_FEED, BERN.fields)
+    assert station.code == features[0]["properties"]["stationId"]
+    for quality in (False, None):
+        features[0]["properties"]["measurementsPlausible"] = quality
+        assert not build_stations(features, BERN_FEED, BERN.fields)
