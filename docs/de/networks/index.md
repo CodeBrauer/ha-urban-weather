@@ -3,7 +3,7 @@ hide:
   - navigation
   - toc
 ---
-<!-- source: 4a345bed8ab6734476469fbda07476941c412ed3 -->
+<!-- source: 90e4c402b762dacadd1dc95585c4066166c75f62 -->
 # Unterstützte Messnetze
 
 Ein Messnetz ist eine Reihe von Stationen in einer Stadt, ohne Login veröffentlicht. Ein
@@ -14,8 +14,8 @@ auswählst. Alle Stationen auf einer Karte: [Stationskarte](map.md).
 | Messnetz | Stationen | Werte | Standortdaten | Plattform | Endpunkt |
 |---|---|---|---|---|---|
 | [Smart City Mannheim](mannheim.md) | über 400 | Alle Werte; Wind an einigen Masten | Umgebung, Dach und Hochpunkt | Eigene API | `api.smartmannheim.de` |
-| [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperatur und Luftfeuchte; etwa ein Drittel auch Luftdruck, Globalstrahlung und Wind | Keine | Opendatasoft | `open-data.dortmund.de` |
-| [Smart Climate Luftklima Basel](basel.md) | etwa 70 | Temperatur | Keine | Opendatasoft | `data.bs.ch` |
+| [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperatur und Luftfeuchte; manche Stationen messen auch Luftdruck, Globalstrahlung, Wind oder Niederschlag | Installationshöhe der Sensoren | Opendatasoft | `open-data.dortmund.de` |
+| [Smart Climate Luftklima Basel](basel.md) | etwa 70 | Temperatur und Niederschlag | Keine | Opendatasoft | `data.bs.ch` |
 | [Smart Urban Heat Map Bern](bern.md) | etwa 40 | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `smart-urban-heat-map.ch` |
 | [Klimamessnetz Bonn](bonn.md) | 45 | Temperatur, Luftfeuchte und teilweise Luftdruck | Keine | CSV | `storage.udp.bonn.de` |
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine | GeoJSON-Datei | `stadtklima-zuerich.ch` |

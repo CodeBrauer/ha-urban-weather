@@ -26,7 +26,7 @@ from custom_components.urban_weather.stations import Station, pick_sensor
 from .common import OLDEST, async_get_json, convert_value, is_number, parse_timestamp
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Mapping
+    from collections.abc import Callable, Collection, Mapping
     from datetime import datetime, timedelta
 
     import aiohttp
@@ -57,6 +57,10 @@ class OpendatasoftDataset:
     measurement_window: timedelta | None = None
     # Field name -> factor to the unit of the integration.
     factors: Mapping[str, float] = field(default_factory=dict)
+    # Conversions that depend on the sensor's reporting interval or error codes.
+    converters: Mapping[str, Callable[[str, float], float | None]] = field(
+        default_factory=dict
+    )
 
 
 def _records(payload: Any) -> list[dict[str, Any]]:
@@ -77,7 +81,12 @@ def _position(record: Mapping[str, Any], name: str) -> tuple[float, float] | Non
 
 
 def _has_values(record: Mapping[str, Any], fields: Mapping[str, Field]) -> bool:
-    return any(is_number(record.get(name)) for name in fields)
+    # Auxiliary fields alone must not hide an older station record.
+    return any(
+        is_number(record.get(name))
+        for name, mapped in fields.items()
+        if mapped in (Field.TEMPERATURE, Field.WIND_SPEED)
+    )
 
 
 def _newest_per_sensor(
@@ -193,11 +202,18 @@ def parse_measurements(
         timestamp = parse_timestamp(record.get(dataset.timestamp))
         if not sensor_id or timestamp is None:
             continue
-        values: dict[str, float] = {
-            mapped: convert_value(float(record[name]), dataset.factors.get(name))
-            for name, mapped in fields.items()
-            if is_number(record.get(name))
-        }
+        values: dict[str, float] = {}
+        for name, mapped in fields.items():
+            if not is_number(record.get(name)):
+                continue
+            raw = float(record[name])
+            value: float | None
+            if converter := dataset.converters.get(name):
+                value = converter(sensor_id, raw)
+            else:
+                value = convert_value(raw, dataset.factors.get(name))
+            if value is not None:
+                values[mapped] = value
         measurements.setdefault(sensor_id, []).append(
             Measurement(timestamp=timestamp, values=values)
         )
@@ -264,6 +280,13 @@ class OpendatasoftProvider(BulkProvider):
         """Group the stored sensor records into stations."""
         return build_stations(
             _records(payload.get("records")), self.dataset, self.network.fields
+        )
+
+    def has_all_fields(self, payload: dict[str, Any]) -> bool:
+        """Return True if the stored records were requested with all current fields."""
+        records = _records(payload.get("records"))
+        return all(
+            any(name in record for record in records) for name in self.network.fields
         )
 
     async def async_get_all_measurements(

@@ -13,8 +13,8 @@ its crowd-sourced boxes are used only when you choose them. All stations on one 
 | Network | Stations | Values | Siting data | Platform | Endpoint |
 |---|---|---|---|---|---|
 | [Smart City Mannheim](mannheim.md) | 400+ | All values; wind on some masts | Surroundings, roof and high point | Own API | `api.smartmannheim.de` |
-| [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperature and humidity; about a third also air pressure, global irradiance and wind | None | Opendatasoft | `open-data.dortmund.de` |
-| [Smart Climate Luftklima Basel](basel.md) | about 70 | Temperature | None | Opendatasoft | `data.bs.ch` |
+| [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperature and humidity; some stations also measure air pressure, global irradiance, wind or precipitation | Sensor installation height | Opendatasoft | `open-data.dortmund.de` |
+| [Smart Climate Luftklima Basel](basel.md) | about 70 | Temperature and precipitation | None | Opendatasoft | `data.bs.ch` |
 | [Smart Urban Heat Map Bern](bern.md) | about 40 | Temperature and humidity | None | GeoJSON file | `smart-urban-heat-map.ch` |
 | [Klimamessnetz Bonn](bonn.md) | 45 | Temperature, humidity and pressure at equipped stations | None | CSV | `storage.udp.bonn.de` |
 | [Stadtklimamessnetz Zürich](zurich.md) | 100+ | Temperature and humidity | None | GeoJSON file | `stadtklima-zuerich.ch` |

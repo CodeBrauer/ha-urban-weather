@@ -21,6 +21,7 @@ from homeassistant.const import (
     UnitOfPressure,
     UnitOfSpeed,
     UnitOfTemperature,
+    UnitOfVolumetricFlux,
 )
 from homeassistant.helpers import entity_registry as er
 
@@ -135,6 +136,15 @@ SENSORS: tuple[ClimateSensorDescription, ...] = (
         suggested_display_precision=0,
         value_fn=lambda e: e.pressure,
         available_fn=_provides(Field.PRESSURE),
+    ),
+    ClimateSensorDescription(
+        key="precipitation",
+        device_class=SensorDeviceClass.PRECIPITATION_INTENSITY,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfVolumetricFlux.MILLIMETERS_PER_HOUR,
+        suggested_display_precision=3,
+        value_fn=lambda e: e.precipitation,
+        available_fn=_provides(Field.PRECIPITATION),
     ),
     ClimateSensorDescription(
         key="irradiance",

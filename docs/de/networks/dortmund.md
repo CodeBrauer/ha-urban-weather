@@ -1,4 +1,4 @@
-<!-- source: 6d193c753142069e83b7dfa9af74f0ad7d572093 -->
+<!-- source: 9431e32877d504f2e43d6ddee5c4e69cbd9b7997 -->
 # Klimamessnetz Dortmund
 
 | | |
@@ -17,6 +17,7 @@
 
 76 Stationen in ganz Dortmund. Alle messen Temperatur und Luftfeuchte; etwa ein Drittel
 misst zusätzlich Luftdruck, Globalstrahlung und Wind (Geschwindigkeit, Böe und Richtung).
+Das Messnetz meldet auch Niederschlag.
 
 ## Stationskarte
 
@@ -56,6 +57,10 @@ Eine Messwertabfrage liefert alle Stationen, die Anzahl der Stationen kostet als
 - Black-Globe-Sensoren bleiben außen vor: Sie melden eine Strahlungstemperatur als
   Lufttemperatur, die in der Sonne mehrere Kelvin über der Lufttemperatur liegt.
 - Der Luftdruck kommt in kPa und wird in hPa umgerechnet.
+- Die Integration multipliziert die Fünf-Minuten-Mengen in `data_precipitation` mit 12
+  und erhält so mm/h. Das aktuelle ATM41-Gerät an `DOBDKP` meldet Stundenmengen, die bereits
+  der mittleren Intensität in mm/h entsprechen. Der Rohwert `32.767` kennzeichnet einen
+  Gerätefehler und wird verworfen.
 - Ein Sensor, der 24 Stunden still war, wird aus seiner Station herausgenommen, wenn die
   Station einen aktuellen Sensor hat. So verdeckt ein Sensor, der nicht mehr sendet, nicht
   seinen Ersatz.

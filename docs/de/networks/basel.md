@@ -1,4 +1,4 @@
-<!-- source: ab24b30886c98e84b77b56f80bb8485eb5948912 -->
+<!-- source: 381b1ef11dcad67990662495cfe1b4aba145fc10 -->
 # Smart Climate Luftklima Basel
 
 | | |
@@ -17,8 +17,8 @@
 
 Etwa 70 aktive Stationen in Basel und Umgebung; einige liegen jenseits der Grenze in
 Deutschland und Frankreich. Viele hängen an Straßenlaternen. Alle messen Temperatur. Das
-Messnetz hat keine Luftfeuchte, also gibt es keinen Taupunkt und keine gefühlte Temperatur.
-Niederschlag wird ebenfalls veröffentlicht, aber noch nicht genutzt.
+Messnetz veröffentlicht auch Niederschlag. Werte, die Luftfeuchte voraussetzen, bleiben
+nicht verfügbar. Dazu zählen Taupunkt und gefühlte Temperatur.
 
 ## Stationskarte
 
@@ -28,6 +28,8 @@ Niederschlag wird ebenfalls veröffentlicht, aber noch nicht genutzt.
 
 - Der Datensatz ist eine Zeitreihe, kein Eintrag pro Sensor: Jeder Sensor meldet etwa einmal
   pro Stunde, mit Lücken. Die Integration nutzt den neuesten Eintrag jedes Sensors, der einen Wert hat.
+- Die Niederschlagsmenge der letzten Stunde (`meta_rain_1h_val`, in mm) ergibt die mittlere
+  Intensität in mm/h für diese Stunde.
 - Jede Abfrage hat ein Zeitfenster, weil der ganze Datensatz Millionen Einträge enthält: Die
   Stationsliste blickt 7 Tage zurück, die Messwerte 3 Stunden. Sensoren, die tagelang
   schweigen, bleiben als Offline-Stationen in der Liste.

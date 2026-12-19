@@ -16,6 +16,7 @@
 
 76 stations across Dortmund. All of them measure temperature and humidity; about a third
 also measure air pressure, global irradiance and wind (speed, gust and direction).
+The network also reports precipitation.
 
 ## Station map
 
@@ -54,5 +55,8 @@ One measurement request returns all stations, so the number of stations costs no
 - Black globe sensors are left out: they report a radiant temperature as air temperature,
   which reads several kelvin above the air temperature in sunshine.
 - Air pressure is delivered in kPa and converted to hPa.
+- The integration multiplies the five-minute amounts in `data_precipitation` by 12 to get
+  mm/h. Dortmund's current ATM41 at `DOBDKP` reports hourly amounts, which already give
+  the mean intensity in mm/h. The raw value `32.767` marks a gauge error and is skipped.
 - A sensor that has been silent for 24 hours is left out of its station if the station has a
   current sensor, so a sensor that stopped sending does not shadow its replacement.

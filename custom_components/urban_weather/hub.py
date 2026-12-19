@@ -231,6 +231,9 @@ class ClimateHub:
             if not stations and self.area is None:
                 # A previous version may have saved an empty city list.
                 fetched_at = None
+            if payload is not None and not self.provider.has_all_fields(payload):
+                # Without the new field its sensors would be missing until a reload.
+                fetched_at = None
             fresh = None
             if fetched_at is None or now - fetched_at >= self._list_max_age(stations):
                 fresh = await self._async_fetch_sensor_list()

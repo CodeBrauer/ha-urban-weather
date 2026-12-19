@@ -176,6 +176,7 @@ class Estimate:
     absolute_humidity: float | None = None
     apparent_temperature: float | None = None
     pressure: float | None = None
+    precipitation: float | None = None
     irradiance: float | None = None
     irradiance_stations: int = 0
     wind_speed: float | None = None
@@ -298,6 +299,7 @@ def estimate(
             )
             result.absolute_humidity = absolute_humidity(temperature, humidity)
         result.pressure = _median(used, Field.PRESSURE)
+        result.precipitation = _median(used, Field.PRECIPITATION)
         irradiances = [v for r in used if (v := r.get(Field.IRRADIANCE)) is not None]
         result.irradiance = max(irradiances) if irradiances else None
         result.irradiance_stations = len(irradiances)

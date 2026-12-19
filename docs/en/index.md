@@ -48,8 +48,8 @@ usable in Home Assistant.
 | Network | Stations | Values | Siting data |
 |---|---|---|---|
 | [Smart City Mannheim](networks/mannheim.md) | 400+ | All values; wind on some masts | Surroundings, roof and high point |
-| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; about a third also air pressure, global irradiance and wind | Sensor installation height |
-| [Smart Climate Luftklima Basel](networks/basel.md) | about 70 | Temperature | None |
+| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; some stations also measure air pressure, global irradiance, wind or precipitation | Sensor installation height |
+| [Smart Climate Luftklima Basel](networks/basel.md) | about 70 | Temperature and precipitation | None |
 | [Smart Urban Heat Map Bern](networks/bern.md) | about 40 | Temperature and humidity | None |
 | [Klimamessnetz Bonn](networks/bonn.md) | 45 | Temperature, humidity and pressure at equipped stations | None |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperature and humidity | None |
