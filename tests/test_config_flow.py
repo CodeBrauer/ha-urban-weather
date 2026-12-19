@@ -443,8 +443,8 @@ async def test_map_unknown_link(
 
 
 async def test_reconfigure_moves_location(hass: HomeAssistant) -> None:
-    """A moved location gets new stations; interval and humidity offset stay."""
-    entry = add_home_entry(hass)
+    """A moved location gets new stations; interval, humidity offset and map stay."""
+    entry = add_home_entry(hass, **{CONF_SHOW_ON_MAP: True})
     result = await entry.start_reconfigure_flow(hass)
     assert result["step_id"] == "reconfigure"
     assert result["data_schema"]({})[CONF_LOCATION][CONF_LATITUDE] == HOME[0]
@@ -459,6 +459,7 @@ async def test_reconfigure_moves_location(hass: HomeAssistant) -> None:
     assert entry.options[CONF_TEMPERATURE_SENSORS] == [DENSE_SENSOR]
     assert entry.options[CONF_SCAN_INTERVAL] == 30
     assert entry.options[CONF_DEW_POINT_OFFSET] == -1.3
+    assert entry.options[CONF_SHOW_ON_MAP] is True
 
 
 @pytest.mark.parametrize(

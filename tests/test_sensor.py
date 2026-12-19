@@ -360,6 +360,13 @@ async def test_station_sensors_follow_the_selection(
         "the sensor of a deselected station is removed from the registry"
     )
 
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CONF_SHOW_ON_MAP: False}
+    )
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    attributes = hass.states.get(entity_id).attributes
+    assert not {ATTR_LATITUDE, ATTR_LONGITUDE} & attributes.keys()
+
 
 async def test_station_sensor_without_a_reading(
     hass: HomeAssistant, api: MagicMock, entity_registry: er.EntityRegistry
