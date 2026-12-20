@@ -49,9 +49,10 @@ sequenceDiagram
   second one gets the cached result.
 - With a `BulkProvider` one lock covers the network: a cache miss fetches the sensors of all
   enabled locations with one request and caches every station of the response, not only
-  those in use, so the locations share one request per refresh. A sensor missing from the
-  response is cached without measurements; removed sensors show up through the station
-  list instead of a `404`.
+  those in use, so the locations share one request per refresh. A sensor in use that is
+  missing from the response is cached without measurements; another station keeps its last
+  ones, which count until the network's `max_age`. Removed sensors show up through the
+  station list instead of a `404`.
 
 ## Rate limiter
 
@@ -103,7 +104,8 @@ the first fetch without history all sensors count as known, so only sensors adde
 are new. A sensor is new for `NEW_STATION_PERIOD`. Before it is saved, the provider can
 merge the fresh payload with the stored one (`merge_station_payloads()`); the FMI provider
 keeps stations that fell silent recently. If a version reads other fields, the list is
-refreshed regardless of its age. Before carrying over old readings, a GeoJSON provider
+refreshed regardless of its age. If a sensor in use is missing from that early refresh,
+the stored list stays in use until it is a day old. Before carrying over old readings, a GeoJSON provider
 requires a located station with a fresh mapped value. FMI requires recent measurements for
 at least one located station of the network. A city network needs at least one station in
 the merged list to count the refresh as successful. On failure it keeps any usable stored

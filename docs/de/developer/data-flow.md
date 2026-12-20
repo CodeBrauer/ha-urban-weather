@@ -1,4 +1,4 @@
-<!-- source: ef2fed4d1e9972fadd379b3a2a9f878c78afd1b5 -->
+<!-- source: 9efdbba1c5614bab30ef67a092482009c8dcdbb3 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -51,8 +51,9 @@ sequenceDiagram
 - Bei einem `BulkProvider` gilt ein Lock für das ganze Messnetz: Fehlt ein Wert im Cache,
   holt eine Abfrage die Sensoren aller aktivierten Standorte und cacht jede Station der
   Antwort, nicht nur die genutzten. So teilen sich die Standorte eine Abfrage pro
-  Aktualisierung. Ein Sensor, der in der Antwort fehlt, wird ohne Messwerte gecacht;
-  entfernte Sensoren zeigt die Stationsliste statt eines `404`.
+  Aktualisierung. Ein genutzter Sensor, der in der Antwort fehlt, wird ohne Messwerte
+  gecacht; andere Stationen behalten ihre letzten, die bis zum `max_age` des Messnetzes
+  gelten. Entfernte Sensoren zeigt die Stationsliste statt eines `404`.
 
 ## Rate-Limiter
 
@@ -105,7 +106,8 @@ ersten Mal auftauchte. Beim ersten Abruf ohne Historie gelten alle Sensoren als 
 Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den
 frischen Payload mit dem gespeicherten zusammenführen (`merge_station_payloads()`); der
 FMI-Provider behält so Stationen, die erst kürzlich verstummt sind. Liest eine
-Version andere Felder, wird die Liste unabhängig von ihrem Alter aktualisiert. Ein
+Version andere Felder, wird die Liste unabhängig von ihrem Alter aktualisiert. Fehlt
+dabei ein genutzter Sensor, gilt die gespeicherte Liste weiter, bis sie einen Tag alt ist. Ein
 GeoJSON-Provider übernimmt alte Messwerte nur, wenn die Antwort mindestens eine Station mit Position
 und einem erkannten Messwert enthält. FMI braucht aktuelle Messwerte für mindestens
 eine Station des Messnetzes mit Position. Bei einem städtischen Messnetz gilt der Abruf
