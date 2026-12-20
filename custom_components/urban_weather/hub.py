@@ -413,8 +413,9 @@ class ClimateHub:
         fetched = await provider.async_get_all_measurements(
             [self._sensors[s] for s in sensor_ids if s in self._sensors]
         )
-        # A sensor missing from the response has no recent measurements.
-        return {s: fetched.get(s, []) for s in sensor_ids}
+        # A sensor missing from the response has no recent measurements. Keep the other
+        # stations too: a location may select one before the next request is allowed.
+        return {s: [] for s in sensor_ids} | fetched
 
     def _sensor_ids_in_use(self) -> set[str]:
         """Return the sensors all enabled locations poll from the hub, set up or not."""

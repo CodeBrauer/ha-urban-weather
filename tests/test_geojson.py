@@ -14,6 +14,7 @@ from homeassistant.const import ATTR_ATTRIBUTION, CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.urban_weather.aggregation import latest_valid
 from custom_components.urban_weather.const import (
@@ -81,7 +82,6 @@ if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers import entity_registry as er
-    from pytest_homeassistant.common import MockConfigEntry
     from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
@@ -878,6 +878,35 @@ async def test_location_in_vienna_recovers_from_a_failed_station_list(
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
+
+
+async def test_second_location_in_vienna_reads_the_cached_response(
+    hass: HomeAssistant,
+    vienna: AiohttpClientMocker,
+    api: Any,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A station no location used yet needs no request of its own."""
+    first = add_home_entry(
+        hass, network=VIENNA.id, temperature_sensors=[VIENNA_NEAREST]
+    )
+    await hass.config_entries.async_setup(first.entry_id)
+    await hass.async_block_till_done()
+    requests = vienna.call_count
+
+    freezer.tick(timedelta(minutes=2))
+    second = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="second",
+        data=first.data,
+        options={**first.options, CONF_TEMPERATURE_SENSORS: ["11035"]},
+    )
+    second.add_to_hass(hass)
+    await hass.config_entries.async_setup(second.entry_id)
+    await hass.async_block_till_done()
+
+    assert second.state is ConfigEntryState.LOADED
+    assert vienna.call_count == requests
 
 
 async def test_location_in_vienna(

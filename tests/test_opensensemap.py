@@ -538,10 +538,12 @@ async def test_one_request_per_refresh(
     for box_id in (BOX_COOL, BOX_PRESSURE):
         assert await hub.async_get_measurements(box_id)
     assert boxes_at_home.call_count == 2, "both boxes in one request"
+    assert await hub.async_get_measurements(OPENSENSEMAP_WARM)  # not in use, cached
+    assert boxes_at_home.call_count == 2
     with pytest.raises(RequestDeferredError):
-        await hub.async_get_measurements(OPENSENSEMAP_WARM)  # not in use, not cached
+        await hub.async_get_measurements("unlisted")  # not in the response
     freezer.tick(timedelta(minutes=1, seconds=1))
-    assert await hub.async_get_measurements(OPENSENSEMAP_WARM)
+    assert await hub.async_get_measurements("unlisted") == []
     assert boxes_at_home.call_count == 3
 
 

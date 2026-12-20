@@ -1,4 +1,4 @@
-<!-- source: 9b936b2822a48113885e652de0983ee76f422239 -->
+<!-- source: cd31a984e91701d4c86aba07b6ec63dd6bd474ed -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -49,7 +49,8 @@ sequenceDiagram
 - Ein Lock pro Sensor verhindert, dass zwei Standorte denselben Sensor gleichzeitig
   abfragen; der zweite bekommt das Ergebnis aus dem Cache.
 - Bei einem `BulkProvider` gilt ein Lock für das ganze Messnetz: Fehlt ein Wert im Cache,
-  holt eine Abfrage die Sensoren aller aktivierten Standorte und cacht jeden einzeln, so
+  holt eine Abfrage die Sensoren aller aktivierten Standorte und cacht jede Station der
+  Antwort, nicht nur die genutzten, so
   teilen sich die Standorte eine Abfrage pro Aktualisierung. Ein Sensor, der in der Antwort
   fehlt, wird ohne Messwerte gecacht; entfernte Sensoren zeigt die Stationsliste statt
   eines `404`.

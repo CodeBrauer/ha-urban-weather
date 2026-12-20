@@ -48,8 +48,8 @@ sequenceDiagram
 - A lock per sensor prevents two locations from fetching the same sensor at once; the
   second one gets the cached result.
 - With a `BulkProvider` one lock covers the network: a cache miss fetches the sensors of all
-  enabled locations with one request and caches each of them, so the locations share one
-  request per refresh. A sensor missing from the response is cached without measurements;
+  enabled locations with one request and caches every station of the response, not only
+  those in use, so the locations share one request per refresh. A sensor missing from the response is cached without measurements;
   removed sensors show up through the station list instead of a `404`.
 
 ## Rate limiter
