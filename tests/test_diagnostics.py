@@ -95,3 +95,11 @@ async def test_download_with_a_station_left_out(
 
     # Encoded like the download; it fails for keys that are not JSON keys.
     assert json.dumps(diagnostics, cls=ExtendedJSONEncoder)
+    [left_out] = diagnostics["rejected"]
+    assert left_out["code"] == diagnostics["stations"][1]["code"]
+    assert left_out["reference"] is True
+    assert left_out["reason"] == "missing"
+    assert left_out["timestamp"] is None
+    assert "name" in diagnostics["stations"][1]
+    assert "temperature_height" in diagnostics["stations"][1]
+    assert diagnostics["hub"]["allow_unlimited_requests"] is False

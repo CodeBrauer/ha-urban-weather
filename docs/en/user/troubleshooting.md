@@ -93,8 +93,8 @@ actions:
 
 ## Diagnostics and logs
 
-- *Download diagnostics* on the integration entry: stations, readings, combined values and
-  request budget, without the location's coordinates.
+- *Download diagnostics* on the integration entry: stations, readings, why a station
+  was left out, combined values and request budget, without the location's coordinates.
 - *Enable debug logging* on the integration entry, or permanently in `configuration.yaml`:
 
 ```yaml

@@ -63,6 +63,17 @@ async def async_get_config_entry_diagnostics(
             }
             for reading in (data.used + data.dropped if data else [])
         ],
+        "rejected": [
+            {
+                "code": code,
+                "reference": reference,
+                "reason": rejected.reason,
+                "timestamp": rejected.measurement.timestamp
+                if rejected.measurement
+                else None,
+            }
+            for (reference, code), rejected in (data.rejected.items() if data else [])
+        ],
         "hub": coordinator.hub.diagnostics(),
     }
 
@@ -71,11 +82,13 @@ def _station(station: Station) -> dict[str, Any]:
     sensor = required(station.temperature_sensor)
     return {
         "code": station.code,
+        "name": station.name,
         "district": station.district,
         "lcz": station.lcz,
         "lcz_source": station.lcz_source,
         "zone": station.zone,
         "height_above_ground": station.height_above_ground,
+        "temperature_height": station.temperature_height,
         "temperature_sensor": sensor.name,
         "parameters": sorted(sensor.parameters),
     }

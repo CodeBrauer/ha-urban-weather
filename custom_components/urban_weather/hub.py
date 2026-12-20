@@ -449,6 +449,7 @@ class ClimateHub:
             "new_sensors": sorted(s for s in self._first_seen if self.is_new(s)),
             "cached_sensors": len(self._measurements),
             "rate_limited": self._measurement_limiter.blocked,
+            "allow_unlimited_requests": self.allow_unlimited_requests,
             "seconds_until_next_request": round(self._measurement_limiter.wait_time()),
         }
 
