@@ -172,7 +172,8 @@ class RequestLimits:
     # (max requests, window in seconds); every window must have room for a request.
     measurements: tuple[tuple[int, float], ...]
     station_list: tuple[tuple[int, float], ...]
-    # Documented measurement requests per hour, shown to the user.
+    # Measurement requests per hour shown to the user: the documented limit, or the
+    # integration's own cap without one.
     per_hour: int
     # What the station selection plans with, below the documented limit.
     planned_per_hour: int

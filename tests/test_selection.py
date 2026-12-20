@@ -135,11 +135,17 @@ async def test_selection_without_hourly_limit(hass: HomeAssistant) -> None:
     }
     placeholders = await selection.async_placeholders(sensor_ids(15), WIND)
     assert placeholders["interval"] == "15"
-    assert placeholders["request_count"] == "92 API requests per hour"
+    assert placeholders["request_count"] == "92"
     payload = await selection.async_map_payload(sensor_ids(15), WIND)
     assert payload["budget"]["per_hour"] is None
     assert payload["budget"]["max_stations"] == 15
     assert payload["budget"]["requests"] == list(range(17))
+
+
+async def test_request_count_with_hourly_limit(hass: HomeAssistant) -> None:
+    """Digits only, so the text around them decides the language."""
+    placeholders = await make_selection(hass).async_placeholders(sensor_ids(2), WIND)
+    assert placeholders["request_count"] == "12/28"
 
 
 async def test_map_counts_one_request_per_sensor(hass: HomeAssistant) -> None:

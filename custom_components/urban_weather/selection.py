@@ -593,11 +593,11 @@ class StationSelection:
                 **self.budget_used_placeholders()
             )
         planned = self.planned_requests(len(selected), wind, shown_interval)
-        count = self.translate(
-            "budget", "unlimited" if self.allow_unlimited_requests else "limited"
-        ).format(planned=planned, budget=self._budget)
         return {
-            "request_count": count,
+            # Digits only: the text around them is shown in the user's language.
+            "request_count": str(planned)
+            if self.allow_unlimited_requests
+            else f"{planned}/{self._budget}",
             "unlimited_stations": str(CANDIDATE_STATIONS),
             "recommendation": self.recommendation_text(),
             "budget_note": budget_note,
