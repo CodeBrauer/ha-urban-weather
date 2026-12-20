@@ -12,6 +12,7 @@ import pytest
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
 
+from custom_components.urban_weather.aggregation import Exclusion
 from custom_components.urban_weather.const import (
     CATCH_UP_MARGIN_S,
     CONF_SCAN_INTERVAL,
@@ -25,6 +26,7 @@ from custom_components.urban_weather.const import (
     Field,
 )
 from custom_components.urban_weather.coordinator import issue_id
+from custom_components.urban_weather.hub import async_get_hub
 from custom_components.urban_weather.provider import (
     ApiConnectionError,
     ApiRateLimitError,
@@ -154,6 +156,31 @@ async def test_deferred_sensors_are_fetched_later(
     await hass.async_block_till_done()
     assert api.async_get_measurements.await_count == 5, "only the deferred sensor"
     assert coordinator.data.wind_speed == 3.0
+
+
+async def test_station_not_requested_yet_is_deferred(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A station waiting for the request budget is not reported as without values."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    sensors = [
+        station.temperature_sensor.id
+        for station in await hub.async_get_stations()
+        if station.temperature_sensor
+    ][:6]
+    api.async_get_measurements.side_effect = respond(
+        {sensor: {Field.TEMPERATURE: 12.0} for sensor in sensors}
+    )
+    entry = add_home_entry(hass, **{CONF_TEMPERATURE_SENSORS: sensors})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    reasons = [reading.reason for reading in coordinator.data.rejected.values()]
+    assert reasons == [Exclusion.DEFERRED] * 2
+
+    freezer.tick(timedelta(seconds=120 + CATCH_UP_MARGIN_S))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not coordinator.data.rejected
 
 
 async def test_waiting_for_budget_without_any_values(

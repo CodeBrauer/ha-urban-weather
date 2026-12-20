@@ -68,7 +68,8 @@ identify the value, and only values within 15 minutes of the temperature are com
 The integration looks for the newest plausible temperature within the
 [age and value limits](../developer/aggregation.md). If none qualifies, `reason` explains
 why with `missing` (no temperature available), `too_old`, `future` (more than two minutes
-ahead) or `implausible` (outside the range).
+ahead), `implausible` (outside the range) or `deferred` (not requested yet because the
+request budget is used up for the moment; it follows shortly).
 
 With at least four stations of its own, the location checks in rounds for temperatures
 more than 2.5 K from the median. It always drops fewer than half. Added boxes are checked

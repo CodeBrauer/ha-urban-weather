@@ -363,10 +363,10 @@ class ClimateHub:
         seen = dt_util.parse_datetime(first_seen) if first_seen else None
         return seen is not None and dt_util.utcnow() - seen < NEW_STATION_PERIOD
 
-    def cached_measurements(self, sensor_id: str) -> list[Measurement]:
-        """Return the last fetched measurements of a sensor (possibly stale)."""
+    def cached_measurements(self, sensor_id: str) -> list[Measurement] | None:
+        """Return the last fetched measurements (possibly stale), None if never."""
         cached = self._measurements.get(sensor_id)
-        return cached.measurements if cached else []
+        return cached.measurements if cached else None
 
     async def async_get_measurements(self, sensor_id: str) -> list[Measurement]:
         """

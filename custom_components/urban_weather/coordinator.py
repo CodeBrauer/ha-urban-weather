@@ -15,6 +15,8 @@ from homeassistant.util import dt as dt_util
 
 from .aggregation import (
     Estimate,
+    Exclusion,
+    RejectedReading,
     StationReading,
     estimate,
     latest_valid,
@@ -270,8 +272,10 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
                 hub, station, sensor, now, needs=Field.TEMPERATURE
             )
             if latest is None:
-                rejected[hub is self.hub, station.code] = rejected_temperature(
-                    series, now, hub.provider.network.max_age
+                rejected[hub is self.hub, station.code] = (
+                    RejectedReading(Exclusion.DEFERRED)
+                    if series is None
+                    else rejected_temperature(series, now, hub.provider.network.max_age)
                 )
                 continue
             readings.append(
@@ -374,7 +378,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         *,
         needs: Field | None = None,
         track_availability: bool = True,
-    ) -> tuple[Measurement | None, list[Measurement]]:
+    ) -> tuple[Measurement | None, list[Measurement] | None]:
         is_extra = hub is not self.hub
         label = (
             (station.name or station.code)
@@ -384,6 +388,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         if is_extra and hub.station_for_sensor(sensor.id) is None:
             self._set_issue("extra_station_offline", sensor.id, label, active=False)
             track_availability = False
+        measurements: list[Measurement] | None
         try:
             measurements = await hub.async_get_measurements(sensor.id)
         except RequestDeferredError as err:
@@ -400,7 +405,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             self._request_error = (hub, err)
             return None, []
         latest = latest_valid(
-            measurements, now, hub.provider.network.max_age, needs=needs
+            measurements or [], now, hub.provider.network.max_age, needs=needs
         )
         if not track_availability:
             return latest, measurements
