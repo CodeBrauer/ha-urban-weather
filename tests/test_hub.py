@@ -49,6 +49,8 @@ from .common import (
     MEASUREMENTS,
     NEAREST_SENSOR,
     NEAREST_WIND_SENSOR,
+    SECOND_SENSOR,
+    add_home_entry,
     mannheim_provider,
     sensors_payload,
     store_sensor_list,
@@ -339,6 +341,38 @@ async def test_stored_list_of_other_fields_is_requested_once(
     hub = await async_get_hub(hass, MANNHEIM.id)
     await hub.async_get_stations()
     api.async_get_sensors_payload.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    ("selected", "kept"),
+    [(NEAREST_SENSOR, True), (SECOND_SENSOR, False)],
+    ids=["station_in_use", "unused_station"],
+)
+async def test_early_refresh_keeps_stations_in_use(  # noqa: PLR0913, PLR0917
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    selected: str,
+    kept: bool,  # noqa: FBT001
+) -> None:
+    """A station missing right after an update is dropped a day after the last list."""
+    store_sensor_list(hass_storage, timedelta(hours=1))
+    del hass_storage[MANNHEIM_STORAGE_KEY]["data"]["fields"]
+    payload = sensors_payload()
+    payload["sensors"] = [s for s in payload["sensors"] if s["id"] != NEAREST_SENSOR]
+    api.async_get_sensors_payload.return_value = payload
+    add_home_entry(hass, temperature_sensors=[selected])
+    hub = await async_get_hub(hass, MANNHEIM.id)
+
+    for _ in range(2):
+        await hub.async_get_stations()
+        assert (hub.station_for_sensor(NEAREST_SENSOR) is not None) is kept
+    assert api.async_get_sensors_payload.await_count == 1
+
+    freezer.tick(timedelta(hours=23))
+    await hub.async_get_stations()
+    assert hub.station_for_sensor(NEAREST_SENSOR) is None
 
 
 async def test_old_stored_station_list_used_when_api_fails(

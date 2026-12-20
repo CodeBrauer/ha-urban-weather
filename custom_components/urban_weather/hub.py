@@ -186,6 +186,16 @@ def track_first_seen(
     }
 
 
+def _sensors_by_id(stations: Iterable[Station]) -> dict[str, ApiSensor]:
+    """Return the sensors of stations by their id."""
+    return {
+        sensor.id: sensor
+        for station in stations
+        for sensor in (station.temperature_sensor, station.wind_sensor)
+        if sensor
+    }
+
+
 class ClimateHub:
     """
     One instance per network, shared by the config entries of that network.
@@ -277,6 +287,7 @@ class ClimateHub:
                 # A previous version may have saved an empty city list.
                 fetched_at = None
             fields = sorted(self.provider.network.fields)
+            stored_at = fetched_at
             if stored and stored.get("fields") != fields:
                 # Saved by a version that read other fields: refresh it now, or the
                 # sensors of a new field would be missing.
@@ -287,7 +298,15 @@ class ClimateHub:
                 if fresh is not None:
                     fresh = self.provider.merge_station_payloads(payload, fresh)
                     refreshed = self.provider.build_stations(fresh)
-                    if refreshed or self.area is not None:
+                    if (
+                        stored_at
+                        and now - stored_at < self._list_max_age(stations)
+                        and self._drops_used_sensor(stations, refreshed)
+                    ):
+                        # Early refresh: a station may be missing for a moment only,
+                        # and a location without its stations does not start.
+                        fetched_at, fresh = stored_at, None
+                    elif refreshed or self.area is not None:
                         stations, payload, fetched_at = refreshed, fresh, now
                     else:
                         LOGGER.warning(
@@ -310,6 +329,11 @@ class ClimateHub:
                 )
             self._first_seen = first_seen or {}
             return required(self._stations)
+
+    def _drops_used_sensor(self, old: list[Station], new: list[Station]) -> bool:
+        """Return True if a sensor in use is in the old station list only."""
+        dropped = _sensors_by_id(old).keys() - _sensors_by_id(new).keys()
+        return bool(dropped & self._sensor_ids_in_use())
 
     def _block(self, seconds: float) -> None:
         """Pause both limiters: the API's cooldown applies to all its requests."""
@@ -341,13 +365,13 @@ class ClimateHub:
     ) -> None:
         self._stations = stations
         self._stations_fetched_at = fetched_at
-        self._sensor_index = {}
-        self._sensors = {}
-        for station in self._stations:
-            for sensor in (station.temperature_sensor, station.wind_sensor):
-                if sensor:
-                    self._sensor_index[sensor.id] = station
-                    self._sensors[sensor.id] = sensor
+        self._sensors = _sensors_by_id(stations)
+        self._sensor_index = {
+            sensor.id: station
+            for station in stations
+            for sensor in (station.temperature_sensor, station.wind_sensor)
+            if sensor
+        }
 
     def station_for_sensor(self, sensor_id: str) -> Station | None:
         """Return the station a sensor belongs to (after async_get_stations)."""
