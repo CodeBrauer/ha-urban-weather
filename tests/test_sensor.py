@@ -281,6 +281,7 @@ async def test_attributes_name_only_what_is_measured(
         "sensor", DOMAIN, f"{entry_id}_{FAKE_STATION}"
     )
     assert ("humidity" in hass.states.get(station).attributes) is humidity
+    assert "sensor_height_m" not in hass.states.get(station).attributes
 
 
 @pytest.mark.parametrize(

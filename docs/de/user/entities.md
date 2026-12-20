@@ -1,4 +1,4 @@
-<!-- source: d5eb10b12f9785e5492d452ad677f159e9a9e41a -->
+<!-- source: b686d6d8c41b6b8ee48c8e443ce631e6ff83cadf -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -55,6 +55,7 @@ Station eine große Temperatur-Spannweite verursacht, zum Beispiel eine in der S
 | `distance_km` | Entfernung vom Standort |
 | `timestamp` | Zeitpunkt des Messwerts der Station |
 | `humidity` | Luftfeuchte der Station (nur wenn sie Luftfeuchte misst) |
+| `sensor_height_m` | Höhe des Temperatursensors in Metern (nur wenn das Messnetz sie veröffentlicht: Dortmund, Mannheim) |
 
 Aktiviere unter *Konfigurieren* die Option *Stationssensoren auf der Karte anzeigen*.
 Dann erhalten die Stationssensoren `latitude` und `longitude`. Die Home-Assistant-Karte

@@ -53,6 +53,7 @@ station causes a large temperature spread, for example one in the sun.
 | `distance_km` | Distance from the location |
 | `timestamp` | Time of the station's reading |
 | `humidity` | Humidity of the station (only if it measures humidity) |
+| `sensor_height_m` | Height of the temperature sensor in metres (only if the network publishes it: Dortmund, Mannheim) |
 
 Turn on *Show station sensors on the map* under *Configure* to add `latitude` and
 `longitude` to the station sensors. This can also put private boxes on the Home Assistant

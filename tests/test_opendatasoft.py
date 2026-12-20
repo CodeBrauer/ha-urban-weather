@@ -389,6 +389,8 @@ async def test_location_in_dortmund(
     }
     assert states["temperature"].state == "6.7"
     assert states["pressure"].state == "1008.4"
+    station = states[f"station_{DORTMUND.id}_{DORTMUND_NEAREST}"]
+    assert station.attributes["sensor_height_m"] == 3.3
     assert float(states["precipitation"].state) == 0
     assert states["wind_speed"].state == "3.78", "1.05 m/s in km/h"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == DORTMUND.attribution
