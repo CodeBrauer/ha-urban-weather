@@ -1,4 +1,4 @@
-<!-- source: cd31a984e91701d4c86aba07b6ec63dd6bd474ed -->
+<!-- source: ef2fed4d1e9972fadd379b3a2a9f878c78afd1b5 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -50,10 +50,9 @@ sequenceDiagram
   abfragen; der zweite bekommt das Ergebnis aus dem Cache.
 - Bei einem `BulkProvider` gilt ein Lock für das ganze Messnetz: Fehlt ein Wert im Cache,
   holt eine Abfrage die Sensoren aller aktivierten Standorte und cacht jede Station der
-  Antwort, nicht nur die genutzten, so
-  teilen sich die Standorte eine Abfrage pro Aktualisierung. Ein Sensor, der in der Antwort
-  fehlt, wird ohne Messwerte gecacht; entfernte Sensoren zeigt die Stationsliste statt
-  eines `404`.
+  Antwort, nicht nur die genutzten. So teilen sich die Standorte eine Abfrage pro
+  Aktualisierung. Ein Sensor, der in der Antwort fehlt, wird ohne Messwerte gecacht;
+  entfernte Sensoren zeigt die Stationsliste statt eines `404`.
 
 ## Rate-Limiter
 
@@ -101,14 +100,13 @@ flowchart TD
 ```
 
 Die gespeicherte Kopie (`.storage/urban_weather.<network>.stations`) enthält den rohen Payload, den
-Abrufzeitpunkt, die damaligen Felder des Messnetzes und für jeden Sensor, wann er zum ersten Mal auftauchte. Beim ersten Abruf
-ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein
+Abrufzeitpunkt, die damaligen Felder des Messnetzes und für jeden Sensor, wann er zum
+ersten Mal auftauchte. Beim ersten Abruf ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein
 Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den
 frischen Payload mit dem gespeicherten zusammenführen (`merge_station_payloads()`); der
 FMI-Provider behält so Stationen, die erst kürzlich verstummt sind. Liest eine
 Version andere Felder, wird die Liste unabhängig von ihrem Alter aktualisiert. Ein
-GeoJSON-Provider
-übernimmt alte Messwerte nur, wenn die Antwort mindestens eine Station mit Position
+GeoJSON-Provider übernimmt alte Messwerte nur, wenn die Antwort mindestens eine Station mit Position
 und einem erkannten Messwert enthält. FMI braucht aktuelle Messwerte für mindestens
 eine Station des Messnetzes mit Position. Bei einem städtischen Messnetz gilt der Abruf
 als erfolgreich, wenn die zusammengeführte Liste mindestens eine Station enthält.
