@@ -52,6 +52,7 @@ from custom_components.urban_weather.const import (
     MAX_SELECTED_STATIONS,
     NO_WIND_SENSOR,
     STORAGE_KEY,
+    STORAGE_VERSION,
     Environment,
     Field,
 )
@@ -542,6 +543,53 @@ async def test_one_request_per_refresh(
     freezer.tick(timedelta(minutes=1, seconds=1))
     assert await hub.async_get_measurements(OPENSENSEMAP_WARM)
     assert boxes_at_home.call_count == 3
+
+
+async def test_update_adds_the_new_values(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    opensensemap: AiohttpClientMocker,  # noqa: ARG001
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Right after an update a location has the particulate matter of its boxes."""
+    payload = station_payload(opensensemap_boxes(), AREA, OPENSENSEMAP_NOW)
+    particles = {Field.PM1, Field.PM25, Field.PM10}
+    measuring = [box["id"] for box in payload["boxes"] if particles & {*box["fields"]}]
+    for box in payload["boxes"]:
+        box["fields"] = [
+            field
+            for field in box["fields"]
+            if field not in particles | {Field.ILLUMINANCE}
+        ]
+    key = STORAGE_KEY.format(network=hub_key(OPENSENSEMAP.id, AREA))
+    hass_storage[key] = {
+        "version": STORAGE_VERSION,
+        "minor_version": 1,
+        "key": key,
+        "data": {
+            "fetched_at": (OPENSENSEMAP_NOW - timedelta(hours=1)).isoformat(),
+            "payload": payload,
+        },
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            **HOME_DATA,
+            CONF_LATITUDE: OPENSENSEMAP_HOME[0],
+            CONF_LONGITUDE: OPENSENSEMAP_HOME[1],
+            CONF_NETWORK: OPENSENSEMAP.id,
+            CONF_AREA: AREA.as_data(),
+        },
+        options={CONF_TEMPERATURE_SENSORS: measuring},
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    for key in ("pm10", "pm25"):
+        assert entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.entry_id}_{key}"
+        ), key
 
 
 async def test_rate_limited_station_list_pauses_polling(

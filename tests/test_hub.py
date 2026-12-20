@@ -319,6 +319,28 @@ async def test_fresh_stored_station_list_used_without_request(
     api.async_get_sensors_payload.assert_not_awaited()
 
 
+async def test_stored_list_of_other_fields_is_requested_once(
+    hass: HomeAssistant, hass_storage: dict[str, Any], api: MagicMock
+) -> None:
+    """A list without the fields it was read with is refreshed, but only once."""
+    payload = sensors_payload()
+    payload["paramSets"] = [
+        [name for name in names if name != "atmosphericPressure"]
+        for names in payload["paramSets"]
+    ]
+    api.async_get_sensors_payload.return_value = payload
+    store_sensor_list(hass_storage, timedelta(hours=1))
+    del hass_storage[MANNHEIM_STORAGE_KEY]["data"]["fields"]
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    await hub.async_get_stations()
+    api.async_get_sensors_payload.assert_awaited_once()
+
+    del hass.data[DATA_HUBS]  # as after a restart
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    await hub.async_get_stations()
+    api.async_get_sensors_payload.assert_awaited_once()
+
+
 async def test_old_stored_station_list_used_when_api_fails(
     hass: HomeAssistant,
     hass_storage: dict[str, Any],

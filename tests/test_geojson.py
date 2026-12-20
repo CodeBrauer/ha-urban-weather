@@ -10,9 +10,10 @@ from unittest.mock import patch
 import aiohttp
 import pytest
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
-from homeassistant.const import ATTR_ATTRIBUTION
+from homeassistant.const import ATTR_ATTRIBUTION, CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
 
 from custom_components.urban_weather.aggregation import latest_valid
 from custom_components.urban_weather.const import (
@@ -22,6 +23,8 @@ from custom_components.urban_weather.const import (
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
+    STORAGE_KEY,
+    STORAGE_VERSION,
     Environment,
     Field,
 )
@@ -78,6 +81,7 @@ if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant.common import MockConfigEntry
     from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
@@ -597,6 +601,62 @@ async def test_location_in_karlsruhe(
     assert states["wind_speed"].state == "1.44", "0.4 m/s shown in km/h"
     assert states["wind_direction"].state == "73.0"
     assert states["apparent_temperature"].state != "unknown"
+
+
+def karlsruhe_list_of_1_0(hass_storage: dict[str, Any]) -> None:
+    """Store an hour-old Karlsruhe list as version 1.0.2 saved it."""
+    old = karlsruhe_geojson()
+    old["features"] = [
+        feature
+        for feature in old["features"]
+        if feature["properties"]["device_id"] != KARLSRUHE_WIND
+    ]
+    for feature in old["features"]:
+        properties = feature["properties"]
+        for name in list(properties):
+            if name in {"press", "sonnenstrahlung"} or name.startswith("wind"):
+                del properties[name]
+    key = STORAGE_KEY.format(network=KARLSRUHE.id)
+    hass_storage[key] = {
+        "version": STORAGE_VERSION,
+        "minor_version": 1,
+        "key": key,
+        "data": {
+            "fetched_at": (dt_util.utcnow() - timedelta(hours=1)).isoformat(),
+            "payload": old,
+        },
+    }
+
+
+def add_karlsruhe_entry(hass: HomeAssistant) -> MockConfigEntry:
+    """Add a location at KARLSRUHE_HOME with its nearest station."""
+    entry = add_home_entry(
+        hass, network=KARLSRUHE.id, temperature_sensors=[KARLSRUHE_NEAREST]
+    )
+    latitude, longitude = KARLSRUHE_HOME
+    hass.config_entries.async_update_entry(
+        entry,
+        data={**entry.data, CONF_LATITUDE: latitude, CONF_LONGITUDE: longitude},
+    )
+    return entry
+
+
+async def test_karlsruhe_update_adds_the_new_values(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    karlsruhe: AiohttpClientMocker,  # noqa: ARG001
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Right after an update the location has the entities of the new fields."""
+    karlsruhe_list_of_1_0(hass_storage)
+    entry = add_karlsruhe_entry(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    for key in ("pressure", "irradiance"):
+        assert entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.entry_id}_{key}"
+        ), key
 
 
 async def test_karlsruhe_daytime_weather_condition(

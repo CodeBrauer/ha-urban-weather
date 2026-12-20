@@ -282,13 +282,6 @@ class OpendatasoftProvider(BulkProvider):
             _records(payload.get("records")), self.dataset, self.network.fields
         )
 
-    def has_all_fields(self, payload: dict[str, Any]) -> bool:
-        """Return True if the stored records were requested with all current fields."""
-        records = _records(payload.get("records"))
-        return all(
-            any(name in record for record in records) for name in self.network.fields
-        )
-
     async def async_get_all_measurements(
         self, sensors: Collection[ApiSensor]
     ) -> dict[str, list[Measurement]]:

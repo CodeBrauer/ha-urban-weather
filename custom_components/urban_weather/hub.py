@@ -276,8 +276,10 @@ class ClimateHub:
             if not stations and self.area is None:
                 # A previous version may have saved an empty city list.
                 fetched_at = None
-            if payload is not None and not self.provider.has_all_fields(payload):
-                # Without the new field its sensors would be missing until a reload.
+            fields = sorted(self.provider.network.fields)
+            if stored and stored.get("fields") != fields:
+                # Saved by a version that read other fields: refresh it now, or the
+                # sensors of a new field would be missing.
                 fetched_at = None
             fresh = None
             if fetched_at is None or now - fetched_at >= self._list_max_age(stations):
@@ -303,6 +305,7 @@ class ClimateHub:
                         "fetched_at": now.isoformat(),
                         "payload": payload,
                         "first_seen": first_seen,
+                        "fields": fields,
                     }
                 )
             self._first_seen = first_seen or {}

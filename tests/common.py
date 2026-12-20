@@ -361,6 +361,7 @@ def store_sensor_list(
     data: dict[str, Any] = {
         "fetched_at": (dt_util.utcnow() - age).isoformat(),
         "payload": payload,
+        "fields": sorted(MANNHEIM.fields),
     }
     if new:
         data["first_seen"] = {
