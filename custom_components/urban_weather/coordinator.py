@@ -6,7 +6,7 @@ import contextlib
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later
@@ -316,6 +316,13 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
 
     def _reload_for_new_fields(self) -> None:
         """Reload the location if the refreshed list adds a value to a station."""
+        if self._deferred_wait or self._request_error:
+            # Wait until all measurements are cached, so the reload costs no request.
+            return
+        entry = self.config_entry
+        if entry.state is not ConfigEntryState.LOADED or entry.runtime_data is not self:
+            # Unloaded during this update; a reload would start the location again.
+            return
         polled = [
             (hub, station.temperature_sensor)
             for hub, station in self.temperature_stations
@@ -325,10 +332,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         for hub, sensor in polled:
             listed = hub.listed_sensor(sensor.id) if sensor else None
             if sensor and listed and not listed.parameters <= sensor.parameters:
-                # The measurements are in the cache, so this costs no request.
-                self.hass.config_entries.async_schedule_reload(
-                    self.config_entry.entry_id
-                )
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
                 return
 
     def _without_readings(self, now: datetime) -> Estimate:

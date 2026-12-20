@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import replace
 from datetime import timedelta
@@ -9,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 import pytest
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
 
@@ -51,6 +53,7 @@ from .common import (
     karlsruhe_geojson,
     mannheim_provider,
     respond,
+    sensors_payload,
     store_sensor_list,
 )
 from .test_geojson import add_karlsruhe_entry, karlsruhe_list_of_1_0
@@ -595,3 +598,64 @@ async def test_reload_once_the_list_adds_a_value(  # noqa: PLR0913, PLR0917
     assert has_pressure()
     reload.assert_called_once_with(entry.entry_id)
     assert requests == [2], "the list and one measurement request, none for the reload"
+
+
+async def set_up_before_pressure(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> ClimateCoordinator:
+    """Set up a location whose next update gets a list with air pressure added."""
+    payload = sensors_payload()
+    payload["paramSets"] = [
+        [name for name in names if name != "atmosphericPressure"]
+        for names in payload["paramSets"]
+    ]
+    api.async_get_sensors_payload.return_value = payload
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR, SECOND_SENSOR])
+    assert not coordinator.provides(Field.PRESSURE)
+    api.async_get_sensors_payload.return_value = sensors_payload()
+    freezer.tick(timedelta(days=1))
+    return coordinator
+
+
+async def test_reload_for_new_values_waits_for_all_measurements(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A failed request is not repeated at once by the reload for a new value."""
+    coordinator = await set_up_before_pressure(hass, api, freezer)
+    entry = coordinator.config_entry
+    api.async_get_measurements.reset_mock()
+    api.async_get_measurements.side_effect = respond(
+        {**VALUES, SECOND_SENSOR: ApiConnectionError("down")}
+    )
+    await refresh_after(hass, coordinator, freezer, timedelta())
+    assert api.async_get_measurements.await_count == 3
+    assert entry.runtime_data is coordinator
+
+    api.async_get_measurements.side_effect = respond(VALUES)
+    await refresh_after(hass, coordinator, freezer, timedelta(minutes=15))
+    assert api.async_get_measurements.await_count == 6
+    assert entry.runtime_data.provides(Field.PRESSURE)
+
+
+async def test_unloaded_location_is_not_reloaded_for_new_values(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """An update that outlives its location does not start it again."""
+    coordinator = await set_up_before_pressure(hass, api, freezer)
+    entry = coordinator.config_entry
+    values = respond(VALUES)
+    requested, answered = asyncio.Event(), asyncio.Event()
+
+    async def wait_for_answer(sensor_id: str) -> list[Measurement]:
+        requested.set()
+        await answered.wait()
+        return await values(sensor_id)
+
+    api.async_get_measurements.side_effect = wait_for_answer
+    update = hass.async_create_task(coordinator.async_refresh())
+    await requested.wait()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    answered.set()
+    await update
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.NOT_LOADED
