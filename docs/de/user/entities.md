@@ -1,4 +1,4 @@
-<!-- source: b686d6d8c41b6b8ee48c8e443ce631e6ff83cadf -->
+<!-- source: f248f9898b8d1d71a2e444227a1be4b4d3fdc4e2 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -32,6 +32,10 @@ Ein Sensor wird nur angelegt, wenn eine der gewählten Stationen seinen Wert mis
 | Temperatur-Spannweite | K | immer | Diagnose: Unterschied zwischen der wärmsten und der kältesten verwendeten Station |
 | Letzte Messung | | immer | Diagnose: Zeitpunkt der neuesten verwendeten Messung |
 | Temperatur *Station* | °C | pro gewählter Station | Diagnose: letzte gültige Temperatur dieser Station, auch wenn sie als Ausreißer weggelassen wurde |
+
+Eine Station, die als Temperatur-Ausreißer wegfällt, fehlt in allen kombinierten Werten,
+auch bei Luftdruck, Niederschlag, Beleuchtung und Feinstaub. Misst nur sie einen Wert, ist
+dieser unbekannt. Der Wind ist nicht betroffen.
 
 Wie Stationen kombiniert werden: [Aggregation](../developer/aggregation.md).
 

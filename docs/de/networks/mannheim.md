@@ -1,4 +1,4 @@
-<!-- source: 6e13786fa5185981c17df0138387f91369fb2e2a -->
+<!-- source: ee64d37a91232daac4bc396b966d2ec260b7c47b -->
 # Smart City Mannheim
 
 | | |
@@ -47,6 +47,10 @@ pro 2 Minuten) und antwortet mit `429` und einem `Retry-After`-Header.
 | Gesendete Abfragen | Höchstens 4 pro 2 Minuten und standardmäßig 30 pro Stunde. Übersprungene Stationen werden kurz danach nachgeholt. |
 | Geplante Abfragen | Standardmäßig 28 pro Stunde für alle Standorte zusammen, 2 bleiben für andere Clients frei |
 | Nach einer `429` | Keine Abfragen, bis `Retry-After` abgelaufen ist |
+
+Ein Standort mit mehr als 4 Sensoren (Stationen plus Wind) wird in Schritten im Abstand von
+2 Minuten abgefragt. Das Intervall beginnt nach dem letzten Schritt neu, mit 5 bis 8
+Sensoren kommen neue Werte also etwa alle 17 statt 15 Minuten.
 
 Jede Station kostet bei jeder Aktualisierung eine Abfrage: [wie viele Stationen passen](../user/api-limits.md#eine-abfrage-pro-station-mannheim).
 

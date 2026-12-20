@@ -1,4 +1,4 @@
-<!-- source: ec4983b67eead70c398740116d67ffb19f3fbec6 -->
+<!-- source: 2304064f0bc760d8a38c1d194b193ef69987ba9e -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -102,8 +102,8 @@ passt.
 | Aktualisierungsintervall | 10, 15, 20 oder 30 Minuten, soweit das API-Budget es zulässt. |
 | Stationssensoren auf der Karte anzeigen | Fügt den Temperatursensoren der Stationen Koordinaten für die [Karte](entities.md#stationssensoren) hinzu. Standardmäßig aus. |
 | Taupunkt-Korrektur | −3,0 bis +3,0 K auf den Taupunkt, für Stationen, die zu feucht oder zu trocken messen. Bekannte Fälle stehen unter *Besonderheiten* auf den [Messnetz-Seiten](../networks/index.md). |
-
 | Abfragelimit aufheben | [Nur in Mannheim](../networks/mannheim.md#limits). Hebt das Stundenlimit für alle Mannheimer Standorte auf und erlaubt bis zu 15 Stationen je Standort. Die API kann weiterhin alle Standorte pausieren. |
+
 Entitäten, die die neue Auswahl nicht mehr liefert, werden nicht verfügbar und lassen sich
 löschen.
 

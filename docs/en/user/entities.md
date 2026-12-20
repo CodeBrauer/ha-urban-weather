@@ -31,6 +31,10 @@ A sensor is only created if one of the selected stations measures its value.
 | Last measurement | | always | Diagnostic: time of the newest measurement used |
 | Temperature *station* | °C | per selected station | Diagnostic: latest valid temperature of this station, also when it was left out as an outlier |
 
+A station left out as a temperature outlier is left out of all combined values, also air
+pressure, precipitation, illuminance and particulate matter. If it is the only station
+measuring a value, that value is unknown. Wind is not affected.
+
 How stations are combined: [Aggregation](../developer/aggregation.md).
 
 ### Attributes of the temperature sensor

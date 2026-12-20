@@ -99,8 +99,8 @@ The update interval is the shortest of 15, 20 and 30 minutes that fits the API b
 | Update interval | 10, 15, 20 or 30 minutes, as long as the API budget allows it. |
 | Show station sensors on the map | Adds coordinates to the station temperature sensors for the [map](entities.md#station-sensors). Off by default. |
 | Dew point correction | −3.0 to +3.0 K added to the dew point, for stations that read too humid or too dry. Known cases are under *Quirks* on the [network pages](../networks/index.md). |
-
 | Lift the request limit | [Mannheim only](../networks/mannheim.md#limits). Lifts the hourly limit for all Mannheim locations and allows up to 15 stations per location. The API may still pause all of them. |
+
 Entities the new selection no longer provides become unavailable and can be deleted.
 
 !!! tip "Update on your own schedule"
