@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Stationen",
-        "description": "{recommendation}\n\n{recommended_list}{budget_note}\n\nMit dieser Auswahl wird alle {interval} min aktualisiert ({request_count} API-Abfragen pro Stunde). Das Limit von {api_limit} pro Stunde gilt pro Internetanschluss.{extra_budget}{access_note}",
+        "description": "{recommendation}\n\n{recommended_list}{budget_note}\n\nMit dieser Auswahl wird alle {interval} min aktualisiert ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}{access_note}",
         "menu_options": {
           "accept": "Empfehlung übernehmen",
           "map": "Auf der interaktiven Karte auswählen",
@@ -47,7 +47,7 @@
       },
       "list": {
         "title": "Stationen",
-        "description": "{recommendation}{budget_note}\n\nDie Empfehlung ist vorausgewählt. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit von {api_limit} pro Stunde gilt pro Internetanschluss.{extra_budget}",
+        "description": "{recommendation}{budget_note}\n\nDie Empfehlung ist vorausgewählt. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
         "data": {
           "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
           "wind_sensor": "Station für Wind",
@@ -84,7 +84,7 @@
     "step": {
       "init": {
         "title": "Stationen und Einstellungen",
-        "description": "{recommendation}\n\nAktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit von {api_limit} pro Stunde gilt pro Internetanschluss.{extra_budget}\n\nUm Stationen auf der interaktiven Karte zu wählen, nutze *Neu konfigurieren* im Menü der Integration.",
+        "description": "{recommendation}\n\nAktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}\n\nUm Stationen auf der interaktiven Karte zu wählen, nutze *Neu konfigurieren* im Menü der Integration.",
         "data": {
           "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations} bei {interval} min)",
           "wind_sensor": "Station für Wind",
@@ -278,7 +278,7 @@
           },
           "list": {
             "title": "Stationen",
-            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die ausgefallene. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit von {api_limit} pro Stunde gilt pro Internetanschluss.{extra_budget}",
+            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die ausgefallene. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
             "data": {
               "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
               "wind_sensor": "Station für Wind",
@@ -322,7 +322,7 @@
           },
           "list": {
             "title": "Stationen",
-            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die entfernte. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit von {api_limit} pro Stunde gilt pro Internetanschluss.{extra_budget}",
+            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die entfernte. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
             "data": {
               "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
               "wind_sensor": "Station für Wind",
