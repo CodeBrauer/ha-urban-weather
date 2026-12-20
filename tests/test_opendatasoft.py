@@ -392,6 +392,8 @@ async def test_location_in_dortmund(
     station = states[f"station_{DORTMUND.id}_{DORTMUND_NEAREST}"]
     assert station.attributes["sensor_height_m"] == 3.3
     assert float(states["precipitation"].state) == 0
+    precipitation = entity_registry.async_get(states["precipitation"].entity_id)
+    assert precipitation.options["sensor"]["suggested_display_precision"] == 2
     assert states["wind_speed"].state == "3.78", "1.05 m/s in km/h"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == DORTMUND.attribution
     assert "min_temperature" not in states, "Dortmund has no min/max values"

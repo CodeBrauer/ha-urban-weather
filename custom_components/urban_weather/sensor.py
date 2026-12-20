@@ -146,7 +146,7 @@ SENSORS: tuple[ClimateSensorDescription, ...] = (
         device_class=SensorDeviceClass.PRECIPITATION_INTENSITY,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfVolumetricFlux.MILLIMETERS_PER_HOUR,
-        suggested_display_precision=3,
+        suggested_display_precision=2,
         value_fn=lambda e: e.precipitation,
         available_fn=_provides(Field.PRECIPITATION),
     ),
