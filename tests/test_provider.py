@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import replace
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, patch
 
@@ -18,6 +19,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.urban_weather import providers
 from custom_components.urban_weather.const import (
     CONF_ENVIRONMENT,
     CONF_NETWORK,
@@ -32,6 +34,7 @@ from custom_components.urban_weather.const import (
     NetworkAccess,
 )
 from custom_components.urban_weather.hub import (
+    RateLimiter,
     RequestDeferredError,
     UnknownNetworkError,
     async_get_hub,
@@ -520,3 +523,18 @@ async def test_location_of_an_unknown_network_fails(
         'This location uses the network "unknown", which this version of the '
         "integration does not know. Update the integration or add the location again"
     )
+
+
+@pytest.mark.parametrize(
+    "network",
+    [value for value in vars(providers).values() if isinstance(value, Network)],
+    ids=lambda network: network.id,
+)
+def test_station_list_can_be_retried(
+    network: Network, freezer: FrozenDateTimeFactory
+) -> None:
+    """A failed station list request does not block the next one for long."""
+    limiter = RateLimiter(network.limits.station_list)
+    limiter.acquire()
+    freezer.tick(timedelta(minutes=15))
+    assert limiter.wait_time() == 0

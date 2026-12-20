@@ -70,7 +70,10 @@ VIENNA = Network(
     attribution="GeoSphere Austria, CC BY 4.0",
     access=NetworkAccess.OPEN,
     limits=RequestLimits(
-        ((1, 600), (PER_HOUR, 3600)), ((1, 86400),), PER_HOUR, PER_HOUR
+        ((1, 600), (PER_HOUR, 3600)),
+        ((2, 900), (4, 3600)),
+        PER_HOUR,
+        PER_HOUR,
     ),
     tiles=OPENSTREETMAP,
 )

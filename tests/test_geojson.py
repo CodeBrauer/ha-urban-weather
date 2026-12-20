@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 import aiohttp
 import pytest
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.const import ATTR_ATTRIBUTION
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -63,6 +63,7 @@ from .common import (
     ZURICH_HOME,
     ZURICH_NEAREST,
     ZURICH_NOW,
+    add_home_entry,
     bern_geojson,
     configure,
     karlsruhe_geojson,
@@ -793,6 +794,30 @@ def test_vienna_budget_fits_one_location() -> None:
     """One location at 10 minutes fits the planned budget, below GeoSphere's limit."""
     assert VIENNA.limits.planned_per_hour >= 60 // 10
     assert VIENNA.limits.per_hour <= 240
+
+
+async def test_location_in_vienna_recovers_from_a_failed_station_list(
+    hass: HomeAssistant,
+    vienna: AiohttpClientMocker,
+    api: Any,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A station list request that failed is sent again a little later."""
+    entry = add_home_entry(
+        hass, network=VIENNA.id, temperature_sensors=[VIENNA_NEAREST]
+    )
+    vienna.clear_requests()
+    vienna.get(VIENNA.endpoint, exc=aiohttp.ClientError())
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+    freezer.tick(timedelta(minutes=15))
+    vienna.clear_requests()
+    vienna.get(VIENNA.endpoint, json=vienna_geojson())
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
 
 
 async def test_location_in_vienna(
