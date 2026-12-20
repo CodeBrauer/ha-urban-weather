@@ -305,9 +305,27 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             LOGGER.debug(
                 "%s of %s stations without recent data", len(rejected), len(stations)
             )
+        self._reload_for_new_fields()
         result = estimate(readings, wind, self._dew_point_offset)
         result.rejected.update(rejected)
         return result
+
+    def _reload_for_new_fields(self) -> None:
+        """Reload the location if the refreshed list adds a value to a station."""
+        polled = [
+            (hub, station.temperature_sensor)
+            for hub, station in self.temperature_stations
+        ]
+        if self.wind_station:
+            polled.append((self.hub, self.wind_station.wind_sensor))
+        for hub, sensor in polled:
+            listed = hub.listed_sensor(sensor.id) if sensor else None
+            if sensor and listed and not listed.parameters <= sensor.parameters:
+                # The measurements are in the cache, so this costs no request.
+                self.hass.config_entries.async_schedule_reload(
+                    self.config_entry.entry_id
+                )
+                return
 
     def _without_readings(self, now: datetime) -> Estimate:
         """Keep the last values while recent, otherwise fail with the cause."""

@@ -32,28 +32,35 @@ from custom_components.urban_weather.provider import (
     SensorNotFoundError,
 )
 from custom_components.urban_weather.providers import PROVIDERS
+from custom_components.urban_weather.providers.geojson import GeoJsonProvider
+from custom_components.urban_weather.providers.karlsruhe import KARLSRUHE
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
 
 from .common import (
     CATALOG_SENSOR,
     HOME,
+    KARLSRUHE_NOW,
     MEASUREMENT_AGE,
     NEAREST_SENSOR,
     NEAREST_WIND_SENSOR,
     SECOND_SENSOR,
     add_home_entry,
     add_location,
+    karlsruhe_geojson,
     mannheim_provider,
     respond,
     store_sensor_list,
 )
+from .test_geojson import add_karlsruhe_entry, karlsruhe_list_of_1_0
 
 if TYPE_CHECKING:
     from unittest.mock import MagicMock
 
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
+    from homeassistant.helpers import entity_registry as er
     from homeassistant.helpers import issue_registry as ir
+    from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
     from custom_components.urban_weather.coordinator import ClimateCoordinator
 
@@ -68,6 +75,8 @@ VALUES = {
     NEAREST_WIND_SENSOR: {Field.WIND_SPEED: 3.0},
 }
 CACHE_EXPIRED = timedelta(minutes=10)
+# Taken before the autouse fixture `only_mannheim` removes it for each test.
+CREATE_KARLSRUHE = PROVIDERS[KARLSRUHE.id]
 
 
 async def set_up(
@@ -495,3 +504,67 @@ async def test_suggestion_withdrawn_when_recommendation_no_longer_fits(
     add_location(hass, 1, 30)
     await coordinator.async_refresh()
     assert issue_registry.async_get_issue(DOMAIN, issue) is None
+
+
+def answer_karlsruhe(aioclient_mock: AiohttpClientMocker) -> None:
+    """Answer the query with the fixture, its values as recent as in the export."""
+    payload = karlsruhe_geojson()
+    shift = dt_util.utcnow() - KARLSRUHE_NOW
+    for feature in payload["features"]:
+        feature["properties"]["measured_at"] += shift.total_seconds() * 1000
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(KARLSRUHE.endpoint, json=payload)
+
+
+async def test_reload_once_the_list_adds_a_value(  # noqa: PLR0913, PLR0917
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    aioclient_mock: AiohttpClientMocker,
+    api: MagicMock,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """A list refreshed late adds the entities of new values, with one reload."""
+    freezer.move_to(KARLSRUHE_NOW)
+    karlsruhe_list_of_1_0(hass_storage)
+    entry = add_karlsruhe_entry(hass)
+    failures = [ApiConnectionError("down"), ApiConnectionError("down")]
+    request_list = GeoJsonProvider.async_get_station_payload
+
+    async def fail_first(provider: GeoJsonProvider) -> dict[str, Any]:
+        if failures:
+            raise failures.pop()
+        return await request_list(provider)
+
+    def has_pressure() -> bool:
+        unique_id = f"{entry.entry_id}_pressure"
+        return bool(entity_registry.async_get_entity_id("sensor", DOMAIN, unique_id))
+
+    with (
+        patch.dict(PROVIDERS, {KARLSRUHE.id: CREATE_KARLSRUHE}),
+        patch.object(GeoJsonProvider, "async_get_station_payload", fail_first),
+        patch.object(
+            hass.config_entries,
+            "async_schedule_reload",
+            wraps=hass.config_entries.async_schedule_reload,
+        ) as reload,
+    ):
+        answer_karlsruhe(aioclient_mock)
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        assert not failures, "both list requests of the setup failed"
+        assert not has_pressure()
+
+        requests = []
+        for _ in range(6):
+            freezer.tick(timedelta(minutes=15))
+            answer_karlsruhe(aioclient_mock)
+            reloads = reload.call_count
+            async_fire_time_changed(hass)
+            await hass.async_block_till_done(wait_background_tasks=True)
+            if reload.call_count > reloads:
+                requests.append(aioclient_mock.call_count)
+
+    assert has_pressure()
+    reload.assert_called_once_with(entry.entry_id)
+    assert requests == [2], "the list and one measurement request, none for the reload"

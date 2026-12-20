@@ -353,6 +353,10 @@ class ClimateHub:
         """Return the station a sensor belongs to (after async_get_stations)."""
         return self._sensor_index.get(sensor_id)
 
+    def listed_sensor(self, sensor_id: str) -> ApiSensor | None:
+        """Return a sensor as in the current station list."""
+        return self._sensors.get(sensor_id)
+
     def is_new(self, sensor_id: str) -> bool:
         """Return True if the sensor was added to the station list recently."""
         first_seen = self._first_seen.get(sensor_id)
