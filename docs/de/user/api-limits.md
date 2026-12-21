@@ -1,4 +1,4 @@
-<!-- source: 60d2b0e74a32a12d7d77034b72ee9816735bfac0 -->
+<!-- source: b06d4ab48a9e45048520eff107f2c880d9afdbf8 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -48,8 +48,9 @@ Abfragen pro Stunde = 60 / kürzestes Aktualisierungsintervall in Minuten
 
 Alle Standorte des Messnetzes (bei openSenseMap die Standorte des Gebiets) teilen sich
 diese Abfrage. Sie zählt einmal pro kürzestem Aktualisierungsintervall. Städtische Standorte
-können früher aktualisieren, um einer gemeinsamen Abfrage zu folgen.
-Bei einem Ausfall teilen sich laufende Standorte die fehlgeschlagenen Versuche im
+können früher aktualisieren, um einer gemeinsamen Abfrage zu folgen. Messwerte von
+hinzugefügten openSenseMap-Boxen nutzen sie weiter, bis der Standort selbst aktualisieren
+muss. Bei einem Ausfall teilen sich laufende Standorte die fehlgeschlagenen Versuche im
 gleichen Takt. Standorte in der Einrichtung können es im Rahmen der API-Limits früher
 erneut versuchen.
 

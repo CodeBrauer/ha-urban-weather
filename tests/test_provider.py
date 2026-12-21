@@ -23,6 +23,7 @@ from custom_components.urban_weather import providers
 from custom_components.urban_weather.const import (
     CATCH_UP_MARGIN_S,
     CONF_ENVIRONMENT,
+    CONF_EXTRA_NETWORK,
     CONF_NETWORK,
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
@@ -35,6 +36,7 @@ from custom_components.urban_weather.const import (
     NetworkAccess,
 )
 from custom_components.urban_weather.hub import (
+    ExtraNetwork,
     RateLimiter,
     RequestDeferredError,
     UnknownNetworkError,
@@ -44,6 +46,7 @@ from custom_components.urban_weather.provider import (
     ApiConnectionError,
     ApiRateLimitError,
     ApiSensor,
+    Area,
     BulkProvider,
     Measurement,
     Network,
@@ -51,13 +54,14 @@ from custom_components.urban_weather.provider import (
     TileLayer,
     required,
 )
-from custom_components.urban_weather.providers import PROVIDERS
+from custom_components.urban_weather.providers import AREA_PROVIDERS, PROVIDERS
 from custom_components.urban_weather.providers.bern import BERN
 from custom_components.urban_weather.providers.buerstadt_lampertheim import (
     BUERSTADT_LAMPERTHEIM,
 )
 from custom_components.urban_weather.providers.karlsruhe import KARLSRUHE
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
+from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
 from custom_components.urban_weather.selection import StationSelection
 
 from .common import (
@@ -256,7 +260,7 @@ async def test_locations_share_one_bulk_request(
 
 
 async def set_up_location(
-    hass: HomeAssistant, name: str, interval: int
+    hass: HomeAssistant, name: str, interval: int, *, extra: ExtraNetwork | None = None
 ) -> MockConfigEntry:
     """Set up one more location of the fake network."""
     entry = MockConfigEntry(
@@ -266,6 +270,7 @@ async def set_up_location(
         options={
             CONF_TEMPERATURE_SENSORS: [FAKE_SENSOR],
             CONF_SCAN_INTERVAL: interval,
+            **({CONF_EXTRA_NETWORK: extra.as_options()} if extra else {}),
         },
     )
     entry.add_to_hass(hass)
@@ -354,6 +359,31 @@ async def test_first_refresh_only_shares_a_recent_failure(
     await pass_minutes(hass, freezer, 3, step=5)
     assert all(entry.state is ConfigEntryState.LOADED for entry in entries)
     assert len(provider.requests) == 1
+
+
+async def test_shared_city_refresh_keeps_the_extra_network_interval(
+    hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """Following the city response leaves the extra area's budget intact."""
+    provider.network = replace(FAKE_NETWORK, limits=KARLSRUHE.limits)
+    area_provider = FakeProvider()
+    area_provider.network = replace(OPENSENSEMAP, fields=FAKE_NETWORK.fields)
+    extra = ExtraNetwork(OPENSENSEMAP.id, Area.around(*HOME), ("fake2-t",))
+    with patch.dict(
+        AREA_PROVIDERS, {OPENSENSEMAP.id: AsyncMock(return_value=area_provider)}
+    ):
+        await set_up_location(hass, "fast", 15)
+        slow = await set_up_location(hass, "slow", 20, extra=extra)
+        assert len(slow.runtime_data.data.used) == 2, (
+            "the first refresh includes the box"
+        )
+        await pass_minutes(hass, freezer, 31, step=10)
+        assert len(slow.runtime_data.data.used) == 2, "early refreshes keep the box"
+        await pass_minutes(hass, freezer, 89, step=10)
+        assert len(provider.requests) == 1 + 8, "one city request every 15 minutes"
+        assert len(area_provider.requests) == 1 + 6, "one area request every 20 minutes"
+        assert await hass.config_entries.async_reload(slow.entry_id)
+        assert len(slow.runtime_data.data.used) == 2, "reload includes the box"
 
 
 @pytest.mark.parametrize("offset", [0, 4, 10])

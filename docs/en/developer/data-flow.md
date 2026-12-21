@@ -54,6 +54,9 @@ sequenceDiagram
 - During an outage, running locations share a failed response until the shortest update
   interval has elapsed. During setup, only `SHARED_FAILURE_TTL` applies. Rate-limit
   deferrals still use the API cooldown and catch-up.
+- A city location following a shared request reuses the area's cached openSenseMap
+  measurements until its own update interval has elapsed. The first refresh after setup or
+  reload uses the area's usual cache lifetime.
 - A lock per sensor prevents two locations from fetching the same sensor at once; the
   second one gets the cached result.
 - With a `BulkProvider` one lock covers the network: a cache miss fetches the sensors of all

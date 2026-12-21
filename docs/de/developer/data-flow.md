@@ -1,4 +1,4 @@
-<!-- source: bd86df18934f5eddc1dbb0216f87ac7316eba454 -->
+<!-- source: 9143834eac5640cfdd2094bcf219f9e257c4fa34 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -57,6 +57,10 @@ sequenceDiagram
   Ende des kürzesten Aktualisierungsintervalls. Bei der Einrichtung gilt nur
   `SHARED_FAILURE_TTL`. Bei einem Rate-Limit gelten weiterhin die Wartezeit der API
   und das Nachholen der Abfrage.
+- Folgt ein städtischer Standort einer gemeinsamen Abfrage, verwendet er Messwerte des
+  openSenseMap-Gebiets aus dem Cache, bis sein eigenes Aktualisierungsintervall abgelaufen
+  ist. Bei der ersten Aktualisierung nach Einrichtung oder Neuladen gilt die übliche
+  Cache-Dauer des Gebiets.
 - Ein Lock pro Sensor verhindert, dass zwei Standorte denselben Sensor gleichzeitig
   abfragen; der zweite bekommt das Ergebnis aus dem Cache.
 - Bei einem `BulkProvider` gilt ein Lock für das ganze Messnetz: Fehlt ein Wert im Cache,

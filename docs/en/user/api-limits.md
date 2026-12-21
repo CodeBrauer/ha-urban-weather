@@ -46,9 +46,10 @@ requests per hour = 60 / shortest update interval in minutes
 
 All locations of the network (for openSenseMap: of the area) share this request, so more
 locations cost nothing either: it counts once, at the shortest of their update intervals.
-City locations can refresh early to follow a shared request.
-During an outage, running city locations share failed attempts on the same schedule.
-Locations that are still setting up can retry sooner, within the API's limits.
+City locations can refresh early to follow a shared request. They reuse measurements from
+added openSenseMap boxes until the location's own update is due. During an outage, running
+city locations share failed attempts on the same schedule. Locations that are still setting
+up can retry sooner, within the API's limits.
 
 ### Bern
 
