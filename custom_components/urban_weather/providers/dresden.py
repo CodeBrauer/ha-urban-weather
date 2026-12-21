@@ -101,8 +101,7 @@ FEED = GeoJsonFeed(
 )
 
 # No limits are documented. Values are hourly and one request returns all stations,
-# so a refresh every 15 minutes is enough; the budget plans for 3 locations at that
-# interval. The cap is the integration's own.
+# so a refresh every 15 minutes is enough. The cap is the integration's own.
 MEASUREMENT_LIMITS = ((2, 60), (24, 3600))
 STATION_LIST_LIMITS = ((2, 900), (4, 3600))
 PER_HOUR = 24

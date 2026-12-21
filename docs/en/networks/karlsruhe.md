@@ -42,7 +42,7 @@ other networks that deliver all stations in one request.
 | Measure | Value |
 |---|---|
 | Station list | Refreshed at most once a day and stored locally |
-| Measurement cache | 9 minutes, shared between all locations |
+| Measurement cache | 1 minute less than the shortest update interval of all locations, which share it |
 | Requests sent | At most 2 per minute and 30 per hour |
 | Requests planned | At most 24 per hour for all locations together |
 

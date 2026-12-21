@@ -308,9 +308,8 @@ class MadridProvider(BulkProvider):
 
 # No limits are documented. The file is refreshed every 20 minutes (minutes 15, 35
 # and 55) with hourly values, and one request returns all stations. A new location
-# polls every 15 minutes (the default), so the budget plans for 3 locations at that
-# interval, like Dresden. The cap is the integration's own (agreed in #143). The
-# daily station list costs two requests: the CSV and the live file.
+# polls every 15 minutes by default. The cap is the integration's own (agreed in #143).
+# The daily station list costs two requests: the CSV and the live file.
 MEASUREMENT_LIMITS = ((2, 60), (24, 3600))
 STATION_LIST_LIMITS = ((2, 900), (4, 3600))
 PER_HOUR = 24

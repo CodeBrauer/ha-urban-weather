@@ -109,7 +109,7 @@ Entities the new selection no longer provides become unavailable and can be dele
     ([Home Assistant guide](https://www.home-assistant.io/common-tasks/general/#defining-a-custom-polling-interval)).
     One entity per location is enough, it updates all of them. Do not call it more often than
     the update interval set here: the API budget is planned for that interval, and readings
-    are reused for 9 minutes anyway.
+    are reused in between.
 
 <div class="screenshots" markdown>
 
@@ -130,8 +130,9 @@ A location stays in its network; for another network, add a new location.
 
 ## Several locations
 
-Add the integration again for each place. Locations of one network share its API budget:
+Add the integration again for each place. In Mannheim, the locations share the API budget:
 each one leaves fewer stations or a longer interval for the others. If they leave no room
-for even one station, the setup stops and says so. Nearby openSenseMap locations share
+for even one station, the setup stops and says so. In all other networks (for openSenseMap:
+in the same area) the locations share
 [one request](api-limits.md#one-request-for-all-stations-all-other-networks) and do not limit
 each other.

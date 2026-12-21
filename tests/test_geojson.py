@@ -68,6 +68,7 @@ from .common import (
     ZURICH_NEAREST,
     ZURICH_NOW,
     add_home_entry,
+    add_location,
     bern_geojson,
     configure,
     karlsruhe_geojson,
@@ -88,7 +89,11 @@ pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
 FIELDS = ZURICH.fields
 ALL_FIELDS = frozenset(FIELDS.values())
+# bern.json was exported at 2026-12-18 18:46 UTC; its current station.
+BERN_HOME = (46.95171, 7.43714)
+BERN_NOW = datetime(2026, 12, 18, 18, 46, tzinfo=UTC)
 # Taken before the autouse fixture `only_mannheim` removes it for each test.
+CREATE_BERN = PROVIDERS[BERN.id]
 CREATE_ZURICH = PROVIDERS[ZURICH.id]
 CREATE_KARLSRUHE = PROVIDERS[KARLSRUHE.id]
 CREATE_DRESDEN = PROVIDERS[DRESDEN.id]
@@ -755,6 +760,31 @@ async def vienna_provider(
     """Return the Vienna provider using the mocked aiohttp session."""
     freezer.move_to(VIENNA_NOW)
     return ViennaProvider(VIENNA, VIENNA_FEED, async_get_clientsession(hass))
+
+
+async def test_two_locations_in_bern_at_15_minutes(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    api: Any,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A second location gets the default interval: both plan one request."""
+    freezer.move_to(BERN_NOW)
+    aioclient_mock.get(BERN.endpoint, json=bern_geojson())
+    add_location(hass, 1, 15, network=BERN.id)
+    with patch.dict(PROVIDERS, {BERN.id: CREATE_BERN}):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}
+        )
+        result = await configure(hass, result, location(*BERN_HOME))
+        result = await configure(
+            hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT}
+        )
+        assert result["description_placeholders"]["request_count"] == "4/4"
+        result = await configure(hass, result, {"next_step_id": "accept"})
+        await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"][CONF_SCAN_INTERVAL] == 15
 
 
 async def test_vienna_bulk_station_and_measurement_feed(

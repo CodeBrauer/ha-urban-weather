@@ -1,4 +1,4 @@
-<!-- source: 2304064f0bc760d8a38c1d194b193ef69987ba9e -->
+<!-- source: c4b02a9cfc48e235f0cda8f6cb4f85f2936474fc -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -114,7 +114,7 @@ löschen.
     ([Anleitung von Home Assistant, englisch](https://www.home-assistant.io/common-tasks/general/#defining-a-custom-polling-interval)).
     Eine Entität pro Standort genügt, sie aktualisiert alle. Rufe die Aktion nicht öfter auf,
     als das hier eingestellte Aktualisierungsintervall vorgibt: Das API-Budget ist für dieses
-    Intervall geplant, und Messwerte werden ohnehin 9 Minuten lang wiederverwendet.
+    Intervall geplant, und dazwischen werden die Messwerte wiederverwendet.
 
 <div class="screenshots" markdown>
 
@@ -136,9 +136,9 @@ hinzu.
 
 ## Mehrere Standorte
 
-Füge die Integration für jeden Ort erneut hinzu. Standorte eines Messnetzes teilen sich sein
+Füge die Integration für jeden Ort erneut hinzu. In Mannheim teilen sich die Standorte das
 API-Budget: Jeder lässt den anderen weniger Stationen oder ein längeres Intervall. Lassen sie
-keinen Platz für eine einzige Station, bricht die Einrichtung mit einem Hinweis ab. Nahe
-openSenseMap-Standorte teilen sich
+keinen Platz für eine einzige Station, bricht die Einrichtung mit einem Hinweis ab. In allen
+anderen Messnetzen (bei openSenseMap: im selben Gebiet) teilen sich die Standorte
 [eine Abfrage](api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze) und
 schränken sich nicht gegenseitig ein.

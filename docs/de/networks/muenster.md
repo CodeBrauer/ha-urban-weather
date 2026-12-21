@@ -1,4 +1,4 @@
-<!-- source: c2f1bb9a7b6cf42ceb330c5fad7499525ecef690 -->
+<!-- source: 84d72dd9addccc0a4a5eb849233386f42ce237e5 -->
 # Stadt Temperatur Münster
 
 | | |
@@ -33,12 +33,12 @@ Luftdruck, Strahlung und Wind liefert das Messnetz nicht.
 ## Limits
 
 Es sind keine Limits dokumentiert. Die Werte kommen alle 10 Minuten, deshalb nutzt die
-Integration eine eigene Obergrenze: eine Aktualisierung alle 10 Minuten für bis zu 4 Standorte.
+Integration eine eigene Obergrenze.
 
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert |
-| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 30 pro Stunde |
 | Geplante Abfragen | Höchstens 24 pro Stunde für alle Standorte zusammen |
 

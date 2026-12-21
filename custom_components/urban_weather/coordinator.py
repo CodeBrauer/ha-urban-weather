@@ -117,6 +117,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         self._last_seen: dict[str, datetime] = {
             sensor.id: started for sensor in self.sensors
         }
+        self._interval = interval
         self._deferred_wait = 0.0
         self._request_error: tuple[ClimateHub, ApiError] | None = None
         self._catch_up_unsub: CALLBACK_TYPE | None = None
@@ -262,6 +263,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         await self._async_suggest_new_stations()
         await self._async_refresh_extra_stations()
         now = dt_util.utcnow()
+        self.update_interval = self._interval
         self._deferred_wait = 0.0
         self._request_error = None
         readings: list[StationReading] = []
@@ -306,6 +308,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             )
         if self._deferred_wait:
             self._schedule_catch_up(self._deferred_wait)
+        self._follow_shared_response()
         if rejected:
             LOGGER.debug(
                 "%s of %s stations without recent data", len(rejected), len(stations)
@@ -314,6 +317,19 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         result = estimate(readings, wind, self._dew_point_offset)
         result.rejected.update(rejected)
         return result
+
+    def _follow_shared_response(self) -> None:
+        """
+        Refresh early if the response read is not new: when it is renewed.
+
+        Otherwise the values of this location would always be older than its interval.
+        """
+        renewal = self.hub.next_response_in(self.sensors[0].id)
+        if renewal is not None:
+            # The margin lets the location that sends the request go first.
+            self.update_interval = min(
+                self._interval, renewal + timedelta(seconds=CATCH_UP_MARGIN_S)
+            )
 
     def _reload_for_new_fields(self) -> None:
         """Reload the location if the refreshed list adds a value to a station."""

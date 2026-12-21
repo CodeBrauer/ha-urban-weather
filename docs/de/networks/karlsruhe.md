@@ -1,4 +1,4 @@
-<!-- source: 8111cfabbc3110c4d8b5fd66f7525740368410b4 -->
+<!-- source: 262acbd065b246767230445533259831c13dbf8c -->
 # Sensor City Karlsruhe
 
 | | |
@@ -44,7 +44,7 @@ denen der anderen Messnetze liegt, die alle Stationen in einer Abfrage liefern.
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert |
-| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 30 pro Stunde |
 | Geplante Abfragen | Höchstens 24 pro Stunde für alle Standorte zusammen |
 

@@ -25,6 +25,12 @@ EMPTY_AREA_LIST_MAX_AGE = timedelta(hours=1)
 # How long a station added to the list is suggested for existing locations.
 NEW_STATION_PERIOD = timedelta(days=30)
 MEASUREMENT_CACHE_TTL = timedelta(minutes=9)
+# A response shared by all locations of a network is renewed this long before the
+# shortest update interval among them ends.
+SHARED_RESPONSE_MARGIN = timedelta(minutes=1)
+# They share a failed request too. Locations in step refresh up to the margin apart, so
+# it is remembered longer than that, but shorter than any update interval.
+SHARED_FAILURE_TTL = 2 * SHARED_RESPONSE_MARGIN
 STORAGE_VERSION = 1
 # Stored station list, one per network id.
 STORAGE_KEY = f"{DOMAIN}.{{network}}.stations"

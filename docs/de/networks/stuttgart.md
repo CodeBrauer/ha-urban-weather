@@ -1,4 +1,4 @@
-<!-- source: 3f56f305cb362ff14928c0767f9ec8fbc68add5c -->
+<!-- source: 6773eca45e2a1189bb8632fe74e1cd6d0349b3d1 -->
 # Stadtklima Stuttgart
 
 | | |
@@ -48,13 +48,12 @@ aber noch nicht gelesen.
 ## Limits
 
 Es sind keine Limits dokumentiert. Die Werte werden stündlich hochgeladen, daher nutzt die
-Integration eine niedrige eigene Obergrenze: eine Aktualisierung alle 15 Minuten für bis zu
-3 Standorte.
+Integration eine niedrige eigene Obergrenze.
 
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert |
-| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 24 pro Stunde |
 | Geplante Abfragen | Höchstens 12 pro Stunde für alle Standorte zusammen |
 

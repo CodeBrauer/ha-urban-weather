@@ -276,7 +276,7 @@ class BuerstadtLampertheimProvider(BulkProvider):
 
 # No limits are documented. One response is ~760 KB and the server does not compress
 # it, so the integration caps itself low (agreed in #174): the planned budget is one
-# location refreshing every 30 minutes; the sensors report every 10 to 60 minutes.
+# refresh every 30 minutes; the sensors report every 10 to 60 minutes.
 MEASUREMENT_LIMITS = ((2, 60), (4, 3600))
 STATION_LIST_LIMITS = ((2, 900), (4, 3600))
 PER_HOUR = 4

@@ -35,12 +35,11 @@ GeoSphere [documents](https://dataset.api.hub.geosphere.at/v1/docs/user-guide/re
 | Measure | Value |
 |---|---|
 | Station list | Refreshed at most once a day and stored locally |
-| Measurement cache | 9 minutes, shared between all locations |
+| Measurement cache | 1 minute less than the shortest update interval of all locations, which share it |
 | Requests sent | At most one per 10 minutes, plus the daily station list |
 | Requests planned | At most 6 per hour for all locations together |
 
-Each location counts with its own update interval, for example one location every
-10 minutes or three every 30 minutes:
+One request returns all stations, so the number of stations costs nothing:
 [how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
 
 ## Quirks

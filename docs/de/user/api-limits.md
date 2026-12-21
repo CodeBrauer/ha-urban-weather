@@ -1,4 +1,4 @@
-<!-- source: 1707e3c5f4e3bf132a16ade39231f4e33a4b3d71 -->
+<!-- source: 7d4421079e6a9c069057e48cbb6815c411a5e8e2 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -43,11 +43,13 @@ nicht. Nur in [Mannheim](../networks/mannheim.md#limits) kannst du das Stundenli
 Eine Abfrage liefert alle Stationen, die Zahl der Stationen kostet also nichts:
 
 ```text
-Abfragen pro Stunde = 60 / Aktualisierungsintervall in Minuten   (pro Standort)
+Abfragen pro Stunde = 60 / kürzestes Aktualisierungsintervall in Minuten
 ```
 
-Standorte eines openSenseMap-Gebiets teilen sich diese Abfrage. Sie zählt deshalb nur einmal,
-mit dem kürzesten ihrer Aktualisierungsintervalle.
+Alle Standorte des Messnetzes (bei openSenseMap: des Gebiets) teilen sich diese Abfrage, auch
+weitere Standorte kosten also nichts: Sie zählt nur einmal, mit dem kürzesten ihrer
+Aktualisierungsintervalle. In den städtischen Messnetzen aktualisieren die Standorte
+gemeinsam; ein neuer Standort aktualisiert zuerst einmal früher, um sich anzuschließen.
 
 ### Bern
 

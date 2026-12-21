@@ -55,13 +55,12 @@ irradiance.
 ## Limits
 
 No limits are documented. The file changes every 20 minutes and its values hourly, so the
-integration applies a low cap of its own: one refresh every 15 minutes for up to 3
-locations.
+integration applies a low cap of its own.
 
 | Measure | Value |
 |---|---|
 | Station list | Refreshed at most once a day (the CSV and the live file) and stored locally |
-| Measurement cache | 9 minutes, shared between all locations |
+| Measurement cache | 1 minute less than the shortest update interval of all locations, which share it |
 | Requests sent | At most 2 per minute and 24 per hour |
 | Requests planned | At most 12 per hour for all locations together |
 

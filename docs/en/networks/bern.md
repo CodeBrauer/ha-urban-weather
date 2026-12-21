@@ -35,7 +35,7 @@ No limits are documented.
 | Measure | Value |
 |---|---|
 | Station list | Refreshed at most once a day and stored locally |
-| Measurement cache | 9 minutes, shared between all locations |
+| Measurement cache | 1 minute less than the shortest update interval of all locations, which share it |
 | Requests sent | At most 1 per 15 minutes and 4 per hour |
 | Requests planned | At most 4 per hour for all locations together |
 

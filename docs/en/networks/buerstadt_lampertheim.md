@@ -45,19 +45,18 @@ Riedrode, Hüttenfeld, Neuschloß, Hofheim, Rosengarten), on 2026-12-06:
 ## Limits
 
 No limits are documented. One response holds the whole map dashboard (about 760 KB, not
-compressed), so the integration caps itself low: one location refreshing every 30 minutes.
+compressed), so the integration caps itself low: one refresh every 30 minutes.
 
 | Measure | Value |
 |---|---|
 | Station list | Refreshed at most once a day and stored locally (same request as the values) |
-| Measurement cache | 9 minutes, shared between all locations |
+| Measurement cache | 1 minute less than the shortest update interval of all locations, which share it |
 | Requests sent | At most 2 per minute and 4 per hour |
 | Requests planned | At most 2 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:
 [how many stations fit](../user/api-limits.md#one-request-for-all-stations-all-other-networks).
-A location gets the update interval of 30 minutes; a second location of this network does
-not fit the budget.
+Every location of this network gets the update interval of 30 minutes.
 
 ## Quirks
 

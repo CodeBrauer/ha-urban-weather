@@ -39,12 +39,12 @@ humidity; the network has no air pressure, irradiance or wind values.
 ## Limits
 
 No limits are documented. The values are hourly, so the integration applies a low cap of its
-own: one refresh every 15 minutes for up to 3 locations.
+own.
 
 | Measure | Value |
 |---|---|
 | Station list | Refreshed at most once a day and stored locally |
-| Measurement cache | 9 minutes, shared between all locations |
+| Measurement cache | 1 minute less than the shortest update interval of all locations, which share it |
 | Requests sent | At most 2 per minute and 24 per hour |
 | Requests planned | At most 12 per hour for all locations together |
 

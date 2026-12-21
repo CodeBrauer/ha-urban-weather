@@ -1,4 +1,4 @@
-<!-- source: 381b1ef11dcad67990662495cfe1b4aba145fc10 -->
+<!-- source: 36c0c17d5b382052d3f5b22b25caddb6c914bf6c -->
 # Smart Climate Luftklima Basel
 
 | | |
@@ -46,7 +46,7 @@ weitere Limits sind nicht dokumentiert.
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert |
-| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 60 pro Stunde |
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 

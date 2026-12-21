@@ -6,7 +6,8 @@ in each network's provider module mirror the API's per-IP limits; users read abo
 
 ## Update cycle
 
-Each `ClimateCoordinator` runs every `scan_interval` minutes:
+Each `ClimateCoordinator` runs every `scan_interval` minutes, or once earlier to join the
+shared request of a `BulkProvider` (below):
 
 ```mermaid
 sequenceDiagram
@@ -17,7 +18,7 @@ sequenceDiagram
     Coord->>Hub: async_get_stations() of the added network's area, if any
     loop each selected temperature sensor, then the wind sensor
         Coord->>Hub: async_get_measurements(sensor)
-        alt cached for less than MEASUREMENT_CACHE_TTL
+        alt cached for less than the cache lifetime
             Hub-->>Coord: cached measurements
         else budget left
             Hub->>API: GET /measurements/{id}
@@ -45,6 +46,14 @@ sequenceDiagram
 - A deferred sensor uses its cached measurements, even if they are older than the cache
   lifetime; the catch-up refresh fetches it once the budget allows it. Only one catch-up is
   pending at a time.
+- The cache lifetime is `MEASUREMENT_CACHE_TTL`. In a city network with a `BulkProvider` it
+  is the shortest update interval of its enabled locations minus `SHARED_RESPONSE_MARGIN`,
+  so the network sends the requests of its most frequent location, however many there are.
+- A location of such a network that read an older response from the cache refreshes when that
+  response is renewed (`next_response_in()`). After that the locations refresh together, and
+  no location uses a response older than its update interval.
+- Such a network does not repeat a failed request for `SHARED_FAILURE_TTL`: its other
+  stations and locations get the same error, so an outage does not multiply the requests.
 - A lock per sensor prevents two locations from fetching the same sensor at once; the
   second one gets the cached result.
 - With a `BulkProvider` one lock covers the network: a cache miss fetches the sensors of all
@@ -72,8 +81,8 @@ The limiter only enforces the hard limits. Staying below them in normal operatio
 of the planned budget (`PLANNED_BUDGET_PER_HOUR`), which `StationSelection` checks when
 stations are chosen. Each location costs `requests_per_refresh()` of the provider per
 refresh: one request per sensor, or one for a bulk provider, where only
-`MAX_SELECTED_STATIONS` limits the number of stations. The locations of a network add up;
-those of an area share one bulk request, so only the most frequent one counts
+`MAX_SELECTED_STATIONS` limits the number of stations. The locations of a network add up,
+unless they share one bulk request: then only the most frequent one counts
 (`combined_requests()`).
 
 The Mannheim hub stores `allow_unlimited_requests` in `urban_weather.mannheim.settings`.

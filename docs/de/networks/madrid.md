@@ -1,4 +1,4 @@
-<!-- source: cbdedeb045bf3198e00de25ea2bd582f2c134e54 -->
+<!-- source: 02140565e9c0d1484280d8872ef5a50b7d02db14 -->
 # Estaciones meteorológicas de Madrid
 
 | | |
@@ -56,13 +56,12 @@ Municipales). 22 messen Temperatur, 20 auch Luftfeuchte; 10 messen Wind, 8 Globa
 ## Limits
 
 Es sind keine Limits dokumentiert. Die Datei ändert sich alle 20 Minuten und ihre Werte
-stündlich, deshalb nutzt die Integration eine niedrige eigene Obergrenze: eine Aktualisierung
-alle 15 Minuten für bis zu 3 Standorte.
+stündlich, deshalb nutzt die Integration eine niedrige eigene Obergrenze.
 
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert (die CSV und die Live-Datei) und lokal gespeichert |
-| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 24 pro Stunde |
 | Geplante Abfragen | Höchstens 12 pro Stunde für alle Standorte zusammen |
 

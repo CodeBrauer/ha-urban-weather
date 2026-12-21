@@ -1,4 +1,4 @@
-<!-- source: 93c1428ca85a607031896edb14bea899820f0208 -->
+<!-- source: 7c59f0c21968016430799926f38d141d40a7228f -->
 # Stadtklimamessnetz Zürich
 
 | | |
@@ -37,7 +37,7 @@ Integration nutzt dieselbe Obergrenze wie für Dortmund.
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert |
-| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 60 pro Stunde |
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 

@@ -174,7 +174,7 @@ The APIs are public and need no key. Each network has its own limits.
 
 - station lists are refreshed daily and stored on disk. A city network keeps its last
   usable list when a refresh returns no stations, and retries within its request limits,
-- measurements are cached for 9 minutes and shared between locations,
+- measurements are cached and shared between locations,
 - every network has a planned request budget for all its locations together, and the update
   interval follows from it (default 15 minutes),
 - during a rate limit or an outage the last values stay until the newest measurement used

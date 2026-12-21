@@ -41,11 +41,13 @@ if the budget allows it. Disabled locations do not count. Only
 One request returns all stations, so the number of stations costs nothing:
 
 ```text
-requests per hour = 60 / update interval in minutes   (per location)
+requests per hour = 60 / shortest update interval in minutes
 ```
 
-Locations of one openSenseMap area share this request, so it counts once, at the shortest of
-their update intervals.
+All locations of the network (for openSenseMap: of the area) share this request, so more
+locations cost nothing either: it counts once, at the shortest of their update intervals. In
+the city networks the locations refresh together; a new location first refreshes early to
+join the others.
 
 ### Bern
 

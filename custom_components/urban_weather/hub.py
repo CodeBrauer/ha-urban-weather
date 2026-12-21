@@ -6,6 +6,7 @@ import asyncio
 import time
 from collections import deque
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import callback
@@ -19,8 +20,10 @@ from .const import (
     CONF_AREA,
     CONF_EXTRA_NETWORK,
     CONF_NETWORK,
+    CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
+    DEFAULT_SCAN_INTERVAL_MIN,
     DOMAIN,
     EMPTY_AREA_LIST_MAX_AGE,
     LOGGER,
@@ -28,6 +31,8 @@ from .const import (
     NEW_STATION_PERIOD,
     SENSOR_LIST_MAX_AGE,
     SETTINGS_KEY,
+    SHARED_FAILURE_TTL,
+    SHARED_RESPONSE_MARGIN,
     STORAGE_KEY,
     STORAGE_VERSION,
     Field,
@@ -45,7 +50,7 @@ from .providers.mannheim import MANNHEIM
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
-    from datetime import datetime, timedelta
+    from datetime import datetime
 
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
@@ -230,6 +235,7 @@ class ClimateHub:
         self._measurements: dict[str, _CachedMeasurements] = {}
         self._sensor_locks: dict[str, asyncio.Lock] = {}
         self._bulk_lock = asyncio.Lock()
+        self._shared_failure: tuple[datetime, ApiError] | None = None
         self._stations: list[Station] | None = None
         self._stations_fetched_at: datetime | None = None
         self._stations_lock = asyncio.Lock()
@@ -403,12 +409,37 @@ class ClimateHub:
         cached = self._measurements.get(sensor_id)
         return cached.measurements if cached else None
 
+    def _shared_interval(self) -> timedelta | None:
+        """Return the shortest update interval if all locations share a response."""
+        if self.area is not None or not isinstance(self.provider, BulkProvider):
+            return None
+        intervals = [
+            entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN)
+            for entry, _ in hub_entries(self._hass, self.provider.network.id)
+        ]
+        return timedelta(minutes=min(intervals)) if intervals else None
+
+    def _cache_ttl(self) -> timedelta:
+        """Return how long measurements are used without a new request."""
+        interval = self._shared_interval()
+        return interval - SHARED_RESPONSE_MARGIN if interval else MEASUREMENT_CACHE_TTL
+
+    def next_response_in(self, sensor_id: str) -> timedelta | None:
+        """Return the time until a shared response is renewed, None if it is new."""
+        interval = self._shared_interval()
+        cached = self._measurements.get(sensor_id)
+        if interval is None or cached is None:
+            return None
+        age = dt_util.utcnow() - cached.fetched_at
+        return interval - age if SHARED_RESPONSE_MARGIN < age < interval else None
+
     async def async_get_measurements(self, sensor_id: str) -> list[Measurement]:
         """
         Return recent measurements of a sensor, from cache if fresh enough.
 
         Raises RequestDeferredError when the request budget is used up or the API
         asked us to back off, SensorNotFoundError and ApiConnectionError otherwise.
+        A failed request for a shared response counts for all sensors for a moment.
         """
         lock = (
             self._sensor_locks.setdefault(sensor_id, asyncio.Lock())
@@ -418,8 +449,13 @@ class ClimateHub:
         async with lock:
             cached = self._measurements.get(sensor_id)
             now = dt_util.utcnow()
-            if cached and now - cached.fetched_at < MEASUREMENT_CACHE_TTL:
+            if cached and now - cached.fetched_at < self._cache_ttl():
                 return cached.measurements
+            if (
+                self._shared_failure
+                and now - self._shared_failure[0] < SHARED_FAILURE_TTL
+            ):
+                raise self._shared_failure[1]
             if wait := self._measurement_limiter.wait_time():
                 raise RequestDeferredError(wait)
             self._measurement_limiter.acquire()
@@ -429,6 +465,11 @@ class ClimateHub:
                 self._block(err.retry_after)
                 self._log_rate_limit(err.retry_after)
                 raise RequestDeferredError(err.retry_after) from err
+            except ApiError as err:
+                if self._shared_interval():
+                    self._shared_failure = (dt_util.utcnow(), err)
+                raise
+            self._shared_failure = None
             self._rate_limit_logged = False
             for fetched_id, measurements in fetched.items():
                 self._measurements[fetched_id] = _CachedMeasurements(now, measurements)
