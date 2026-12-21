@@ -11,7 +11,10 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
   with the System Health details and a debug log.
 - **Ideas:** open a [feature request](https://github.com/CodeBrauer/ha-urban-weather/issues/new?template=feature_request.yml).
 - **A network for your city:** use the [network template](https://github.com/CodeBrauer/ha-urban-weather/issues/new?template=new_network.yml);
-  its checklist shows what a network needs before it can be added.
+  its checklist shows what a network needs before it can be added. A network that cannot
+  meet it yet, for example because its data is not public, is closed with the reason and
+  reopened once the gap is resolved; new information is welcome as a comment on the closed
+  issue.
 - **Questions:** ask in [Discussions](https://github.com/CodeBrauer/ha-urban-weather/discussions).
 - **Security vulnerabilities:** never in a public issue, see the [security policy](SECURITY.md).
 - **Accessibility barriers:** see the [accessibility statement](ACCESSIBILITY.md).
