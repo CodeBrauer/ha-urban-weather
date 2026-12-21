@@ -55,10 +55,13 @@ from .common import (
     respond,
     sensors_payload,
     store_sensor_list,
+    without_sensor,
+    without_temperature,
 )
 from .test_geojson import add_karlsruhe_entry, karlsruhe_list_of_1_0
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from unittest.mock import MagicMock
 
     from freezegun.api import FrozenDateTimeFactory
@@ -659,3 +662,23 @@ async def test_unloaded_location_is_not_reloaded_for_new_values(
     await update
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+@pytest.mark.parametrize("incomplete_list", [without_sensor, without_temperature])
+async def test_reload_for_new_values_waits_for_missing_station(
+    hass: HomeAssistant,
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    incomplete_list: Callable[[str], dict[str, Any]],
+) -> None:
+    """A station the list lacks, or lists without temperature, keeps contributing."""
+    coordinator = await set_up_before_pressure(hass, api, freezer)
+    entry = coordinator.config_entry
+    api.async_get_sensors_payload.return_value = incomplete_list(SECOND_SENSOR)
+    await refresh_after(hass, coordinator, freezer, timedelta())
+    assert entry.runtime_data is coordinator, "a reload would lose the station"
+
+    api.async_get_sensors_payload.return_value = sensors_payload()
+    await refresh_after(hass, coordinator, freezer, timedelta(days=1))
+    assert entry.runtime_data.provides(Field.PRESSURE)
+    assert len(entry.runtime_data.stations) == 2

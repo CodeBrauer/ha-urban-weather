@@ -104,13 +104,14 @@ the first fetch without history all sensors count as known, so only sensors adde
 are new. A sensor is new for `NEW_STATION_PERIOD`. Before it is saved, the provider can
 merge the fresh payload with the stored one (`merge_station_payloads()`); the FMI provider
 keeps stations that fell silent recently. If a version reads other fields, the list is
-refreshed regardless of its age. If a sensor in use is missing from that early refresh,
-the stored list stays in use until it is a day old. Before carrying over old readings, a GeoJSON provider
-requires a located station with a fresh mapped value. FMI requires recent measurements for
-at least one located station of the network. A city network needs at least one station in
-the merged list to count the refresh as successful. On failure it keeps any usable stored
-list, including its fetch time, and retries within the station list budget. An area
-network can save an empty list, which it looks up again after `EMPTY_AREA_LIST_MAX_AGE`.
+refreshed regardless of its age. If a sensor in use is missing from that early refresh, or
+lacks its temperature or wind, the stored list stays in use until it is a day old. Before
+carrying over old readings, a GeoJSON provider requires a located station with a fresh
+mapped value. FMI requires recent measurements for at least one located station of the
+network. A city network needs at least one station in the merged list to count the refresh
+as successful. On failure it keeps any usable stored list, including its fetch time, and
+retries within the station list budget. An area network can save an empty list, which it
+looks up again after `EMPTY_AREA_LIST_MAX_AGE`.
 
 ## Kept values and availability
 

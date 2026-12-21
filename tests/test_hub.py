@@ -54,6 +54,8 @@ from .common import (
     mannheim_provider,
     sensors_payload,
     store_sensor_list,
+    without_sensor,
+    without_temperature,
 )
 
 if TYPE_CHECKING:
@@ -359,9 +361,7 @@ async def test_early_refresh_keeps_stations_in_use(  # noqa: PLR0913, PLR0917
     """A station missing right after an update is dropped a day after the last list."""
     store_sensor_list(hass_storage, timedelta(hours=1))
     del hass_storage[MANNHEIM_STORAGE_KEY]["data"]["fields"]
-    payload = sensors_payload()
-    payload["sensors"] = [s for s in payload["sensors"] if s["id"] != NEAREST_SENSOR]
-    api.async_get_sensors_payload.return_value = payload
+    api.async_get_sensors_payload.return_value = without_sensor(NEAREST_SENSOR)
     add_home_entry(hass, temperature_sensors=[selected])
     hub = await async_get_hub(hass, MANNHEIM.id)
 
@@ -373,6 +373,22 @@ async def test_early_refresh_keeps_stations_in_use(  # noqa: PLR0913, PLR0917
     freezer.tick(timedelta(hours=23))
     await hub.async_get_stations()
     assert hub.station_for_sensor(NEAREST_SENSOR) is None
+
+
+async def test_early_refresh_keeps_a_station_without_temperature(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    api: MagicMock,
+) -> None:
+    """A station in use that only sends wind for a moment keeps its temperature."""
+    store_sensor_list(hass_storage, timedelta(hours=1))
+    del hass_storage[MANNHEIM_STORAGE_KEY]["data"]["fields"]
+    api.async_get_sensors_payload.return_value = without_temperature(SECOND_SENSOR)
+    add_home_entry(hass, temperature_sensors=[SECOND_SENSOR])
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    await hub.async_get_stations()
+    api.async_get_sensors_payload.assert_awaited_once()
+    assert hub.station_for_sensor(SECOND_SENSOR).temperature_sensor is not None
 
 
 async def test_old_stored_station_list_used_when_api_fails(

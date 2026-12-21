@@ -109,6 +109,7 @@ from .common import (
     offset,
     opensensemap_boxes,
     respond,
+    without_sensor,
 )
 from .test_repairs import fix_step, start_fix
 
@@ -1176,6 +1177,35 @@ async def test_polling_of_many_locations_stays_within_the_limits(
     per_hour = [sum(0 <= r - start < 60 for r in requests) for start in requests]
     assert max(per_hour) == 7
     assert max(per_hour) <= OPENSENSEMAP.limits.per_hour
+
+
+async def test_new_box_value_keeps_a_location_without_listed_stations(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A new value of a box does not stop a location its city list lacks for a day."""
+    old = boxes_near_home()
+    for box in old:
+        box["sensors"] = [s for s in box["sensors"] if s["unit"] not in {"Pa", "hPa"}]
+    boxes_at_home.clear_requests()
+    mock_opensensemap(boxes_at_home, old)
+    entry = add_home_entry(hass, **with_boxes(BOX_PRESSURE))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+
+    freezer.tick(timedelta(days=1))
+    today = json.dumps(boxes_near_home()).replace("2026-12-18T", "2026-12-19T")
+    boxes_at_home.clear_requests()
+    mock_opensensemap(boxes_at_home, json.loads(today))
+    api.async_get_sensors_payload.return_value = without_sensor(CATALOG_SENSOR)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    box = coordinator.extra.hub.listed_sensor(BOX_PRESSURE)
+    assert Field.PRESSURE in box.parameters, "the box has a new value"
+    assert entry.state is ConfigEntryState.LOADED
+    assert coordinator.data.temperature is not None
 
 
 async def test_boxes_share_the_budget_of_their_area(

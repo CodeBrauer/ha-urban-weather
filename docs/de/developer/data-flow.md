@@ -1,4 +1,4 @@
-<!-- source: 9efdbba1c5614bab30ef67a092482009c8dcdbb3 -->
+<!-- source: e95a27657895d13738643b97b5501d419908e7ec -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -100,19 +100,20 @@ flowchart TD
     Stored -- nein --> Error([StationListUnavailableError])
 ```
 
-Die gespeicherte Kopie (`.storage/urban_weather.<network>.stations`) enthält den rohen Payload, den
-Abrufzeitpunkt, die damaligen Felder des Messnetzes und für jeden Sensor, wann er zum
-ersten Mal auftauchte. Beim ersten Abruf ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein
-Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den
-frischen Payload mit dem gespeicherten zusammenführen (`merge_station_payloads()`); der
-FMI-Provider behält so Stationen, die erst kürzlich verstummt sind. Liest eine
-Version andere Felder, wird die Liste unabhängig von ihrem Alter aktualisiert. Fehlt
-dabei ein genutzter Sensor, gilt die gespeicherte Liste weiter, bis sie einen Tag alt ist. Ein
-GeoJSON-Provider übernimmt alte Messwerte nur, wenn die Antwort mindestens eine Station mit Position
-und einem erkannten Messwert enthält. FMI braucht aktuelle Messwerte für mindestens
-eine Station des Messnetzes mit Position. Bei einem städtischen Messnetz gilt der Abruf
-als erfolgreich, wenn die zusammengeführte Liste mindestens eine Station enthält.
-Scheitert der Abruf, behält die Integration eine nutzbare gespeicherte Liste samt
+Die gespeicherte Kopie (`.storage/urban_weather.<network>.stations`) enthält den rohen
+Payload, den Abrufzeitpunkt, die damaligen Felder des Messnetzes und für jeden Sensor,
+wann er zum ersten Mal auftauchte. Beim ersten Abruf ohne Historie gelten alle Sensoren
+als bekannt, neu sind also nur später hinzugekommene. Ein Sensor gilt `NEW_STATION_PERIOD`
+lang als neu. Vor dem Speichern kann der Provider den frischen Payload mit dem
+gespeicherten zusammenführen (`merge_station_payloads()`); der FMI-Provider behält so
+Stationen, die erst kürzlich verstummt sind. Liest eine Version andere Felder, wird die
+Liste unabhängig von ihrem Alter aktualisiert. Fehlt dabei ein genutzter Sensor, seine
+Temperatur oder sein Wind, gilt die gespeicherte Liste weiter, bis sie einen Tag alt ist.
+Ein GeoJSON-Provider übernimmt alte Messwerte nur, wenn die Antwort mindestens eine
+Station mit Position und einem erkannten Messwert enthält. FMI braucht aktuelle Messwerte
+für mindestens eine Station des Messnetzes mit Position. Bei einem städtischen Messnetz
+gilt der Abruf als erfolgreich, wenn die zusammengeführte Liste mindestens eine Station
+enthält. Scheitert der Abruf, behält die Integration eine nutzbare gespeicherte Liste samt
 Abrufzeitpunkt und versucht es im Rahmen des Abfrage-Budgets erneut. Bei einem
 gebietsbezogenen Messnetz kann sie eine leere Liste speichern, die er nach
 `EMPTY_AREA_LIST_MAX_AGE` erneut abfragt.

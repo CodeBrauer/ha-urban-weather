@@ -46,6 +46,7 @@ from .hub import (
     ExtraNetwork,
     RequestDeferredError,
     StationListUnavailableError,
+    loses_role,
     selected_sensor_ids,
 )
 from .provider import ApiError, SensorNotFoundError, required
@@ -329,6 +330,14 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         ]
         if self.wind_station:
             polled.append((self.hub, self.wind_station.wind_sensor))
+        if any(
+            hub is self.hub
+            and sensor
+            and loses_role(sensor, hub.listed_sensor(sensor.id))
+            for hub, sensor in polled
+        ):
+            # A reload would drop a station that may be missing for a moment only.
+            return
         for hub, sensor in polled:
             listed = hub.listed_sensor(sensor.id) if sensor else None
             if sensor and listed and not listed.parameters <= sensor.parameters:

@@ -30,6 +30,7 @@ from .const import (
     SETTINGS_KEY,
     STORAGE_KEY,
     STORAGE_VERSION,
+    Field,
 )
 from .provider import (
     ApiError,
@@ -57,6 +58,8 @@ DATA_HUBS: HassKey[dict[str, asyncio.Task[ClimateHub]]] = HassKey(DOMAIN)
 DATA_TURNED_OFF: HassKey[frozenset[str]] = HassKey(f"{DOMAIN}_turned_off")
 MINUTES_PER_HOUR = 60
 SECONDS_PER_HOUR = 3600
+# A sensor is used for temperature or wind only while its station list names them.
+ROLE_FIELDS = frozenset({Field.TEMPERATURE, Field.WIND_SPEED})
 
 
 def network_active(hass: HomeAssistant, network_id: str) -> bool:
@@ -196,6 +199,11 @@ def _sensors_by_id(stations: Iterable[Station]) -> dict[str, ApiSensor]:
     }
 
 
+def loses_role(sensor: ApiSensor, listed: ApiSensor | None) -> bool:
+    """Return True if a newer list lacks the sensor, or its temperature or wind."""
+    return listed is None or not sensor.parameters & ROLE_FIELDS <= listed.parameters
+
+
 class ClimateHub:
     """
     One instance per network, shared by the config entries of that network.
@@ -331,9 +339,12 @@ class ClimateHub:
             return required(self._stations)
 
     def _drops_used_sensor(self, old: list[Station], new: list[Station]) -> bool:
-        """Return True if a sensor in use is in the old station list only."""
-        dropped = _sensors_by_id(old).keys() - _sensors_by_id(new).keys()
-        return bool(dropped & self._sensor_ids_in_use())
+        """Return True if only the old station list serves all sensors in use."""
+        before, after = _sensors_by_id(old), _sensors_by_id(new)
+        return any(
+            sensor_id in before and loses_role(before[sensor_id], after.get(sensor_id))
+            for sensor_id in self._sensor_ids_in_use()
+        )
 
     def _block(self, seconds: float) -> None:
         """Pause both limiters: the API's cooldown applies to all its requests."""
