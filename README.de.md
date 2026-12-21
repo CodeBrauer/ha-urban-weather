@@ -183,7 +183,7 @@ Die APIs sind öffentlich und brauchen keinen Schlüssel. Jedes Messnetz hat eig
 - Stationslisten werden täglich geladen und lokal gespeichert. Liefert ein städtisches
   Messnetz keine Stationen, bleibt die letzte nutzbare Liste erhalten. Der nächste
   Versuch richtet sich nach den Abfrage-Limits,
-- Messwerte werden 9 Minuten zwischengespeichert und zwischen Standorten geteilt,
+- Messwerte werden zwischengespeichert und zwischen Standorten geteilt,
 - jedes Messnetz hat ein geplantes Abfrage-Budget für alle seine Standorte zusammen, daraus
   ergibt sich das Aktualisierungsintervall (Standard 15 Minuten),
 - bei einem Rate-Limit oder Ausfall bleiben die letzten Werte stehen, bis die neueste

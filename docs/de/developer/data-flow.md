@@ -1,4 +1,4 @@
-<!-- source: e95a27657895d13738643b97b5501d419908e7ec -->
+<!-- source: 9143834eac5640cfdd2094bcf219f9e257c4fa34 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -7,7 +7,8 @@ sie unter [API-Limits](../user/api-limits.md).
 
 ## Aktualisierungszyklus
 
-Jeder `ClimateCoordinator` läuft alle `scan_interval` Minuten:
+Jeder `ClimateCoordinator` läuft alle `scan_interval` Minuten. Er kann früher
+aktualisieren, um der gemeinsamen Abfrage eines städtischen Messnetzes zu folgen.
 
 ```mermaid
 sequenceDiagram
@@ -18,7 +19,7 @@ sequenceDiagram
     Coord->>Hub: async_get_stations() des Gebiets der Zusatzboxen, falls vorhanden
     loop jeder gewählte Temperatursensor, dann der Windsensor
         Coord->>Hub: async_get_measurements(sensor)
-        alt seit weniger als MEASUREMENT_CACHE_TTL im Cache
+        alt kürzer als die Cache-Dauer im Cache
             Hub-->>Coord: Messwerte aus dem Cache
         else Budget frei
             Hub->>API: GET /measurements/{id}
@@ -46,6 +47,20 @@ sequenceDiagram
 - Ein verschobener Sensor nutzt seine Messwerte aus dem Cache, auch wenn sie älter als die
   Cache-Dauer sind; der Nachhol-Refresh fragt ihn ab, sobald das Budget es zulässt. Es ist
   immer nur ein Nachholen gleichzeitig geplant.
+- Die Cache-Dauer ist `MEASUREMENT_CACHE_TTL`. In einem städtischen Messnetz mit einem
+  `BulkProvider` ist sie das kürzeste Aktualisierungsintervall der aktivierten Standorte
+  minus `SHARED_RESPONSE_MARGIN`. Das Messnetz sendet so die Abfragen seines häufigsten
+  Standorts, egal wie viele es gibt.
+- Ein Standort, der eine ältere Antwort aus dem Cache liest, kann früher aktualisieren,
+  sobald die nächste gemeinsame Abfrage fällig ist (`next_response_in()`).
+- Bei einem Ausfall teilen sich laufende Standorte eine fehlgeschlagene Antwort bis zum
+  Ende des kürzesten Aktualisierungsintervalls. Bei der Einrichtung gilt nur
+  `SHARED_FAILURE_TTL`. Bei einem Rate-Limit gelten weiterhin die Wartezeit der API
+  und das Nachholen der Abfrage.
+- Folgt ein städtischer Standort einer gemeinsamen Abfrage, verwendet er Messwerte des
+  openSenseMap-Gebiets aus dem Cache, bis sein eigenes Aktualisierungsintervall abgelaufen
+  ist. Bei der ersten Aktualisierung nach Einrichtung oder Neuladen gilt die übliche
+  Cache-Dauer des Gebiets.
 - Ein Lock pro Sensor verhindert, dass zwei Standorte denselben Sensor gleichzeitig
   abfragen; der zweite bekommt das Ergebnis aus dem Cache.
 - Bei einem `BulkProvider` gilt ein Lock für das ganze Messnetz: Fehlt ein Wert im Cache,
@@ -74,8 +89,8 @@ Aufgabe des geplanten Budgets (`PLANNED_BUDGET_PER_HOUR`), das `StationSelection
 Stationswahl prüft. Jeder Standort kostet pro Aktualisierung `requests_per_refresh()` des
 Providers: eine Abfrage pro Sensor, oder eine bei einem Bulk-Provider, wo nur
 `MAX_SELECTED_STATIONS` die Zahl der Stationen begrenzt. Die Standorte eines Messnetzes
-summieren sich; die eines Gebiets teilen sich eine Sammelabfrage, deshalb zählt nur die
-häufigste (`combined_requests()`).
+summieren sich, außer sie teilen sich eine Sammelabfrage: Dann zählt nur der häufigste
+(`combined_requests()`).
 
 Der Mannheimer Hub speichert `allow_unlimited_requests` in `urban_weather.mannheim.settings`.
 Bei aktivierter Option überspringt die Auswahl die Mannheimer Budgetprüfung und erlaubt

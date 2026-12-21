@@ -61,10 +61,9 @@ def shares_requests(hub: ClimateHub) -> bool:
     """
     Return True if the hub's locations plan one request together.
 
-    Locations of an area read the same bulk response from the cache. The budgets of
-    city networks are planned per location, even if they read in bulk.
+    A bulk response contains all stations, so the locations read it from the cache.
     """
-    return hub.area is not None and isinstance(hub.provider, BulkProvider)
+    return isinstance(hub.provider, BulkProvider)
 
 
 def combined_requests(hub: ClimateHub, per_location: Iterable[int]) -> int:

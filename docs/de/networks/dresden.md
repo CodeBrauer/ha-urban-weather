@@ -1,4 +1,4 @@
-<!-- source: 50bafc7f42594da7537f7a3926f96c178a091401 -->
+<!-- source: 0dd746a743e671b7d40f29b4f665eaba77ea3889 -->
 # KLIPS Dresden
 
 | | |
@@ -41,12 +41,12 @@ Luftfeuchte; Luftdruck, Strahlung und Wind liefert das Messnetz nicht.
 ## Limits
 
 Es sind keine Limits dokumentiert. Die Werte sind stündlich, deshalb nutzt die Integration eine
-niedrige eigene Obergrenze: eine Aktualisierung alle 15 Minuten für bis zu 3 Standorte.
+niedrige eigene Obergrenze.
 
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert |
-| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 24 pro Stunde |
 | Geplante Abfragen | Höchstens 12 pro Stunde für alle Standorte zusammen |
 

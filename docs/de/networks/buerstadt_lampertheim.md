@@ -1,4 +1,4 @@
-<!-- source: 3f90d924aa0424fa5967b393c35ef32001fdbe1e -->
+<!-- source: c9be6face0a491bec3ba3812638c43f70d6e5ba3 -->
 # Smart City Bürstadt und Lampertheim
 
 | | |
@@ -46,20 +46,19 @@ Hüttenfeld, Neuschloß, Hofheim, Rosengarten), Stand 06.12.2026:
 ## Limits
 
 Es sind keine Limits dokumentiert. Eine Antwort enthält das ganze Karten-Dashboard (etwa
-760 KB, nicht komprimiert), daher nutzt die Integration eine niedrige eigene Obergrenze: ein
-Standort mit einer Aktualisierung alle 30 Minuten.
+760 KB, nicht komprimiert), daher nutzt die Integration eine niedrige eigene Obergrenze: eine
+Aktualisierung alle 30 Minuten.
 
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert (dieselbe Abfrage wie die Werte) |
-| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 4 pro Stunde |
 | Geplante Abfragen | Höchstens 2 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
 [wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
-Ein Standort bekommt das Aktualisierungsintervall von 30 Minuten; ein zweiter Standort
-dieses Messnetzes passt nicht ins Budget.
+Jeder Standort dieses Messnetzes bekommt das Aktualisierungsintervall von 30 Minuten.
 
 ## Besonderheiten
 

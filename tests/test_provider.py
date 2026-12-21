@@ -17,16 +17,18 @@ from homeassistant.config_entries import (
 from homeassistant.const import ATTR_ATTRIBUTION
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.urban_weather import providers
 from custom_components.urban_weather.const import (
+    CATCH_UP_MARGIN_S,
     CONF_ENVIRONMENT,
+    CONF_EXTRA_NETWORK,
     CONF_NETWORK,
+    CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
     DOMAIN,
     MAX_SELECTED_STATIONS,
-    MEASUREMENT_CACHE_TTL,
     NO_WIND_SENSOR,
     SCAN_INTERVAL_CHOICES_MIN,
     Environment,
@@ -34,6 +36,7 @@ from custom_components.urban_weather.const import (
     NetworkAccess,
 )
 from custom_components.urban_weather.hub import (
+    ExtraNetwork,
     RateLimiter,
     RequestDeferredError,
     UnknownNetworkError,
@@ -43,6 +46,7 @@ from custom_components.urban_weather.provider import (
     ApiConnectionError,
     ApiRateLimitError,
     ApiSensor,
+    Area,
     BulkProvider,
     Measurement,
     Network,
@@ -50,8 +54,14 @@ from custom_components.urban_weather.provider import (
     TileLayer,
     required,
 )
-from custom_components.urban_weather.providers import PROVIDERS
+from custom_components.urban_weather.providers import AREA_PROVIDERS, PROVIDERS
+from custom_components.urban_weather.providers.bern import BERN
+from custom_components.urban_weather.providers.buerstadt_lampertheim import (
+    BUERSTADT_LAMPERTHEIM,
+)
+from custom_components.urban_weather.providers.karlsruhe import KARLSRUHE
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
+from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
 from custom_components.urban_weather.selection import StationSelection
 
 from .common import (
@@ -216,6 +226,16 @@ def add_entry(
     return entry
 
 
+async def pass_minutes(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, minutes: int, step: int = 60
+) -> None:
+    """Let time pass in steps of seconds, running the updates that are due."""
+    for _ in range(minutes * 60 // step):
+        freezer.tick(step)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+
 async def test_locations_share_one_bulk_request(
     hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
 ) -> None:
@@ -231,28 +251,288 @@ async def test_locations_share_one_bulk_request(
     assert provider.requests == [{FAKE_SENSOR, "fake2-t"}], "known sensors in use"
     assert await hub.async_get_measurements("gone-t") == [], "missing in the response"
     assert len(provider.requests) == 1
-    freezer.tick(MEASUREMENT_CACHE_TTL)
+    freezer.tick(timedelta(minutes=13, seconds=59))
+    await hub.async_get_measurements("fake2-t")
+    assert len(provider.requests) == 1, "kept until shortly before the next refresh"
+    freezer.tick(timedelta(seconds=1))
     await hub.async_get_measurements("fake2-t")
     assert len(provider.requests) == 2
 
 
-async def test_bulk_request_uses_the_network_limits(
+async def set_up_location(
+    hass: HomeAssistant, name: str, interval: int, *, extra: ExtraNetwork | None = None
+) -> MockConfigEntry:
+    """Set up one more location of the fake network."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=name,
+        data={**HOME_DATA, CONF_NETWORK: FAKE_NETWORK.id},
+        options={
+            CONF_TEMPERATURE_SENSORS: [FAKE_SENSOR],
+            CONF_SCAN_INTERVAL: interval,
+            **({CONF_EXTRA_NETWORK: extra.as_options()} if extra else {}),
+        },
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+@pytest.mark.parametrize(
+    ("network", "intervals", "delay"),
+    [
+        (BERN, (15, 15), 7),
+        (BERN, (15, 15), 10),
+        (BERN, (15, 20), 7),
+        (FAKE_NETWORK, (20, 20), 10),
+        (BUERSTADT_LAMPERTHEIM, (30, 30), 15),
+    ],
+    ids=["cached", "limited", "mixed", "loose_limit", "low_budget"],
+)
+async def test_locations_of_a_bulk_network_refresh_together(  # noqa: PLR0913, PLR0917
+    hass: HomeAssistant,
+    provider: FakeProvider,
+    freezer: FrozenDateTimeFactory,
+    network: Network,
+    intervals: tuple[int, int],
+    delay: int,
+) -> None:
+    """Together they send the requests of the most frequent one, with fresh values."""
+    provider.network = replace(FAKE_NETWORK, limits=network.limits)
+    first = await set_up_location(hass, "first", intervals[0])
+    await pass_minutes(hass, freezer, delay)
+    second = await set_up_location(hass, "second", intervals[1])
+    await pass_minutes(hass, freezer, 60)
+
+    before = len(provider.requests)
+    for _ in range(120):
+        await pass_minutes(hass, freezer, 1)
+        for entry, interval in ((first, intervals[0]), (second, intervals[1])):
+            age = dt_util.utcnow() - entry.runtime_data.data.last_measurement
+            assert age - MEASUREMENT_AGE <= timedelta(minutes=interval + 1)
+    per_hour = (len(provider.requests) - before) / 2
+    assert per_hour <= 60 / min(intervals) <= network.limits.planned_per_hour
+
+
+async def test_mixed_intervals_share_failed_bulk_requests(
     hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """The slow location leaves the same gap between attempts during an outage."""
+    provider.network = replace(FAKE_NETWORK, limits=KARLSRUHE.limits)
+    entries = [
+        await set_up_location(hass, "fast", 15),
+        await set_up_location(hass, "slow", 20),
+    ]
+    fetch = AsyncMock(side_effect=ApiConnectionError("down"))
+    with patch.object(provider, "async_get_all_measurements", fetch):
+        await pass_minutes(hass, freezer, 60, step=10)
+    assert fetch.await_count == 4, "the failed attempts count towards the shared budget"
+
+    outage_end = dt_util.utcnow()
+    await pass_minutes(hass, freezer, 16, step=10)
+    for entry in entries:
+        assert entry.runtime_data.data.last_measurement > outage_end - MEASUREMENT_AGE
+
+
+async def test_first_refresh_only_shares_a_recent_failure(
+    hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """A location in setup can retry before the shared interval ends."""
+    fetch = AsyncMock(side_effect=ApiConnectionError("down"))
+    entries = [
+        MockConfigEntry(
+            domain=DOMAIN,
+            unique_id=str(number),
+            data={**HOME_DATA, CONF_NETWORK: FAKE_NETWORK.id},
+            options={CONF_TEMPERATURE_SENSORS: [FAKE_SENSOR]},
+        )
+        for number in range(2)
+    ]
+    with patch.object(provider, "async_get_all_measurements", fetch):
+        for entry in entries:
+            entry.add_to_hass(hass)
+            assert not await hass.config_entries.async_setup(entry.entry_id)
+            assert entry.state is ConfigEntryState.SETUP_RETRY
+        assert fetch.await_count == 1, "setup shares the short failure cache"
+
+    await pass_minutes(hass, freezer, 3, step=5)
+    assert all(entry.state is ConfigEntryState.LOADED for entry in entries)
+    assert len(provider.requests) == 1
+
+
+async def test_shared_city_refresh_keeps_the_extra_network_interval(
+    hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """Following the city response leaves the extra area's budget intact."""
+    provider.network = replace(FAKE_NETWORK, limits=KARLSRUHE.limits)
+    area_provider = FakeProvider()
+    area_provider.network = replace(OPENSENSEMAP, fields=FAKE_NETWORK.fields)
+    extra = ExtraNetwork(OPENSENSEMAP.id, Area.around(*HOME), ("fake2-t",))
+    with patch.dict(
+        AREA_PROVIDERS, {OPENSENSEMAP.id: AsyncMock(return_value=area_provider)}
+    ):
+        await set_up_location(hass, "fast", 15)
+        slow = await set_up_location(hass, "slow", 20, extra=extra)
+        assert len(slow.runtime_data.data.used) == 2, (
+            "the first refresh includes the box"
+        )
+        await pass_minutes(hass, freezer, 31, step=10)
+        assert len(slow.runtime_data.data.used) == 2, "early refreshes keep the box"
+        await pass_minutes(hass, freezer, 89, step=10)
+        assert len(provider.requests) == 1 + 8, "one city request every 15 minutes"
+        assert len(area_provider.requests) == 1 + 6, "one area request every 20 minutes"
+        assert await hass.config_entries.async_reload(slow.entry_id)
+        assert len(slow.runtime_data.data.used) == 2, "reload includes the box"
+
+
+async def test_shared_city_refresh_does_not_restore_box_after_failure(
+    hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """An early city refresh cannot bring back a box whose last request failed."""
+    provider.network = replace(FAKE_NETWORK, limits=KARLSRUHE.limits)
+    area_provider = FakeProvider()
+    area_provider.network = replace(OPENSENSEMAP, fields=FAKE_NETWORK.fields)
+    extra = ExtraNetwork(OPENSENSEMAP.id, Area.around(*HOME), ("fake2-t",))
+    box = Measurement(dt_util.utcnow(), {Field.TEMPERATURE: 21.0})
+    with (
+        patch.dict(
+            AREA_PROVIDERS, {OPENSENSEMAP.id: AsyncMock(return_value=area_provider)}
+        ),
+        patch.object(
+            area_provider, "async_get_all_measurements", return_value={"fake2-t": [box]}
+        ),
+    ):
+        await set_up_location(hass, "fast", 15)
+        slow = await set_up_location(hass, "slow", 20, extra=extra)
+    assert len(slow.runtime_data.data.used) == 2
+
+    with patch.object(
+        area_provider,
+        "async_get_all_measurements",
+        side_effect=ApiConnectionError("down"),
+    ) as fetch:
+        await pass_minutes(hass, freezer, 21, step=10)
+        assert len(slow.runtime_data.data.used) == 1, "the box request failed"
+        await pass_minutes(hass, freezer, 10, step=10)
+        assert fetch.await_count == 1, "the early city refresh only reads cache"
+        assert len(slow.runtime_data.data.used) == 1, "the failed box stays excluded"
+
+    await pass_minutes(hass, freezer, 10, step=10)
+    assert len(area_provider.requests) == 1
+    assert len(slow.runtime_data.data.used) == 2, "the next area request recovered"
+
+
+@pytest.mark.parametrize("offset", [0, 4, 10])
+@pytest.mark.parametrize(
+    ("network", "interval", "count"),
+    [(BUERSTADT_LAMPERTHEIM, 30, 2), (KARLSRUHE, 15, 5)],
+    ids=["low_budget", "loose_limit"],
+)
+async def test_locations_share_a_failed_bulk_request(  # noqa: PLR0913, PLR0917
+    hass: HomeAssistant,
+    provider: FakeProvider,
+    freezer: FrozenDateTimeFactory,
+    network: Network,
+    interval: int,
+    count: int,
+    offset: int,
+) -> None:
+    """An outage sends no more requests than normal operation, and all recover."""
+    provider.network = replace(FAKE_NETWORK, limits=network.limits)
+    # The locations refresh CATCH_UP_MARGIN_S apart, too close for steps of a minute.
+    step = 10
+    entries = []
+    for number in range(count):
+        entries.append(await set_up_location(hass, str(number), interval))
+        await pass_minutes(hass, freezer, offset, step)
+    fetch = AsyncMock(side_effect=ApiConnectionError("down"))
+    with patch.object(provider, "async_get_all_measurements", fetch):
+        await pass_minutes(hass, freezer, 120, step)
+    assert fetch.await_count <= 2 * 60 / interval
+
+    outage_end = dt_util.utcnow()
+    await pass_minutes(hass, freezer, interval + 1, step)
+    for entry in entries:
+        assert entry.runtime_data.data.last_measurement > outage_end - MEASUREMENT_AGE
+
+
+async def test_longer_interval_is_kept_next_to_a_shorter_one(
+    hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """A location refreshes early only after it read an older response."""
+    await set_up_location(hass, "fast", 15)
+    freezer.tick(timedelta(minutes=7))
+    slow = (await set_up_location(hass, "slow", 30)).runtime_data
+    assert len(provider.requests) == 1
+    assert slow.update_interval == timedelta(minutes=8, seconds=CATCH_UP_MARGIN_S)
+
+    freezer.tick(slow.update_interval)
+    await slow.async_refresh()
+    assert len(provider.requests) == 2
+    assert slow.update_interval == timedelta(minutes=30)
+
+
+async def test_bulk_locations_plan_one_request_together(
+    hass: HomeAssistant,
+    provider: FakeProvider,  # noqa: ARG001
+) -> None:
+    """The most frequent location counts, not the sum."""
+    add_location(hass, 6, 20, network=FAKE_NETWORK.id)
+    add_location(hass, 1, 15, network=FAKE_NETWORK.id)
+    hub = await async_get_hub(hass, FAKE_NETWORK.id)
+    selection = StationSelection(
+        hass,
+        hub,
+        await hub.async_get_stations(),
+        (*HOME, 3000.0, Environment.OPEN_BUILT),
+    )
+    assert selection.others == 4
+    assert selection.planned_requests(1, NO_WIND_SENSOR, 30) == 4
+    assert selection.planned_requests(1, NO_WIND_SENSOR, 10) == 6
+    payload = await selection.async_map_payload(["fake1-t"], NO_WIND_SENSOR)
+    assert payload["budget"]["shared"] is True
+
+
+@pytest.mark.parametrize("after_failure", [False, True])
+async def test_bulk_request_uses_the_network_limits(
+    hass: HomeAssistant,
+    provider: FakeProvider,
+    freezer: FrozenDateTimeFactory,
+    *,
+    after_failure: bool,
 ) -> None:
     """A rate-limited bulk request defers all sensors without a second request."""
     fetch = AsyncMock(side_effect=ApiRateLimitError(60))
-    provider.async_get_all_measurements = fetch
     hub = await async_get_hub(hass, FAKE_NETWORK.id)
     await hub.async_get_stations()
+    add_entry(hass, [FAKE_SENSOR])
+    if after_failure:
+        with (
+            patch.object(
+                provider,
+                "async_get_all_measurements",
+                side_effect=ApiConnectionError("down"),
+            ),
+            pytest.raises(ApiConnectionError),
+        ):
+            await hub.async_get_measurements(FAKE_SENSOR)
+        freezer.tick(timedelta(minutes=3))
+    provider.async_get_all_measurements = fetch
+    with pytest.raises(RequestDeferredError):
+        # A first refresh can retry after the short failure cache has expired.
+        await hub.async_get_measurements(FAKE_SENSOR)
     for sensor_id in (FAKE_SENSOR, "fake2-t"):
         with pytest.raises(RequestDeferredError) as deferred:
-            await hub.async_get_measurements(sensor_id)
+            await hub.async_get_measurements(sensor_id, follow_shared_interval=True)
         assert deferred.value.wait == pytest.approx(60)
     assert fetch.await_count == 1
     fetch.side_effect = None
     fetch.return_value = {}
     freezer.tick(60)
-    assert await hub.async_get_measurements(FAKE_SENSOR) == []
+    assert (
+        await hub.async_get_measurements(FAKE_SENSOR, follow_shared_interval=True) == []
+    )
     assert fetch.await_count == 2
 
 

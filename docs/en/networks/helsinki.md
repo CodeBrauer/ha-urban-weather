@@ -45,7 +45,7 @@ integration applies a far lower cap of its own: what FMI's map loads, one refres
 | Measure | Value |
 |---|---|
 | Station list | Refreshed at most once a day and stored locally (two requests: marker file and timeseries) |
-| Measurement cache | 9 minutes, shared between all locations |
+| Measurement cache | 1 minute less than the shortest update interval of all locations, which share it |
 | Requests sent | At most 2 per minute and 12 per hour |
 | Requests planned | At most 6 per hour for all locations together |
 

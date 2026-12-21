@@ -1,4 +1,4 @@
-<!-- source: bdd6bf6fc848a5b931c2e10902b99ae2f7f2e770 -->
+<!-- source: b1c99b6ec7e61741ebb6b6236d5a03229cd8f58e -->
 # FMI City Weather Helsinki
 
 | | |
@@ -46,7 +46,7 @@ eine Aktualisierung alle 5 Minuten.
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert (zwei Abfragen: Marker-Datei und Timeseries) |
-| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 12 pro Stunde |
 | Geplante Abfragen | Höchstens 6 pro Stunde für alle Standorte zusammen |
 

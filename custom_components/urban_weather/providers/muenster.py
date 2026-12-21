@@ -98,8 +98,7 @@ FEED = GeoJsonFeed(
 )
 
 # No limits are documented. Values arrive every 10 minutes and one request returns
-# all stations, so the budget plans for 4 locations at that interval. The cap is the
-# integration's own, like for Karlsruhe.
+# all stations. The cap is the integration's own, like for Karlsruhe.
 MEASUREMENT_LIMITS = ((2, 60), (30, 3600))
 STATION_LIST_LIMITS = ((2, 900), (4, 3600))
 PER_HOUR = 30

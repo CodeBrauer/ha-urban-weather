@@ -1,4 +1,4 @@
-<!-- source: 89ed3aa8282c44d92354b6640cbdc3094f463f81 -->
+<!-- source: d39b618b1a83aa6727f864bbbfe5ecc3e27060fa -->
 # GeoSphere Austria Wien
 
 | | |
@@ -36,12 +36,11 @@ GeoSphere [dokumentiert](https://dataset.api.hub.geosphere.at/v1/docs/user-guide
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Höchstens einmal täglich abgerufen und lokal gespeichert |
-| Messwert-Cache | 9 Minuten, für alle Standorte gemeinsam |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens eine pro 10 Minuten, dazu die tägliche Stationsliste |
 | Geplante Abfragen | Höchstens 6 pro Stunde für alle Standorte zusammen |
 
-Jeder Standort zählt mit seinem Abfrageintervall, zum Beispiel ein Standort alle 10 Minuten
-oder drei alle 30 Minuten:
+Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
 [wie viele Stationen passen](../user/api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze).
 
 ## Besonderheiten

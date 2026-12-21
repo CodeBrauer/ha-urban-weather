@@ -49,7 +49,7 @@ from .hub import (
     loses_role,
     selected_sensor_ids,
 )
-from .provider import ApiError, SensorNotFoundError, required
+from .provider import ApiError, BulkProvider, SensorNotFoundError, required
 from .selection import StationSelection
 
 if TYPE_CHECKING:
@@ -117,6 +117,9 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         self._last_seen: dict[str, datetime] = {
             sensor.id: started for sensor in self.sensors
         }
+        self._interval = interval
+        self._next_extra_refresh: datetime | None = None
+        self._failed_sensor_requests: set[tuple[ClimateHub, str]] = set()
         self._deferred_wait = 0.0
         self._request_error: tuple[ClimateHub, ApiError] | None = None
         self._catch_up_unsub: CALLBACK_TYPE | None = None
@@ -262,6 +265,13 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         await self._async_suggest_new_stations()
         await self._async_refresh_extra_stations()
         now = dt_util.utcnow()
+        extra_cache_only = False
+        if self.extra and isinstance(self.hub.provider, BulkProvider):
+            extra_cache_only = (
+                self._next_extra_refresh is not None and now < self._next_extra_refresh
+            )
+            if not extra_cache_only:
+                self._next_extra_refresh = now + self._interval
         self._deferred_wait = 0.0
         self._request_error = None
         readings: list[StationReading] = []
@@ -270,7 +280,12 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         for hub, station in stations:
             sensor = required(station.temperature_sensor)
             latest, series = await self._async_latest(
-                hub, station, sensor, now, needs=Field.TEMPERATURE
+                hub,
+                station,
+                sensor,
+                now,
+                needs=Field.TEMPERATURE,
+                cache_only=extra_cache_only and hub is not self.hub,
             )
             if latest is None:
                 rejected[hub is self.hub, station.code] = (
@@ -289,6 +304,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             )
 
         if not readings:
+            self._follow_shared_response(now)
             return self._without_readings(now)
 
         # Wind is not combined, it comes from the location's own network only.
@@ -306,6 +322,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             )
         if self._deferred_wait:
             self._schedule_catch_up(self._deferred_wait)
+        self._follow_shared_response(now)
         if rejected:
             LOGGER.debug(
                 "%s of %s stations without recent data", len(rejected), len(stations)
@@ -314,6 +331,17 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         result = estimate(readings, wind, self._dew_point_offset)
         result.rejected.update(rejected)
         return result
+
+    def _follow_shared_response(self, now: datetime) -> None:
+        """Follow the next shared request without missing an extra network update."""
+        renewal = self.hub.next_response_in(self.sensors[0].id)
+        interval = self._interval
+        if renewal is not None:
+            # The margin lets the location that sends the request go first.
+            interval = min(interval, renewal + timedelta(seconds=CATCH_UP_MARGIN_S))
+        if self._next_extra_refresh is not None:
+            interval = min(interval, self._next_extra_refresh - now)
+        self.update_interval = interval
 
     def _reload_for_new_fields(self) -> None:
         """Reload the location if the refreshed list adds a value to a station."""
@@ -391,6 +419,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         *,
         needs: Field | None = None,
         track_availability: bool = True,
+        cache_only: bool = False,
     ) -> tuple[Measurement | None, list[Measurement] | None]:
         is_extra = hub is not self.hub
         label = (
@@ -401,21 +430,38 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         if is_extra and hub.station_for_sensor(sensor.id) is None:
             self._set_issue("extra_station_offline", sensor.id, label, active=False)
             track_availability = False
+        sensor_key = (hub, sensor.id)
         measurements: list[Measurement] | None
         try:
-            measurements = await hub.async_get_measurements(sensor.id)
+            if cache_only:
+                # Keep the last request's failure through cache-only refreshes.
+                measurements = (
+                    []
+                    if sensor_key in self._failed_sensor_requests
+                    else hub.cached_measurements(sensor.id)
+                )
+            else:
+                running = self.config_entry.state is ConfigEntryState.LOADED
+                measurements = await hub.async_get_measurements(
+                    sensor.id, follow_shared_interval=running
+                )
+                self._failed_sensor_requests.discard(sensor_key)
         except RequestDeferredError as err:
             # Use what we have now, fetch the rest once the budget allows it.
             self._deferred_wait = max(self._deferred_wait, err.wait)
+            if is_extra:
+                self._next_extra_refresh = None
             measurements = hub.cached_measurements(sensor.id)
         except SensorNotFoundError:
             if not is_extra:
                 self._set_issue("station_removed", sensor.id, label, active=True)
                 return None, []
+            self._failed_sensor_requests.add(sensor_key)
             measurements = []
         except ApiError as err:
             LOGGER.debug("Fetching %s failed: %s", sensor.name, err)
             self._request_error = (hub, err)
+            self._failed_sensor_requests.add(sensor_key)
             return None, []
         latest = latest_valid(
             measurements or [], now, hub.provider.network.max_age, needs=needs

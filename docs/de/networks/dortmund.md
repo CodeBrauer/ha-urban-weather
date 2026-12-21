@@ -1,4 +1,4 @@
-<!-- source: 9431e32877d504f2e43d6ddee5c4e69cbd9b7997 -->
+<!-- source: 43a0d5cf252231e7a0baa7fe56ae9a926df0ce57 -->
 # Klimamessnetz Dortmund
 
 | | |
@@ -45,7 +45,7 @@ weitere Limits sind nicht dokumentiert.
 | Maßnahme | Wert |
 |---|---|
 | Stationsliste | Zwei Exporte höchstens einmal am Tag (Sensorliste und Standorte), lokal gespeichert |
-| Messwert-Cache | 9 Minuten, geteilt zwischen allen Standorten |
+| Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
 | Gesendete Abfragen | Höchstens 2 pro Minute und 60 pro Stunde |
 | Geplante Abfragen | Höchstens 60 pro Stunde für alle Standorte zusammen |
 
