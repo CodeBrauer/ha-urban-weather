@@ -28,8 +28,8 @@ MEASUREMENT_CACHE_TTL = timedelta(minutes=9)
 # A response shared by all locations of a network is renewed this long before the
 # shortest update interval among them ends.
 SHARED_RESPONSE_MARGIN = timedelta(minutes=1)
-# They share a failed request too. Locations in step refresh up to the margin apart, so
-# it is remembered longer than that, but shorter than any update interval.
+# The short failure cache covers setup retries. Running locations share a failure
+# for the full update interval of the network.
 SHARED_FAILURE_TTL = 2 * SHARED_RESPONSE_MARGIN
 STORAGE_VERSION = 1
 # Stored station list, one per network id.

@@ -263,7 +263,6 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         await self._async_suggest_new_stations()
         await self._async_refresh_extra_stations()
         now = dt_util.utcnow()
-        self.update_interval = self._interval
         self._deferred_wait = 0.0
         self._request_error = None
         readings: list[StationReading] = []
@@ -291,6 +290,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             )
 
         if not readings:
+            self._follow_shared_response()
             return self._without_readings(now)
 
         # Wind is not combined, it comes from the location's own network only.
@@ -319,17 +319,13 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         return result
 
     def _follow_shared_response(self) -> None:
-        """
-        Refresh early if the response read is not new: when it is renewed.
-
-        Otherwise the values of this location would always be older than its interval.
-        """
+        """Follow the next shared request after an older response or a failure."""
         renewal = self.hub.next_response_in(self.sensors[0].id)
+        interval = self._interval
         if renewal is not None:
             # The margin lets the location that sends the request go first.
-            self.update_interval = min(
-                self._interval, renewal + timedelta(seconds=CATCH_UP_MARGIN_S)
-            )
+            interval = min(interval, renewal + timedelta(seconds=CATCH_UP_MARGIN_S))
+        self.update_interval = interval
 
     def _reload_for_new_fields(self) -> None:
         """Reload the location if the refreshed list adds a value to a station."""
@@ -419,7 +415,10 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             track_availability = False
         measurements: list[Measurement] | None
         try:
-            measurements = await hub.async_get_measurements(sensor.id)
+            running = self.config_entry.state is ConfigEntryState.LOADED
+            measurements = await hub.async_get_measurements(
+                sensor.id, follow_shared_interval=running
+            )
         except RequestDeferredError as err:
             # Use what we have now, fetch the rest once the budget allows it.
             self._deferred_wait = max(self._deferred_wait, err.wait)

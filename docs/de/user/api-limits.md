@@ -1,4 +1,4 @@
-<!-- source: 7d4421079e6a9c069057e48cbb6815c411a5e8e2 -->
+<!-- source: 60d2b0e74a32a12d7d77034b72ee9816735bfac0 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -46,10 +46,12 @@ Eine Abfrage liefert alle Stationen, die Zahl der Stationen kostet also nichts:
 Abfragen pro Stunde = 60 / kürzestes Aktualisierungsintervall in Minuten
 ```
 
-Alle Standorte des Messnetzes (bei openSenseMap: des Gebiets) teilen sich diese Abfrage, auch
-weitere Standorte kosten also nichts: Sie zählt nur einmal, mit dem kürzesten ihrer
-Aktualisierungsintervalle. In den städtischen Messnetzen aktualisieren die Standorte
-gemeinsam; ein neuer Standort aktualisiert zuerst einmal früher, um sich anzuschließen.
+Alle Standorte des Messnetzes (bei openSenseMap die Standorte des Gebiets) teilen sich
+diese Abfrage. Sie zählt einmal pro kürzestem Aktualisierungsintervall. Städtische Standorte
+können früher aktualisieren, um einer gemeinsamen Abfrage zu folgen.
+Bei einem Ausfall teilen sich laufende Standorte die fehlgeschlagenen Versuche im
+gleichen Takt. Standorte in der Einrichtung können es im Rahmen der API-Limits früher
+erneut versuchen.
 
 ### Bern
 

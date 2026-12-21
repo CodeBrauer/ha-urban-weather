@@ -6,8 +6,8 @@ in each network's provider module mirror the API's per-IP limits; users read abo
 
 ## Update cycle
 
-Each `ClimateCoordinator` runs every `scan_interval` minutes, or once earlier to join the
-shared request of a `BulkProvider` (below):
+Each `ClimateCoordinator` runs every `scan_interval` minutes and can refresh earlier to
+follow the shared request of a city network.
 
 ```mermaid
 sequenceDiagram
@@ -49,11 +49,11 @@ sequenceDiagram
 - The cache lifetime is `MEASUREMENT_CACHE_TTL`. In a city network with a `BulkProvider` it
   is the shortest update interval of its enabled locations minus `SHARED_RESPONSE_MARGIN`,
   so the network sends the requests of its most frequent location, however many there are.
-- A location of such a network that read an older response from the cache refreshes when that
-  response is renewed (`next_response_in()`). After that the locations refresh together, and
-  no location uses a response older than its update interval.
-- Such a network does not repeat a failed request for `SHARED_FAILURE_TTL`: its other
-  stations and locations get the same error, so an outage does not multiply the requests.
+- A location that reads an older cached response can refresh early when the next shared
+  request is due (`next_response_in()`).
+- During an outage, running locations share a failed response until the shortest update
+  interval has elapsed. During setup, only `SHARED_FAILURE_TTL` applies. Rate-limit
+  deferrals still use the API cooldown and catch-up.
 - A lock per sensor prevents two locations from fetching the same sensor at once; the
   second one gets the cached result.
 - With a `BulkProvider` one lock covers the network: a cache miss fetches the sensors of all

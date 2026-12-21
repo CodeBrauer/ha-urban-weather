@@ -310,6 +310,52 @@ async def test_locations_of_a_bulk_network_refresh_together(  # noqa: PLR0913, P
     assert per_hour <= 60 / min(intervals) <= network.limits.planned_per_hour
 
 
+async def test_mixed_intervals_share_failed_bulk_requests(
+    hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """The slow location leaves the same gap between attempts during an outage."""
+    provider.network = replace(FAKE_NETWORK, limits=KARLSRUHE.limits)
+    entries = [
+        await set_up_location(hass, "fast", 15),
+        await set_up_location(hass, "slow", 20),
+    ]
+    fetch = AsyncMock(side_effect=ApiConnectionError("down"))
+    with patch.object(provider, "async_get_all_measurements", fetch):
+        await pass_minutes(hass, freezer, 60, step=10)
+    assert fetch.await_count == 4, "the failed attempts count towards the shared budget"
+
+    outage_end = dt_util.utcnow()
+    await pass_minutes(hass, freezer, 16, step=10)
+    for entry in entries:
+        assert entry.runtime_data.data.last_measurement > outage_end - MEASUREMENT_AGE
+
+
+async def test_first_refresh_only_shares_a_recent_failure(
+    hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """A location in setup can retry before the shared interval ends."""
+    fetch = AsyncMock(side_effect=ApiConnectionError("down"))
+    entries = [
+        MockConfigEntry(
+            domain=DOMAIN,
+            unique_id=str(number),
+            data={**HOME_DATA, CONF_NETWORK: FAKE_NETWORK.id},
+            options={CONF_TEMPERATURE_SENSORS: [FAKE_SENSOR]},
+        )
+        for number in range(2)
+    ]
+    with patch.object(provider, "async_get_all_measurements", fetch):
+        for entry in entries:
+            entry.add_to_hass(hass)
+            assert not await hass.config_entries.async_setup(entry.entry_id)
+            assert entry.state is ConfigEntryState.SETUP_RETRY
+        assert fetch.await_count == 1, "setup shares the short failure cache"
+
+    await pass_minutes(hass, freezer, 3, step=5)
+    assert all(entry.state is ConfigEntryState.LOADED for entry in entries)
+    assert len(provider.requests) == 1
+
+
 @pytest.mark.parametrize("offset", [0, 4, 10])
 @pytest.mark.parametrize(
     ("network", "interval", "count"),
@@ -381,23 +427,45 @@ async def test_bulk_locations_plan_one_request_together(
     assert payload["budget"]["shared"] is True
 
 
+@pytest.mark.parametrize("after_failure", [False, True])
 async def test_bulk_request_uses_the_network_limits(
-    hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
+    hass: HomeAssistant,
+    provider: FakeProvider,
+    freezer: FrozenDateTimeFactory,
+    *,
+    after_failure: bool,
 ) -> None:
     """A rate-limited bulk request defers all sensors without a second request."""
     fetch = AsyncMock(side_effect=ApiRateLimitError(60))
-    provider.async_get_all_measurements = fetch
     hub = await async_get_hub(hass, FAKE_NETWORK.id)
     await hub.async_get_stations()
+    add_entry(hass, [FAKE_SENSOR])
+    if after_failure:
+        with (
+            patch.object(
+                provider,
+                "async_get_all_measurements",
+                side_effect=ApiConnectionError("down"),
+            ),
+            pytest.raises(ApiConnectionError),
+        ):
+            await hub.async_get_measurements(FAKE_SENSOR)
+        freezer.tick(timedelta(minutes=3))
+    provider.async_get_all_measurements = fetch
+    with pytest.raises(RequestDeferredError):
+        # A first refresh can retry after the short failure cache has expired.
+        await hub.async_get_measurements(FAKE_SENSOR)
     for sensor_id in (FAKE_SENSOR, "fake2-t"):
         with pytest.raises(RequestDeferredError) as deferred:
-            await hub.async_get_measurements(sensor_id)
+            await hub.async_get_measurements(sensor_id, follow_shared_interval=True)
         assert deferred.value.wait == pytest.approx(60)
     assert fetch.await_count == 1
     fetch.side_effect = None
     fetch.return_value = {}
     freezer.tick(60)
-    assert await hub.async_get_measurements(FAKE_SENSOR) == []
+    assert (
+        await hub.async_get_measurements(FAKE_SENSOR, follow_shared_interval=True) == []
+    )
     assert fetch.await_count == 2
 
 

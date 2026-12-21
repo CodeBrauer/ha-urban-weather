@@ -1,4 +1,4 @@
-<!-- source: 8b1f72da86b8e4ec8cd299e1d5ad4ad60135b1ca -->
+<!-- source: bd86df18934f5eddc1dbb0216f87ac7316eba454 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -7,8 +7,8 @@ sie unter [API-Limits](../user/api-limits.md).
 
 ## Aktualisierungszyklus
 
-Jeder `ClimateCoordinator` läuft alle `scan_interval` Minuten, oder einmal früher, um sich der
-gemeinsamen Abfrage eines `BulkProvider` anzuschließen (siehe unten):
+Jeder `ClimateCoordinator` läuft alle `scan_interval` Minuten. Er kann früher
+aktualisieren, um der gemeinsamen Abfrage eines städtischen Messnetzes zu folgen.
 
 ```mermaid
 sequenceDiagram
@@ -51,13 +51,12 @@ sequenceDiagram
   `BulkProvider` ist sie das kürzeste Aktualisierungsintervall der aktivierten Standorte
   minus `SHARED_RESPONSE_MARGIN`. Das Messnetz sendet so die Abfragen seines häufigsten
   Standorts, egal wie viele es gibt.
-- Hat ein Standort eines solchen Messnetzes eine ältere Antwort aus dem Cache gelesen,
-  aktualisiert er, sobald sie erneuert wird (`next_response_in()`). Danach aktualisieren die
-  Standorte gemeinsam, und kein Standort nutzt eine Antwort, die älter als sein Intervall
-  ist.
-- Ein solches Messnetz wiederholt eine fehlgeschlagene Abfrage für die Dauer von
-  `SHARED_FAILURE_TTL` nicht: Seine anderen Stationen und Standorte bekommen denselben
-  Fehler, ein Ausfall vervielfacht die Abfragen also nicht.
+- Ein Standort, der eine ältere Antwort aus dem Cache liest, kann früher aktualisieren,
+  sobald die nächste gemeinsame Abfrage fällig ist (`next_response_in()`).
+- Bei einem Ausfall teilen sich laufende Standorte eine fehlgeschlagene Antwort bis zum
+  Ende des kürzesten Aktualisierungsintervalls. Bei der Einrichtung gilt nur
+  `SHARED_FAILURE_TTL`. Bei einem Rate-Limit gelten weiterhin die Wartezeit der API
+  und das Nachholen der Abfrage.
 - Ein Lock pro Sensor verhindert, dass zwei Standorte denselben Sensor gleichzeitig
   abfragen; der zweite bekommt das Ergebnis aus dem Cache.
 - Bei einem `BulkProvider` gilt ein Lock für das ganze Messnetz: Fehlt ein Wert im Cache,

@@ -425,21 +425,30 @@ class ClimateHub:
         return interval - SHARED_RESPONSE_MARGIN if interval else MEASUREMENT_CACHE_TTL
 
     def next_response_in(self, sensor_id: str) -> timedelta | None:
-        """Return the time until a shared response is renewed, None if it is new."""
+        """Return the delay if the location should follow the next shared request."""
         interval = self._shared_interval()
-        cached = self._measurements.get(sensor_id)
-        if interval is None or cached is None:
+        if interval is None:
             return None
-        age = dt_util.utcnow() - cached.fetched_at
+        now = dt_util.utcnow()
+        if self._shared_failure:
+            remaining = interval - (now - self._shared_failure[0])
+            return remaining if remaining > timedelta(0) else None
+        cached = self._measurements.get(sensor_id)
+        if cached is None:
+            return None
+        age = now - cached.fetched_at
         return interval - age if SHARED_RESPONSE_MARGIN < age < interval else None
 
-    async def async_get_measurements(self, sensor_id: str) -> list[Measurement]:
+    async def async_get_measurements(
+        self, sensor_id: str, *, follow_shared_interval: bool = False
+    ) -> list[Measurement]:
         """
         Return recent measurements of a sensor, from cache if fresh enough.
 
         Raises RequestDeferredError when the request budget is used up or the API
         asked us to back off, SensorNotFoundError and ApiConnectionError otherwise.
-        A failed request for a shared response counts for all sensors for a moment.
+        Set follow_shared_interval for a running location to share failures for the
+        full interval. During setup, only the short failure cache applies.
         """
         lock = (
             self._sensor_locks.setdefault(sensor_id, asyncio.Lock())
@@ -451,17 +460,21 @@ class ClimateHub:
             now = dt_util.utcnow()
             if cached and now - cached.fetched_at < self._cache_ttl():
                 return cached.measurements
-            if (
-                self._shared_failure
-                and now - self._shared_failure[0] < SHARED_FAILURE_TTL
-            ):
-                raise self._shared_failure[1]
+            if self._shared_failure:
+                failure_ttl = SHARED_FAILURE_TTL
+                if follow_shared_interval and (interval := self._shared_interval()):
+                    failure_ttl = max(failure_ttl, interval)
+                failed_at, error = self._shared_failure
+                if now - failed_at < failure_ttl:
+                    raise error
             if wait := self._measurement_limiter.wait_time():
                 raise RequestDeferredError(wait)
             self._measurement_limiter.acquire()
             try:
                 fetched = await self._async_fetch_measurements(sensor_id)
             except ApiRateLimitError as err:
+                # The API cooldown supersedes any failure cached before this attempt.
+                self._shared_failure = None
                 self._block(err.retry_after)
                 self._log_rate_limit(err.retry_after)
                 raise RequestDeferredError(err.retry_after) from err
