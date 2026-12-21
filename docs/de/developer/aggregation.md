@@ -1,4 +1,4 @@
-<!-- source: 1890c31b40c5377588e0dff989910f8da7543b65 -->
+<!-- source: c770be5ebbbca3ed26c9164693abaca985febcf2 -->
 # Aggregation
 
 `aggregation.py` macht aus den letzten Messungen der gewählten Stationen eine `Estimate`.
@@ -10,9 +10,9 @@ flowchart TD
     O -- ja --> D[Stationen verwerfen, die mehr als 2,5 K<br>vom Median der Temperatur abweichen]
     O -- nein --> U
     D --> U[Verwendete Stationen]
-    U --> T[Temperatur, Min, Max, Luftdruck: Median]
+    U --> T[Temperatur, Min, Max: Median]
     U --> DP[Taupunkt pro Station aus T und RH,<br>Median, plus Korrektur]
-    U --> I[Strahlung: Maximum]
+    V --> P[Luftdruck, Niederschlag, Feinstaub: Median<br>Strahlung, Beleuchtungsstärke: Maximum]
     DP --> H[Luftfeuchte und absolute Feuchte<br>aus Median-T und Taupunkt]
     W[Windstation: neueste gültige Messung] --> Wind[Geschwindigkeit, Böe, Richtungen]
     H --> A[Gefühlte Temperatur]
@@ -41,8 +41,14 @@ Messung versucht.
 ## Ausreißer { #ausreisser }
 
 Ab `OUTLIER_MIN_STATIONS` Stationen werden Stationen, deren Temperatur um mehr als
-`OUTLIER_MAX_DEVIATION_K` vom Median abweicht, bei allen Werten weggelassen. Sie stehen im
+`OUTLIER_MAX_DEVIATION_K` vom Median abweicht, bei der Temperatur, ihrem Minimum und Maximum
+und allem weggelassen, was aus Temperatur und Luftfeuchte berechnet wird. Sie stehen im
 Attribut `dropped_outliers`.
+
+Sonne und gespeicherte Wärme verfälschen Temperatur und Luftfeuchte am Sensor, nicht aber die
+anderen Werte einer Station. Luftdruck, Niederschlag, Strahlung, Beleuchtungsstärke und
+Feinstaub kombinieren deshalb alle Stationen mit aktueller, plausibler Temperatur. Außer den
+Wertebereichen oben haben sie keine eigene Prüfung.
 
 Der Filter lässt eine Station nach der anderen weg: Die Station, die am weitesten vom Median
 entfernt ist, wird weggelassen und der Median neu berechnet, bis alle verbleibenden Stationen
@@ -112,9 +118,8 @@ Sie braucht Luftfeuchte und Wind; ohne Windstation gibt es keine gefühlte Tempe
   verschattet sind. Die Zahl der Stationen mit Strahlung wird für den Wetterzustand
   mitgeführt.
 - Bei der Beleuchtungsstärke zählt ebenfalls das Maximum der Stationen, die sie melden.
-- PM1, PM2,5 und PM10 verwenden jeweils den Median der Stationen,
-  die nach der Ausreißerfilterung übrig bleiben und den Wert melden. Null und Werte nahe
-  null fließen ein.
+- PM1, PM2,5 und PM10 verwenden jeweils den Median der Stationen, die den Wert melden. Null
+  und Werte nahe null fließen ein.
 - Wind wird nie gemittelt: Geschwindigkeit, Richtung und Böe kommen von der einen
   Windstation aus dem eigenen Messnetz des Standorts. Die Böe ist die 3-Sekunden-Böe, oder
   die 1-Sekunden-Böe, wenn eine Station nur diese hat.

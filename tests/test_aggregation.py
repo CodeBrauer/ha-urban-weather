@@ -495,6 +495,62 @@ def test_estimate_min_max_temperature_median_without_outliers() -> None:
     assert result.max_temperature == 11.5
 
 
+OTHER_VALUES = {
+    Field.PRESSURE: 1010.0,
+    Field.PRECIPITATION: 2.0,
+    Field.ILLUMINANCE: 60_000.0,
+    Field.IRRADIANCE: 600.0,
+    Field.PM1: 3.0,
+    Field.PM25: 5.0,
+    Field.PM10: 9.0,
+}
+
+
+@pytest.mark.parametrize(
+    "readings",
+    [
+        [make_reading("a", 10.0), make_reading("b", 10.5), make_reading("c", 11.0)],
+        [make_reading("a", 10.0)],
+    ],
+    ids=["own_stations", "added_to_one_station"],
+)
+def test_outlier_keeps_its_other_values(readings: list[StationReading]) -> None:
+    """The only station measuring a value delivers it, even with a sunlit sensor."""
+    outlier = make_reading(
+        "sunlit", 20.0, 40.0, extra=OTHER_VALUES, reference=len(readings) > 1
+    )
+    wind = Measurement(NOW, {Field.WIND_SPEED: 3.0})
+    result = estimate([*readings, outlier], wind, 0.0)
+    assert result.dropped == [outlier]
+    assert {key: getattr(result, key.value) for key in OTHER_VALUES} == OTHER_VALUES
+    assert result.irradiance_stations == 1
+    assert result.temperature < 11
+    assert result.humidity is None, "its humidity belongs to the wrong temperature"
+    assert result.dew_point is None
+    assert result.absolute_humidity is None
+    assert result.apparent_temperature is None
+
+
+def test_outlier_counts_like_the_others_for_its_other_values() -> None:
+    """Medians and maxima include the outlier next to other stations."""
+    readings = [
+        make_reading(
+            code, temperature, extra={Field.PRESSURE: value, Field.IRRADIANCE: value}
+        )
+        for code, temperature, value in [
+            ("a", 10.0, 1000.0),
+            ("b", 10.5, 1001.0),
+            ("c", 11.0, 1002.0),
+            ("sunlit", 20.0, 1003.0),
+        ]
+    ]
+    result = estimate(readings, None, 0.0)
+    assert [r.code for r in result.dropped] == ["sunlit"]
+    assert result.pressure == 1001.5
+    assert result.irradiance == 1003.0
+    assert result.irradiance_stations == 4
+
+
 def test_estimate_without_min_max_temperature() -> None:
     """Stations that don't measure minimum and maximum leave them empty."""
     result = estimate([make_reading("a", 20.0)], None, 0.0)

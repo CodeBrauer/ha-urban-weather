@@ -791,11 +791,15 @@ async def test_location_with_opensensemap(
     assert checks[OPENSENSEMAP_NEAREST]["name"] == "Wessel Garten"
     assert "reason" not in checks[OPENSENSEMAP_NEAREST]
     assert temperature.attributes[ATTR_ATTRIBUTION] == OPENSENSEMAP.attribution
-    assert float(states["pm25"].state) == 2.9, "median of 3.8, 1.98 and 2.9"
-    assert float(states["pm10"].state) == 4.2, "median of 4.2, 2.78 and 5.28"
+    assert float(states["pm25"].state) == pytest.approx(2.44), (
+        "median of 3.8, 1.98, 2.9 and 1.9"
+    )
+    assert float(states["pm10"].state) == pytest.approx(3.715), (
+        "median of 4.2, 2.78, 5.28 and 3.23"
+    )
     assert "pm1" not in states
-    assert float(states["pressure"].state) == pytest.approx(984.0, abs=0.05), (
-        "Rüdinghausen in Pa; the warm box is dropped"
+    assert float(states["pressure"].state) == pytest.approx(984.86, abs=0.05), (
+        "Rüdinghausen in Pa and the warm box"
     )
 
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
@@ -1058,7 +1062,9 @@ async def test_city_location_adds_boxes_in_the_options(
     assert states[f"station_{OPENSENSEMAP.id}_{BOX_PRESSURE}"].attributes["used"]
     assert states[f"station_{MANNHEIM.id}_{CATALOG_SENSOR}"].attributes["used"]
     assert f"station_{MANNHEIM.id}_{NEAREST_SENSOR}" not in states, "deselected"
-    assert float(states["pressure"].state) == pytest.approx(984.0, abs=0.01)
+    assert float(states["pressure"].state) == pytest.approx(984.86, abs=0.01), (
+        "the warm box keeps its pressure"
+    )
     [device] = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
     assert device.model == f"{MANNHEIM.name} + openSenseMap"
     assert device.manufacturer == MANNHEIM.operator

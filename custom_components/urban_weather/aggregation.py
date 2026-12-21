@@ -252,8 +252,12 @@ def _drop_outliers(
     return [r for r in readings if r not in dropped], dropped
 
 
+def _values(readings: list[StationReading], key: Field) -> list[float]:
+    return [value for r in readings if (value := r.get(key)) is not None]
+
+
 def _median(readings: list[StationReading], key: Field) -> float | None:
-    values = [value for r in readings if (value := r.get(key)) is not None]
+    values = _values(readings, key)
     return statistics.median(values) if values else None
 
 
@@ -270,6 +274,9 @@ def estimate(
     dew point (optionally corrected) because averaging relative humidity across
     stations with different temperatures is physically wrong. Irradiance uses the
     maximum because street-level sensors are often shaded.
+
+    An outlier is left out of temperature and humidity only: sun and stored heat
+    distort these at the sensor, but not the other values of the station.
     """
     result = Estimate()
     with_temperature = [r for r in readings if r.get(Field.TEMPERATURE) is not None]
@@ -303,17 +310,16 @@ def estimate(
                 relative_humidity(temperature, raw_dew_point), MAX_HUMIDITY
             )
             result.absolute_humidity = absolute_humidity(temperature, humidity)
-        result.pressure = _median(used, Field.PRESSURE)
-        result.precipitation = _median(used, Field.PRECIPITATION)
-        result.pm1 = _median(used, Field.PM1)
-        result.pm25 = _median(used, Field.PM25)
-        result.pm10 = _median(used, Field.PM10)
+        result.pressure = _median(with_temperature, Field.PRESSURE)
+        result.precipitation = _median(with_temperature, Field.PRECIPITATION)
+        result.pm1 = _median(with_temperature, Field.PM1)
+        result.pm25 = _median(with_temperature, Field.PM25)
+        result.pm10 = _median(with_temperature, Field.PM10)
         result.illuminance = max(
-            (v for r in used if (v := r.get(Field.ILLUMINANCE)) is not None),
-            default=None,
+            _values(with_temperature, Field.ILLUMINANCE), default=None
         )
-        irradiances = [v for r in used if (v := r.get(Field.IRRADIANCE)) is not None]
-        result.irradiance = max(irradiances) if irradiances else None
+        irradiances = _values(with_temperature, Field.IRRADIANCE)
+        result.irradiance = max(irradiances, default=None)
         result.irradiance_stations = len(irradiances)
 
     if wind:

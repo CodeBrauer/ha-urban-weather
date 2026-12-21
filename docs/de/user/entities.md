@@ -1,4 +1,4 @@
-<!-- source: f248f9898b8d1d71a2e444227a1be4b4d3fdc4e2 -->
+<!-- source: fdf6facb65f63293b25e835d0401529d54638590 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -30,12 +30,13 @@ Ein Sensor wird nur angelegt, wenn eine der gewählten Stationen seinen Wert mis
 | Böenrichtung | ° | die Windstation sie misst | Richtung der Böe. Standardmäßig deaktiviert. |
 | Verwendete Stationen | | immer | Diagnose: Stationen mit aktuellen Daten, ohne Ausreißer |
 | Temperatur-Spannweite | K | immer | Diagnose: Unterschied zwischen der wärmsten und der kältesten verwendeten Station |
-| Letzte Messung | | immer | Diagnose: Zeitpunkt der neuesten verwendeten Messung |
+| Letzte Messung | | immer | Diagnose: Zeitpunkt der neuesten verwendeten Temperatur |
 | Temperatur *Station* | °C | pro gewählter Station | Diagnose: letzte gültige Temperatur dieser Station, auch wenn sie als Ausreißer weggelassen wurde |
 
-Eine Station, die als Temperatur-Ausreißer wegfällt, fehlt in allen kombinierten Werten,
-auch bei Luftdruck, Niederschlag, Beleuchtung und Feinstaub. Misst nur sie einen Wert, ist
-dieser unbekannt. Der Wind ist nicht betroffen.
+Eine Station, die als Temperatur-Ausreißer wegfällt, fehlt bei Temperatur, Minimum und
+Maximum, Luftfeuchte, Taupunkt und gefühlter Temperatur. Ihre anderen Werte zählen weiter:
+Luftdruck, Strahlung, Niederschlag, Beleuchtungsstärke und Feinstaub. Der Wind ist nicht
+betroffen.
 
 Wie Stationen kombiniert werden: [Aggregation](../developer/aggregation.md).
 
@@ -45,7 +46,7 @@ Wie Stationen kombiniert werden: [Aggregation](../developer/aggregation.md).
 |---|---|
 | `stations` | Pro Stationscode (Box-Id bei hinzugefügten openSenseMap-Boxen): `temperature`, `humidity` (nur wenn die Stationen sie messen), `distance_km` und `timestamp` der verwendeten Messung |
 | `station_checks` | [Prüfung jeder gewählten Station](stations.md#so-wird-ein-messwert-gepruft) mit Name, Messwerten, Abweichung und gegebenenfalls Ausschlussgrund. Nur im aktuellen Zustand, ohne Verlauf. |
-| `dropped_outliers` | Codes der Stationen, die als Ausreißer verworfen wurden |
+| `dropped_outliers` | Codes der Stationen, deren Temperatur und Luftfeuchte als Ausreißer verworfen wurden |
 | `humidity_uncorrected` | Luftfeuchte ohne Taupunkt-Korrektur (nur wenn die Stationen Luftfeuchte messen) |
 
 ### Stationssensoren
@@ -55,7 +56,7 @@ Station eine große Temperatur-Spannweite verursacht, zum Beispiel eine in der S
 
 | Attribut | Inhalt |
 |---|---|
-| `used` | `true`, wenn der Messwert der Station in die kombinierten Werte eingeflossen ist, `false`, wenn sie als Ausreißer weggelassen wurde oder keinen aktuellen Messwert hat |
+| `used` | `true`, wenn die Temperatur der Station in die kombinierte Temperatur eingeflossen ist, `false`, wenn sie als Ausreißer weggelassen wurde oder die Station keinen aktuellen Messwert hat |
 | `distance_km` | Entfernung vom Standort |
 | `timestamp` | Zeitpunkt des Messwerts der Station |
 | `humidity` | Luftfeuchte der Station (nur wenn sie Luftfeuchte misst) |

@@ -28,12 +28,13 @@ A sensor is only created if one of the selected stations measures its value.
 | Wind gust direction | ° | wind station measures it | Direction of the gust. Disabled by default. |
 | Stations used | | always | Diagnostic: stations that delivered current data, without outliers |
 | Temperature spread | K | always | Diagnostic: difference between the warmest and the coldest station used |
-| Last measurement | | always | Diagnostic: time of the newest measurement used |
+| Last measurement | | always | Diagnostic: time of the newest temperature used |
 | Temperature *station* | °C | per selected station | Diagnostic: latest valid temperature of this station, also when it was left out as an outlier |
 
-A station left out as a temperature outlier is left out of all combined values, also air
-pressure, precipitation, illuminance and particulate matter. If it is the only station
-measuring a value, that value is unknown. Wind is not affected.
+A station left out as a temperature outlier is left out of the temperature, its minimum and
+maximum, and the humidity, dew point and apparent temperature. Its other values still count:
+air pressure, irradiance, precipitation, illuminance and particulate matter. Wind is not
+affected.
 
 How stations are combined: [Aggregation](../developer/aggregation.md).
 
@@ -43,7 +44,7 @@ How stations are combined: [Aggregation](../developer/aggregation.md).
 |---|---|
 | `stations` | Per station code (box id for added openSenseMap boxes): `temperature`, `humidity` (only if stations measure it), `distance_km` and `timestamp` of the reading used |
 | `station_checks` | [Checks for each selected station](stations.md#how-a-reading-is-checked) with name, readings, deviation and any exclusion reason. Only available in the current state, without history. |
-| `dropped_outliers` | Codes of stations left out as outliers |
+| `dropped_outliers` | Codes of stations whose temperature and humidity were left out as outliers |
 | `humidity_uncorrected` | Humidity without the dew point correction (only if stations measure humidity) |
 
 ### Station sensors
@@ -53,7 +54,7 @@ station causes a large temperature spread, for example one in the sun.
 
 | Attribute | Content |
 |---|---|
-| `used` | `true` if the station's reading went into the combined values, `false` if it was left out as an outlier or has no current reading |
+| `used` | `true` if the station's temperature went into the combined temperature, `false` if it was left out as an outlier or the station has no current reading |
 | `distance_km` | Distance from the location |
 | `timestamp` | Time of the station's reading |
 | `humidity` | Humidity of the station (only if it measures humidity) |
