@@ -1,4 +1,4 @@
-<!-- source: cacd58e7c300f375f2fa8aae1cfc61abb556a862 -->
+<!-- source: 6f0a09de083b6997da0c43a657efd851bc1018cf -->
 # openSenseMap
 
 !!! warning "Experimentell"
@@ -49,7 +49,7 @@ hinzunehmen, etwa wo die Stationen des Messnetzes dünn gesät sind. Liste, Kart
 *Konfigurieren* bieten sie neben den Stationen des Messnetzes an, nie vorausgewählt.
 
 - Die Stationen des Messnetzes sind die Referenz: Eine Box mehr als 2,5 K von ihrem Median
-  entfernt wird weggelassen ([Ausreißer](../developer/aggregation.md#ausreisser)).
+  entfernt fehlt bei Temperatur und Luftfeuchte ([Ausreißer](../developer/aggregation.md#ausreisser)).
 - Wind kommt nur vom Messnetz.
 - Die Boxen zählen gegen das Budget ihres Gebiets ([API-Limits](../user/api-limits.md)).
 - Eine zusätzliche Box, die nichts mehr sendet, kann einen Offline-Hinweis auslösen,

@@ -74,8 +74,10 @@ request budget is used up for the moment; it follows shortly).
 With at least four stations of its own, the location checks in rounds for temperatures
 more than 2.5 K from the median. It always drops fewer than half. Added boxes are checked
 against the median of the location's own stations as soon as one is usable. Without own
-readings the boxes are checked among themselves. Outliers have the reason `outlier`.
-Stations without a `reason` contribute to the estimate.
+readings the boxes are checked among themselves. Outliers have the reason `outlier`:
+their temperature and humidity are left out, their other values still count. A station
+with any other reason contributes no values to the aggregation.
+Wind is evaluated separately and comes from the selected wind station.
 
 Where available, you see temperature, humidity and measurement time. `deviation_k` is the
 station temperature minus the final median in kelvin. That median can differ from the

@@ -9,9 +9,9 @@ flowchart TD
     O -- yes --> D[Drop stations more than 2.5 K<br>from the median temperature]
     O -- no --> U
     D --> U[Stations used]
-    U --> T[Temperature, min, max, pressure: median]
+    U --> T[Temperature, min, max: median]
     U --> DP[Dew point per station from T and RH,<br>median, plus correction]
-    U --> I[Irradiance: maximum]
+    V --> P[Pressure, precipitation, PM: median<br>Irradiance, illuminance: maximum]
     DP --> H[Humidity and absolute humidity<br>from median T and dew point]
     W[Wind station: newest valid measurement] --> Wind[Speed, gust, directions]
     H --> A[Apparent temperature]
@@ -39,8 +39,14 @@ ranges are dropped; if nothing is left, the next older measurement is tried.
 ## Outliers
 
 With at least `OUTLIER_MIN_STATIONS` stations, stations whose temperature differs from the
-median by more than `OUTLIER_MAX_DEVIATION_K` are left out of all values. They are listed in
-the `dropped_outliers` attribute.
+median by more than `OUTLIER_MAX_DEVIATION_K` are left out of the temperature, its minimum
+and maximum, and everything derived from temperature and humidity. They are listed in the
+`dropped_outliers` attribute.
+
+Sun and stored heat distort temperature and humidity at the sensor, but not the other values
+of a station. Pressure, precipitation, irradiance, illuminance and particulate matter
+therefore combine all stations with a current, plausible temperature. Apart from the ranges
+above they have no check of their own.
 
 The filter drops one station at a time: the station furthest from the median is left out
 and the median is computed again, until all remaining stations are within
@@ -107,8 +113,8 @@ It needs humidity and wind; without a wind station there is no apparent temperat
 - Irradiance uses the maximum of the stations, because street-level sensors are often
   shaded. The number of stations with irradiance is kept for the weather condition.
 - Illuminance also uses the maximum of the stations that report it.
-- PM1, PM2.5 and PM10 each use the median of the stations
-  retained after outlier filtering that report the field. Zero and near-zero readings count.
+- PM1, PM2.5 and PM10 each use the median of the stations that report the field. Zero and
+  near-zero readings count.
 - Wind is never averaged: speed, direction and gust come from the one wind station of the
   location's own network. The gust is the 3-second gust, or the 1-second gust if a station
   only has that.

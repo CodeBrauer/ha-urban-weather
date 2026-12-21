@@ -1,4 +1,4 @@
-<!-- source: cf762e7b87b8c51c21e5f251cb51b9c65ca7ef0b -->
+<!-- source: dd5deca0089b6fe70eb5b553a2fa583dea9b2950 -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -80,7 +80,9 @@ Ab vier eigenen Stationen prüft die Integration schrittweise, welche Temperatur
 2,5 K vom Median abweicht. Sie verwirft dabei immer weniger als die Hälfte. Zusätzliche
 Boxen vergleicht sie schon ab einer nutzbaren eigenen Station mit dem Median der eigenen
 Stationen. Ohne eigene Werte prüft sie die Boxen untereinander. Ausreißer tragen den
-Grund `outlier`. Fehlt `reason`, zählt die Station mit.
+Grund `outlier`: Ihre Temperatur und Luftfeuchte fallen weg, ihre anderen Werte zählen
+weiter. Eine Station mit einem anderen Grund trägt keine Werte zur Aggregation bei.
+Wind wird separat ausgewertet und kommt von der gewählten Windstation.
 
 Soweit verfügbar siehst du Temperatur, Luftfeuchte und Messzeit. `deviation_k` ist die
 Temperatur der Station minus dem endgültigen Median in Kelvin. Dieser kann sich vom

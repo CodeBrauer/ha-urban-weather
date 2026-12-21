@@ -48,7 +48,7 @@ network's stations are sparse. List, map and *Configure* offer them next to the 
 stations, never pre-selected.
 
 - The network's stations are the reference: a box more than 2.5 K from their median is left
-  out ([outliers](../developer/aggregation.md#outliers)).
+  out of temperature and humidity ([outliers](../developer/aggregation.md#outliers)).
 - Wind comes from the network only.
 - The boxes count against the budget of their area ([API limits](../user/api-limits.md)).
 - An added box that stops sending can raise an offline repair while it is still listed.
