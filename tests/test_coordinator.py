@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import replace
 from datetime import timedelta
@@ -9,9 +10,11 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 import pytest
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
 
+from custom_components.urban_weather.aggregation import Exclusion
 from custom_components.urban_weather.const import (
     CATCH_UP_MARGIN_S,
     CONF_SCAN_INTERVAL,
@@ -25,6 +28,7 @@ from custom_components.urban_weather.const import (
     Field,
 )
 from custom_components.urban_weather.coordinator import issue_id
+from custom_components.urban_weather.hub import async_get_hub
 from custom_components.urban_weather.provider import (
     ApiConnectionError,
     ApiRateLimitError,
@@ -32,28 +36,39 @@ from custom_components.urban_weather.provider import (
     SensorNotFoundError,
 )
 from custom_components.urban_weather.providers import PROVIDERS
+from custom_components.urban_weather.providers.geojson import GeoJsonProvider
+from custom_components.urban_weather.providers.karlsruhe import KARLSRUHE
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
 
 from .common import (
     CATALOG_SENSOR,
     HOME,
+    KARLSRUHE_NOW,
     MEASUREMENT_AGE,
     NEAREST_SENSOR,
     NEAREST_WIND_SENSOR,
     SECOND_SENSOR,
     add_home_entry,
     add_location,
+    karlsruhe_geojson,
     mannheim_provider,
     respond,
+    sensors_payload,
     store_sensor_list,
+    without_sensor,
+    without_temperature,
 )
+from .test_geojson import add_karlsruhe_entry, karlsruhe_list_of_1_0
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from unittest.mock import MagicMock
 
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
+    from homeassistant.helpers import entity_registry as er
     from homeassistant.helpers import issue_registry as ir
+    from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
     from custom_components.urban_weather.coordinator import ClimateCoordinator
 
@@ -68,6 +83,8 @@ VALUES = {
     NEAREST_WIND_SENSOR: {Field.WIND_SPEED: 3.0},
 }
 CACHE_EXPIRED = timedelta(minutes=10)
+# Taken before the autouse fixture `only_mannheim` removes it for each test.
+CREATE_KARLSRUHE = PROVIDERS[KARLSRUHE.id]
 
 
 async def set_up(
@@ -145,6 +162,31 @@ async def test_deferred_sensors_are_fetched_later(
     await hass.async_block_till_done()
     assert api.async_get_measurements.await_count == 5, "only the deferred sensor"
     assert coordinator.data.wind_speed == 3.0
+
+
+async def test_station_not_requested_yet_is_deferred(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A station waiting for the request budget is not reported as without values."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    sensors = [
+        station.temperature_sensor.id
+        for station in await hub.async_get_stations()
+        if station.temperature_sensor
+    ][:6]
+    api.async_get_measurements.side_effect = respond(
+        {sensor: {Field.TEMPERATURE: 12.0} for sensor in sensors}
+    )
+    entry = add_home_entry(hass, **{CONF_TEMPERATURE_SENSORS: sensors})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+    reasons = [reading.reason for reading in coordinator.data.rejected.values()]
+    assert reasons == [Exclusion.DEFERRED] * 2
+
+    freezer.tick(timedelta(seconds=120 + CATCH_UP_MARGIN_S))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not coordinator.data.rejected
 
 
 async def test_waiting_for_budget_without_any_values(
@@ -495,3 +537,148 @@ async def test_suggestion_withdrawn_when_recommendation_no_longer_fits(
     add_location(hass, 1, 30)
     await coordinator.async_refresh()
     assert issue_registry.async_get_issue(DOMAIN, issue) is None
+
+
+def answer_karlsruhe(aioclient_mock: AiohttpClientMocker) -> None:
+    """Answer the query with the fixture, its values as recent as in the export."""
+    payload = karlsruhe_geojson()
+    shift = dt_util.utcnow() - KARLSRUHE_NOW
+    for feature in payload["features"]:
+        feature["properties"]["measured_at"] += shift.total_seconds() * 1000
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(KARLSRUHE.endpoint, json=payload)
+
+
+async def test_reload_once_the_list_adds_a_value(  # noqa: PLR0913, PLR0917
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    aioclient_mock: AiohttpClientMocker,
+    api: MagicMock,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """A list refreshed late adds the entities of new values, with one reload."""
+    freezer.move_to(KARLSRUHE_NOW)
+    karlsruhe_list_of_1_0(hass_storage)
+    entry = add_karlsruhe_entry(hass)
+    failures = [ApiConnectionError("down"), ApiConnectionError("down")]
+    request_list = GeoJsonProvider.async_get_station_payload
+
+    async def fail_first(provider: GeoJsonProvider) -> dict[str, Any]:
+        if failures:
+            raise failures.pop()
+        return await request_list(provider)
+
+    def has_pressure() -> bool:
+        unique_id = f"{entry.entry_id}_pressure"
+        return bool(entity_registry.async_get_entity_id("sensor", DOMAIN, unique_id))
+
+    with (
+        patch.dict(PROVIDERS, {KARLSRUHE.id: CREATE_KARLSRUHE}),
+        patch.object(GeoJsonProvider, "async_get_station_payload", fail_first),
+        patch.object(
+            hass.config_entries,
+            "async_schedule_reload",
+            wraps=hass.config_entries.async_schedule_reload,
+        ) as reload,
+    ):
+        answer_karlsruhe(aioclient_mock)
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        assert not failures, "both list requests of the setup failed"
+        assert not has_pressure()
+
+        requests = []
+        for _ in range(6):
+            freezer.tick(timedelta(minutes=15))
+            answer_karlsruhe(aioclient_mock)
+            reloads = reload.call_count
+            async_fire_time_changed(hass)
+            await hass.async_block_till_done(wait_background_tasks=True)
+            if reload.call_count > reloads:
+                requests.append(aioclient_mock.call_count)
+
+    assert has_pressure()
+    reload.assert_called_once_with(entry.entry_id)
+    assert requests == [2], "the list and one measurement request, none for the reload"
+
+
+async def set_up_before_pressure(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> ClimateCoordinator:
+    """Set up a location whose next update gets a list with air pressure added."""
+    payload = sensors_payload()
+    payload["paramSets"] = [
+        [name for name in names if name != "atmosphericPressure"]
+        for names in payload["paramSets"]
+    ]
+    api.async_get_sensors_payload.return_value = payload
+    coordinator = await set_up(hass, api, [NEAREST_SENSOR, SECOND_SENSOR])
+    assert not coordinator.provides(Field.PRESSURE)
+    api.async_get_sensors_payload.return_value = sensors_payload()
+    freezer.tick(timedelta(days=1))
+    return coordinator
+
+
+async def test_reload_for_new_values_waits_for_all_measurements(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """A failed request is not repeated at once by the reload for a new value."""
+    coordinator = await set_up_before_pressure(hass, api, freezer)
+    entry = coordinator.config_entry
+    api.async_get_measurements.reset_mock()
+    api.async_get_measurements.side_effect = respond(
+        {**VALUES, SECOND_SENSOR: ApiConnectionError("down")}
+    )
+    await refresh_after(hass, coordinator, freezer, timedelta())
+    assert api.async_get_measurements.await_count == 3
+    assert entry.runtime_data is coordinator
+
+    api.async_get_measurements.side_effect = respond(VALUES)
+    await refresh_after(hass, coordinator, freezer, timedelta(minutes=15))
+    assert api.async_get_measurements.await_count == 6
+    assert entry.runtime_data.provides(Field.PRESSURE)
+
+
+async def test_unloaded_location_is_not_reloaded_for_new_values(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """An update that outlives its location does not start it again."""
+    coordinator = await set_up_before_pressure(hass, api, freezer)
+    entry = coordinator.config_entry
+    values = respond(VALUES)
+    requested, answered = asyncio.Event(), asyncio.Event()
+
+    async def wait_for_answer(sensor_id: str) -> list[Measurement]:
+        requested.set()
+        await answered.wait()
+        return await values(sensor_id)
+
+    api.async_get_measurements.side_effect = wait_for_answer
+    update = hass.async_create_task(coordinator.async_refresh())
+    await requested.wait()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    answered.set()
+    await update
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+@pytest.mark.parametrize("incomplete_list", [without_sensor, without_temperature])
+async def test_reload_for_new_values_waits_for_missing_station(
+    hass: HomeAssistant,
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    incomplete_list: Callable[[str], dict[str, Any]],
+) -> None:
+    """A station the list lacks, or lists without temperature, keeps contributing."""
+    coordinator = await set_up_before_pressure(hass, api, freezer)
+    entry = coordinator.config_entry
+    api.async_get_sensors_payload.return_value = incomplete_list(SECOND_SENSOR)
+    await refresh_after(hass, coordinator, freezer, timedelta())
+    assert entry.runtime_data is coordinator, "a reload would lose the station"
+
+    api.async_get_sensors_payload.return_value = sensors_payload()
+    await refresh_after(hass, coordinator, freezer, timedelta(days=1))
+    assert entry.runtime_data.provides(Field.PRESSURE)
+    assert len(entry.runtime_data.stations) == 2

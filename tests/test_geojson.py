@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 import aiohttp
 import pytest
-from homeassistant.config_entries import SOURCE_USER
-from homeassistant.const import ATTR_ATTRIBUTION
+from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
+from homeassistant.const import ATTR_ATTRIBUTION, CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.urban_weather.aggregation import latest_valid
 from custom_components.urban_weather.const import (
@@ -22,6 +24,8 @@ from custom_components.urban_weather.const import (
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
+    STORAGE_KEY,
+    STORAGE_VERSION,
     Environment,
     Field,
 )
@@ -63,6 +67,7 @@ from .common import (
     ZURICH_HOME,
     ZURICH_NEAREST,
     ZURICH_NOW,
+    add_home_entry,
     bern_geojson,
     configure,
     karlsruhe_geojson,
@@ -598,6 +603,62 @@ async def test_location_in_karlsruhe(
     assert states["apparent_temperature"].state != "unknown"
 
 
+def karlsruhe_list_of_1_0(hass_storage: dict[str, Any]) -> None:
+    """Store an hour-old Karlsruhe list as version 1.0.2 saved it."""
+    old = karlsruhe_geojson()
+    old["features"] = [
+        feature
+        for feature in old["features"]
+        if feature["properties"]["device_id"] != KARLSRUHE_WIND
+    ]
+    for feature in old["features"]:
+        properties = feature["properties"]
+        for name in list(properties):
+            if name in {"press", "sonnenstrahlung"} or name.startswith("wind"):
+                del properties[name]
+    key = STORAGE_KEY.format(network=KARLSRUHE.id)
+    hass_storage[key] = {
+        "version": STORAGE_VERSION,
+        "minor_version": 1,
+        "key": key,
+        "data": {
+            "fetched_at": (dt_util.utcnow() - timedelta(hours=1)).isoformat(),
+            "payload": old,
+        },
+    }
+
+
+def add_karlsruhe_entry(hass: HomeAssistant) -> MockConfigEntry:
+    """Add a location at KARLSRUHE_HOME with its nearest station."""
+    entry = add_home_entry(
+        hass, network=KARLSRUHE.id, temperature_sensors=[KARLSRUHE_NEAREST]
+    )
+    latitude, longitude = KARLSRUHE_HOME
+    hass.config_entries.async_update_entry(
+        entry,
+        data={**entry.data, CONF_LATITUDE: latitude, CONF_LONGITUDE: longitude},
+    )
+    return entry
+
+
+async def test_karlsruhe_update_adds_the_new_values(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    karlsruhe: AiohttpClientMocker,  # noqa: ARG001
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Right after an update the location has the entities of the new fields."""
+    karlsruhe_list_of_1_0(hass_storage)
+    entry = add_karlsruhe_entry(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    for key in ("pressure", "irradiance"):
+        assert entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.entry_id}_{key}"
+        ), key
+
+
 async def test_karlsruhe_daytime_weather_condition(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,
@@ -793,6 +854,59 @@ def test_vienna_budget_fits_one_location() -> None:
     """One location at 10 minutes fits the planned budget, below GeoSphere's limit."""
     assert VIENNA.limits.planned_per_hour >= 60 // 10
     assert VIENNA.limits.per_hour <= 240
+
+
+async def test_location_in_vienna_recovers_from_a_failed_station_list(
+    hass: HomeAssistant,
+    vienna: AiohttpClientMocker,
+    api: Any,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A station list request that failed is sent again a little later."""
+    entry = add_home_entry(
+        hass, network=VIENNA.id, temperature_sensors=[VIENNA_NEAREST]
+    )
+    vienna.clear_requests()
+    vienna.get(VIENNA.endpoint, exc=aiohttp.ClientError())
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+    freezer.tick(timedelta(minutes=15))
+    vienna.clear_requests()
+    vienna.get(VIENNA.endpoint, json=vienna_geojson())
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+
+
+async def test_second_location_in_vienna_reads_the_cached_response(
+    hass: HomeAssistant,
+    vienna: AiohttpClientMocker,
+    api: Any,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A station no location used yet needs no request of its own."""
+    first = add_home_entry(
+        hass, network=VIENNA.id, temperature_sensors=[VIENNA_NEAREST]
+    )
+    await hass.config_entries.async_setup(first.entry_id)
+    await hass.async_block_till_done()
+    requests = vienna.call_count
+
+    freezer.tick(timedelta(minutes=2))
+    second = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="second",
+        data=first.data,
+        options={**first.options, CONF_TEMPERATURE_SENSORS: ["11035"]},
+    )
+    second.add_to_hass(hass)
+    await hass.config_entries.async_setup(second.entry_id)
+    await hass.async_block_till_done()
+
+    assert second.state is ConfigEntryState.LOADED
+    assert vienna.call_count == requests
 
 
 async def test_location_in_vienna(

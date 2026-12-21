@@ -52,6 +52,7 @@ from custom_components.urban_weather.const import (
     MAX_SELECTED_STATIONS,
     NO_WIND_SENSOR,
     STORAGE_KEY,
+    STORAGE_VERSION,
     Environment,
     Field,
 )
@@ -108,6 +109,7 @@ from .common import (
     offset,
     opensensemap_boxes,
     respond,
+    without_sensor,
 )
 from .test_repairs import fix_step, start_fix
 
@@ -537,11 +539,60 @@ async def test_one_request_per_refresh(
     for box_id in (BOX_COOL, BOX_PRESSURE):
         assert await hub.async_get_measurements(box_id)
     assert boxes_at_home.call_count == 2, "both boxes in one request"
+    assert await hub.async_get_measurements(OPENSENSEMAP_WARM)  # not in use, cached
+    assert boxes_at_home.call_count == 2
     with pytest.raises(RequestDeferredError):
-        await hub.async_get_measurements(OPENSENSEMAP_WARM)  # not in use, not cached
+        await hub.async_get_measurements("unlisted")  # not in the response
     freezer.tick(timedelta(minutes=1, seconds=1))
-    assert await hub.async_get_measurements(OPENSENSEMAP_WARM)
+    assert await hub.async_get_measurements("unlisted") == []
     assert boxes_at_home.call_count == 3
+
+
+async def test_update_adds_the_new_values(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    opensensemap: AiohttpClientMocker,  # noqa: ARG001
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Right after an update a location has the particulate matter of its boxes."""
+    payload = station_payload(opensensemap_boxes(), AREA, OPENSENSEMAP_NOW)
+    particles = {Field.PM1, Field.PM25, Field.PM10}
+    measuring = [box["id"] for box in payload["boxes"] if particles & {*box["fields"]}]
+    for box in payload["boxes"]:
+        box["fields"] = [
+            field
+            for field in box["fields"]
+            if field not in particles | {Field.ILLUMINANCE}
+        ]
+    key = STORAGE_KEY.format(network=hub_key(OPENSENSEMAP.id, AREA))
+    hass_storage[key] = {
+        "version": STORAGE_VERSION,
+        "minor_version": 1,
+        "key": key,
+        "data": {
+            "fetched_at": (OPENSENSEMAP_NOW - timedelta(hours=1)).isoformat(),
+            "payload": payload,
+        },
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            **HOME_DATA,
+            CONF_LATITUDE: OPENSENSEMAP_HOME[0],
+            CONF_LONGITUDE: OPENSENSEMAP_HOME[1],
+            CONF_NETWORK: OPENSENSEMAP.id,
+            CONF_AREA: AREA.as_data(),
+        },
+        options={CONF_TEMPERATURE_SENSORS: measuring},
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    for key in ("pm10", "pm25"):
+        assert entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{entry.entry_id}_{key}"
+        ), key
 
 
 async def test_rate_limited_station_list_pauses_polling(
@@ -1126,6 +1177,35 @@ async def test_polling_of_many_locations_stays_within_the_limits(
     per_hour = [sum(0 <= r - start < 60 for r in requests) for start in requests]
     assert max(per_hour) == 7
     assert max(per_hour) <= OPENSENSEMAP.limits.per_hour
+
+
+async def test_new_box_value_keeps_a_location_without_listed_stations(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A new value of a box does not stop a location its city list lacks for a day."""
+    old = boxes_near_home()
+    for box in old:
+        box["sensors"] = [s for s in box["sensors"] if s["unit"] not in {"Pa", "hPa"}]
+    boxes_at_home.clear_requests()
+    mock_opensensemap(boxes_at_home, old)
+    entry = add_home_entry(hass, **with_boxes(BOX_PRESSURE))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    coordinator = entry.runtime_data
+
+    freezer.tick(timedelta(days=1))
+    today = json.dumps(boxes_near_home()).replace("2026-12-18T", "2026-12-19T")
+    boxes_at_home.clear_requests()
+    mock_opensensemap(boxes_at_home, json.loads(today))
+    api.async_get_sensors_payload.return_value = without_sensor(CATALOG_SENSOR)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    box = coordinator.extra.hub.listed_sensor(BOX_PRESSURE)
+    assert Field.PRESSURE in box.parameters, "the box has a new value"
+    assert entry.state is ConfigEntryState.LOADED
+    assert coordinator.data.temperature is not None
 
 
 async def test_boxes_share_the_budget_of_their_area(

@@ -157,6 +157,23 @@ def sensors_payload() -> dict[str, Any]:
     return json.loads((FIXTURES / "sensors.json").read_text("utf-8"))
 
 
+def without_temperature(sensor_id: str) -> dict[str, Any]:
+    """Return the /sensors response with a sensor that sends wind, no temperature."""
+    payload = sensors_payload()
+    names = {name for param_set in payload["paramSets"] for name in param_set}
+    [sensor] = [s for s in payload["sensors"] if s["id"] == sensor_id]
+    sensor["paramSet"] = len(payload["paramSets"])
+    payload["paramSets"].append(sorted(names - {"temperature"}))
+    return payload
+
+
+def without_sensor(sensor_id: str) -> dict[str, Any]:
+    """Return the /sensors response without a sensor."""
+    payload = sensors_payload()
+    payload["sensors"] = [s for s in payload["sensors"] if s["id"] != sensor_id]
+    return payload
+
+
 def dortmund_records() -> list[dict[str, Any]]:
     """
     Return a real export of the Dortmund dataset of 2026-11-21 (station list query).
@@ -361,6 +378,7 @@ def store_sensor_list(
     data: dict[str, Any] = {
         "fetched_at": (dt_util.utcnow() - age).isoformat(),
         "payload": payload,
+        "fields": sorted(MANNHEIM.fields),
     }
     if new:
         data["first_seen"] = {

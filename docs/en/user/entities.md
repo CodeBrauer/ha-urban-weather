@@ -31,6 +31,10 @@ A sensor is only created if one of the selected stations measures its value.
 | Last measurement | | always | Diagnostic: time of the newest measurement used |
 | Temperature *station* | °C | per selected station | Diagnostic: latest valid temperature of this station, also when it was left out as an outlier |
 
+A station left out as a temperature outlier is left out of all combined values, also air
+pressure, precipitation, illuminance and particulate matter. If it is the only station
+measuring a value, that value is unknown. Wind is not affected.
+
 How stations are combined: [Aggregation](../developer/aggregation.md).
 
 ### Attributes of the temperature sensor
@@ -53,6 +57,7 @@ station causes a large temperature spread, for example one in the sun.
 | `distance_km` | Distance from the location |
 | `timestamp` | Time of the station's reading |
 | `humidity` | Humidity of the station (only if it measures humidity) |
+| `sensor_height_m` | Height of the temperature sensor in metres (only if the network publishes it: Dortmund, Mannheim) |
 
 Turn on *Show station sensors on the map* under *Configure* to add `latitude` and
 `longitude` to the station sensors. This can also put private boxes on the Home Assistant

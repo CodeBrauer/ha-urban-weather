@@ -1,4 +1,4 @@
-<!-- source: d5eb10b12f9785e5492d452ad677f159e9a9e41a -->
+<!-- source: f248f9898b8d1d71a2e444227a1be4b4d3fdc4e2 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -33,6 +33,10 @@ Ein Sensor wird nur angelegt, wenn eine der gewählten Stationen seinen Wert mis
 | Letzte Messung | | immer | Diagnose: Zeitpunkt der neuesten verwendeten Messung |
 | Temperatur *Station* | °C | pro gewählter Station | Diagnose: letzte gültige Temperatur dieser Station, auch wenn sie als Ausreißer weggelassen wurde |
 
+Eine Station, die als Temperatur-Ausreißer wegfällt, fehlt in allen kombinierten Werten,
+auch bei Luftdruck, Niederschlag, Beleuchtung und Feinstaub. Misst nur sie einen Wert, ist
+dieser unbekannt. Der Wind ist nicht betroffen.
+
 Wie Stationen kombiniert werden: [Aggregation](../developer/aggregation.md).
 
 ### Attribute des Temperatursensors
@@ -55,6 +59,7 @@ Station eine große Temperatur-Spannweite verursacht, zum Beispiel eine in der S
 | `distance_km` | Entfernung vom Standort |
 | `timestamp` | Zeitpunkt des Messwerts der Station |
 | `humidity` | Luftfeuchte der Station (nur wenn sie Luftfeuchte misst) |
+| `sensor_height_m` | Höhe des Temperatursensors in Metern (nur wenn das Messnetz sie veröffentlicht: Dortmund, Mannheim) |
 
 Aktiviere unter *Konfigurieren* die Option *Stationssensoren auf der Karte anzeigen*.
 Dann erhalten die Stationssensoren `latitude` und `longitude`. Die Home-Assistant-Karte

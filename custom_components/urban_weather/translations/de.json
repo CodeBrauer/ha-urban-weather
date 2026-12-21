@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Stationen",
-        "description": "{recommendation}\n\n{recommended_list}{budget_note}\n\nMit dieser Auswahl wird alle {interval} min aktualisiert ({request_count}). Das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss.{extra_budget}{access_note}",
+        "description": "{recommendation}\n\n{recommended_list}{budget_note}\n\nMit dieser Auswahl wird alle {interval} min aktualisiert ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}{access_note}",
         "menu_options": {
           "accept": "Empfehlung übernehmen",
           "map": "Auf der interaktiven Karte auswählen",
@@ -47,7 +47,7 @@
       },
       "list": {
         "title": "Stationen",
-        "description": "{recommendation}{budget_note}\n\nDie Empfehlung ist vorausgewählt. Aktualisierung alle {interval} min ({request_count}). Das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss.{extra_budget}",
+        "description": "{recommendation}{budget_note}\n\nDie Empfehlung ist vorausgewählt. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
         "data": {
           "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
           "wind_sensor": "Station für Wind",
@@ -84,7 +84,7 @@
     "step": {
       "init": {
         "title": "Stationen und Einstellungen",
-        "description": "{recommendation}\n\nAktualisierung alle {interval} min ({request_count}). Das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss.{extra_budget}\n\nUm Stationen auf der interaktiven Karte zu wählen, nutze *Neu konfigurieren* im Menü der Integration.",
+        "description": "{recommendation}\n\nAktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}\n\nUm Stationen auf der interaktiven Karte zu wählen, nutze *Neu konfigurieren* im Menü der Integration.",
         "data": {
           "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations} bei {interval} min)",
           "wind_sensor": "Station für Wind",
@@ -199,9 +199,7 @@
       "options": {
         "extra": "**{network}-Stationen in der Nähe** lassen sich hinzufügen; sie werden nie vorausgewählt. {network}: {planned} von höchstens {budget} API-Abfragen pro Stunde, geteilt mit Orten in der Nähe.",
         "others": "Andere Standorte von {network} nutzen bereits {others} der {budget} API-Abfragen pro Stunde, daher passt die Empfehlung nicht vollständig. Die Vorauswahl ist auf das gekürzt, was noch passt; für mehr Stationen wähle bei den anderen Standorten ein längeres Aktualisierungsintervall oder weniger Stationen.",
-        "extra_experimental": "Die openSenseMap-Anbindung ist experimentell ([Details]({url})).",
-        "limited": "{planned} von höchstens {budget} API-Abfragen pro Stunde",
-        "unlimited": "{planned} API-Abfragen pro Stunde"
+        "extra_experimental": "Die openSenseMap-Anbindung ist experimentell ([Details]({url}))."
       }
     }
   },
@@ -272,7 +270,7 @@
         "step": {
           "init": {
             "title": "Station {station} sendet keine Daten",
-            "description": "Die Station {station} von „{entry}“ hat seit 24 Stunden keine Daten geliefert. Die übrigen gewählten Stationen werden weiter verwendet.\n\nOhne diese Station: {recommendation}\n\n{recommended_list}\n\nMit der Empfehlung wird alle {interval} min aktualisiert ({request_count}).",
+            "description": "Die Station {station} von „{entry}“ hat seit 24 Stunden keine Daten geliefert. Die übrigen gewählten Stationen werden weiter verwendet.\n\nOhne diese Station: {recommendation}\n\n{recommended_list}\n\nMit der Empfehlung wird alle {interval} min aktualisiert ({request_count} API-Abfragen pro Stunde).",
             "menu_options": {
               "accept": "Empfehlung übernehmen",
               "list": "Aus einer Liste auswählen"
@@ -280,7 +278,7 @@
           },
           "list": {
             "title": "Stationen",
-            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die ausgefallene. Aktualisierung alle {interval} min ({request_count}). Das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss.{extra_budget}",
+            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die ausgefallene. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
             "data": {
               "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
               "wind_sensor": "Station für Wind",
@@ -316,7 +314,7 @@
         "step": {
           "init": {
             "title": "Station {station} gibt es nicht mehr",
-            "description": "Die API kennt die Station {station} von „{entry}“ nicht mehr.\n\nOhne diese Station: {recommendation}\n\n{recommended_list}\n\nMit der Empfehlung wird alle {interval} min aktualisiert ({request_count}).",
+            "description": "Die API kennt die Station {station} von „{entry}“ nicht mehr.\n\nOhne diese Station: {recommendation}\n\n{recommended_list}\n\nMit der Empfehlung wird alle {interval} min aktualisiert ({request_count} API-Abfragen pro Stunde).",
             "menu_options": {
               "accept": "Empfehlung übernehmen",
               "list": "Aus einer Liste auswählen"
@@ -324,7 +322,7 @@
           },
           "list": {
             "title": "Stationen",
-            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die entfernte. Aktualisierung alle {interval} min ({request_count}). Das API-Limit von {api_limit} pro Stunde gilt pro Internetanschluss.{extra_budget}",
+            "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die entfernte. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
             "data": {
               "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
               "wind_sensor": "Station für Wind",
@@ -360,7 +358,7 @@
         "step": {
           "init": {
             "title": "Neue Stationen bei „{entry}“",
-            "description": "In der Nähe von „{entry}“ gibt es neue Stationen, die zur aktuellen Empfehlung gehören: {stations}.\n\n{recommendation}\n\n{recommended_list}\n\nMit der Empfehlung wird alle {interval} min aktualisiert ({request_count}). Andere Stationen verändern die Werte, das kann in Langzeitstatistiken als Sprung sichtbar sein.\n\nMit *Bisherige Stationen behalten* bleibt alles, wie es ist. Um selbst Stationen zu wählen, nutze *Konfigurieren* im Menü der Integration.",
+            "description": "In der Nähe von „{entry}“ gibt es neue Stationen, die zur aktuellen Empfehlung gehören: {stations}.\n\n{recommendation}\n\n{recommended_list}\n\nMit der Empfehlung wird alle {interval} min aktualisiert ({request_count} API-Abfragen pro Stunde). Andere Stationen verändern die Werte, das kann in Langzeitstatistiken als Sprung sichtbar sein.\n\nMit *Bisherige Stationen behalten* bleibt alles, wie es ist. Um selbst Stationen zu wählen, nutze *Konfigurieren* im Menü der Integration.",
             "menu_options": {
               "accept": "Empfehlung übernehmen",
               "keep": "Bisherige Stationen behalten"

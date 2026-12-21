@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Stations",
-        "description": "{recommendation}\n\n{recommended_list}{budget_note}\n\nWith this choice the location is updated every {interval} min ({request_count}). The API limit of {api_limit} per hour applies per internet connection.{extra_budget}{access_note}",
+        "description": "{recommendation}\n\n{recommended_list}{budget_note}\n\nWith this choice the location is updated every {interval} min ({request_count} API requests per hour). The limit is {api_limit} per hour.{extra_budget}{access_note}",
         "menu_options": {
           "accept": "Use the recommendation",
           "map": "Choose on the interactive map",
@@ -47,7 +47,7 @@
       },
       "list": {
         "title": "Stations",
-        "description": "{recommendation}{budget_note}\n\nThe recommendation is pre-selected. Updates every {interval} min ({request_count}). The API limit of {api_limit} per hour applies per internet connection.{extra_budget}",
+        "description": "{recommendation}{budget_note}\n\nThe recommendation is pre-selected. Updates every {interval} min ({request_count} API requests per hour). The limit is {api_limit} per hour.{extra_budget}",
         "data": {
           "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
           "wind_sensor": "Station for wind",
@@ -84,7 +84,7 @@
     "step": {
       "init": {
         "title": "Stations and settings",
-        "description": "{recommendation}\n\nUpdates every {interval} min ({request_count}). The API limit of {api_limit} per hour applies per internet connection.{extra_budget}\n\nTo choose stations on the interactive map, use *Reconfigure* in the integration's menu.",
+        "description": "{recommendation}\n\nUpdates every {interval} min ({request_count} API requests per hour). The limit is {api_limit} per hour.{extra_budget}\n\nTo choose stations on the interactive map, use *Reconfigure* in the integration's menu.",
         "data": {
           "temperature_sensors": "Stations for temperature and humidity (at most {max_stations} at {interval} min)",
           "wind_sensor": "Station for wind",
@@ -199,9 +199,7 @@
       "options": {
         "extra": "**{network} stations nearby** can be added; they are never pre-selected. {network}: {planned} of at most {budget} API requests per hour, shared with locations nearby.",
         "others": "Other locations of {network} already use {others} of the {budget} API requests per hour, so the recommendation does not fit in full. The pre-selection is cut down to what still fits; for more stations, choose a longer update interval or fewer stations for the other locations.",
-        "extra_experimental": "openSenseMap support is experimental ([details]({url})).",
-        "limited": "{planned} of at most {budget} API requests per hour",
-        "unlimited": "{planned} API requests per hour"
+        "extra_experimental": "openSenseMap support is experimental ([details]({url}))."
       }
     }
   },
@@ -272,7 +270,7 @@
         "step": {
           "init": {
             "title": "Station {station} sends no data",
-            "description": "The station {station} used by \"{entry}\" has not delivered data for 24 hours. The other selected stations are still used.\n\nWithout this station: {recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count}).",
+            "description": "The station {station} used by \"{entry}\" has not delivered data for 24 hours. The other selected stations are still used.\n\nWithout this station: {recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count} API requests per hour).",
             "menu_options": {
               "accept": "Use the recommendation",
               "list": "Choose from a list"
@@ -280,7 +278,7 @@
           },
           "list": {
             "title": "Stations",
-            "description": "{recommendation}\n\nThe current stations are pre-selected, without the one that sends no data. Updates every {interval} min ({request_count}). The API limit of {api_limit} per hour applies per internet connection.{extra_budget}",
+            "description": "{recommendation}\n\nThe current stations are pre-selected, without the one that sends no data. Updates every {interval} min ({request_count} API requests per hour). The limit is {api_limit} per hour.{extra_budget}",
             "data": {
               "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
               "wind_sensor": "Station for wind",
@@ -316,7 +314,7 @@
         "step": {
           "init": {
             "title": "Station {station} no longer exists",
-            "description": "The API no longer knows the station {station} used by \"{entry}\".\n\nWithout this station: {recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count}).",
+            "description": "The API no longer knows the station {station} used by \"{entry}\".\n\nWithout this station: {recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count} API requests per hour).",
             "menu_options": {
               "accept": "Use the recommendation",
               "list": "Choose from a list"
@@ -324,7 +322,7 @@
           },
           "list": {
             "title": "Stations",
-            "description": "{recommendation}\n\nThe current stations are pre-selected, without the removed one. Updates every {interval} min ({request_count}). The API limit of {api_limit} per hour applies per internet connection.{extra_budget}",
+            "description": "{recommendation}\n\nThe current stations are pre-selected, without the removed one. Updates every {interval} min ({request_count} API requests per hour). The limit is {api_limit} per hour.{extra_budget}",
             "data": {
               "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
               "wind_sensor": "Station for wind",
@@ -360,7 +358,7 @@
         "step": {
           "init": {
             "title": "New stations near \"{entry}\"",
-            "description": "New stations were added near \"{entry}\" and are part of the current recommendation: {stations}.\n\n{recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count}). Other stations change the values, which can show as a jump in long-term statistics.\n\n*Keep my current stations* leaves everything as it is. To pick stations yourself, use *Configure* in the integration's menu.",
+            "description": "New stations were added near \"{entry}\" and are part of the current recommendation: {stations}.\n\n{recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count} API requests per hour). Other stations change the values, which can show as a jump in long-term statistics.\n\n*Keep my current stations* leaves everything as it is. To pick stations yourself, use *Configure* in the integration's menu.",
             "menu_options": {
               "accept": "Use the recommendation",
               "keep": "Keep my current stations"

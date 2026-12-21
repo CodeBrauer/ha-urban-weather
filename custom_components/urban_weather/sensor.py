@@ -146,7 +146,7 @@ SENSORS: tuple[ClimateSensorDescription, ...] = (
         device_class=SensorDeviceClass.PRECIPITATION_INTENSITY,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfVolumetricFlux.MILLIMETERS_PER_HOUR,
-        suggested_display_precision=3,
+        suggested_display_precision=2,
         value_fn=lambda e: e.precipitation,
         available_fn=_provides(Field.PRECIPITATION),
     ),
@@ -479,6 +479,8 @@ class StationTemperatureSensor(UrbanWeatherEntity, SensorEntity):
             "distance_km": round(self.coordinator.distance_to(self._station) / 1000, 2),
             "timestamp": reading.measurement.timestamp.isoformat() if reading else None,
         }
+        if self._station.temperature_height is not None:
+            attributes["sensor_height_m"] = self._station.temperature_height
         if self.coordinator.config_entry.options.get(CONF_SHOW_ON_MAP, False):
             attributes[ATTR_LATITUDE] = self._station.latitude
             attributes[ATTR_LONGITUDE] = self._station.longitude

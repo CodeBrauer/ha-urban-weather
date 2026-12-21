@@ -135,6 +135,7 @@ class Exclusion(StrEnum):
     IMPLAUSIBLE = "implausible"
     MISSING = "missing"
     UNLISTED = "unlisted"
+    DEFERRED = "deferred"
 
 
 @dataclass(frozen=True, slots=True)

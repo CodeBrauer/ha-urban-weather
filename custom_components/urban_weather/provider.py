@@ -172,7 +172,8 @@ class RequestLimits:
     # (max requests, window in seconds); every window must have room for a request.
     measurements: tuple[tuple[int, float], ...]
     station_list: tuple[tuple[int, float], ...]
-    # Documented measurement requests per hour, shown to the user.
+    # Measurement requests per hour shown to the user: the documented limit, or the
+    # integration's own cap without one.
     per_hour: int
     # What the station selection plans with, below the documented limit.
     planned_per_hour: int
@@ -241,10 +242,6 @@ class Provider(ABC):
     @abstractmethod
     def build_stations(self, payload: dict[str, Any]) -> list[Station]:
         """Return the stations of a raw station list (fresh or stored)."""
-
-    def has_all_fields(self, payload: dict[str, Any]) -> bool:  # noqa: ARG002
-        """Return False if a stored station list predates a field the network maps."""
-        return True
 
     def merge_station_payloads(
         self,

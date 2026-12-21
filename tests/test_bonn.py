@@ -26,6 +26,7 @@ from .common import (
     BONN_HOME,
     BONN_NEAREST,
     BONN_NOW,
+    add_home_entry,
     bonn_csv,
     configure,
     location,
@@ -194,3 +195,30 @@ async def test_location_in_bonn(  # noqa: PLR0913, PLR0917
         )
     }
     assert states["temperature"].state == expected
+
+
+async def test_station_change_reads_the_cached_response(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    api: Any,  # noqa: ARG001
+) -> None:
+    """A newly selected station has its values before the next request is allowed."""
+    freezer.move_to(BONN_NOW)
+    answer(aioclient_mock, bonn_csv())
+    entry = add_home_entry(hass, network=BONN.id, temperature_sensors=[BONN_NEAREST])
+    with patch.dict(PROVIDERS, {BONN.id: CREATE_BONN}):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        requests = aioclient_mock.call_count
+
+        freezer.tick(timedelta(minutes=12))
+        hass.config_entries.async_update_entry(
+            entry,
+            options={**entry.options, CONF_TEMPERATURE_SENSORS: ["BN-SMC30-018"]},
+        )
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert aioclient_mock.call_count == requests

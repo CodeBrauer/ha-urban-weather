@@ -1,4 +1,4 @@
-<!-- source: 52ddd4ab3b4a6693302dcd7a147e7b632669de4b -->
+<!-- source: ae32cc31e74e9fb9e5d99cfa7d5c5b833c672e19 -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
@@ -96,8 +96,8 @@ actions:
 
 ## Diagnose und Logs
 
-- *Diagnose herunterladen* am Integrationseintrag: Stationen, Messungen, kombinierte Werte und
-  Abfrage-Budget, ohne die Koordinaten des Standorts.
+- *Diagnose herunterladen* am Integrationseintrag: Stationen, Messungen, warum eine Station
+  weggelassen wurde, kombinierte Werte und Abfrage-Budget, ohne die Koordinaten des Standorts.
 - *Debug-Protokollierung aktivieren* am Integrationseintrag, oder dauerhaft in der
   `configuration.yaml`:
 

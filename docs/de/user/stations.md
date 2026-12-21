@@ -1,4 +1,4 @@
-<!-- source: f906a44ce769afd872ae98d7252570f3b1ad2552 -->
+<!-- source: cf762e7b87b8c51c21e5f251cb51b9c65ca7ef0b -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -72,7 +72,9 @@ und Einheit. Die Integration kombiniert dort nur Werte, die höchstens 15 Minute
 Temperaturmessung entfernt sind. Sie sucht die neueste plausible Temperatur innerhalb
 der [Alters- und Wertebereiche](../developer/aggregation.md). Gibt es keine, erklärt
 `reason` den Ausschluss mit `missing` (keine Temperatur verfügbar), `too_old` (zu alt),
-`future` (mehr als zwei Minuten in der Zukunft) oder `implausible` (außerhalb des Bereichs).
+`future` (mehr als zwei Minuten in der Zukunft), `implausible` (außerhalb des Bereichs) oder
+`deferred` (noch nicht abgefragt, weil das Abfrage-Budget gerade aufgebraucht ist; die
+Abfrage folgt kurz darauf).
 
 Ab vier eigenen Stationen prüft die Integration schrittweise, welche Temperatur mehr als
 2,5 K vom Median abweicht. Sie verwirft dabei immer weniger als die Hälfte. Zusätzliche

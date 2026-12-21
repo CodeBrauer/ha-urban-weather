@@ -6,7 +6,7 @@ import contextlib
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later
@@ -15,6 +15,8 @@ from homeassistant.util import dt as dt_util
 
 from .aggregation import (
     Estimate,
+    Exclusion,
+    RejectedReading,
     StationReading,
     estimate,
     latest_valid,
@@ -44,6 +46,7 @@ from .hub import (
     ExtraNetwork,
     RequestDeferredError,
     StationListUnavailableError,
+    loses_role,
     selected_sensor_ids,
 )
 from .provider import ApiError, SensorNotFoundError, required
@@ -270,8 +273,10 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
                 hub, station, sensor, now, needs=Field.TEMPERATURE
             )
             if latest is None:
-                rejected[hub is self.hub, station.code] = rejected_temperature(
-                    series, now, hub.provider.network.max_age
+                rejected[hub is self.hub, station.code] = (
+                    RejectedReading(Exclusion.DEFERRED)
+                    if series is None
+                    else rejected_temperature(series, now, hub.provider.network.max_age)
                 )
                 continue
             readings.append(
@@ -305,9 +310,39 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             LOGGER.debug(
                 "%s of %s stations without recent data", len(rejected), len(stations)
             )
+        self._reload_for_new_fields()
         result = estimate(readings, wind, self._dew_point_offset)
         result.rejected.update(rejected)
         return result
+
+    def _reload_for_new_fields(self) -> None:
+        """Reload the location if the refreshed list adds a value to a station."""
+        if self._deferred_wait or self._request_error:
+            # Wait until all measurements are cached, so the reload costs no request.
+            return
+        entry = self.config_entry
+        if entry.state is not ConfigEntryState.LOADED or entry.runtime_data is not self:
+            # Unloaded during this update; a reload would start the location again.
+            return
+        polled = [
+            (hub, station.temperature_sensor)
+            for hub, station in self.temperature_stations
+        ]
+        if self.wind_station:
+            polled.append((self.hub, self.wind_station.wind_sensor))
+        if any(
+            hub is self.hub
+            and sensor
+            and loses_role(sensor, hub.listed_sensor(sensor.id))
+            for hub, sensor in polled
+        ):
+            # A reload would drop a station that may be missing for a moment only.
+            return
+        for hub, sensor in polled:
+            listed = hub.listed_sensor(sensor.id) if sensor else None
+            if sensor and listed and not listed.parameters <= sensor.parameters:
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                return
 
     def _without_readings(self, now: datetime) -> Estimate:
         """Keep the last values while recent, otherwise fail with the cause."""
@@ -356,7 +391,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         *,
         needs: Field | None = None,
         track_availability: bool = True,
-    ) -> tuple[Measurement | None, list[Measurement]]:
+    ) -> tuple[Measurement | None, list[Measurement] | None]:
         is_extra = hub is not self.hub
         label = (
             (station.name or station.code)
@@ -366,6 +401,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         if is_extra and hub.station_for_sensor(sensor.id) is None:
             self._set_issue("extra_station_offline", sensor.id, label, active=False)
             track_availability = False
+        measurements: list[Measurement] | None
         try:
             measurements = await hub.async_get_measurements(sensor.id)
         except RequestDeferredError as err:
@@ -382,7 +418,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             self._request_error = (hub, err)
             return None, []
         latest = latest_valid(
-            measurements, now, hub.provider.network.max_age, needs=needs
+            measurements or [], now, hub.provider.network.max_age, needs=needs
         )
         if not track_availability:
             return latest, measurements

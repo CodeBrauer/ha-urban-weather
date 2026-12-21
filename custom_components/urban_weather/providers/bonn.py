@@ -45,7 +45,9 @@ BONN = Network(
     fields=FIELDS,
     attribution="Datengrundlage: Bundesstadt Bonn, www.bonn.de",
     access=NetworkAccess.OPEN,
-    limits=RequestLimits(((1, 900), (BUDGET, 3600)), ((1, 86400),), BUDGET, BUDGET),
+    limits=RequestLimits(
+        ((1, 900), (BUDGET, 3600)), ((2, 900), (4, 3600)), BUDGET, BUDGET
+    ),
     tiles=BASEMAP_DE,
     max_age=timedelta(hours=1),
 )

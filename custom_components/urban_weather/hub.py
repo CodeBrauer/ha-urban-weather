@@ -30,6 +30,7 @@ from .const import (
     SETTINGS_KEY,
     STORAGE_KEY,
     STORAGE_VERSION,
+    Field,
 )
 from .provider import (
     ApiError,
@@ -57,6 +58,8 @@ DATA_HUBS: HassKey[dict[str, asyncio.Task[ClimateHub]]] = HassKey(DOMAIN)
 DATA_TURNED_OFF: HassKey[frozenset[str]] = HassKey(f"{DOMAIN}_turned_off")
 MINUTES_PER_HOUR = 60
 SECONDS_PER_HOUR = 3600
+# A sensor is used for temperature or wind only while its station list names them.
+ROLE_FIELDS = frozenset({Field.TEMPERATURE, Field.WIND_SPEED})
 
 
 def network_active(hass: HomeAssistant, network_id: str) -> bool:
@@ -186,6 +189,21 @@ def track_first_seen(
     }
 
 
+def _sensors_by_id(stations: Iterable[Station]) -> dict[str, ApiSensor]:
+    """Return the sensors of stations by their id."""
+    return {
+        sensor.id: sensor
+        for station in stations
+        for sensor in (station.temperature_sensor, station.wind_sensor)
+        if sensor
+    }
+
+
+def loses_role(sensor: ApiSensor, listed: ApiSensor | None) -> bool:
+    """Return True if a newer list lacks the sensor, or its temperature or wind."""
+    return listed is None or not sensor.parameters & ROLE_FIELDS <= listed.parameters
+
+
 class ClimateHub:
     """
     One instance per network, shared by the config entries of that network.
@@ -276,8 +294,11 @@ class ClimateHub:
             if not stations and self.area is None:
                 # A previous version may have saved an empty city list.
                 fetched_at = None
-            if payload is not None and not self.provider.has_all_fields(payload):
-                # Without the new field its sensors would be missing until a reload.
+            fields = sorted(self.provider.network.fields)
+            stored_at = fetched_at
+            if stored and stored.get("fields") != fields:
+                # Saved by a version that read other fields: refresh it now, or the
+                # sensors of a new field would be missing.
                 fetched_at = None
             fresh = None
             if fetched_at is None or now - fetched_at >= self._list_max_age(stations):
@@ -285,7 +306,15 @@ class ClimateHub:
                 if fresh is not None:
                     fresh = self.provider.merge_station_payloads(payload, fresh)
                     refreshed = self.provider.build_stations(fresh)
-                    if refreshed or self.area is not None:
+                    if (
+                        stored_at
+                        and now - stored_at < self._list_max_age(stations)
+                        and self._drops_used_sensor(stations, refreshed)
+                    ):
+                        # Early refresh: a station may be missing for a moment only,
+                        # and a location without its stations does not start.
+                        fetched_at, fresh = stored_at, None
+                    elif refreshed or self.area is not None:
                         stations, payload, fetched_at = refreshed, fresh, now
                     else:
                         LOGGER.warning(
@@ -303,10 +332,19 @@ class ClimateHub:
                         "fetched_at": now.isoformat(),
                         "payload": payload,
                         "first_seen": first_seen,
+                        "fields": fields,
                     }
                 )
             self._first_seen = first_seen or {}
             return required(self._stations)
+
+    def _drops_used_sensor(self, old: list[Station], new: list[Station]) -> bool:
+        """Return True if only the old station list serves all sensors in use."""
+        before, after = _sensors_by_id(old), _sensors_by_id(new)
+        return any(
+            sensor_id in before and loses_role(before[sensor_id], after.get(sensor_id))
+            for sensor_id in self._sensor_ids_in_use()
+        )
 
     def _block(self, seconds: float) -> None:
         """Pause both limiters: the API's cooldown applies to all its requests."""
@@ -338,17 +376,21 @@ class ClimateHub:
     ) -> None:
         self._stations = stations
         self._stations_fetched_at = fetched_at
-        self._sensor_index = {}
-        self._sensors = {}
-        for station in self._stations:
-            for sensor in (station.temperature_sensor, station.wind_sensor):
-                if sensor:
-                    self._sensor_index[sensor.id] = station
-                    self._sensors[sensor.id] = sensor
+        self._sensors = _sensors_by_id(stations)
+        self._sensor_index = {
+            sensor.id: station
+            for station in stations
+            for sensor in (station.temperature_sensor, station.wind_sensor)
+            if sensor
+        }
 
     def station_for_sensor(self, sensor_id: str) -> Station | None:
         """Return the station a sensor belongs to (after async_get_stations)."""
         return self._sensor_index.get(sensor_id)
+
+    def listed_sensor(self, sensor_id: str) -> ApiSensor | None:
+        """Return a sensor as in the current station list."""
+        return self._sensors.get(sensor_id)
 
     def is_new(self, sensor_id: str) -> bool:
         """Return True if the sensor was added to the station list recently."""
@@ -356,10 +398,10 @@ class ClimateHub:
         seen = dt_util.parse_datetime(first_seen) if first_seen else None
         return seen is not None and dt_util.utcnow() - seen < NEW_STATION_PERIOD
 
-    def cached_measurements(self, sensor_id: str) -> list[Measurement]:
-        """Return the last fetched measurements of a sensor (possibly stale)."""
+    def cached_measurements(self, sensor_id: str) -> list[Measurement] | None:
+        """Return the last fetched measurements (possibly stale), None if never."""
         cached = self._measurements.get(sensor_id)
-        return cached.measurements if cached else []
+        return cached.measurements if cached else None
 
     async def async_get_measurements(self, sensor_id: str) -> list[Measurement]:
         """
@@ -406,8 +448,9 @@ class ClimateHub:
         fetched = await provider.async_get_all_measurements(
             [self._sensors[s] for s in sensor_ids if s in self._sensors]
         )
-        # A sensor missing from the response has no recent measurements.
-        return {s: fetched.get(s, []) for s in sensor_ids}
+        # A sensor missing from the response has no recent measurements. Keep the other
+        # stations too: a location may select one before the next request is allowed.
+        return {s: [] for s in sensor_ids} | fetched
 
     def _sensor_ids_in_use(self) -> set[str]:
         """Return the sensors all enabled locations poll from the hub, set up or not."""
@@ -441,6 +484,7 @@ class ClimateHub:
             "new_sensors": sorted(s for s in self._first_seen if self.is_new(s)),
             "cached_sensors": len(self._measurements),
             "rate_limited": self._measurement_limiter.blocked,
+            "allow_unlimited_requests": self.allow_unlimited_requests,
             "seconds_until_next_request": round(self._measurement_limiter.wait_time()),
         }
 

@@ -46,6 +46,10 @@ and answers `429` with a `Retry-After` header.
 | Requests planned | By default, 28 per hour for all locations together, leaving 2 for other clients |
 | After a `429` | No requests until `Retry-After` has passed |
 
+A location with more than 4 sensors (stations plus wind) is read in steps 2 minutes apart.
+The update interval starts again after the last step, so with 5 to 8 sensors new values
+arrive about every 17 minutes instead of 15.
+
 Each station costs a request per update: [how many stations fit](../user/api-limits.md#one-request-per-station-mannheim).
 
 Under *Configure*, **Lift the request limit** lets all Mannheim locations exceed the
