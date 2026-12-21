@@ -16,6 +16,7 @@ A network is visible in many places. Work through every section; a section that 
 
 - A `Network: <City> (<CC>)` issue (template `.github/ISSUE_TEMPLATE/new_network.yml`) whose checklist is complete: 12 points, the same for every network issue and defined in epic #33; the issue list shows the progress ("9 of 12"). Criteria: live values at least hourly, stations across the city, no login, automated access and reuse not forbidden, and the traffic rule of #33 (per update at most what the operator's page loads for one refresh, an HTML page only below 100 KB).
 - Only networks that still need research or a decision on our side (`network: research-needed`), are ready (`network: criteria-complete`) or in progress stay open. A network with gaps only its operator or new information can close gets `network: criteria-incomplete` or `network: waiting-for-operator` and is closed as "not planned" with a comment naming the gap. Reopen it and update the label once the gap is resolved.
+- Closing an issue sets its Status in the GitHub Project to "Done" automatically. For a network that is not supported, change it afterwards: "Deferred" for `network: criteria-incomplete` and `network: waiting-for-operator`, "Rejected" for `network: rejected`. A reopened network goes back to "Backlog".
 - The limits and the planned budget are agreed in that issue before any code ("The network APIs are shared, rate-limited resources" in `AGENTS.md`). Explore the API with a few manual requests only.
 
 ## 2. Code
