@@ -386,6 +386,43 @@ async def test_shared_city_refresh_keeps_the_extra_network_interval(
         assert len(slow.runtime_data.data.used) == 2, "reload includes the box"
 
 
+async def test_shared_city_refresh_does_not_restore_box_after_failure(
+    hass: HomeAssistant, provider: FakeProvider, freezer: FrozenDateTimeFactory
+) -> None:
+    """An early city refresh cannot bring back a box whose last request failed."""
+    provider.network = replace(FAKE_NETWORK, limits=KARLSRUHE.limits)
+    area_provider = FakeProvider()
+    area_provider.network = replace(OPENSENSEMAP, fields=FAKE_NETWORK.fields)
+    extra = ExtraNetwork(OPENSENSEMAP.id, Area.around(*HOME), ("fake2-t",))
+    box = Measurement(dt_util.utcnow(), {Field.TEMPERATURE: 21.0})
+    with (
+        patch.dict(
+            AREA_PROVIDERS, {OPENSENSEMAP.id: AsyncMock(return_value=area_provider)}
+        ),
+        patch.object(
+            area_provider, "async_get_all_measurements", return_value={"fake2-t": [box]}
+        ),
+    ):
+        await set_up_location(hass, "fast", 15)
+        slow = await set_up_location(hass, "slow", 20, extra=extra)
+    assert len(slow.runtime_data.data.used) == 2
+
+    with patch.object(
+        area_provider,
+        "async_get_all_measurements",
+        side_effect=ApiConnectionError("down"),
+    ) as fetch:
+        await pass_minutes(hass, freezer, 21, step=10)
+        assert len(slow.runtime_data.data.used) == 1, "the box request failed"
+        await pass_minutes(hass, freezer, 10, step=10)
+        assert fetch.await_count == 1, "the early city refresh only reads cache"
+        assert len(slow.runtime_data.data.used) == 1, "the failed box stays excluded"
+
+    await pass_minutes(hass, freezer, 10, step=10)
+    assert len(area_provider.requests) == 1
+    assert len(slow.runtime_data.data.used) == 2, "the next area request recovered"
+
+
 @pytest.mark.parametrize("offset", [0, 4, 10])
 @pytest.mark.parametrize(
     ("network", "interval", "count"),

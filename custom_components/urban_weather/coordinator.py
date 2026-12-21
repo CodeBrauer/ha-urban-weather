@@ -119,6 +119,7 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         }
         self._interval = interval
         self._next_extra_refresh: datetime | None = None
+        self._failed_sensor_requests: set[tuple[ClimateHub, str]] = set()
         self._deferred_wait = 0.0
         self._request_error: tuple[ClimateHub, ApiError] | None = None
         self._catch_up_unsub: CALLBACK_TYPE | None = None
@@ -429,15 +430,22 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         if is_extra and hub.station_for_sensor(sensor.id) is None:
             self._set_issue("extra_station_offline", sensor.id, label, active=False)
             track_availability = False
+        sensor_key = (hub, sensor.id)
         measurements: list[Measurement] | None
         try:
             if cache_only:
-                measurements = hub.cached_measurements(sensor.id)
+                # Keep the last request's failure through cache-only refreshes.
+                measurements = (
+                    []
+                    if sensor_key in self._failed_sensor_requests
+                    else hub.cached_measurements(sensor.id)
+                )
             else:
                 running = self.config_entry.state is ConfigEntryState.LOADED
                 measurements = await hub.async_get_measurements(
                     sensor.id, follow_shared_interval=running
                 )
+                self._failed_sensor_requests.discard(sensor_key)
         except RequestDeferredError as err:
             # Use what we have now, fetch the rest once the budget allows it.
             self._deferred_wait = max(self._deferred_wait, err.wait)
@@ -448,10 +456,12 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             if not is_extra:
                 self._set_issue("station_removed", sensor.id, label, active=True)
                 return None, []
+            self._failed_sensor_requests.add(sensor_key)
             measurements = []
         except ApiError as err:
             LOGGER.debug("Fetching %s failed: %s", sensor.name, err)
             self._request_error = (hub, err)
+            self._failed_sensor_requests.add(sensor_key)
             return None, []
         latest = latest_valid(
             measurements or [], now, hub.provider.network.max_age, needs=needs
