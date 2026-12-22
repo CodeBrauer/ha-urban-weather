@@ -1,4 +1,4 @@
-<!-- source: 0dd746a743e671b7d40f29b4f665eaba77ea3889 -->
+<!-- source: 81b24b423db0b38fd15a85cbb4255582d6faf83f -->
 # KLIPS Dresden
 
 | | |
@@ -15,7 +15,7 @@
 
 ## Abdeckung
 
-Etwa 120 aktuelle Stationen in ganz Dresden, am dichtesten im Zentrum, in der Neustadt und in
+Etwa 150 aktuelle Stationen in ganz Dresden, am dichtesten im Zentrum, in der Neustadt und in
 Blasewitz; installiert sind etwa 260 Sensoren, viele davon inaktiv. Alle messen Temperatur und
 Luftfeuchte; Luftdruck, Strahlung und Wind liefert das Messnetz nicht.
 

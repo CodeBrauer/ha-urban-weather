@@ -23,6 +23,45 @@
   white-space: nowrap;
 }
 
+/* Platform labels in the network table: one colour per platform, grey for own APIs. */
+.platform {
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.2rem;
+  background: #616161;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.platform-opendatasoft {
+  background: #1565c0;
+}
+
+.platform-geojson {
+  background: #2e7d32;
+}
+
+.platform-arcgis {
+  background: #6a1b9a;
+}
+
+.platform-wfs {
+  background: #b23c00;
+}
+
+.platform-csv {
+  background: #00707a;
+}
+
+.platform-ngsi-ld {
+  background: #ad1457;
+}
+
+.platform-smartmet {
+  background: #795548;
+}
+
 /* Station maps (station-map.js). */
 .station-map {
   height: 32rem;
