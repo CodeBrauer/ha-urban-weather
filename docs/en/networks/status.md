@@ -1,9 +1,9 @@
 # Network status
 
 Every hour an external scheduler starts a [workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml)
-that reads each network's station list and a sample of measurements. Karlsruhe is read
-through a proxy run by the maintainer, because its server does not answer GitHub's runners;
-a monitor alerts the maintainer when no check completes. Each bar covers 6 hours and shows
+that reads each network's station list and a sample of measurements. Bonn and
+Karlsruhe are read through a proxy run by the maintainer, because their servers do not
+reliably answer GitHub's runners; a monitor alerts the maintainer when no check completes. Each bar covers 6 hours and shows
 its worst check; hover or tap a bar for the checks behind it. The percentage is the share
 of operational checks in the period shown.
 
