@@ -1,11 +1,11 @@
-<!-- source: f2e3418db4ad6e196d4a24634b52e43b53c79311 -->
+<!-- source: 62b5bdcaa1f7210e9c6530fb6fbb5ecce2c20edb -->
 # Status der Messnetze
 
 Jede Stunde startet ein externer Zeitplaner einen [Workflow](https://github.com/CodeBrauer/ha-urban-weather/actions/workflows/health.yml),
-der die Stationsliste jedes Messnetzes und eine Stichprobe von Messwerten liest. Karlsruhe
-wird über einen Proxy des Maintainers gelesen, weil sein Server den Runnern von GitHub nicht
-antwortet; ein Monitor alarmiert den Maintainer, wenn keine Prüfung durchläuft. Jeder Balken
-umfasst 6 Stunden und zeigt seine schlechteste Prüfung; fahr mit der Maus über einen Balken
+der die Stationsliste jedes Messnetzes und eine Stichprobe von Messwerten liest. Bonn und
+Karlsruhe werden über einen Proxy des Maintainers gelesen, weil ihre Server den Runnern von
+GitHub nicht zuverlässig antworten; ein Monitor alarmiert den Maintainer, wenn keine Prüfung
+durchläuft. Jeder Balken umfasst 6 Stunden und zeigt seine schlechteste Prüfung; fahr mit der Maus über einen Balken
 oder tippe ihn an, um die Prüfungen dahinter zu sehen. Der Prozentwert ist der Anteil der
 Prüfungen ohne Störung im gezeigten Zeitraum.
 

@@ -9,8 +9,9 @@ name: Health check
 #
 # An external scheduler run by the maintainer starts it every hour through
 # workflow_dispatch: GitHub's scheduled runs started up to ~21 hours late or not at all.
-# Karlsruhe is read through a proxy run by the maintainer (repository secret), because
-# its server does not answer GitHub's runners; errors name the real endpoint.
+# Bonn and Karlsruhe are read through a proxy run by the maintainer (repository secrets),
+# because their servers do not reliably answer GitHub's runners; errors name the real
+# endpoint. A network whose secret is not set is read directly.
 # Each run reports to a heartbeat monitor run by the maintainer (repository secret), which
 # alerts when a run stores no result or none completes in time.
 
@@ -58,6 +59,7 @@ jobs:
 
       - name: Check the networks
         env:
+          HEALTH_CHECK_ENDPOINT_BONN: ${{ secrets.HEALTH_CHECK_ENDPOINT_BONN }}
           HEALTH_CHECK_ENDPOINT_KARLSRUHE: ${{ secrets.HEALTH_CHECK_ENDPOINT_KARLSRUHE }}
         run: PYTHONPATH=. python3 scripts/health_check.py status/history.json
 
