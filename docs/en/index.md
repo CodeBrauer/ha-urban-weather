@@ -46,23 +46,36 @@ usable in Home Assistant.
 
 ## Supported networks
 
+### Worldwide networks
+
+Crowd-sourced stations, not tied to a city.
+
 | Network | Stations | Values | Siting data |
 |---|---|---|---|
-| [Smart City Mannheim](networks/mannheim.md) | 400+ | Temperature, humidity, air pressure and global irradiance; wind on some masts | Surroundings, roof and high point |
-| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; some stations also measure air pressure, global irradiance, wind or precipitation | Sensor installation height |
-| [Smart Climate Luftklima Basel](networks/basel.md) | about 70 | Temperature and precipitation | None |
-| [Smart Urban Heat Map Bern](networks/bern.md) | about 40 | Temperature and humidity | None |
-| [Klimamessnetz Bonn](networks/bonn.md) | 45 | Temperature, humidity and pressure at equipped stations | None |
-| [GeoSphere Austria Wien](networks/vienna.md) | 7 | Temperature, humidity, wind, pressure and precipitation | None |
-| [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperature and humidity | None |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | About 100 | Temperature, humidity, pressure, irradiance, wind | None (temperature typically at 4.5 m, wind at 5 m) |
-| [KLIPS Dresden](networks/dresden.md) | about 120 | Temperature and humidity (hourly) | None (mostly lamp posts above 3 m) |
-| [Stadt Temperatur Münster](networks/muenster.md) | about 35 | Temperature and humidity | None |
-| [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None |
-| [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | about 145 | Temperature and humidity; 44 also wind | None |
-| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None |
-| [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 sending) | Temperature | None (3 m high) |
 | [openSenseMap](networks/opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure, illuminance and PM1, PM2.5 and PM10, depending on the box | None |
+| Netatmo Weathermap ([coming soon](https://github.com/CodeBrauer/ha-urban-weather/issues/249)) | Varies, worldwide | Temperature, humidity, air pressure; some stations also wind and precipitation | None |
+
+### City networks
+
+Station counts as of 22 December 2026, as on the [station map](networks/map.md); they vary from day to
+day.
+
+| Network | Stations | Values | Siting data |
+|---|---|---|---|
+| [Smart City Mannheim](networks/mannheim.md) | 425 | Temperature, humidity, air pressure and global irradiance; wind on some masts | Surroundings, roof and high point |
+| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperature and humidity; some stations also measure air pressure, global irradiance, wind or precipitation | Sensor installation height |
+| [Smart Climate Luftklima Basel](networks/basel.md) | 68 | Temperature and precipitation | None |
+| [Smart Urban Heat Map Bern](networks/bern.md) | 38 | Temperature and humidity | None |
+| [Klimamessnetz Bonn](networks/bonn.md) | 46 | Temperature, humidity and pressure at equipped stations | None |
+| [GeoSphere Austria Wien](networks/vienna.md) | 7 | Temperature, humidity, wind, pressure and precipitation | None |
+| [Stadtklimamessnetz Zürich](networks/zurich.md) | 108 | Temperature and humidity | None |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | 105 | Temperature, humidity, pressure, irradiance, wind | None (temperature typically at 4.5 m, wind at 5 m) |
+| [KLIPS Dresden](networks/dresden.md) | 149 | Temperature and humidity (hourly) | None (mostly lamp posts above 3 m) |
+| [Stadt Temperatur Münster](networks/muenster.md) | 35 | Temperature and humidity | None |
+| [Stadtklima Stuttgart](networks/stuttgart.md) | 5 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None |
+| [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | 143 | Temperature and humidity; 44 also wind | None |
+| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 24 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None |
+| [FMI City Weather Helsinki](networks/helsinki.md) | 12 | Temperature | None (3 m high) |
 
 Without siting data, stations are [recommended by distance](user/stations.md#networks-without-siting-data).
 A location uses the network with a station nearby. Details: [Supported networks](networks/index.md),

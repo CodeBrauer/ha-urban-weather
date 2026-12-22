@@ -21,7 +21,7 @@ Unterstützte Messnetze:
 - [GeoSphere Austria Wien](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) (7 Stationen)
 - [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ Stationen)
 - [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (etwa 100 Stationen, darunter separate Windstationen, inoffiziell)
-- [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (etwa 120 Stationen, Stundenwerte)
+- [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (etwa 150 Stationen, Stundenwerte)
 - [Stadt Temperatur Münster](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) (etwa 35 Stationen)
 - [Stadtklima Stuttgart](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu) (6 Stationen, inoffiziell)
 - [Smart City Bürstadt und Lampertheim](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) (etwa 145 Stationen, davon 44 mit Wind; inoffiziell)

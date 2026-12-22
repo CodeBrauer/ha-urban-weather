@@ -14,7 +14,7 @@
 
 ## Coverage
 
-About 120 current stations across Dresden, densest in the centre, Neustadt and Blasewitz;
+About 150 current stations across Dresden, densest in the centre, Neustadt and Blasewitz;
 about 260 sensors are installed, many of them inactive. All of them measure temperature and
 humidity; the network has no air pressure, irradiance or wind values.
 

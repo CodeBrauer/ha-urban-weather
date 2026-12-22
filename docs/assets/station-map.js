@@ -21,6 +21,8 @@
     "#ec4647", // Dortmund
     "#6a4ce2", // Basel
     "#008899", // Bern
+    "#78603d", // Bonn
+    "#465db6", // Vienna
     "#f2a600", // Zürich
     "#f47230", // Karlsruhe
     "#ee7fac", // Dresden
@@ -29,8 +31,6 @@
     "#9c6b30", // Madrid
     "#4b6584", // Helsinki
     "#b33771", // Bürstadt/Lampertheim (next to Mannheim's blue)
-    "#78603d", // Bonn
-    "#465db6", // Vienna
   ];
   const FALLBACK_COLOR = "#757575";
   // A network page shows one network: one dark colour that stands out from streets,

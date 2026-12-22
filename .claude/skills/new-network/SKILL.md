@@ -48,8 +48,8 @@ A network is visible in many places. Work through every section; a section that 
 
 | Page | Change |
 |---|---|
-| `index.md` | Intro sentence naming the networks, row in "Supported networks" |
-| `networks/<id>.md` | New page from an existing one (overview table, coverage, a "Station map" section holding only the placeholder `<div class="station-map"></div>`, data, limits, quirks), named by the network id; add it under the cities in `nav` of `mkdocs.yml` and `mkdocs.de.yml` (alphabetical, city name as title) and as a row in `networks/index.md`. Then run `scripts/station_map.py` (see `AGENTS.md`) so the maps show the network, and give it a colour in `COLORS` of `docs/assets/station-map.js` that stays apart from its neighbours (the comment there names them); `scripts/check_docs.py` fails while a network of the map data has no page with the placeholder |
+| `index.md` | Intro sentence naming the networks, row in "Supported networks" (city or worldwide table) |
+| `networks/<id>.md` | New page from an existing one (overview table, coverage, a "Station map" section holding only the placeholder `<div class="station-map"></div>`, data, limits, quirks), named by the network id; add it under the cities in `nav` of `mkdocs.yml` and `mkdocs.de.yml` (alphabetical, city name as title) and as a row in `networks/index.md` (city or worldwide table) with a platform label (`.platform-*` in `docs/assets/extra.css`; a new platform gets its own colour). Then run `scripts/station_map.py` (see `AGENTS.md`) so the maps show the network, update the station counts and their date in both tables from its output, and give it a colour in `COLORS` of `docs/assets/station-map.js` that stays apart from its neighbours (the comment there names them); `scripts/check_docs.py` fails while a network of the map data has no page with the placeholder |
 | `data-sources.md` | Source and licence row, attribution sentence |
 | `user/api-limits.md` | Section for the network: limits, request model, budget |
 | `user/installation.md` | API host in the "Internet" requirement |

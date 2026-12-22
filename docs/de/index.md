@@ -1,4 +1,4 @@
-<!-- source: 666aa7618295efb3e5650b493261ba5c3d4cf134 -->
+<!-- source: 20d08d89d82171ad1a9a15302f89ce7a989b9f56 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
@@ -48,23 +48,36 @@ Home Assistant nutzbar.
 
 ## Unterstützte Messnetze
 
+### Weltweite Messnetze
+
+Stationen aus dem Crowdsourcing, an keine Stadt gebunden.
+
 | Messnetz | Stationen | Werte | Standortdaten |
 |---|---|---|---|
-| [Smart City Mannheim](networks/mannheim.md) | über 400 | Temperatur, Luftfeuchte, Luftdruck und Globalstrahlung; Wind an einigen Masten | Umgebung, Dach und Hochpunkt |
-| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; manche Stationen messen auch Luftdruck, Globalstrahlung, Wind oder Niederschlag | Installationshöhe der Sensoren |
-| [Smart Climate Luftklima Basel](networks/basel.md) | etwa 70 | Temperatur und Niederschlag | Keine |
-| [Smart Urban Heat Map Bern](networks/bern.md) | etwa 40 | Temperatur und Luftfeuchte | Keine |
-| [Klimamessnetz Bonn](networks/bonn.md) | 45 | Temperatur, Luftfeuchte und teilweise Luftdruck | Keine |
-| [GeoSphere Austria Wien](networks/vienna.md) | 7 | Temperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag | Keine |
-| [Stadtklimamessnetz Zürich](networks/zurich.md) | 100+ | Temperatur und Luftfeuchte | Keine |
-| [Sensor City Karlsruhe](networks/karlsruhe.md) | Etwa 100 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung, Wind | Keine (Temperatur meist in 4,5 m Höhe, Wind in 5 m Höhe) |
-| [KLIPS Dresden](networks/dresden.md) | etwa 120 | Temperatur und Luftfeuchte (stündlich) | Keine (meist Laternenmasten über 3 m) |
-| [Stadt Temperatur Münster](networks/muenster.md) | etwa 35 | Temperatur und Luftfeuchte | Keine |
-| [Stadtklima Stuttgart](networks/stuttgart.md) | 6 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine |
-| [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | etwa 145 | Temperatur und Luftfeuchte; 44 auch Wind | Keine |
-| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 23 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine |
-| [FMI City Weather Helsinki](networks/helsinki.md) | 31 (13 senden) | Temperatur | Keine (3 m hoch) |
 | [openSenseMap](networks/opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck, Beleuchtungsstärke und PM1, PM2,5 und PM10, je nach Box | Keine |
+| Netatmo Weathermap ([demnächst](https://github.com/CodeBrauer/ha-urban-weather/issues/249)) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck; manche Stationen auch Wind und Niederschlag | Keine |
+
+### Städtische Messnetze
+
+Stationszahlen vom 22. Dezember 2026, wie auf der [Stationskarte](networks/map.md); sie schwanken von
+Tag zu Tag.
+
+| Messnetz | Stationen | Werte | Standortdaten |
+|---|---|---|---|
+| [Smart City Mannheim](networks/mannheim.md) | 425 | Temperatur, Luftfeuchte, Luftdruck und Globalstrahlung; Wind an einigen Masten | Umgebung, Dach und Hochpunkt |
+| [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; manche Stationen messen auch Luftdruck, Globalstrahlung, Wind oder Niederschlag | Installationshöhe der Sensoren |
+| [Smart Climate Luftklima Basel](networks/basel.md) | 68 | Temperatur und Niederschlag | Keine |
+| [Smart Urban Heat Map Bern](networks/bern.md) | 38 | Temperatur und Luftfeuchte | Keine |
+| [Klimamessnetz Bonn](networks/bonn.md) | 46 | Temperatur, Luftfeuchte und teilweise Luftdruck | Keine |
+| [GeoSphere Austria Wien](networks/vienna.md) | 7 | Temperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag | Keine |
+| [Stadtklimamessnetz Zürich](networks/zurich.md) | 108 | Temperatur und Luftfeuchte | Keine |
+| [Sensor City Karlsruhe](networks/karlsruhe.md) | 105 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung, Wind | Keine (Temperatur meist in 4,5 m Höhe, Wind in 5 m Höhe) |
+| [KLIPS Dresden](networks/dresden.md) | 149 | Temperatur und Luftfeuchte (stündlich) | Keine (meist Laternenmasten über 3 m) |
+| [Stadt Temperatur Münster](networks/muenster.md) | 35 | Temperatur und Luftfeuchte | Keine |
+| [Stadtklima Stuttgart](networks/stuttgart.md) | 5 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine |
+| [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | 143 | Temperatur und Luftfeuchte; 44 auch Wind | Keine |
+| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 24 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine |
+| [FMI City Weather Helsinki](networks/helsinki.md) | 12 | Temperatur | Keine (3 m hoch) |
 
 Ohne Standortdaten werden Stationen [nach Entfernung empfohlen](user/stations.md#messnetze-ohne-standortdaten).
 Ein Standort nutzt das Messnetz mit einer Station in der Nähe. Details:
