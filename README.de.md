@@ -1,4 +1,4 @@
-<img src="custom_components/urban_weather/brand/icon@2x.png" alt="" width="96" align="right">
+<img src="custom_components/urban_weather/brand/icon@2x.png" alt="" width="64" align="right">
 
 # Urban Weather (Stadtklima) für Home Assistant
 
