@@ -25,9 +25,10 @@ Not every station has every sensor:
 |---|---|
 | Temperature, humidity, dew point, air pressure | All except Uni Vaihingen |
 | Wind speed, gust and direction | Amt für Umweltschutz, Feuerwache Bad Cannstatt, Sillenbuch |
+| Precipitation | Amt für Umweltschutz, Schwabenzentrum, Sillenbuch |
 
-Uni Vaihingen sends no values at the moment and is left out until it does. Precipitation,
-sunshine duration, UV and global radiation are in the layer but not read yet.
+Uni Vaihingen sends no values at the moment and is left out until it does. Sunshine
+duration, UV and global radiation are in the layer but not read yet.
 
 ## Station map
 
@@ -41,6 +42,8 @@ sunshine duration, UV and global radiation are in the layer but not read yet.
   code, the name is the one of the city.
 - The stations measure every 10 minutes, the values are uploaded hourly. The time of a
   measurement is a text like `20261201195000` in local time.
+- Precipitation (`Regen`) is the amount of the last 10 minutes in mm; the integration
+  multiplies it by 6 to get mm/h.
 - No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).
 
 ## Limits

@@ -9,6 +9,7 @@ from custom_components.urban_weather.provider import ApiSensor
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
 from custom_components.urban_weather.providers.mannheim.api import parse_sensors
 from custom_components.urban_weather.providers.mannheim.reference import (
+    CATALOG_NAME_MATCH_RADIUS_M,
     load_reference_data,
 )
 from custom_components.urban_weather.providers.mannheim.stations import (
@@ -23,11 +24,18 @@ from custom_components.urban_weather.stations import (
     recommend,
 )
 
-from .common import HOME, LCZ_OPEN_BUILT, make_station, sensors_payload
+from .common import (
+    HOME,
+    LCZ_OPEN_BUILT,
+    METRES_PER_DEGREE_LATITUDE,
+    make_station,
+    sensors_payload,
+)
 
 LCZ_DENSE = 2
 LCZ_GREEN = 14
 RADIUS_M = 3000
+CATALOG_POSITION = (49.463482, 8.566951)  # 0101-046-21, hardware 2303LH061
 
 
 def recommend_for(
@@ -216,6 +224,35 @@ def test_catalogued_station(stations: dict[str, Station]) -> None:
     assert (station.lcz, station.lcz_source) == (LCZ_OPEN_BUILT, LczSource.CATALOG)
     assert (station.zone, station.height_above_ground) == (MountZone.STREET, 0)
     assert station.district == "Seckenheim"
+
+
+@pytest.mark.parametrize("name", ["0101-046-21", "2303LH061"], ids=["code", "hardware"])
+@pytest.mark.parametrize(
+    ("offset_m", "matches"),
+    [
+        (CATALOG_NAME_MATCH_RADIUS_M - 5, True),
+        (CATALOG_NAME_MATCH_RADIUS_M + 5, False),
+        (3000, False),
+    ],
+)
+def test_catalogue_name_matches_near_its_position_only(
+    name: str, offset_m: float, *, matches: bool
+) -> None:
+    """Mannheim reuses names and hardware at other places."""
+    reference = load_reference_data()
+    latitude, longitude = CATALOG_POSITION
+    entry = reference.catalog_entry(
+        [name], latitude - offset_m / METRES_PER_DEGREE_LATITUDE, longitude
+    )
+    assert (entry is not None and entry.code == "0101-046-21") is matches
+
+
+def test_reused_name_falls_back_to_the_position() -> None:
+    """A sensor with the name of another place gets the metadata of its own place."""
+    reference = load_reference_data()
+    entry = reference.catalog_entry(["0101-035-21"], *CATALOG_POSITION)
+    assert entry is not None
+    assert entry.code == "0101-046-21"
 
 
 def test_lora_station_uses_lcz_map(stations: dict[str, Station]) -> None:

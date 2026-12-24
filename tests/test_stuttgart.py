@@ -13,6 +13,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
+from custom_components.urban_weather.aggregation import latest_valid
 from custom_components.urban_weather.const import (
     CONF_ENVIRONMENT,
     CONF_NETWORK,
@@ -45,6 +46,7 @@ from .common import (
     STUTTGART_HOME,
     STUTTGART_NEAREST,
     STUTTGART_NOW,
+    add_home_entry,
     configure,
     location,
     stuttgart_geojson,
@@ -132,6 +134,7 @@ async def test_measurements(
         Field.DEW_POINT: 2.0,
         Field.HUMIDITY: 82.7,
         Field.PRESSURE: 996.1,
+        Field.PRECIPITATION: 0.0,
         Field.WIND_SPEED: 1.1,
         Field.WIND_GUST: 1.2,
         Field.WIND_DIRECTION: 170.9,
@@ -141,6 +144,24 @@ async def test_measurements(
     [vaihingen] = measurements[VAIHINGEN]
     assert vaihingen.values == {}, "only null values"
     assert provider.requests_per_refresh(6) == 1
+
+
+@pytest.mark.parametrize(
+    ("amount", "expected"),
+    [(0.1, 0.6), (0.3, 1.8), (0, 0.0), (None, None), (-999, None), (30, None)],
+    ids=["one_tip", "wet", "dry", "null", "error_value", "implausible"],
+)
+def test_precipitation_is_an_amount_per_10_minutes(
+    amount: float | None, expected: float | None
+) -> None:
+    """Mm per 10 minutes become mm/h; null and implausible values are left out."""
+    feature = features()[0]
+    feature["properties"]["Regen"] = amount
+    [series] = parse_measurements([feature], STUTTGART_FEED, STUTTGART.fields).values()
+    latest = latest_valid(series, series[0].timestamp, STUTTGART.max_age)
+    assert latest is not None
+    assert latest.values.get(Field.PRECIPITATION) == expected
+    assert latest.values[Field.TEMPERATURE] == 5.0, "the other values stay"
 
 
 def test_stations() -> None:
@@ -156,6 +177,11 @@ def test_stations() -> None:
     assert nearest.wind_sensor is None
     afu = next(s for s in stations if s.code == AFU)
     assert afu.wind_sensor is not None
+    assert {
+        s.code
+        for s in stations
+        if Field.PRECIPITATION in s.temperature_sensor.parameters
+    } == {STUTTGART_NEAREST, AFU, "GSG"}, "the other rain values are null"
 
 
 @pytest.mark.parametrize(
@@ -270,7 +296,34 @@ async def test_location_in_stuttgart(
     assert states["temperature"].state == "5.0"
     assert states["humidity"].state == "78.3"
     assert states["pressure"].state == "998.0"
+    assert float(states["precipitation"].state) == 0
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == STUTTGART.attribution
+
+
+async def test_rain_in_stuttgart(
+    hass: HomeAssistant,
+    stuttgart: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Rain at a selected station gives the intensity and the rainy condition."""
+    payload = stuttgart_geojson()
+    feature_values(payload, STUTTGART_NEAREST)["Regen"] = 0.2
+    stuttgart.clear_requests()
+    stuttgart.get(STUTTGART.endpoint, json=payload)
+    entry = add_home_entry(
+        hass, network=STUTTGART.id, **{CONF_TEMPERATURE_SENSORS: [STUTTGART_NEAREST]}
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    def state(platform: str, key: str) -> str:
+        entity_id = entity_registry.async_get_entity_id(
+            platform, DOMAIN, f"{entry.entry_id}_{key}"
+        )
+        return hass.states.get(entity_id).state
+
+    assert float(state("sensor", "precipitation")) == 1.2
+    assert state("weather", "weather") == "rainy"
 
 
 def feature_values(payload: dict[str, Any], code: str) -> dict[str, Any]:

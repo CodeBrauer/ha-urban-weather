@@ -16,8 +16,8 @@
 ## Coverage
 
 23 stations across the city, most of them at the air quality stations and district offices
-(Juntas Municipales). 22 measure temperature, 20 also humidity; 10 measure wind, 8 global
-irradiance.
+(Juntas Municipales). 22 measure temperature, 20 also humidity; 10 measure wind, 10
+precipitation, 8 global irradiance.
 
 ## Station map
 
@@ -30,7 +30,8 @@ irradiance.
   not measured yet are `0` with the flag `N`. A station contributes its newest plausible temperature. Its age counts
   from the hour it was measured. Other quantities can be combined with it within one hour.
 - `Hnn` is the mean of the hour ending at nn, in local time (Europe/Madrid): `H18` is
-  17:00 to 18:00. `H24` ends at midnight.
+  17:00 to 18:00. `H24` ends at midnight. For precipitation it is the amount of that hour,
+  which equals the mean intensity in mm/h.
 - The file is refreshed every 20 minutes; an hour appears 15 to 35 minutes after it ends,
   so the newest value can be about two hours old. A measurement counts for 3 hours. The
   values are not validated by the operator.
@@ -49,8 +50,8 @@ irradiance.
 | 81 | m/s | Wind speed |
 | 82 | ° | Wind direction |
 | 88 | W/m² | Global irradiance |
+| 89 | l/m² per hour (= mm/h) | Precipitation intensity |
 | 87 | hPa (station pressure) | Not used yet |
-| 89 | l/m² per hour | Not used yet |
 
 ## Limits
 

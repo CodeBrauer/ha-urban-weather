@@ -11,7 +11,7 @@ flowchart TD
     S[API sensors with position<br>and parameters] --> Fix[Swap coordinates where<br>latitude < longitude]
     Fix --> Cluster[Cluster sensors within<br>STATION_CLUSTER_RADIUS_M]
     Cluster --> Pick[Per cluster: temperature sensor and wind sensor,<br>each the one with the most parameters]
-    Pick --> Cat{Catalogue entry by sensor name,<br>else within CATALOG_MATCH_RADIUS_M}
+    Pick --> Cat{Catalogue entry by sensor name within<br>CATALOG_NAME_MATCH_RADIUS_M,<br>else by position within CATALOG_MATCH_RADIUS_M}
     Cat --> LCZ[LCZ from the catalogue,<br>else from the LCZ grid]
     Cat --> Zone[Mounting zone and<br>height above ground]
     Pick --> District[District within<br>DISTRICT_MATCH_RADIUS_M]
@@ -25,6 +25,8 @@ flowchart TD
 - More parameters means a newer hardware generation, for example with pressure.
 - The station code is the first 8 characters of a catalogue-style sensor name
   (`0101-046` from `0101-046-21`), otherwise the name of the temperature sensor.
+- Mannheim reuses sensor names and hardware at other places, so a name counts only near its
+  catalogued position.
 - A position match prefers the temperature module over a co-located wind module.
 - A station is elevated (`is_elevated`) if its zone is roof or high point or it is mounted
   above ground. Elevated stations are not recommended for temperature.

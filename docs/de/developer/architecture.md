@@ -1,4 +1,4 @@
-<!-- source: 3de48a2d2724bd83bad44f71b3ed542b35744fcc -->
+<!-- source: dedc2c40c771fe5c477454bc46ac083f002b80e1 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -151,7 +151,8 @@ sequenceDiagram
     end
     Init->>Init: gewählte Sensor-IDs den Stationen zuordnen
     alt keine davon existiert
-        Init-->>HA: ConfigEntryError
+        Init->>Init: Reparaturhinweise mit der Auswahl abgleichen
+        Init-->>HA: ConfigEntryError (Gebiets-Messnetz: ConfigEntryNotReady, keine Reparaturhinweise)
     end
     Init->>Coord: anlegen, erster Refresh
     Coord->>Coord: _async_setup: Reparaturhinweise mit der Auswahl abgleichen
@@ -221,7 +222,7 @@ Entitäts-IDs, Unique IDs und dieses Format stabil.
 |---|---|---|
 | `station_offline_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, keine gültigen Daten für `STATION_OFFLINE_AFTER` |
 | `extra_station_offline_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, gelistete Zusatzbox ohne gültige Daten für `STATION_OFFLINE_AFTER` |
-| `station_removed_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, 404 von der API oder Sensor fehlt in der Stationsliste |
+| `station_removed_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, 404 von der API; Setup, Sensor fehlt in der Stationsliste |
 | `new_stations_{entry_id}_{Sensor-IDs mit - verbunden}` | `entry_id` | Coordinator, neue Sensoren in einer Empfehlung, die ins Budget passt |
 
 Alle Hinweise sind behebbar und laufen über `StationRepairFlow`. Die ID eines Vorschlags

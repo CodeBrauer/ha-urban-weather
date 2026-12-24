@@ -86,7 +86,7 @@ actions:
 | This location uses the network …, which this version of the integration does not know. | The location was set up with a newer version. Update the integration or add the location again. |
 | The station list could not be loaded from …. | The API is unreachable and there is no stored station list yet. When adding a location, try again later; at startup Home Assistant retries by itself. |
 | Too many API requests per hour. | The selection does not fit the budget. Select fewer stations, no wind station or a longer interval. |
-| None of the selected stations exists any more. | All stations of the location are gone. Choose new ones under *Configure*. |
+| None of the selected stations exists any more. | All stations of the location are gone. Choose new ones with *Fix* under *Repairs*, for an openSenseMap location under *Configure*. |
 | Requests to … failed: …. | The network's API answers with an error or not at all. The location retries by itself; the [status page](../networks/status.md) shows whether the network is down. |
 | The API request budget is used up for the moment. | The location retries by itself after the given time. This is normal [after several restarts](api-limits.md) in a short time. |
 | None of the selected stations delivered recent data. | The entities are unavailable until data arrives. |

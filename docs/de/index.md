@@ -1,4 +1,4 @@
-<!-- source: 20d08d89d82171ad1a9a15302f89ce7a989b9f56 -->
+<!-- source: 1d1072d545d33e7bb1818ab736473d66f16ecb56 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
@@ -74,9 +74,9 @@ Tag zu Tag.
 | [Sensor City Karlsruhe](networks/karlsruhe.md) | 105 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung, Wind | Keine (Temperatur meist in 4,5 m Höhe, Wind in 5 m Höhe) |
 | [KLIPS Dresden](networks/dresden.md) | 149 | Temperatur und Luftfeuchte (stündlich) | Keine (meist Laternenmasten über 3 m) |
 | [Stadt Temperatur Münster](networks/muenster.md) | 35 | Temperatur und Luftfeuchte | Keine |
-| [Stadtklima Stuttgart](networks/stuttgart.md) | 5 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine |
+| [Stadtklima Stuttgart](networks/stuttgart.md) | 5 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind und Niederschlag an je 3 Stationen | Keine |
 | [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | 143 | Temperatur und Luftfeuchte; 44 auch Wind | Keine |
-| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 24 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine |
+| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 24 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 10 Niederschlag, 8 Globalstrahlung | Keine |
 | [FMI City Weather Helsinki](networks/helsinki.md) | 12 | Temperatur | Keine (3 m hoch) |
 
 Ohne Standortdaten werden Stationen [nach Entfernung empfohlen](user/stations.md#messnetze-ohne-standortdaten).

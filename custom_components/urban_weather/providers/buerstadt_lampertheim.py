@@ -41,8 +41,9 @@ if TYPE_CHECKING:
 
     import aiohttp
 
-# NGSI-LD attribute -> Field. Precipitation (`precipitation`) is published by the
-# weather stations too, but not used yet.
+# NGSI-LD attribute -> Field. The weather stations also publish `precipitation`. It is
+# not used, as its unit and interval are not known: the dashboard labels it `ml/h`, and
+# stations still report an amount hours after the rain has stopped.
 FIELDS: dict[str, Field] = {
     "temperature": Field.TEMPERATURE,
     "relativeHumidity": Field.HUMIDITY,
