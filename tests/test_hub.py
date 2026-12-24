@@ -6,7 +6,7 @@ import asyncio
 import logging
 from datetime import timedelta
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.util import dt as dt_util
@@ -24,10 +24,10 @@ from custom_components.urban_weather.const import (
 )
 from custom_components.urban_weather.hub import (
     DATA_HUBS,
-    DATA_REQUESTS,
     ClimateHub,
     RateLimiter,
     RequestDeferredError,
+    RequestStore,
     StationListUnavailableError,
     async_get_hub,
     hub_key,
@@ -507,14 +507,22 @@ async def test_cancelled_setup_does_not_stop_other_networks(
     api: MagicMock,  # noqa: ARG001
 ) -> None:
     """All hubs wait for the same load of the recent requests."""
-    loaded = hass.loop.create_future()
-    hass.data[DATA_REQUESTS] = loaded
-    cancelled = hass.async_create_task(async_get_hub(hass, MANNHEIM.id))
-    await asyncio.sleep(0)
-    cancelled.cancel()
-    with pytest.raises(asyncio.CancelledError):
-        await cancelled
-    assert not loaded.cancelled()
+    started, finish = asyncio.Event(), asyncio.Event()
+
+    async def slow_load(_store: RequestStore) -> None:
+        started.set()
+        await finish.wait()
+
+    with patch.object(RequestStore, "async_load", slow_load):
+        setup = hass.async_create_task(async_get_hub(hass, MANNHEIM.id))
+        await started.wait()
+        setup.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await setup
+        finish.set()
+        # A new hub stands for the one of another network.
+        del hass.data[DATA_HUBS]
+        assert await async_get_hub(hass, MANNHEIM.id)
 
 
 async def test_requests_of_unused_networks_are_kept_for_a_day(
