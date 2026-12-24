@@ -1,4 +1,4 @@
-<!-- source: 843c772cfe8ea11a3d69f9deb3d7d8975b0f29b9 -->
+<!-- source: 6cd6f9bb2deb2247a088d2c92ba1e3a3b48d6a4c -->
 # Anwendungsbeispiele
 
 Messwerte aus deinem eigenen Stadtteil lassen Automationen dort funktionieren, wo eine
@@ -7,7 +7,7 @@ Entitäts-IDs und Benachrichtigungsdienst an deine Installation an.
 
 | Anwendung | Entitäten | Idee |
 |---|---|---|
-| Heizung, Wärmepumpe | Temperatur | Außenfühler für die Heizkurve, ohne eigenen Sensor an der Nordwand |
+| Heizung, Wärmepumpe | Temperatur | Außentemperatur für Thermostate und die Heizkurve |
 | Frostwarnung für Pflanzen | Temperatur, Taupunkt | Kübel reinholen, wenn Frost oder Reif kommt |
 | Lüften, Schimmel | Absolute Luftfeuchtigkeit | Fenster nur öffnen, wenn die Außenluft trockener ist als die Raumluft |
 | Nachts kühlen | Temperatur | Fenster öffnen statt Klimaanlage, wenn es draußen kühler ist |
@@ -15,6 +15,53 @@ Entitäts-IDs und Benachrichtigungsdienst an deine Installation an.
 | Hitzeschutz | Gefühlte Temperatur, Temperatur | Warnung an heißen Tagen und in Tropennächten, zum Beispiel für ältere Angehörige |
 | Gießen | Temperatur, Globalstrahlung | Nach einem heißen, sonnigen Tag mehr gießen |
 | Auto, Fahrrad | Temperatur, Taupunkt | Morgens vor gefrorener Scheibe oder Glätte warnen |
+
+## Heizung und Thermostate
+
+Thermostat-Integrationen mit Eingang für einen Außenfühler können den Temperatursensor des
+Standorts statt eines Sensors an deiner Hauswand nutzen:
+
+- [Versatile Thermostat](https://www.versatile-thermostat.org/en/docs/base-attributes/#choosing-basic-attributes):
+  als *Außentemperatursensor* wählen. Sein
+  [TPI-Algorithmus](https://www.versatile-thermostat.org/en/docs/algorithms/#the-tpi-algorithm)
+  heizt umso mehr, je kälter es draußen ist.
+- [Better Thermostat](https://better-thermostat.org/deep-explanations/summer-mode/): als
+  *Außentemperatursensor* wählen. Die Heizung bleibt aus, sobald die Außentemperatur, über
+  etwa einen Tag gemittelt, die eingestellte Schwelle erreicht.
+
+Hat der Standort [keinen aktuellen Wert](entities.md#wenn-werte-fehlen), wird der Sensor nicht
+verfügbar. Better Thermostat macht mit dem zuletzt Bekannten weiter und heizt, wenn nichts
+bekannt ist. Versatile Thermostat behält ebenfalls den letzten Wert, aber standardmäßig geht
+ein `over_switch`- oder `over_valve`-Thermostat, das mit 50 % oder mehr heizt, nach
+60 Minuten ohne neuen Wert in den Sicherheitsmodus. Du kannst
+[den Außensensor von dieser Prüfung ausnehmen](https://www.versatile-thermostat.org/en/docs/feature-advanced/#global-advanced-configuration).
+
+Auch eine Wärmepumpe oder ein Heizkessel mit witterungsgeführter Heizkurve kann den Wert
+nutzen, wenn eine externe Außentemperatur angenommen wird, zum Beispiel über die jeweilige
+Integration, ESPHome oder Modbus. Sende ihn aus einem Template-Sensor, der auf eine
+Wetter-Entität einer anderen Integration ausweicht, damit es eine Zahl gibt, solange eine der
+beiden Quellen funktioniert:
+
+```yaml
+template:
+  - sensor:
+      - name: "Außentemperatur Heizung"
+        unique_id: aussentemperatur_heizung
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state: >
+          {{ states('sensor.home_temperatur')
+             if has_value('sensor.home_temperatur')
+             else state_attr('weather.forecast_home', 'temperature') }}
+        availability: >
+          {{ has_value('sensor.home_temperatur')
+             or state_attr('weather.forecast_home', 'temperature') is not none }}
+```
+
+!!! warning "Kein Ersatz für einen Sicherheitsfühler"
+    Der Wert beschreibt deinen Stadtteil, nicht dein Haus. Braucht deine Heizung für den
+    sicheren Betrieb einen eigenen Außenfühler, etwa für den Frostschutz, lass ihn
+    angeschlossen.
 
 ## Frostwarnung für Pflanzen
 
