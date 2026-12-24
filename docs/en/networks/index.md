@@ -35,9 +35,9 @@ day.
 | [Sensor City Karlsruhe](karlsruhe.md) (unofficial) | 105 | Temperature, humidity, pressure, irradiance, wind | None per station; temperature typically at 4.5 m, wind at 5 m | <span class="platform platform-arcgis">ArcGIS</span> |
 | [KLIPS Dresden](dresden.md) | 149 | Temperature and humidity (hourly) | None per station; height for all: mostly lamp posts above 3 m | <span class="platform platform-wfs">WFS</span> |
 | [Stadt Temperatur Münster](muenster.md) | 35 | Temperature and humidity | None | <span class="platform platform-wfs">WFS</span> |
-| [Stadtklima Stuttgart](stuttgart.md) (unofficial) | 5 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None | <span class="platform platform-arcgis">ArcGIS</span> |
+| [Stadtklima Stuttgart](stuttgart.md) (unofficial) | 5 | Temperature, humidity, dew point, air pressure; wind and precipitation on 3 stations each | None | <span class="platform platform-arcgis">ArcGIS</span> |
 | [Smart City Bürstadt und Lampertheim](buerstadt_lampertheim.md) (unofficial) | 143 | Temperature and humidity; 44 also wind | None | <span class="platform platform-ngsi-ld">NGSI-LD</span> |
-| [Estaciones meteorológicas de Madrid](madrid.md) | 24 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None | <span class="platform platform-own">Own API</span> |
+| [Estaciones meteorológicas de Madrid](madrid.md) | 24 | Temperature and humidity (hourly); 10 also wind, 10 precipitation, 8 global irradiance | None | <span class="platform platform-own">Own API</span> |
 | [FMI City Weather Helsinki](helsinki.md) (unofficial) | 12 | Temperature | None per station; height for all: 3 m | <span class="platform platform-smartmet">SmartMet</span> |
 
 Licences: [Data sources](../data-sources.md).

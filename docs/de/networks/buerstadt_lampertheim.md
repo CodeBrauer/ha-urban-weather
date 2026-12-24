@@ -1,4 +1,4 @@
-<!-- source: c9be6face0a491bec3ba3812638c43f70d6e5ba3 -->
+<!-- source: c94ee0ddaff056f327b80563e512a1b524bee5e9 -->
 # Smart City Bürstadt und Lampertheim
 
 | | |
@@ -66,6 +66,8 @@ Jeder Standort dieses Messnetzes bekommt das Aktualisierungsintervall von 30 Min
   nicht genutzt.
 - Die Wetterstationen verstummen im Winter abends (vermutlich solarbetrieben). Ein Wert gilt
   90 Minuten nach der Messung, daher fehlt der Wind, solange sie still sind.
-- Den Niederschlag der Wetterstationen gibt es, er wird aber noch nicht genutzt.
+- Den Niederschlag der Wetterstationen gibt es, er wird aber nicht genutzt: Einheit und
+  Intervall sind nicht bekannt. Das Dashboard nennt `ml/h`, und Stationen melden noch
+  Stunden nach dem Regen eine Menge.
 - Kleinere Abfragen (eine einzelne Kartenebene, der CSV-Export) enthalten die Werte nicht,
   daher lädt jede Aktualisierung das ganze Karten-Dashboard.

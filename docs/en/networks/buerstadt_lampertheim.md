@@ -65,6 +65,8 @@ Every location of this network gets the update interval of 30 minutes.
 - The weather stations fall silent in the evening in winter (presumably solar powered). A
   value counts for 90 minutes after it was measured, so wind is missing while they are
   silent.
-- Precipitation of the weather stations is published, but not used yet.
+- Precipitation of the weather stations is published, but not used: its unit and interval
+  are not known. The dashboard labels it `ml/h`, and stations still report an amount hours
+  after the rain has stopped.
 - Smaller requests (a single map layer, the CSV export) do not carry the values, so every
   refresh loads the whole map dashboard.

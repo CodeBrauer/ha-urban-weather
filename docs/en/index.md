@@ -72,9 +72,9 @@ day.
 | [Sensor City Karlsruhe](networks/karlsruhe.md) | 105 | Temperature, humidity, pressure, irradiance, wind | None (temperature typically at 4.5 m, wind at 5 m) |
 | [KLIPS Dresden](networks/dresden.md) | 149 | Temperature and humidity (hourly) | None (mostly lamp posts above 3 m) |
 | [Stadt Temperatur Münster](networks/muenster.md) | 35 | Temperature and humidity | None |
-| [Stadtklima Stuttgart](networks/stuttgart.md) | 5 | Temperature, humidity, dew point, air pressure; wind on 3 stations | None |
+| [Stadtklima Stuttgart](networks/stuttgart.md) | 5 | Temperature, humidity, dew point, air pressure; wind and precipitation on 3 stations each | None |
 | [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | 143 | Temperature and humidity; 44 also wind | None |
-| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 24 | Temperature and humidity (hourly); 10 also wind, 8 global irradiance | None |
+| [Estaciones meteorológicas de Madrid](networks/madrid.md) | 24 | Temperature and humidity (hourly); 10 also wind, 10 precipitation, 8 global irradiance | None |
 | [FMI City Weather Helsinki](networks/helsinki.md) | 12 | Temperature | None (3 m high) |
 
 Without siting data, stations are [recommended by distance](user/stations.md#networks-without-siting-data).

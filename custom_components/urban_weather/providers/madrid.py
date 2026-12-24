@@ -5,8 +5,9 @@ Run by the Ayuntamiento de Madrid (Servicio de Calidad del Aire). The live file 
 one record per station, quantity (`MAGNITUD`) and day, with a value `H01`…`H24` and a
 validity flag `V01`…`V24` for each hour; only values flagged `V` are valid, hours not
 measured yet are `0` with `N`. `Hnn` is the mean of the hour ending at nn, local
-time. The file has no positions: they come from the station CSV of another dataset,
-joined by the short station code. A station is its own sensor.
+time, and for precipitation the amount of that hour. The file has no positions: they
+come from the station CSV of another dataset, joined by the short station code. A
+station is its own sensor.
 
 The quantities of a station are those with a record in the live file. The CSV marks
 what a station is equipped for, and also lists stations without any record, which
@@ -45,14 +46,16 @@ if TYPE_CHECKING:
 
     import aiohttp
 
-# `MAGNITUD` codes -> Field. Station pressure (87) and precipitation (89) are
-# published too, but not used yet.
+# `MAGNITUD` codes -> Field. Precipitation (89) is the amount of the hour in l/m², which
+# equals the mean intensity in mm/h. Station pressure (87) is published too, but not
+# used yet.
 FIELDS: dict[str, Field] = {
     "83": Field.TEMPERATURE,
     "86": Field.HUMIDITY,
     "81": Field.WIND_SPEED,
     "82": Field.WIND_DIRECTION,
     "88": Field.IRRADIANCE,
+    "89": Field.PRECIPITATION,
 }
 
 STATIONS_URL = (

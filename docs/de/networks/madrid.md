@@ -1,4 +1,4 @@
-<!-- source: 02140565e9c0d1484280d8872ef5a50b7d02db14 -->
+<!-- source: f382351a61fa7df96a17091aee052b5376663827 -->
 # Estaciones meteorológicas de Madrid
 
 | | |
@@ -17,7 +17,8 @@
 ## Abdeckung
 
 23 Stationen in der ganzen Stadt, die meisten an Luftmessstationen und Bezirksämtern (Juntas
-Municipales). 22 messen Temperatur, 20 auch Luftfeuchte; 10 messen Wind, 8 Globalstrahlung.
+Municipales). 22 messen Temperatur, 20 auch Luftfeuchte; 10 messen Wind, 10 Niederschlag,
+8 Globalstrahlung.
 
 ## Stationskarte
 
@@ -31,7 +32,8 @@ Municipales). 22 messen Temperatur, 20 auch Luftfeuchte; 10 messen Wind, 8 Globa
   `N`. Jede Station trägt ihre neueste plausible Temperatur bei. Ihr Alter zählt ab der Stunde,
   in der sie gemessen wurde. Andere Messgrößen können innerhalb einer Stunde dazukommen.
 - `Hnn` ist der Mittelwert der Stunde, die um nn endet, in Ortszeit (Europe/Madrid): `H18` ist
-  17:00 bis 18:00 Uhr. `H24` endet um Mitternacht.
+  17:00 bis 18:00 Uhr. `H24` endet um Mitternacht. Beim Niederschlag ist es die Menge dieser
+  Stunde, sie entspricht der mittleren Intensität in mm/h.
 - Die Datei wird alle 20 Minuten aktualisiert; eine Stunde erscheint 15 bis 35 Minuten nach
   ihrem Ende, der neueste Wert kann also etwa zwei Stunden alt sein. Ein Messwert gilt
   3 Stunden. Der Betreiber validiert die Werte nicht.
@@ -50,8 +52,8 @@ Municipales). 22 messen Temperatur, 20 auch Luftfeuchte; 10 messen Wind, 8 Globa
 | 81 | m/s | Windgeschwindigkeit |
 | 82 | ° | Windrichtung |
 | 88 | W/m² | Globalstrahlung |
+| 89 | l/m² pro Stunde (= mm/h) | Niederschlagsintensität |
 | 87 | hPa (Stationsdruck) | Noch nicht genutzt |
-| 89 | l/m² pro Stunde | Noch nicht genutzt |
 
 ## Limits
 
