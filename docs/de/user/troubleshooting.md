@@ -1,4 +1,4 @@
-<!-- source: ae32cc31e74e9fb9e5d99cfa7d5c5b833c672e19 -->
+<!-- source: be4aa860e3c72bf7fea5414afd6791c5f8c62af6 -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
@@ -89,7 +89,7 @@ actions:
 | Dieser Standort nutzt das Messnetz …, das diese Version der Integration nicht kennt. | Der Standort wurde mit einer neueren Version eingerichtet. Aktualisiere die Integration oder füge den Standort neu hinzu. |
 | Die Stationsliste konnte nicht von … geladen werden. | Die API ist nicht erreichbar und es gibt noch keine gespeicherte Stationsliste. Beim Hinzufügen eines Standorts versuch es später erneut; beim Start wiederholt Home Assistant es von selbst. |
 | Zu viele API-Abfragen pro Stunde. | Die Auswahl passt nicht ins Budget. Wähle weniger Stationen, keine Windstation oder ein längeres Intervall. |
-| Keine der gewählten Stationen existiert mehr. | Alle Stationen des Standorts sind weg. Wähle unter *Konfigurieren* neue. |
+| Keine der gewählten Stationen existiert mehr. | Alle Stationen des Standorts sind weg. Wähle neue mit *Beheben* unter *Reparaturen*, bei einem openSenseMap-Standort unter *Konfigurieren*. |
 | Abfragen an … sind fehlgeschlagen: …. | Die API des Messnetzes antwortet mit einem Fehler oder gar nicht. Der Standort versucht es von selbst erneut; die [Statusseite](../networks/status.md) zeigt, ob das Messnetz ausgefallen ist. |
 | Das Abfrage-Budget der API ist gerade aufgebraucht. | Der Standort versucht es nach der angegebenen Zeit von selbst erneut. |
 | Keine der gewählten Stationen hat zuletzt aktuelle Daten geliefert. | Die Entitäten sind nicht verfügbar, bis wieder Daten kommen. |

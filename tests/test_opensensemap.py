@@ -698,6 +698,7 @@ async def test_location_without_boxes_is_retried(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,
     freezer: FrozenDateTimeFactory,
+    issue_registry: ir.IssueRegistry,
     api: Any,  # noqa: ARG001
 ) -> None:
     """An empty area is looked up again after an hour and the location recovers."""
@@ -716,6 +717,9 @@ async def test_location_without_boxes_is_retried(
     with patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}):
         assert not await hass.config_entries.async_setup(entry.entry_id)
         assert entry.state is ConfigEntryState.SETUP_RETRY
+        assert not [i for _, i in issue_registry.issues if "station_removed" in i], (
+            "boxes can be missing for a while only"
+        )
         freezer.tick(timedelta(hours=1))
         boxes = boxes_near_home()
         for sensor in (sensor for box in boxes for sensor in box["sensors"]):

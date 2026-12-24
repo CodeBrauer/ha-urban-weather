@@ -126,13 +126,22 @@ async def test_setup_retried_without_station_list(
 
 
 async def test_setup_fails_when_no_selected_station_exists(
-    hass: HomeAssistant, api: MagicMock
+    hass: HomeAssistant, api: MagicMock, issue_registry: ir.IssueRegistry
 ) -> None:
     """Stations removed from the API need a new selection, retrying won't help."""
-    entry = add_home_entry(hass, **{CONF_TEMPERATURE_SENSORS: ["removed"]})
+    entry = add_home_entry(
+        hass,
+        **{CONF_TEMPERATURE_SENSORS: ["removed"], CONF_WIND_SENSOR: "removed_wind"},
+    )
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_ERROR
     api.async_get_measurements.assert_not_awaited()
+    for sensor_id in ("removed", "removed_wind"):
+        issue = issue_registry.async_get_issue(
+            DOMAIN, issue_id(entry.entry_id, "station_removed", sensor_id)
+        )
+        assert issue is not None, f"no repair issue for {sensor_id}"
+        assert issue.is_fixable
 
 
 @pytest.mark.parametrize(

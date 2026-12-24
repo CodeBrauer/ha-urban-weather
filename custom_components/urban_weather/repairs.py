@@ -188,16 +188,16 @@ class StationRepairFlow(RepairsFlow):
     async def async_step_list(
         self, user_input: dict[str, Any] | None = None
     ) -> RepairsFlowResult:
-        """Select the stations from a list, the current ones without the sensor."""
+        """Select the stations from a list, the current ones still available."""
         selection = required(self._selection)
         options = required(self._entry).options
         selected = [
             sensor_id
             for sensor_id in options.get(CONF_TEMPERATURE_SENSORS, [])
-            if sensor_id != self._sensor_id
+            if sensor_id in selection.temperature_sensor_ids
         ] or selection.recommended_sensor_ids()
         wind = options.get(CONF_WIND_SENSOR) or NO_WIND_SENSOR
-        if wind == self._sensor_id:
+        if wind not in (selection.wind_sensor_ids | {NO_WIND_SENSOR}):
             wind = selection.recommended_wind_sensor_id()
         extra_selected = self._extra_selected
         errors: dict[str, str] = {}

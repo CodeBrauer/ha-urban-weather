@@ -1,4 +1,4 @@
-<!-- source: c003f4ef1abf1a13fc2098979d174599c97ad207 -->
+<!-- source: 5a1909d5a2eaeee705565f1fe3e8356e7e189009 -->
 # Stationen und Referenzdaten
 
 Die Mannheimer API listet Sensoren (Module), keine Stationen, und hat keine Metadaten zum
@@ -13,7 +13,7 @@ flowchart TD
     S[API-Sensoren mit Position<br>und Parametern] --> Fix[Koordinaten tauschen, wo<br>Breite < Länge]
     Fix --> Cluster[Sensoren im Umkreis von<br>STATION_CLUSTER_RADIUS_M bündeln]
     Cluster --> Pick[Pro Bündel: Temperatur- und Windsensor,<br>jeweils der mit den meisten Parametern]
-    Pick --> Cat{Katalogeintrag per Sensorname,<br>sonst im Umkreis von CATALOG_MATCH_RADIUS_M}
+    Pick --> Cat{Katalogeintrag per Sensorname im Umkreis von<br>CATALOG_NAME_MATCH_RADIUS_M,<br>sonst per Position im Umkreis von CATALOG_MATCH_RADIUS_M}
     Cat --> LCZ[LCZ aus dem Katalog,<br>sonst aus dem LCZ-Raster]
     Cat --> Zone[Montagezone und<br>Höhe über Grund]
     Pick --> District[Stadtteil im Umkreis von<br>DISTRICT_MATCH_RADIUS_M]
@@ -27,6 +27,8 @@ flowchart TD
 - Mehr Parameter bedeuten eine neuere Hardware-Generation, zum Beispiel mit Luftdruck.
 - Der Stationscode sind die ersten 8 Zeichen eines Sensornamens im Katalogformat
   (`0101-046` aus `0101-046-21`), sonst der Name des Temperatursensors.
+- Mannheim verwendet Sensornamen und Hardware an anderen Orten wieder. Ein Name zählt deshalb
+  nur in der Nähe seiner Position im Katalog.
 - Bei der Zuordnung über die Position hat das Temperaturmodul Vorrang vor einem Windmodul am
   selben Ort.
 - Eine Station ist erhöht (`is_elevated`), wenn ihre Zone Dach oder Hochpunkt ist oder sie

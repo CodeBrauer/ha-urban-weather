@@ -14,6 +14,8 @@ from custom_components.urban_weather.geo import distance_m
 
 DATA_DIR = Path(__file__).parent / "data"
 CATALOG_MATCH_RADIUS_M = 30
+# Names are reused at other places. Some stations are 36-44 m off their catalogued spot.
+CATALOG_NAME_MATCH_RADIUS_M = 50
 DISTRICT_MATCH_RADIUS_M = 750
 # Vertical zone codes of the metadata catalogue (Tab. 43).
 CATALOG_ZONES: dict[int, MountZone] = {
@@ -89,9 +91,13 @@ class ReferenceData:
     def catalog_entry(
         self, names: list[str], latitude: float, longitude: float
     ) -> CatalogEntry | None:
-        """Find a station's catalogue entry by sensor name, else by position."""
+        """Find a station's catalogue entry by a name nearby, else by position."""
         for name in names:
-            if entry := self._by_name.get(name):
+            entry = self._by_name.get(name)
+            if entry and (
+                distance_m(latitude, longitude, entry.latitude, entry.longitude)
+                <= CATALOG_NAME_MATCH_RADIUS_M
+            ):
                 return entry
         nearby = [
             (distance, entry)

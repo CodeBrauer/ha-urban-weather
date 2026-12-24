@@ -198,6 +198,55 @@ async def test_fix_list_preselects_current_stations_without_sensor(
     assert issue_registry.async_get_issue(DOMAIN, issue) is None
 
 
+@pytest.mark.parametrize("step", ["accept", "list"])
+async def test_fix_location_without_any_station_left(
+    hass: HomeAssistant,
+    api: MagicMock,
+    client: TestClient,
+    issue_registry: ir.IssueRegistry,
+    step: str,
+) -> None:
+    """One fix starts a location again whose stations are all gone."""
+    api.async_get_measurements.side_effect = respond(
+        defaultdict(lambda: {Field.TEMPERATURE: 12.0})
+    )
+    removed = ("removed_1", "removed_2", "removed_wind")
+    entry = add_home_entry(
+        hass,
+        **{
+            CONF_TEMPERATURE_SENSORS: ["removed_1", "removed_2"],
+            CONF_WIND_SENSOR: "removed_wind",
+        },
+    )
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+
+    issues = [issue_id(entry.entry_id, "station_removed", s) for s in removed]
+    result = await start_fix(client, issues[0])
+    assert result["menu_options"] == ["accept", "list"]
+    result = await fix_step(client, result, {"next_step_id": step})
+    if step == "list":
+        selected = {
+            name: default(result, name)
+            for name in (CONF_TEMPERATURE_SENSORS, CONF_WIND_SENSOR)
+        }
+        assert selected == {
+            CONF_TEMPERATURE_SENSORS: [NEAREST_SENSOR],
+            CONF_WIND_SENSOR: NEAREST_WIND_SENSOR,
+        }, "removed stations must not be pre-selected"
+        result = await fix_step(client, result, selected)
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.options[CONF_TEMPERATURE_SENSORS] == [NEAREST_SENSOR]
+    assert entry.options[CONF_WIND_SENSOR] == NEAREST_WIND_SENSOR
+    for issue in issues:
+        assert issue_registry.async_get_issue(DOMAIN, issue) is None, (
+            "all issues must go away with the new selection"
+        )
+
+
 async def test_fix_menu_without_accept_when_recommendation_does_not_fit(
     hass: HomeAssistant, api: MagicMock, client: TestClient
 ) -> None:

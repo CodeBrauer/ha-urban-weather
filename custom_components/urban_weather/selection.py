@@ -272,18 +272,14 @@ class StationSelection:
         extra_selected = extra_selected or []
         if not selected:
             return {CONF_TEMPERATURE_SENSORS: "no_station_selected"}
-        known = {
-            s.temperature_sensor.id for s in self._stations if s.temperature_sensor
-        }
-        wind_known = {s.wind_sensor.id for s in self._stations if s.wind_sensor}
         extra_known = {
             s.temperature_sensor_id
             for s in (self.extra.stations if self.extra else [])
             if s.temperature_sensor
         }
         if (
-            not set(selected) <= known
-            or wind not in (wind_known | {NO_WIND_SENSOR})
+            not set(selected) <= self.temperature_sensor_ids
+            or wind not in (self.wind_sensor_ids | {NO_WIND_SENSOR})
             or not set(extra_selected) <= extra_known
         ):
             return {"base": "unknown_station"}
@@ -302,6 +298,16 @@ class StationSelection:
             else self._fits(len(selected), wind, interval, len(extra_selected))
         )
         return {} if fits else {"base": "over_budget"}
+
+    @property
+    def temperature_sensor_ids(self) -> set[str]:
+        """The sensors that can be selected for temperature."""
+        return {s.temperature_sensor.id for s in self._stations if s.temperature_sensor}
+
+    @property
+    def wind_sensor_ids(self) -> set[str]:
+        """The sensors that can be selected for wind."""
+        return {s.wind_sensor.id for s in self._stations if s.wind_sensor}
 
     def known_extra(self, sensor_ids: Iterable[str]) -> list[str]:
         """Return the added stations that are still listed, in the given order."""
