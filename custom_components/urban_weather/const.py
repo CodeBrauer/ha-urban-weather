@@ -39,6 +39,13 @@ STORAGE_KEY = f"{DOMAIN}.{{network}}.stations"
 SETTINGS_KEY = f"{DOMAIN}.{{network}}.settings"
 CONF_ALLOW_UNLIMITED_REQUESTS = "allow_unlimited_requests"
 
+# Recent requests of all networks and areas. One file, so a removed area leaves none.
+REQUESTS_KEY = f"{DOMAIN}.requests"
+# Combines the requests of a burst into one write.
+REQUESTS_SAVE_DELAY_S = 1
+# Requests of a network or area that is not in use are forgotten after this time.
+UNUSED_REQUESTS_MAX_AGE_S = 86_400
+
 # YAML option: `urban_weather: opensensemap: false` turns openSenseMap off.
 CONF_OPENSENSEMAP = "opensensemap"
 

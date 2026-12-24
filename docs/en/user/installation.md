@@ -37,4 +37,5 @@ restart Home Assistant. Updates work the same way: replace the folder and restar
 2. Remove the integration in HACS (or delete the folder) and restart Home Assistant.
 
 The cached station lists stay in `.storage/urban_weather.<network>.stations` (for example
-`urban_weather.dortmund.stations`); you can delete the files.
+`urban_weather.dortmund.stations`) and the recent requests in
+`.storage/urban_weather.requests`; you can delete the files.

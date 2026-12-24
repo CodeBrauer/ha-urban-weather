@@ -9,6 +9,11 @@ count against their area's budget too.
 The limits apply to your public IP address: other integrations, scripts or devices that use
 the same API share them.
 
+Requests sent before a restart of Home Assistant still count afterwards. If none is left, a
+location starts by itself as soon as the next one is allowed. In networks that are
+requested at most once per 10 or 15 minutes (Bern, Bonn, Wien), the entities can stay
+unavailable for that long after a restart.
+
 ## How many stations fit
 
 The requests of all enabled locations of a network must stay within its planned requests per

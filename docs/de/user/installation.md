@@ -1,4 +1,4 @@
-<!-- source: 64483585a1f815b40668b01def6272ed7be2f9f6 -->
+<!-- source: f7efc207c7d94ec41067452ab8de8cbade773e42 -->
 # Installation
 
 ## Voraussetzungen
@@ -41,4 +41,5 @@ starten.
    starten.
 
 Die zwischengespeicherten Stationslisten bleiben in `.storage/urban_weather.<network>.stations`
-(zum Beispiel `urban_weather.dortmund.stations`); die Dateien kannst du löschen.
+(zum Beispiel `urban_weather.dortmund.stations`), die letzten Abfragen in
+`.storage/urban_weather.requests`; die Dateien kannst du löschen.

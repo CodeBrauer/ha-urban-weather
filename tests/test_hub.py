@@ -10,16 +10,21 @@ from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.urban_weather.const import (
     CONF_ALLOW_UNLIMITED_REQUESTS,
     NEW_STATION_PERIOD,
+    REQUESTS_KEY,
+    REQUESTS_SAVE_DELAY_S,
     SETTINGS_KEY,
     STORAGE_KEY,
     STORAGE_VERSION,
+    UNUSED_REQUESTS_MAX_AGE_S,
 )
 from custom_components.urban_weather.hub import (
     DATA_HUBS,
+    DATA_REQUESTS,
     ClimateHub,
     RateLimiter,
     RequestDeferredError,
@@ -51,7 +56,9 @@ from .common import (
     NEAREST_WIND_SENSOR,
     SECOND_SENSOR,
     add_home_entry,
+    forget_hubs,
     mannheim_provider,
+    restart,
     sensors_payload,
     store_sensor_list,
     without_sensor,
@@ -113,6 +120,26 @@ def test_rate_limiter_blocks_after_rate_limit(freezer: FrozenDateTimeFactory) ->
     freezer.tick(60)
     assert not limiter.blocked
     assert limiter.wait_time() == 0
+
+
+@pytest.mark.parametrize("uptime", [5.0, 1e9], ids=["device_restarted", "same_device"])
+def test_rate_limiter_restores_in_another_process(
+    freezer: FrozenDateTimeFactory, monkeypatch: pytest.MonkeyPatch, uptime: float
+) -> None:
+    """The monotonic clock starts anywhere after a restart; the waits stay."""
+    limiter = RateLimiter(MEASUREMENT_LIMITS)
+    for _ in range(4):
+        limiter.acquire()
+    freezer.tick(30)
+    stored = limiter.as_stored()
+    freezer.tick(20)
+    monkeypatch.setattr(
+        "custom_components.urban_weather.hub.time.monotonic", lambda: uptime
+    )
+    restored = RateLimiter(MEASUREMENT_LIMITS)
+    restored.restore(stored)
+    assert restored.wait_time() == pytest.approx(70)
+    assert not restored.blocked
 
 
 # ClimateHub
@@ -287,6 +314,233 @@ async def test_concurrent_requests_for_one_sensor_share_the_response(
     )
     assert results == [MEASUREMENTS, MEASUREMENTS]
     assert api.async_get_measurements.await_count == 1
+
+
+# Requests kept across a restart
+
+
+async def use_short_window(hass: HomeAssistant) -> ClimateHub:
+    """Send as many requests as the short window allows."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    for sensor in ("s1", "s2", "s3", "s4"):
+        await hub.async_get_measurements(sensor)
+    return hub
+
+
+def stored_requests(data: Any, version: int = STORAGE_VERSION) -> dict[str, Any]:
+    """Return the storage envelope of the recent requests."""
+    return {
+        "version": version,
+        "minor_version": 1,
+        "key": REQUESTS_KEY,
+        "data": data,
+    }
+
+
+async def test_restart_keeps_the_request_window(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Requests from before a restart count until they leave the window."""
+    await use_short_window(hass)
+    freezer.tick(30)
+    await restart(hass)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    with pytest.raises(RequestDeferredError) as deferred:
+        await hub.async_get_measurements("s1")
+    assert deferred.value.wait == pytest.approx(90)
+    assert api.async_get_measurements.await_count == 4, "no request sent"
+
+    freezer.tick(90)
+    assert await hub.async_get_measurements("s1") == MEASUREMENTS
+
+
+async def test_restart_after_the_window_does_not_wait(
+    hass: HomeAssistant,
+    api: MagicMock,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A long downtime leaves nothing to wait for."""
+    await use_short_window(hass)
+    freezer.tick(120)
+    await restart(hass)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    assert await hub.async_get_measurements("s1") == MEASUREMENTS
+
+
+async def test_restart_keeps_retry_after(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """The pause of a 429 goes on for measurements and the station list."""
+    api.async_get_measurements.side_effect = ApiRateLimitError(900)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    with pytest.raises(RequestDeferredError):
+        await hub.async_get_measurements("s1")
+    freezer.tick(300)
+    await restart(hass)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    assert hub.diagnostics()["rate_limited"]
+    with pytest.raises(RequestDeferredError) as deferred:
+        await hub.async_get_measurements("s1")
+    assert deferred.value.wait == pytest.approx(600)
+    with pytest.raises(StationListUnavailableError):
+        await hub.async_get_stations()
+    api.async_get_sensors_payload.assert_not_awaited()
+
+    api.async_get_measurements.side_effect = None
+    freezer.tick(600)
+    assert await hub.async_get_measurements("s1") == MEASUREMENTS
+    assert len(await hub.async_get_stations()) == STATIONS_IN_FIXTURE
+
+
+async def test_restart_keeps_the_station_list_window(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Restarting repeatedly does not repeat a failing station list request."""
+    api.async_get_sensors_payload.side_effect = ApiConnectionError("timeout")
+    max_requests, window = SENSOR_LIST_LIMITS[0]
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    for _ in range(max_requests + 2):
+        with pytest.raises(StationListUnavailableError):
+            await hub.async_get_stations()
+        await restart(hass)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    assert api.async_get_sensors_payload.await_count == max_requests
+
+    api.async_get_sensors_payload.side_effect = None
+    freezer.tick(window)
+    assert len(await hub.async_get_stations()) == STATIONS_IN_FIXTURE
+
+
+async def test_requests_are_saved_before_a_crash(
+    hass: HomeAssistant,
+    api: MagicMock,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Without a normal stop, requests older than the save delay are kept."""
+    await use_short_window(hass)
+    freezer.tick(REQUESTS_SAVE_DELAY_S)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    forget_hubs(hass)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    assert hub.diagnostics()["seconds_until_next_request"] == 119
+
+
+@pytest.mark.parametrize(
+    ("clock_change", "wait"),
+    [
+        (timedelta(days=-400), 120),
+        (timedelta(seconds=-30), 120),
+        (timedelta(days=400), 0),
+    ],
+    ids=["set_back", "set_back_a_little", "set_forward"],
+)
+async def test_moved_clock_never_blocks_longer_than_the_window(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    api: MagicMock,  # noqa: ARG001
+    clock_change: timedelta,
+    wait: int,
+) -> None:
+    """A clock set back counts as no time passed, one set forward as elapsed."""
+    await use_short_window(hass)
+    await restart(hass)
+    for state in hass_storage[REQUESTS_KEY]["data"].values():
+        state["saved_at"] -= clock_change.total_seconds()
+    forget_hubs(hass)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    assert hub.diagnostics()["seconds_until_next_request"] == wait
+
+
+async def test_moved_clock_keeps_the_retry_after(
+    hass: HomeAssistant, hass_storage: dict[str, Any], api: MagicMock
+) -> None:
+    """A clock set back does not extend a pause."""
+    api.async_get_measurements.side_effect = ApiRateLimitError(900)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    with pytest.raises(RequestDeferredError):
+        await hub.async_get_measurements("s1")
+    await restart(hass)
+    for state in hass_storage[REQUESTS_KEY]["data"].values():
+        state["saved_at"] += timedelta(days=400).total_seconds()
+    forget_hubs(hass)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    assert hub.diagnostics()["seconds_until_next_request"] == 900
+
+
+USED_WINDOW = {"saved_at": 0, "request_ages": [0] * 4, "wait": 0}
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [
+        stored_requests(None),
+        stored_requests(["mannheim.measurements"]),
+        stored_requests({"mannheim.measurements": None}),
+        stored_requests({"mannheim.measurements": USED_WINDOW | {"saved_at": None}}),
+        stored_requests({"mannheim.measurements": USED_WINDOW | {"wait": "long"}}),
+        stored_requests({"mannheim.measurements": USED_WINDOW | {"request_ages": 4}}),
+        stored_requests(
+            {"mannheim.measurements": USED_WINDOW | {"request_ages": [-9]}}
+        ),
+        stored_requests({"mannheim.measurements": USED_WINDOW}, STORAGE_VERSION + 1),
+        stored_requests({"mannheim.measurements": USED_WINDOW}, None),
+    ],
+)
+async def test_unusable_stored_requests_are_ignored(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    api: MagicMock,  # noqa: ARG001
+    stored: dict[str, Any],
+) -> None:
+    """Data that cannot be read must not stop the hub, and is replaced."""
+    hass_storage[REQUESTS_KEY] = stored
+    hub = await use_short_window(hass)
+    assert hub.diagnostics()["seconds_until_next_request"] == 120
+    await restart(hass)
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    assert hub.diagnostics()["seconds_until_next_request"] == 120
+
+
+async def test_cancelled_setup_does_not_stop_other_networks(
+    hass: HomeAssistant,
+    api: MagicMock,  # noqa: ARG001
+) -> None:
+    """All hubs wait for the same load of the recent requests."""
+    loaded = hass.loop.create_future()
+    hass.data[DATA_REQUESTS] = loaded
+    cancelled = hass.async_create_task(async_get_hub(hass, MANNHEIM.id))
+    await asyncio.sleep(0)
+    cancelled.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await cancelled
+    assert not loaded.cancelled()
+
+
+async def test_requests_of_unused_networks_are_kept_for_a_day(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    api: MagicMock,  # noqa: ARG001
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A network or area not set up yet keeps its state, a removed one leaves none."""
+    unused = USED_WINDOW | {"saved_at": dt_util.utcnow().timestamp()}
+    hass_storage[REQUESTS_KEY] = stored_requests({"other.measurements": unused})
+    await use_short_window(hass)
+    await restart(hass)
+    assert set(hass_storage[REQUESTS_KEY]["data"]) == {
+        "other.measurements",
+        "mannheim.measurements",
+    }
+
+    freezer.tick(UNUSED_REQUESTS_MAX_AGE_S)
+    ahead = dt_util.utcnow().timestamp() + 2 * UNUSED_REQUESTS_MAX_AGE_S
+    hass_storage[REQUESTS_KEY]["data"]["ahead.stations"] = USED_WINDOW | {
+        "saved_at": ahead
+    }
+    await use_short_window(hass)
+    await restart(hass)
+    assert set(hass_storage[REQUESTS_KEY]["data"]) == {"mannheim.measurements"}
 
 
 # Station list (refreshed once a day, stored copy as fallback)

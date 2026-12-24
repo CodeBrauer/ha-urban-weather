@@ -80,6 +80,15 @@ is missing). Rejected requests count at the API too, so the integration never re
 early. The first `429` of a streak is logged as a warning, the following ones at debug
 level.
 
+`RequestStore` keeps the state of all limiters across a restart in one file,
+`.storage/urban_weather.requests`, with an entry per limiter (`mannheim.measurements`,
+`opensensemap_51.50_7.50.stations`). An entry holds the age of each request and the
+remaining wait at the time it was saved, so only `saved_at` depends on the system clock: a
+clock set back counts as no time passed, one set forward as elapsed time. The file is
+written `REQUESTS_SAVE_DELAY_S` after a request and on a normal stop; a crash loses the
+requests of that delay. Entries without a request in their windows are left out, those of a
+network or area not in use after `UNUSED_REQUESTS_MAX_AGE_S`. Unusable data is ignored.
+
 The limiter only enforces the hard limits. Staying below them in normal operation is the job
 of the planned budget (`PLANNED_BUDGET_PER_HOUR`), which `StationSelection` checks when
 stations are chosen. Each location costs `requests_per_refresh()` of the provider per

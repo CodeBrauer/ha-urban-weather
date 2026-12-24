@@ -1,4 +1,4 @@
-<!-- source: b06d4ab48a9e45048520eff107f2c880d9afdbf8 -->
+<!-- source: 75b8a4cb321d34d754ee16f60ba5ffcfecaac6af -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -9,6 +9,11 @@ sind, zählen ebenfalls gegen das Budget ihres Gebiets.
 
 Die Limits gelten für deine öffentliche IP-Adresse: Andere Integrationen, Skripte oder Geräte,
 die dieselbe API nutzen, teilen sie sich.
+
+Abfragen vor einem Neustart von Home Assistant zählen danach weiter. Ist keine mehr übrig,
+startet ein Standort von selbst, sobald die nächste erlaubt ist. Bei Messnetzen, die
+höchstens einmal pro 10 oder 15 Minuten abgefragt werden (Bern, Bonn, Wien), können die
+Entitäten nach einem Neustart so lange nicht verfügbar sein.
 
 ## Wie viele Stationen passen
 
