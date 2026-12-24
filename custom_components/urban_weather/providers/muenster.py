@@ -9,16 +9,14 @@ text, each with a quality flag, and times are local time without a time zone.
 from __future__ import annotations
 
 import math
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
-
-from homeassistant.util import dt as dt_util
 
 from custom_components.urban_weather.const import Field, NetworkAccess
 from custom_components.urban_weather.provider import Network, RequestLimits
 
-from .common import BASEMAP_DE
+from .common import BASEMAP_DE, parse_local_time
 from .geojson import GeoJsonFeed
 
 if TYPE_CHECKING:
@@ -58,20 +56,13 @@ def parse_time(value: Any) -> datetime | None:
     """
     Return a time like `2026-12-01 19:10:00` (local time in Münster), else None.
 
-    When the clocks go back, a local time occurs twice: the later occurrence is used
-    unless it is still ahead, so a value of the second hour is not taken for one of
-    the first.
+    A time with a time zone is used as it is.
     """
     try:
         timestamp = datetime.fromisoformat(str(value))
     except ValueError:
         return None
-    if timestamp.tzinfo:
-        return timestamp
-    later = timestamp.replace(tzinfo=LOCAL_TIME, fold=1)
-    if later.astimezone(UTC) <= dt_util.utcnow():
-        return later
-    return timestamp.replace(tzinfo=LOCAL_TIME, fold=0)
+    return timestamp if timestamp.tzinfo else parse_local_time(timestamp, LOCAL_TIME)
 
 
 def clean_name(value: str) -> str:

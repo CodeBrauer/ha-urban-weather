@@ -225,23 +225,24 @@ def test_muenster_parse_time(value: Any, expected: str | None) -> None:
 
 
 @pytest.mark.parametrize(
-    ("now", "expected"),
+    "now",
     [
-        # The clocks go back on 2026-10-25 at 03:00 CEST: 02:30 occurs twice.
-        ("2026-10-25T00:45:00+00:00", "2026-10-25T00:30:00+00:00"),
-        ("2026-10-25T01:45:00+00:00", "2026-10-25T01:30:00+00:00"),
-        ("2026-10-25T05:00:00+00:00", "2026-10-25T01:30:00+00:00"),
+        "2026-10-25T00:45:00+00:00",
+        "2026-10-25T01:45:00+00:00",
+        "2026-10-25T05:00:00+00:00",
     ],
     ids=["first_occurrence", "second_occurrence", "hours_later"],
 )
-def test_muenster_repeated_local_time(
-    freezer: FrozenDateTimeFactory, now: str, expected: str
-) -> None:
-    """02:30 when the clocks go back is the occurrence that is not ahead."""
+def test_muenster_repeated_local_time(freezer: FrozenDateTimeFactory, now: str) -> None:
+    """02:30 when the clocks go back is always the earlier occurrence."""
+    # The clocks go back on 2026-10-25 at 03:00 CEST: 02:30 occurs twice.
     freezer.move_to(now)
     parsed = parse_time("2026-10-25 02:30:00")
     assert parsed is not None
-    assert parsed.astimezone(MUENSTER_NOW.tzinfo).isoformat() == expected
+    assert (
+        parsed.astimezone(MUENSTER_NOW.tzinfo).isoformat()
+        == "2026-10-25T00:30:00+00:00"
+    ), "the reading of a value does not change as time passes"
 
 
 @pytest.mark.parametrize(
