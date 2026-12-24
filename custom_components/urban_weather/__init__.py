@@ -18,7 +18,7 @@ from .const import (
     CONF_WIND_SENSOR,
     DOMAIN,
 )
-from .coordinator import ClimateCoordinator, UrbanWeatherConfigEntry
+from .coordinator import ClimateCoordinator, UrbanWeatherConfigEntry, sync_issues
 from .hub import (
     DATA_TURNED_OFF,
     ClimateHub,
@@ -111,6 +111,9 @@ async def async_setup_entry(
     if not stations:
         # The boxes of an area can be missing for a while only, so try again.
         error = ConfigEntryNotReady if hub.area else ConfigEntryError
+        if not hub.area:
+            # Without a coordinator, the repair flow is the way to a new selection.
+            sync_issues(hass, entry, hub)
         raise error(translation_domain=DOMAIN, translation_key="no_stations_available")
     wind_sensor_id = entry.options.get(CONF_WIND_SENSOR)
     wind_station = hub.station_for_sensor(wind_sensor_id) if wind_sensor_id else None

@@ -70,6 +70,58 @@ def issue_id(entry_id: str, kind: str, sensor_id: str) -> str:
     return f"{kind}_{entry_id}_{sensor_id}"
 
 
+def set_issue(  # noqa: PLR0913
+    hass: HomeAssistant,
+    entry: UrbanWeatherConfigEntry,
+    kind: str,
+    sensor_id: str,
+    label: str,
+    *,
+    active: bool,
+    network: str = "",
+) -> None:
+    """Create or delete a fixable repair issue for a sensor of a config entry."""
+    issue = issue_id(entry.entry_id, kind, sensor_id)
+    if not active:
+        ir.async_delete_issue(hass, DOMAIN, issue)
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        issue,
+        is_fixable=True,
+        data={ISSUE_ENTRY_ID: entry.entry_id, ISSUE_SENSOR_ID: sensor_id},
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=kind,
+        translation_placeholders={
+            "station": label,
+            "entry": entry.title,
+            **({"network": network} if network else {}),
+        },
+    )
+
+
+def sync_issues(
+    hass: HomeAssistant, entry: UrbanWeatherConfigEntry, hub: ClimateHub
+) -> None:
+    """Sync the repair issues with the selection and the station list."""
+    own = selected_sensor_ids(entry.options)
+    extra = ExtraNetwork.from_options(entry.options)
+    all_selected = {*own, *(extra.sensor_ids if extra else ()), None}
+    for issue in list(ir.async_get(hass).issues.values()):
+        data = issue.data or {}
+        if (
+            issue.domain == DOMAIN
+            and data.get(ISSUE_ENTRY_ID) == entry.entry_id
+            and data.get(ISSUE_SENSOR_ID) not in all_selected
+        ):
+            ir.async_delete_issue(hass, DOMAIN, issue.issue_id)
+    for sensor_id in own:
+        if hub.station_for_sensor(sensor_id) is None:
+            # The old station name is gone with the list, only the id is left.
+            set_issue(hass, entry, "station_removed", sensor_id, sensor_id, active=True)
+
+
 class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
     """Fetch the latest values of all selected stations of one config entry."""
 
@@ -171,25 +223,12 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         return station.distance_to(self._latitude, self._longitude)
 
     async def _async_setup(self) -> None:
-        """Sync the repair issues with the selection and the station list."""
+        """Sync the repair issues, also those of the added stations."""
+        sync_issues(self.hass, self.config_entry, self.hub)
         options = self.config_entry.options
         own = selected_sensor_ids(options)
         extra = ExtraNetwork.from_options(options)
-        extra_ids = extra.sensor_ids if extra else ()
-        all_selected = {*own, *extra_ids, None}
-        for issue in list(ir.async_get(self.hass).issues.values()):
-            data = issue.data or {}
-            if (
-                issue.domain == DOMAIN
-                and data.get(ISSUE_ENTRY_ID) == self.config_entry.entry_id
-                and data.get(ISSUE_SENSOR_ID) not in all_selected
-            ):
-                ir.async_delete_issue(self.hass, DOMAIN, issue.issue_id)
-        for sensor_id in own:
-            if self.hub.station_for_sensor(sensor_id) is None:
-                # The old station name is gone with the list, only the id is left.
-                self._set_issue("station_removed", sensor_id, sensor_id, active=True)
-        for sensor_id in extra_ids:
+        for sensor_id in extra.sensor_ids if extra else ():
             if sensor_id not in own:
                 self._set_issue("station_removed", sensor_id, sensor_id, active=False)
                 self._set_issue("station_offline", sensor_id, sensor_id, active=False)
@@ -507,24 +546,12 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
     def _set_issue(
         self, kind: str, sensor_id: str, label: str, *, active: bool, network: str = ""
     ) -> None:
-        issue = issue_id(self.config_entry.entry_id, kind, sensor_id)
-        if not active:
-            ir.async_delete_issue(self.hass, DOMAIN, issue)
-            return
-        ir.async_create_issue(
+        set_issue(
             self.hass,
-            DOMAIN,
-            issue,
-            is_fixable=True,
-            data={
-                ISSUE_ENTRY_ID: self.config_entry.entry_id,
-                ISSUE_SENSOR_ID: sensor_id,
-            },
-            severity=ir.IssueSeverity.WARNING,
-            translation_key=kind,
-            translation_placeholders={
-                "station": label,
-                "entry": self.config_entry.title,
-                **({"network": network} if network else {}),
-            },
+            self.config_entry,
+            kind,
+            sensor_id,
+            label,
+            active=active,
+            network=network,
         )

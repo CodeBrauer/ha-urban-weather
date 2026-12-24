@@ -147,7 +147,8 @@ sequenceDiagram
     end
     Init->>Init: map selected sensor ids to stations
     alt none of them exists
-        Init-->>HA: ConfigEntryError
+        Init->>Init: sync repair issues with the selection
+        Init-->>HA: ConfigEntryError (area network: ConfigEntryNotReady, no repair issues)
     end
     Init->>Coord: create, first refresh
     Coord->>Coord: _async_setup: sync repair issues with the selection
@@ -216,7 +217,7 @@ ids, unique ids and this format are stable.
 |---|---|---|
 | `station_offline_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, no valid data for `STATION_OFFLINE_AFTER` |
 | `extra_station_offline_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, a listed extra box with no valid data for `STATION_OFFLINE_AFTER` |
-| `station_removed_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, 404 from the API or sensor missing from the station list |
+| `station_removed_{entry_id}_{sensor_id}` | `entry_id`, `sensor_id` | Coordinator, 404 from the API; setup, sensor missing from the station list |
 | `new_stations_{entry_id}_{sensor ids joined by -}` | `entry_id` | Coordinator, new sensors in a recommendation that fits the budget |
 
 All issues are fixable and handled by `StationRepairFlow`. The id of a suggestion contains
