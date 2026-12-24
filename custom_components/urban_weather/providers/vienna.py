@@ -59,7 +59,12 @@ PARAMS = {
     "parameters": ",".join(FIELDS),
     "output_format": "geojson",
 }
-PER_HOUR = 6
+# RR is the amount of ten minutes.
+PRECIPITATION_INTERVALS_PER_HOUR = 6
+# Far below the documented limit, but above the planned budget, so a location can send
+# its first request right after a restart.
+PER_HOUR = 8
+PLANNED_BUDGET_PER_HOUR = 6
 VIENNA = Network(
     id="vienna",
     name="GeoSphere Austria Wien",
@@ -70,10 +75,10 @@ VIENNA = Network(
     attribution="GeoSphere Austria, CC BY 4.0",
     access=NetworkAccess.OPEN,
     limits=RequestLimits(
-        ((1, 600), (PER_HOUR, 3600)),
+        ((2, 600), (PER_HOUR, 3600)),
         ((2, 900), (4, 3600)),
         PER_HOUR,
-        PER_HOUR,
+        PLANNED_BUDGET_PER_HOUR,
     ),
     tiles=OPENSTREETMAP,
 )
@@ -118,10 +123,9 @@ def observations(payload: Any, latest: datetime) -> list[dict[str, Any]]:
                     and index < len(series)
                     and is_number(series[index])
                 ):
-                    # RR is the amount of the last ten minutes.
-                    row[key] = (
-                        series[index] * PER_HOUR if key == "RR" else series[index]
-                    )
+                    row[key] = series[index]
+                    if key == "RR":
+                        row[key] *= PRECIPITATION_INTERVALS_PER_HOUR
             rows.append({"geometry": feature.get("geometry"), "properties": row})
     return rows
 

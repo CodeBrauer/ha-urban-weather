@@ -1,4 +1,4 @@
-<!-- source: 76647c44d4b58c6b8e131e6cf569125e355c450c -->
+<!-- source: dedc2c40c771fe5c477454bc46ac083f002b80e1 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -23,7 +23,7 @@ flowchart TB
             Client[HTTP-Client + Parsing]
             Ref[ReferenceData<br>optionale Standortdaten]
         end
-        Store[(.storage/<br>urban_weather.network.stations)]
+        Store[(.storage/<br>urban_weather.network.stations<br>urban_weather.requests)]
         subgraph Entry[Pro Config Entry]
             Coord[ClimateCoordinator]
             Sensors[Sensor-Entitäten]
@@ -37,6 +37,7 @@ flowchart TB
     Limiter --> ProviderBox
     Client <--> API
     List <--> Store
+    Limiter <--> Store
     Coord --> HubBox
     Coord --> Sensors
     Coord --> Weather
@@ -65,7 +66,7 @@ Kern, unabhängig vom Messnetz:
 
 | Modul | Aufgabe |
 |---|---|
-| `hub.py` | `ClimateHub`, einer pro Messnetz oder pro Gebiet eines Messnetzes in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): Rate-Limiter, Messwert-Cache, Stationsliste mit gespeicherter Kopie und Zeitpunkt des ersten Auftauchens |
+| `hub.py` | `ClimateHub`, einer pro Messnetz oder pro Gebiet eines Messnetzes in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): Rate-Limiter (`RequestStore` erhält sie über einen Neustart), Messwert-Cache, Stationsliste mit gespeicherter Kopie und Zeitpunkt des ersten Auftauchens |
 | `stations.py` | `Station`, `recommend()`, `networks_in_range()` |
 | `selection.py` | `StationSelection`: Empfehlung, Abfrage-Budget und Beschriftungen, gemeinsam für alle Flows und die Karte |
 

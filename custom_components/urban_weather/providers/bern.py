@@ -37,9 +37,11 @@ FEED = GeoJsonFeed(
     accept_value=_plausible,
 )
 
-MEASUREMENT_LIMITS = ((1, 900), (4, 3600))
+# No limits are documented. Above the planned budget, so a location can send its first
+# request right after a restart.
+MEASUREMENT_LIMITS = ((2, 900), (6, 3600))
 STATION_LIST_LIMITS = ((2, 900), (4, 3600))
-PER_HOUR = 4
+PER_HOUR = 6
 PLANNED_BUDGET_PER_HOUR = 4
 
 BERN = Network(

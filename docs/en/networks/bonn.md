@@ -36,7 +36,7 @@ No limits are documented.
 |---|---|
 | Station list | Refreshed at most once a day and stored locally |
 | Measurement cache | 1 minute less than the shortest update interval of all locations, which share it |
-| Requests sent | At most 1 per 15 minutes and 4 per hour |
+| Requests sent | At most 2 per 15 minutes and 6 per hour; the room above the plan is for restarts |
 | Requests planned | At most 4 per hour for all locations together |
 
 One request returns all stations, so the number of stations costs nothing:

@@ -14,6 +14,7 @@ from homeassistant.const import (
     CONF_LOCATION,
     CONF_LONGITUDE,
     CONF_RADIUS,
+    EVENT_HOMEASSISTANT_FINAL_WRITE,
 )
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry
@@ -32,6 +33,7 @@ from custom_components.urban_weather.const import (
     Field,
     MountZone,
 )
+from custom_components.urban_weather.hub import DATA_HUBS, DATA_REQUESTS
 from custom_components.urban_weather.provider import ApiSensor, Measurement
 from custom_components.urban_weather.providers.mannheim import (
     MANNHEIM,
@@ -390,6 +392,19 @@ def store_sensor_list(
         "key": MANNHEIM_STORAGE_KEY,
         "data": data,
     }
+
+
+def forget_hubs(hass: HomeAssistant) -> None:
+    """Drop the hubs and their request windows from memory, as after a crash."""
+    hass.data.pop(DATA_HUBS, None)
+    hass.data.pop(DATA_REQUESTS, None)
+
+
+async def restart(hass: HomeAssistant) -> None:
+    """Write pending data like a normal stop and drop the hubs from memory."""
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_FINAL_WRITE)
+    await hass.async_block_till_done()
+    forget_hubs(hass)
 
 
 def offset(distance_m: float, bearing_deg: float) -> tuple[float, float]:

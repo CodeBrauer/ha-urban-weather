@@ -8,8 +8,10 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.urban_weather.const import (
+    CATCH_UP_MARGIN_S,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
     DOMAIN,
@@ -18,7 +20,15 @@ from custom_components.urban_weather.const import (
     Field,
 )
 from custom_components.urban_weather.coordinator import issue_id
-from custom_components.urban_weather.provider import ApiConnectionError
+from custom_components.urban_weather.hub import (
+    RequestDeferredError,
+    async_get_hub,
+)
+from custom_components.urban_weather.provider import (
+    ApiConnectionError,
+    ApiRateLimitError,
+)
+from custom_components.urban_weather.providers.mannheim import MANNHEIM
 
 from .common import (
     NEAREST_SENSOR,
@@ -26,11 +36,13 @@ from .common import (
     SECOND_SENSOR,
     add_home_entry,
     respond,
+    restart,
 )
 
 if TYPE_CHECKING:
     from unittest.mock import MagicMock
 
+    from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant.common import MockConfigEntry
 
@@ -123,6 +135,33 @@ async def test_setup_retried_without_station_list(
     api.async_get_sensors_payload.side_effect = ApiConnectionError("timeout")
     await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_setup_waits_for_the_requests_before_a_restart(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A location starts on its own once Retry-After from before has passed."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    await hub.async_get_stations()
+    api.async_get_measurements.side_effect = ApiRateLimitError(600)
+    with pytest.raises(RequestDeferredError):
+        await hub.async_get_measurements(NEAREST_SENSOR)
+    await restart(hass)
+    api.async_get_measurements.reset_mock()
+    api.async_get_measurements.side_effect = respond(VALUES)
+
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    api.async_get_measurements.assert_not_awaited()
+
+    freezer.tick(600 + CATCH_UP_MARGIN_S + 1)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("weather.seckenheim").state != "unavailable"
 
 
 async def test_setup_fails_when_no_selected_station_exists(

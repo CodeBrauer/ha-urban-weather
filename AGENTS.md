@@ -21,7 +21,7 @@ Home Assistant custom integration `urban_weather` ("Urban Weather (Stadtklima)")
 | `providers/buerstadt_lampertheim.py` | Bürstadt and Lampertheim provider and network: NGSI-LD `WeatherObserved` entities of the towns' map dashboard (JSON of the dashboard backend, all stations in one request) |
 | `providers/fmi.py`, `providers/helsinki.py` | FMI provider (SmartMet timeseries rows by station id, station list from FMI's map app, all stations in one request); the Helsinki network as its configuration |
 | `providers/opensensemap.py` | openSenseMap provider and network: not tied to a city, read per area (`Area`, `AREA_PROVIDERS`) with one hub each; values recognised by unit and title |
-| `hub.py` | One per network (per area for openSenseMap): rate limiter, measurement cache, station list (refreshed daily, stored copy as fallback) |
+| `hub.py` | One per network (per area for openSenseMap): rate limiter (kept across a restart), measurement cache, station list (refreshed daily, stored copy as fallback) |
 | `stations.py` | Stations and station recommendation |
 | `aggregation.py` | Combining readings (median, outliers, dew point, apparent temperature) |
 | `selection.py` | Request budget and station presentation shared by the flows and the map |

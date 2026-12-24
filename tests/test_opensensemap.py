@@ -51,6 +51,7 @@ from custom_components.urban_weather.const import (
     ISSUE_SENSOR_ID,
     MAX_SELECTED_STATIONS,
     NO_WIND_SENSOR,
+    REQUESTS_KEY,
     STORAGE_KEY,
     STORAGE_VERSION,
     Environment,
@@ -109,6 +110,7 @@ from .common import (
     offset,
     opensensemap_boxes,
     respond,
+    restart,
     without_sensor,
 )
 from .test_repairs import fix_step, start_fix
@@ -423,6 +425,30 @@ async def test_hub_per_area(
         await async_get_hub(hass, OPENSENSEMAP.id)
     with pytest.raises(UnknownNetworkError):
         await async_get_hub(hass, MANNHEIM.id, AREA)
+
+
+async def test_restart_keeps_the_request_window_per_area(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    opensensemap: AiohttpClientMocker,
+) -> None:
+    """The requests of one area do not delay another one after a restart."""
+    hub = await async_get_hub(hass, OPENSENSEMAP.id, AREA)
+    await hub.async_get_stations()
+    await hub.async_get_measurements(OPENSENSEMAP_NEAREST)
+    await restart(hass)
+    assert set(hass_storage[REQUESTS_KEY]["data"]) == {
+        "opensensemap_51.50_7.50.measurements",
+        "opensensemap_51.50_7.50.stations",
+    }
+    opensensemap.mock_calls.clear()
+
+    hub = await async_get_hub(hass, OPENSENSEMAP.id, AREA)
+    other = await async_get_hub(hass, OPENSENSEMAP.id, Area(51.55, 7.5))
+    with pytest.raises(RequestDeferredError):
+        await hub.async_get_measurements(OPENSENSEMAP_NEAREST)
+    assert opensensemap.call_count == 0, "no request sent"
+    await other.async_get_measurements(OPENSENSEMAP_NEAREST)
 
 
 def hass_storage_payload(hass_storage: dict[str, Any]) -> dict[str, Any]:

@@ -1,4 +1,4 @@
-<!-- source: f5720ab36a7edb7510c8c0f0c7735c81cba8c08d -->
+<!-- source: 09f76776aa23790c94f4a23455597d18f31a941c -->
 # Klimamessnetz Bonn
 
 | | |
@@ -37,7 +37,7 @@ Es sind keine Limits dokumentiert.
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert |
 | Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
-| Gesendete Abfragen | Höchstens 1 pro 15 Minuten und 4 pro Stunde |
+| Gesendete Abfragen | Höchstens 2 pro 15 Minuten und 6 pro Stunde; der Spielraum über dem Plan ist für Neustarts |
 | Geplante Abfragen | Höchstens 4 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:

@@ -9,6 +9,11 @@ count against their area's budget too.
 The limits apply to your public IP address: other integrations, scripts or devices that use
 the same API share them.
 
+Requests sent before a restart of Home Assistant still count afterwards. If none is left, a
+location starts by itself as soon as the next one is allowed. After several restarts in a
+short time this can take 10 to 15 minutes or longer (Bern, Bonn, Wien); until then its
+entities are unavailable.
+
 ## How many stations fit
 
 The requests of all enabled locations of a network must stay within its planned requests per
@@ -53,12 +58,12 @@ up can retry sooner, within the API's limits.
 
 ### Bern
 
-One GeoJSON request returns every station. Locations share four measurement requests per hour plus one daily station list refresh.
+One GeoJSON request returns every station. Locations share four planned measurement requests per hour plus one daily station list refresh.
 
 ### Bonn
 
-One request returns every station. Locations share 4 measurement requests per hour and a daily station list refresh.
+One request returns every station. Locations share 4 planned measurement requests per hour and a daily station list refresh.
 
 ### Wien
 
-One request returns every station. Locations share 6 measurement requests per hour and a daily station list refresh.
+One request returns every station. Locations share 6 planned measurement requests per hour and a daily station list refresh.

@@ -1,4 +1,4 @@
-<!-- source: 9143834eac5640cfdd2094bcf219f9e257c4fa34 -->
+<!-- source: b0648db19b33f314cfce9af92e63627019a4bb1c -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -83,6 +83,16 @@ Eine `429` sperrt den Limiter für `Retry-After` Sekunden (`DEFAULT_RETRY_AFTER_
 Header fehlt). Abgelehnte Abfragen zählen bei der API mit, deshalb versucht es die
 Integration nie früher erneut. Die erste `429` einer Serie wird als Warnung protokolliert,
 die folgenden auf Debug-Level.
+
+`RequestStore` erhält den Zustand aller Limiter über einen Neustart in einer Datei,
+`.storage/urban_weather.requests`, mit einem Eintrag pro Limiter (`mannheim.measurements`,
+`opensensemap_51.50_7.50.stations`). Ein Eintrag enthält das Alter jeder Abfrage und die
+restliche Wartezeit beim Speichern, nur `saved_at` hängt also von der Systemuhr ab: Eine
+zurückgestellte Uhr zählt, als wäre keine Zeit vergangen, eine vorgestellte als vergangene
+Zeit. Geschrieben wird die Datei `REQUESTS_SAVE_DELAY_S` nach einer Abfrage und beim
+normalen Beenden; ein Absturz verliert die Abfragen aus dieser Zeit. Einträge ohne Abfrage
+in ihren Fenstern entfallen, die eines nicht genutzten Messnetzes oder Gebiets nach
+`UNUSED_REQUESTS_MAX_AGE_S`. Unbrauchbare Daten werden ignoriert.
 
 Der Limiter setzt nur die harten Limits durch. Im normalen Betrieb darunter zu bleiben, ist
 Aufgabe des geplanten Budgets (`PLANNED_BUDGET_PER_HOUR`), das `StationSelection` bei der

@@ -1,4 +1,4 @@
-<!-- source: be4aa860e3c72bf7fea5414afd6791c5f8c62af6 -->
+<!-- source: 86f970f69ca815f67ffeea1aaa34391600e0b3b1 -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
@@ -91,7 +91,7 @@ actions:
 | Zu viele API-Abfragen pro Stunde. | Die Auswahl passt nicht ins Budget. Wähle weniger Stationen, keine Windstation oder ein längeres Intervall. |
 | Keine der gewählten Stationen existiert mehr. | Alle Stationen des Standorts sind weg. Wähle neue mit *Beheben* unter *Reparaturen*, bei einem openSenseMap-Standort unter *Konfigurieren*. |
 | Abfragen an … sind fehlgeschlagen: …. | Die API des Messnetzes antwortet mit einem Fehler oder gar nicht. Der Standort versucht es von selbst erneut; die [Statusseite](../networks/status.md) zeigt, ob das Messnetz ausgefallen ist. |
-| Das Abfrage-Budget der API ist gerade aufgebraucht. | Der Standort versucht es nach der angegebenen Zeit von selbst erneut. |
+| Das Abfrage-Budget der API ist gerade aufgebraucht. | Der Standort versucht es nach der angegebenen Zeit von selbst erneut. [Nach mehreren Neustarts](api-limits.md) in kurzer Zeit ist das normal. |
 | Keine der gewählten Stationen hat zuletzt aktuelle Daten geliefert. | Die Entitäten sind nicht verfügbar, bis wieder Daten kommen. |
 
 ## Diagnose und Logs

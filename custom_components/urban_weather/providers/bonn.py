@@ -33,7 +33,10 @@ FEED = GeoJsonFeed(
     parse_value=parse_value,
     keep_known_for=timedelta(days=3),
 )
-BUDGET = 4
+# No limits are documented. Above the planned budget, so a location can send its first
+# request right after a restart.
+PER_HOUR = 6
+PLANNED_BUDGET_PER_HOUR = 4
 MAX_LATITUDE = 90
 MAX_LONGITUDE = 180
 BONN = Network(
@@ -46,7 +49,10 @@ BONN = Network(
     attribution="Datengrundlage: Bundesstadt Bonn, www.bonn.de",
     access=NetworkAccess.OPEN,
     limits=RequestLimits(
-        ((1, 900), (BUDGET, 3600)), ((2, 900), (4, 3600)), BUDGET, BUDGET
+        ((2, 900), (PER_HOUR, 3600)),
+        ((2, 900), (4, 3600)),
+        PER_HOUR,
+        PLANNED_BUDGET_PER_HOUR,
     ),
     tiles=BASEMAP_DE,
     max_age=timedelta(hours=1),

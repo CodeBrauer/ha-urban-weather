@@ -56,12 +56,14 @@ from custom_components.urban_weather.provider import (
 )
 from custom_components.urban_weather.providers import AREA_PROVIDERS, PROVIDERS
 from custom_components.urban_weather.providers.bern import BERN
+from custom_components.urban_weather.providers.bonn import BONN
 from custom_components.urban_weather.providers.buerstadt_lampertheim import (
     BUERSTADT_LAMPERTHEIM,
 )
 from custom_components.urban_weather.providers.karlsruhe import KARLSRUHE
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
 from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
+from custom_components.urban_weather.providers.vienna import VIENNA
 from custom_components.urban_weather.selection import StationSelection
 
 from .common import (
@@ -76,6 +78,7 @@ from .common import (
     location,
     make_station,
     respond,
+    restart,
 )
 
 if TYPE_CHECKING:
@@ -313,6 +316,51 @@ async def test_locations_of_a_bulk_network_refresh_together(  # noqa: PLR0913, P
             assert age - MEASUREMENT_AGE <= timedelta(minutes=interval + 1)
     per_hour = (len(provider.requests) - before) / 2
     assert per_hour <= 60 / min(intervals) <= network.limits.planned_per_hour
+
+
+@pytest.mark.parametrize(
+    ("network", "interval"),
+    [(BERN, 15), (BONN, 15), (VIENNA, 10)],
+    ids=lambda value: value.id if isinstance(value, Network) else None,
+)
+async def test_restart_with_a_full_planned_budget(
+    hass: HomeAssistant,
+    provider: FakeProvider,
+    freezer: FrozenDateTimeFactory,
+    network: Network,
+    interval: int,
+) -> None:
+    """One restart requests at once, a restart loop stays within the limits."""
+    limits = network.limits
+    provider.network = replace(FAKE_NETWORK, limits=limits)
+    entry = await set_up_location(hass, "home", interval)
+
+    async def restart_home_assistant() -> None:
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        await restart(hass)
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    await pass_minutes(hass, freezer, 90)
+    before = len(provider.requests)
+    await pass_minutes(hass, freezer, 60)
+    assert len(provider.requests) - before == limits.planned_per_hour
+
+    before = len(provider.requests)
+    await restart_home_assistant()
+    assert entry.state is ConfigEntryState.LOADED
+    assert len(provider.requests) == before + 1
+
+    # The hour before the loop holds the planned requests and the one of the restart.
+    before = len(provider.requests)
+    for _ in range(4):
+        await restart_home_assistant()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    allowed = limits.per_hour - limits.planned_per_hour - 1
+    assert len(provider.requests) - before <= allowed
+
+    await pass_minutes(hass, freezer, interval + 1)
+    assert entry.state is ConfigEntryState.LOADED, "starts by itself"
 
 
 async def test_mixed_intervals_share_failed_bulk_requests(

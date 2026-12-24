@@ -22,7 +22,7 @@ flowchart TB
             Client[HTTP client + parsing]
             Ref[ReferenceData<br>optional siting data]
         end
-        Store[(.storage/<br>urban_weather.network.stations)]
+        Store[(.storage/<br>urban_weather.network.stations<br>urban_weather.requests)]
         subgraph Entry[Per config entry]
             Coord[ClimateCoordinator]
             Sensors[Sensor entities]
@@ -36,6 +36,7 @@ flowchart TB
     Limiter --> ProviderBox
     Client <--> API
     List <--> Store
+    Limiter <--> Store
     Coord --> HubBox
     Coord --> Sensors
     Coord --> Weather
@@ -64,7 +65,7 @@ Core, independent of the network:
 
 | Module | Responsibility |
 |---|---|
-| `hub.py` | `ClimateHub`, one per network, or per area of a network in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): rate limiters, measurement cache, station list with stored copy and first-seen times |
+| `hub.py` | `ClimateHub`, one per network, or per area of a network in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): rate limiters (`RequestStore` keeps them across a restart), measurement cache, station list with stored copy and first-seen times |
 | `stations.py` | `Station`, `recommend()`, `networks_in_range()` |
 | `selection.py` | `StationSelection`: recommendation, request budget and labels, shared by all flows and the map |
 
