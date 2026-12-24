@@ -80,7 +80,7 @@ usable in Home Assistant.
   selected stations. Diagnostic sensors show stations used, temperature spread, last
   measurement and the temperature of each station. Disabled by default: minimum and maximum
   temperature of the last 10-minute interval and the gust direction.
-- **Precipitation intensity** from Basel, Dortmund and Wien when the selected stations measure it.
+- **Precipitation intensity** from Basel, Dortmund, Madrid, Stuttgart and Wien when the selected stations measure it.
 - **Weather entity** with all current values. The condition (sunny / partly cloudy /
   cloudy) is estimated from irradiance during the day when at least 3 stations deliver it.
   Measured precipitation above 0 °C shows rainy, also at night; otherwise the condition is

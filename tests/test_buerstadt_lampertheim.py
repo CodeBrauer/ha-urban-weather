@@ -276,7 +276,7 @@ def test_stations_with_their_sensors() -> None:
     rathaus = built[RATHAUS]
     assert rathaus.wind_sensor is rathaus.temperature_sensor
     assert rathaus.temperature_sensor.parameters == set(FIELDS.values()), (
-        "precipitation is not mapped"
+        "precipitation is not mapped, its unit and interval are not known"
     )
     assert built[ICE_SENSOR].temperature_sensor.parameters == {
         Field.TEMPERATURE,

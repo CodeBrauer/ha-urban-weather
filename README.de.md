@@ -85,7 +85,7 @@ Home Assistant nutzbar.
   Temperatur-Spannweite, letzte Messung und die Temperatur jeder Station. Standardmäßig
   deaktiviert: Minimum und Maximum der Temperatur im letzten 10-Minuten-Intervall und die
   Böenrichtung.
-- **Niederschlagsintensität** aus Basel, Dortmund und Wien, falls die gewählten Stationen sie messen.
+- **Niederschlagsintensität** aus Basel, Dortmund, Madrid, Stuttgart und Wien, falls die gewählten Stationen sie messen.
 - **Wetter-Entität** mit allen aktuellen Werten. Der Zustand (sonnig / teilweise bewölkt /
   bewölkt) wird tagsüber aus der Globalstrahlung geschätzt, wenn mindestens 3 Stationen sie
   liefern. Gemessener Niederschlag über 0 °C ergibt Regen, auch nachts; sonst ist der

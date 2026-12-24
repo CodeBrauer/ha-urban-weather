@@ -26,10 +26,14 @@ FIELDS: dict[str, Field] = {
     "Feuchtigke": Field.HUMIDITY,
     "Taupunkt": Field.DEW_POINT,
     "Luftdruck": Field.PRESSURE,
+    "Regen": Field.PRECIPITATION,
     "Windge": Field.WIND_SPEED,
     "Windboe": Field.WIND_GUST,
     "Windrich": Field.WIND_DIRECTION,
 }
+
+# `Regen` is the amount of the last 10 minutes in mm.
+TEN_MINUTE_INTERVALS_PER_HOUR = 6
 
 # `Zeit` is local time like `20261201195000`.
 TIMEZONE = ZoneInfo("Europe/Berlin")
@@ -65,6 +69,7 @@ FEED = GeoJsonFeed(
     parse_time=parse_time,
     # A sensor that reports null for a while keeps its station and its values.
     keep_known_for=KEPT_FOR,
+    factors={"Regen": TEN_MINUTE_INTERVALS_PER_HOUR},  # mm per 10 minutes -> mm/h
 )
 
 # No limits are documented. Values are uploaded hourly and one request returns all

@@ -51,6 +51,7 @@ from .common import (
     MADRID_HOME,
     MADRID_NEAREST,
     MADRID_NOW,
+    add_home_entry,
     configure,
     location,
     madrid_live,
@@ -287,7 +288,7 @@ def test_stations_from_the_csv_with_the_quantities_of_the_live_file() -> None:
     casa_de_campo = built["24"]
     assert casa_de_campo.wind_sensor is casa_de_campo.temperature_sensor
     assert casa_de_campo.temperature_sensor.parameters == set(FIELDS.values()), (
-        "pressure and precipitation are not mapped"
+        "all but the pressure, which is not mapped"
     )
     assert built["104"].temperature_sensor is None, "La China measures wind only"
     assert built["104"].wind_sensor.parameters == {
@@ -384,6 +385,26 @@ def test_measurement_is_the_newest_valid_hour() -> None:
         Field.WIND_SPEED: 0.7,
         Field.WIND_DIRECTION: 168.0,
         Field.IRRADIANCE: 20.0,
+        Field.PRECIPITATION: 0.0,
+    }
+
+
+@pytest.mark.parametrize(
+    ("amount", "flag", "expected"),
+    [("4.3", "V", 4.3), ("0", "V", 0.0), ("0", "N", 1.9), ("-999", "V", 1.9)],
+    ids=["wet", "dry", "not_measured", "implausible"],
+)
+def test_precipitation_is_the_amount_of_the_hour(
+    amount: str, flag: str, expected: float
+) -> None:
+    """The l/m² of an hour are its mm/h; an unusable hour is filled like the others."""
+    temperature = record(H18="9.5", V18="V")
+    rain = record(MAGNITUD="89", H17="1.9", V17="V", H18=amount, V18=flag)
+    measurement = parse_measurements([temperature, rain], FIELDS)["1"][0]
+    assert measurement.timestamp == NEWEST_HOUR
+    assert measurement.values == {
+        Field.TEMPERATURE: 9.5,
+        Field.PRECIPITATION: expected,
     }
 
 
@@ -501,7 +522,6 @@ def test_quantity_older_than_an_hour_is_left_out() -> None:
     "changes",
     [
         {"MAGNITUD": "87", "H18": "949", "V18": "V"},
-        {"MAGNITUD": "089", "H18": "0", "V18": "V"},
         {"ESTACION": "", "H18": "9.5", "V18": "V"},
         {"MES": "13", "H18": "9.5", "V18": "V"},
         {"ANO": None, "H18": "9.5", "V18": "V"},
@@ -511,7 +531,6 @@ def test_quantity_older_than_an_hour_is_left_out() -> None:
     ],
     ids=[
         "pressure",
-        "precipitation",
         "no_station",
         "bad_month",
         "no_year",
@@ -594,4 +613,33 @@ async def test_location_in_madrid(
     assert states["humidity"].state == "70.0"
     assert states["wind_speed"].state == "2.52", "0.7 m/s shown in km/h"
     assert "pressure" not in states, "station pressure is not mapped"
+    assert "precipitation" not in states, "J.M.D.Centro has no rain gauge"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == MADRID.attribution
+
+
+async def test_rain_in_madrid(
+    hass: HomeAssistant,
+    madrid: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Rain at a selected station gives the intensity and the rainy condition."""
+    live = madrid_live()
+    [rain] = [r for r in live["records"] if r["MAGNITUD"] == "89"]
+    rain["H18"] = "1.2"
+    madrid.clear_requests()
+    madrid.get(MADRID.endpoint, json=live)
+    madrid.get(STATIONS_URL, text=madrid_station_csv())
+    entry = add_home_entry(
+        hass, network=MADRID.id, **{CONF_TEMPERATURE_SENSORS: [rain["ESTACION"]]}
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    def state(platform: str, key: str) -> str:
+        entity_id = entity_registry.async_get_entity_id(
+            platform, DOMAIN, f"{entry.entry_id}_{key}"
+        )
+        return hass.states.get(entity_id).state
+
+    assert float(state("sensor", "precipitation")) == 1.2
+    assert state("weather", "weather") == "rainy"

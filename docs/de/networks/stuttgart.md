@@ -1,4 +1,4 @@
-<!-- source: 6773eca45e2a1189bb8632fe74e1cd6d0349b3d1 -->
+<!-- source: 29a7d77c07071325011f1084de2817893a12c15d -->
 # Stadtklima Stuttgart
 
 | | |
@@ -26,10 +26,11 @@ Nicht jede Station hat jeden Sensor:
 |---|---|
 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck | Alle außer Uni Vaihingen |
 | Windgeschwindigkeit, Böe und Richtung | Amt für Umweltschutz, Feuerwache Bad Cannstatt, Sillenbuch |
+| Niederschlag | Amt für Umweltschutz, Schwabenzentrum, Sillenbuch |
 
 Uni Vaihingen liefert zurzeit keine Werte und bleibt außen vor, bis sie wieder welche
-liefert. Niederschlag, Sonnenscheindauer, UV und Globalstrahlung stehen in der Ebene, werden
-aber noch nicht gelesen.
+liefert. Sonnenscheindauer, UV und Globalstrahlung stehen in der Ebene, werden aber noch
+nicht gelesen.
 
 ## Stationskarte
 
@@ -43,6 +44,8 @@ aber noch nicht gelesen.
   Stationscode, der Name ist der der Stadt.
 - Die Stationen messen alle 10 Minuten, die Werte werden stündlich hochgeladen. Der Zeitpunkt
   einer Messung ist ein Text wie `20261201195000` in Ortszeit.
+- Der Niederschlag (`Regen`) ist die Menge der letzten 10 Minuten in mm; die Integration
+  multipliziert sie mit 6 und erhält mm/h.
 - Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
 ## Limits

@@ -19,7 +19,7 @@ A sensor is only created if one of the selected stations measures its value.
 | Apparent temperature | °C | humidity and a wind station | Temperature as felt, including humidity and wind |
 | Atmospheric pressure | hPa | stations measure it | Median of the stations |
 | Global irradiance | W/m² | stations measure it | Maximum of the stations, because street-level sensors are often shaded |
-| Precipitation intensity | mm/h | stations measure it (Basel, Dortmund, Wien) | Median of the stations reporting it |
+| Precipitation intensity | mm/h | stations measure it (Basel, Dortmund, Madrid, Stuttgart, Wien) | Median of the stations reporting it |
 | Illuminance | lx | openSenseMap boxes measure it | Maximum of the boxes reporting it |
 | PM1, PM2.5, PM10 | µg/m³ | openSenseMap boxes measure the respective particle size | Median of the boxes reporting that size |
 | Wind speed | km/h | wind station | Mean wind speed (the API delivers m/s) |

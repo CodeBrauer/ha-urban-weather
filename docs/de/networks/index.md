@@ -2,7 +2,7 @@
 hide:
   - toc
 ---
-<!-- source: 845eec1ebd8f7ddd546b2eff2e50101d543481a3 -->
+<!-- source: d863a264cb4bd5be2fa07aff5f3a482a315f692f -->
 # Unterstützte Messnetze
 
 Ein Messnetz ist eine Reihe von Stationen in einer Stadt, ohne Login veröffentlicht. Ein
@@ -36,9 +36,9 @@ Tag zu Tag.
 | [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | 105 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung, Wind | Keine pro Station; Temperatur meist in 4,5 m Höhe, Wind in 5 m Höhe | <span class="platform platform-arcgis">ArcGIS</span> |
 | [KLIPS Dresden](dresden.md) | 149 | Temperatur und Luftfeuchte (stündlich) | Keine pro Station; Höhe für alle: meist Laternenmasten über 3 m | <span class="platform platform-wfs">WFS</span> |
 | [Stadt Temperatur Münster](muenster.md) | 35 | Temperatur und Luftfeuchte | Keine | <span class="platform platform-wfs">WFS</span> |
-| [Stadtklima Stuttgart](stuttgart.md) (inoffiziell) | 5 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind an 3 Stationen | Keine | <span class="platform platform-arcgis">ArcGIS</span> |
+| [Stadtklima Stuttgart](stuttgart.md) (inoffiziell) | 5 | Temperatur, Luftfeuchte, Taupunkt, Luftdruck; Wind und Niederschlag an je 3 Stationen | Keine | <span class="platform platform-arcgis">ArcGIS</span> |
 | [Smart City Bürstadt und Lampertheim](buerstadt_lampertheim.md) (inoffiziell) | 143 | Temperatur und Luftfeuchte; 44 auch Wind | Keine | <span class="platform platform-ngsi-ld">NGSI-LD</span> |
-| [Estaciones meteorológicas de Madrid](madrid.md) | 24 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 8 Globalstrahlung | Keine | <span class="platform platform-own">Eigene API</span> |
+| [Estaciones meteorológicas de Madrid](madrid.md) | 24 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 10 Niederschlag, 8 Globalstrahlung | Keine | <span class="platform platform-own">Eigene API</span> |
 | [FMI City Weather Helsinki](helsinki.md) (inoffiziell) | 12 | Temperatur | Keine pro Station; Höhe für alle: 3 m | <span class="platform platform-smartmet">SmartMet</span> |
 
 Lizenzen: [Datenquellen](../data-sources.md).
