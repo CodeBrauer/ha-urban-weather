@@ -20,6 +20,15 @@ notification service to your installation.
 Frost forms on leaves already above 0 °C on clear nights; a dew point below 0 °C means
 hoarfrost.
 
+[![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCodeBrauer%2Fha-urban-weather%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Furban_weather%2Ffrost_warning.yaml)
+
+The blueprint works with any outdoor temperature sensor. Choose the sensor, the limit (2 °C by
+default) and what to do, for example send a notification. It warns once, and again only after
+the temperature has been at least 1 °C above the limit in between. If Home Assistant restarts
+during a frost, it warns once more.
+
+To include the dew point and warn only from the afternoon on, use this automation instead:
+
 ```yaml
 alias: "Frost warning for plants"
 triggers:
