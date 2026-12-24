@@ -19,6 +19,7 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import CoreState
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import async_mock_service
 
@@ -116,6 +117,39 @@ async def test_missing_values(
     await set_temperature(hass, 1)
     assert len(warnings) == 1, "The same frost must not warn again after a gap"
     assert "Error" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "broken", ["notify.tablet", "notify.missing"], ids=["fails", "does_not_exist"]
+)
+async def test_failing_action(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    warnings: list[ServiceCall],
+    caplog: pytest.LogCaptureFixture,
+    broken: str,
+) -> None:
+    """A failing action is logged and does not make the others repeat."""
+    async_mock_service(
+        hass, "notify", "tablet", raise_exception=HomeAssistantError("Tablet offline")
+    )
+    await set_temperature(hass, 5)
+    await set_up_frost_warning(
+        hass,
+        tmp_path,
+        warning_actions=[{"action": "notify.phone"}, {"action": broken}],
+    )
+
+    await set_temperature(hass, 1.9)
+    expected = "Tablet offline" if broken == "notify.tablet" else broken
+    assert expected in caplog.text, "The error must be logged right away"
+    for value in (1.5, 1, 0.5):
+        await set_temperature(hass, value)
+    assert len(warnings) == 1, "One frost must warn once although an action fails"
+
+    await set_temperature(hass, 3)
+    await set_temperature(hass, 1.9)
+    assert len(warnings) == 2, "A new frost must warn again"
 
 
 async def test_fahrenheit_sensor(

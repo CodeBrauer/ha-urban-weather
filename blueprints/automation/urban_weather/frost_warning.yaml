@@ -60,16 +60,18 @@ conditions:
       {% endif %}
 
 actions:
-  - sequence: !input warning_actions
   # While the automation waits here, mode "single" ignores further values, also
-  # those around the limit and after a gap ("unavailable").
-  - wait_template: >-
-      {% set value = states(temperature_sensor) | float(none) %}
-      {% if value is not none and
-            state_attr(temperature_sensor, 'unit_of_measurement') == '°F' %}
-        {% set value = (value - 32) / 1.8 %}
-      {% endif %}
-      {{ value is not none and value >= threshold + 1 }}
+  # those around the limit and after a gap ("unavailable"). The wait runs in parallel
+  # because a failing action would end the automation before a wait that follows it.
+  - parallel:
+      - sequence: !input warning_actions
+      - wait_template: >-
+          {% set value = states(temperature_sensor) | float(none) %}
+          {% if value is not none and
+                state_attr(temperature_sensor, 'unit_of_measurement') == '°F' %}
+            {% set value = (value - 32) / 1.8 %}
+          {% endif %}
+          {{ value is not none and value >= threshold + 1 }}
 
 mode: single
 max_exceeded: silent
