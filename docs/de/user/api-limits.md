@@ -1,4 +1,4 @@
-<!-- source: 75b8a4cb321d34d754ee16f60ba5ffcfecaac6af -->
+<!-- source: 1777d025f1279ea671f54b45861ddbbe4a30f242 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -11,9 +11,9 @@ Die Limits gelten für deine öffentliche IP-Adresse: Andere Integrationen, Skri
 die dieselbe API nutzen, teilen sie sich.
 
 Abfragen vor einem Neustart von Home Assistant zählen danach weiter. Ist keine mehr übrig,
-startet ein Standort von selbst, sobald die nächste erlaubt ist. Bei Messnetzen, die
-höchstens einmal pro 10 oder 15 Minuten abgefragt werden (Bern, Bonn, Wien), können die
-Entitäten nach einem Neustart so lange nicht verfügbar sein.
+startet ein Standort von selbst, sobald die nächste erlaubt ist. Nach mehreren Neustarts in
+kurzer Zeit kann das 10 bis 15 Minuten oder länger dauern (Bern, Bonn, Wien); bis dahin sind
+seine Entitäten nicht verfügbar.
 
 ## Wie viele Stationen passen
 
@@ -61,12 +61,12 @@ erneut versuchen.
 
 ### Bern
 
-Eine GeoJSON-Abfrage liefert alle Stationen. Das gemeinsame Budget beträgt vier Messwertabfragen pro Stunde plus eine tägliche Stationsliste.
+Eine GeoJSON-Abfrage liefert alle Stationen. Das gemeinsame Budget beträgt vier geplante Messwertabfragen pro Stunde plus eine tägliche Stationsliste.
 
 ### Bonn
 
-Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 4 Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.
+Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 4 geplante Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.
 
 ### Wien
 
-Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 6 Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.
+Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 6 geplante Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.

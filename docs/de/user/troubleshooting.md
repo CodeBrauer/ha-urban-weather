@@ -1,4 +1,4 @@
-<!-- source: 9d560ac8a60e097d23ebb49feebaca29006ad667 -->
+<!-- source: 800450d944c8de0305e8100ef5a9cfbaf1a3a7ab -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
@@ -91,7 +91,7 @@ actions:
 | Zu viele API-Abfragen pro Stunde. | Die Auswahl passt nicht ins Budget. Wähle weniger Stationen, keine Windstation oder ein längeres Intervall. |
 | Keine der gewählten Stationen existiert mehr. | Alle Stationen des Standorts sind weg. Wähle unter *Konfigurieren* neue. |
 | Abfragen an … sind fehlgeschlagen: …. | Die API des Messnetzes antwortet mit einem Fehler oder gar nicht. Der Standort versucht es von selbst erneut; die [Statusseite](../networks/status.md) zeigt, ob das Messnetz ausgefallen ist. |
-| Das Abfrage-Budget der API ist gerade aufgebraucht. | Der Standort versucht es nach der angegebenen Zeit von selbst erneut. [Nach einem Neustart](api-limits.md) ist das normal. |
+| Das Abfrage-Budget der API ist gerade aufgebraucht. | Der Standort versucht es nach der angegebenen Zeit von selbst erneut. [Nach mehreren Neustarts](api-limits.md) in kurzer Zeit ist das normal. |
 | Keine der gewählten Stationen hat zuletzt aktuelle Daten geliefert. | Die Entitäten sind nicht verfügbar, bis wieder Daten kommen. |
 
 ## Diagnose und Logs

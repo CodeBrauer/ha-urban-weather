@@ -1,4 +1,4 @@
-<!-- source: 951163be80b2b118cda3586187593ec29a2e269e -->
+<!-- source: 9ad79a70670e6db93b66ddec896a3f8c44568715 -->
 # Smart Urban Heat Map Bern
 
 | | |
@@ -37,7 +37,7 @@ Es sind keine Limits dokumentiert.
 |---|---|
 | Stationsliste | Höchstens einmal am Tag aktualisiert und lokal gespeichert |
 | Messwert-Cache | 1 Minute kürzer als das kürzeste Aktualisierungsintervall aller Standorte, die ihn sich teilen |
-| Gesendete Abfragen | Höchstens 1 pro 15 Minuten und 4 pro Stunde |
+| Gesendete Abfragen | Höchstens 2 pro 15 Minuten und 6 pro Stunde; der Spielraum über dem Plan ist für Neustarts |
 | Geplante Abfragen | Höchstens 4 pro Stunde für alle Standorte zusammen |
 
 Eine Abfrage liefert alle Stationen, die Anzahl der Stationen kostet also nichts:
