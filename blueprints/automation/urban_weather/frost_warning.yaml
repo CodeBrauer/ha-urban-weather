@@ -1,0 +1,77 @@
+blueprint:
+  name: Frost warning
+  description: >-
+    Warns once when the temperature drops below a limit, and again only after it has
+    been at least 1 °C above the limit in between.
+  domain: automation
+  author: Urban Weather (Stadtklima)
+  source_url: https://github.com/CodeBrauer/ha-urban-weather/blob/main/blueprints/automation/urban_weather/frost_warning.yaml
+  homeassistant:
+    min_version: 2026.9.0
+  input:
+    temperature_sensor:
+      name: Temperature sensor
+      description: Any outdoor temperature sensor, in °C or °F.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: temperature
+    threshold:
+      name: Limit
+      description: >-
+        Warn below this temperature, always in °C. On clear nights frost forms on leaves
+        already above 0 °C.
+      default: 2
+      selector:
+        number:
+          min: -20
+          max: 10
+          step: 0.5
+          unit_of_measurement: °C
+    warning_actions:
+      name: Warning
+      description: >-
+        What to do when frost is coming, for example send a notification. Do not add
+        conditions here: a warning they block is not made up for later.
+      selector:
+        action:
+
+variables:
+  temperature_sensor: !input temperature_sensor
+  threshold: !input threshold
+
+# Every new value is checked, so a frost that is already there when the automation is
+# created or Home Assistant restarts is not missed. The wait below prevents repeats.
+triggers:
+  - trigger: state
+    entity_id: !input temperature_sensor
+
+conditions:
+  - condition: numeric_state
+    entity_id: !input temperature_sensor
+    below: !input threshold
+    value_template: >-
+      {% set value = state.state | float(none) %}
+      {% if value is not none and state.attributes.unit_of_measurement == '°F' %}
+        {{ (value - 32) / 1.8 }}
+      {% else %}
+        {{ value }}
+      {% endif %}
+
+actions:
+  # While the automation waits here, mode "single" ignores further values, also
+  # those around the limit and after a gap ("unavailable"). The wait runs in parallel
+  # because a failing action would end the automation before a wait that follows it.
+  - parallel:
+      - sequence: !input warning_actions
+      - wait_template: >-
+          {% set value = states(temperature_sensor) | float(none) %}
+          {% if value is not none and
+                state_attr(temperature_sensor, 'unit_of_measurement') == '°F' %}
+            {% set value = (value - 32) / 1.8 %}
+          {% endif %}
+          {{ value is not none and value >= threshold + 1 }}
+
+mode: single
+max_exceeded: silent

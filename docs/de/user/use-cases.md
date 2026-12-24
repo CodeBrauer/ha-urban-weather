@@ -1,4 +1,4 @@
-<!-- source: d04aadc52551d6abf09ee7427a977ee7c8b85660 -->
+<!-- source: 843c772cfe8ea11a3d69f9deb3d7d8975b0f29b9 -->
 # Anwendungsbeispiele
 
 Messwerte aus deinem eigenen Stadtteil lassen Automationen dort funktionieren, wo eine
@@ -20,6 +20,16 @@ Entitäts-IDs und Benachrichtigungsdienst an deine Installation an.
 
 In klaren Nächten bildet sich Frost auf Blättern schon über 0 °C; ein Taupunkt unter 0 °C
 bedeutet Reif.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCodeBrauer%2Fha-urban-weather%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Furban_weather%2Ffrost_warning.yaml)
+
+Der Blueprint funktioniert mit jedem Außentemperatursensor. Wähle den Sensor, die Grenze
+(Standard: 2 °C) und was passieren soll, zum Beispiel eine Benachrichtigung. Er warnt einmal
+und erst dann wieder, wenn die Temperatur zwischendurch mindestens 1 °C über der Grenze lag.
+Startet Home Assistant während des Frosts neu, warnt er noch einmal.
+
+Um den Taupunkt einzubeziehen und erst ab dem Nachmittag zu warnen, nimm stattdessen diese
+Automation:
 
 ```yaml
 alias: "Frostwarnung für Pflanzen"

@@ -28,6 +28,7 @@ Home Assistant custom integration `urban_weather` ("Urban Weather (Stadtklima)")
 | `config_flow.py`, `map_view.py`, `www/` | Config/options flow; the station map page is an external step |
 | `coordinator.py` | Polling per location, catch-up of deferred requests, repair issues |
 | `sensor.py`, `weather.py`, `diagnostics.py` | Entities and diagnostics |
+| `blueprints/` | Automation blueprints, imported by users from their path on `main`: never move or rename a published one. Not part of the release ZIP |
 | `tests/` | pytest with `pytest-homeassistant` |
 | `docs/`, `mkdocs*.yml` | Documentation site (Zensical, GitHub Pages): `docs/en/` source, `docs/de/` German translation |
 | `config/` | Local dev instance (gitignored) |
