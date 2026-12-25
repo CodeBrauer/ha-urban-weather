@@ -29,6 +29,8 @@ from .hub import (
     network_active,
 )
 from .provider import Area
+from .providers.netatmo import NETATMO
+from .providers.netatmo_account import async_update_issues
 from .providers.opensensemap import OPENSENSEMAP
 from .selection import ExtraStations
 from .services import async_setup_services
@@ -146,6 +148,11 @@ async def async_remove_entry(
 ) -> None:
     """Remove the repair issues of a deleted config entry."""
     _remove_issues(hass, entry)
+    if not any(
+        other.data.get(CONF_NETWORK) == NETATMO.id
+        for other in hass.config_entries.async_entries(DOMAIN)
+    ):
+        async_update_issues(hass, None)
 
 
 def _remove_issues(hass: HomeAssistant, entry: UrbanWeatherConfigEntry) -> None:

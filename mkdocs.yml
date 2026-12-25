@@ -33,6 +33,7 @@ nav:
           - Madrid: networks/madrid.md
           - Mannheim: networks/mannheim.md
           - Münster: networks/muenster.md
+          - Netatmo Weathermap: networks/netatmo.md
           - openSenseMap: networks/opensensemap.md
           - Stuttgart: networks/stuttgart.md
           - Bern: networks/bern.md

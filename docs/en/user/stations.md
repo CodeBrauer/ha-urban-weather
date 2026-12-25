@@ -45,7 +45,8 @@ station within 1 km is used on its own, otherwise up to 4 stations within the se
 are combined. The surroundings you confirm are kept but do not change the recommendation.
 
 [openSenseMap](../networks/opensensemap.md) boxes are private stations whose siting nobody
-checks; choose several of them.
+checks; choose several of them. For [Netatmo](../networks/netatmo.md#crowd-sourced) the
+recommendation is always the 4 nearest stations.
 
 ## Choosing yourself
 

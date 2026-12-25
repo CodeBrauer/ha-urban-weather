@@ -1,4 +1,4 @@
-<!-- source: 3e3692c9f326e77d536418f84207b75800be9ea3 -->
+<!-- source: 57fb8f517fbbc82f5ffa56824deebb213abb4868 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -61,12 +61,14 @@ Provider, einer pro API-Typ:
 | `providers/buerstadt_lampertheim.py` | Messnetz `BUERSTADT_LAMPERTHEIM` und `BuerstadtLampertheimProvider`: die NGSI-LD-Entitäten `WeatherObserved` eines Dashboards (JSON des Dashboard-Backends), jede mit dem neuesten Wert pro Größe |
 | `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki ist eine `FmiCity` mit einem `Network` in `providers/helsinki.py` |
 | `providers/opensensemap.py` | Messnetz `OPENSENSEMAP` und `OpenSenseMapProvider`: die Outdoor-Boxen eines Gebiets mit ihren neuesten Werten in einer Abfrage (experimentell); Werte erkannt an Einheit und Titel (`classify()`) |
+| `providers/netatmo.py`, `providers/netatmo_account.py` | Messnetz `NETATMO` und `NetatmoProvider`: mehrere Felder pro Stationsliste und Aktualisierung (experimentell). `NetatmoAccount` ist die einzige Stelle, die das Token der Core-Integration `netatmo` liest; eine Instanz mit einem Limiter für alle Gebiete, mit Wiederholungen und Reparaturhinweisen |
 
 Kern, unabhängig vom Messnetz:
 
 | Modul | Aufgabe |
 |---|---|
-| `hub.py` | `ClimateHub`, einer pro Messnetz oder pro Gebiet eines Messnetzes in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): Rate-Limiter (`RequestStore` erhält sie über einen Neustart), Messwert-Cache, Stationsliste mit gespeicherter Kopie und Zeitpunkt des ersten Auftauchens |
+| `hub.py` | `ClimateHub`, einer pro Messnetz oder pro Gebiet eines Messnetzes in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): Rate-Limiter, Messwert-Cache, Stationsliste mit gespeicherter Kopie und Zeitpunkt des ersten Auftauchens |
+| `rate_limiter.py` | `RateLimiter`, `RequestStore` (erhält die Limiter über einen Neustart), `RequestDeferredError` |
 | `stations.py` | `Station`, `recommend()`, `networks_in_range()` |
 | `selection.py` | `StationSelection`: Empfehlung, Abfrage-Budget und Beschriftungen, gemeinsam für alle Flows und die Karte |
 
@@ -96,8 +98,9 @@ Provider-Klasse setzt eine Art von API um; ein Messnetz auf dieser API ist Konfi
 | `endpoint`, `fields` | Basis-URL und Feld-Zuordnung: Feldnamen des Messnetzes zu `Field` |
 | `limits` | `RequestLimits`: Fenster der Rate-Limiter, dokumentierte und geplante Abfragen pro Stunde |
 | `attribution`, `name`, `operator` | Quellenangabe und Geräteinfo der Entitäten |
-| `access` | `NetworkAccess`: offen oder inoffiziell (undokumentierte Schnittstelle oder keine angegebene Lizenz); ein inoffizielles Messnetz bekommt einen Hinweis im Schritt „Stationen" |
+| `access` | `NetworkAccess`: offen, inoffiziell (undokumentierte Schnittstelle oder keine angegebene Lizenz) oder eigene Zugangsdaten (das Konto des Nutzers); die letzten beiden bekommen einen Hinweis im Schritt „Stationen" |
 | `crowd_sourced` | Private Stationen mit ungeprüftem Standort: im Schritt „Messnetz" gekennzeichnet und nie vorausgewählt, ein Hinweis im Schritt „Stationen" |
+| `recommend_several` | Die nächsten Stationen kombiniert empfehlen, nie eine allein |
 | `area` | Titel eines Standorts ohne bekannten Stadtteil |
 | `tiles` | Hintergrundkarte der Stationskarte: `BASEMAP_DE` (Deutschland), `OSM_CH` (Schweiz) oder `OPENSTREETMAP` als Fallback, aus `providers/common.py` |
 
@@ -114,7 +117,7 @@ Basisklasse ab ([Abfragen und API-Zugriff](data-flow.md)).
 
 ### Messnetze pro Gebiet
 
-Ein Messnetz ohne feste Stadt (openSenseMap) wird pro `Area` gelesen: das Gebiet um den
+Ein Messnetz ohne feste Stadt (openSenseMap, Netatmo) wird pro `Area` gelesen: das Gebiet um den
 nächsten Punkt eines Rasters von `AREA_GRID_DEG`, das `AREA_RADIUS_M` über jeden Standort
 seiner Rasterzelle hinausreicht.
 
@@ -127,6 +130,9 @@ seiner Rasterzelle hinausreicht.
   (`hub_entries()`).
 - `urban_weather: opensensemap: false` in der `configuration.yaml` schaltet das Messnetz ab
   (`network_active()`): Es wird kein Hub dafür angelegt.
+- Messnetze in `ACCOUNT_NETWORKS` (Netatmo) werden mit dem Konto des Nutzers gelesen: Der
+  Config Flow fragt nichts ab, bevor der Nutzer sie auswählt, sie werden nicht als
+  zusätzliche Stationen angeboten, und Health-Check und Stationskarte lassen sie aus.
 
 !!! note "Referenzdaten sind optional"
     Ohne sie geben `lcz()` und `district()` `None` zurück, und der Flow nimmt

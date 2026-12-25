@@ -60,12 +60,14 @@ Providers, one per type of API:
 | `providers/buerstadt_lampertheim.py` | `BUERSTADT_LAMPERTHEIM` network and `BuerstadtLampertheimProvider`: the NGSI-LD `WeatherObserved` entities of a dashboard (JSON of the dashboard backend), each with the newest value per quantity |
 | `providers/fmi.py` | `FmiProvider` for FMI's SmartMet timeseries service: values of a city weather monitoring producer by station id, station list from FMI's map app; Helsinki is an `FmiCity` with a `Network` in `providers/helsinki.py` |
 | `providers/opensensemap.py` | `OPENSENSEMAP` network and `OpenSenseMapProvider`: the outdoor boxes of an area with their latest values in one request (experimental); values recognised by unit and title (`classify()`) |
+| `providers/netatmo.py`, `providers/netatmo_account.py` | `NETATMO` network and `NetatmoProvider`: several boxes per station list and refresh (experimental). `NetatmoAccount` is the only place that reads the token of the core `netatmo` integration; one instance with one limiter for all areas, with retries and repair issues |
 
 Core, independent of the network:
 
 | Module | Responsibility |
 |---|---|
-| `hub.py` | `ClimateHub`, one per network, or per area of a network in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): rate limiters (`RequestStore` keeps them across a restart), measurement cache, station list with stored copy and first-seen times |
+| `hub.py` | `ClimateHub`, one per network, or per area of a network in `AREA_PROVIDERS` (`async_get_hub()`, `async_get_entry_hub()`): rate limiters, measurement cache, station list with stored copy and first-seen times |
+| `rate_limiter.py` | `RateLimiter`, `RequestStore` (keeps the limiters across a restart), `RequestDeferredError` |
 | `stations.py` | `Station`, `recommend()`, `networks_in_range()` |
 | `selection.py` | `StationSelection`: recommendation, request budget and labels, shared by all flows and the map |
 
@@ -94,8 +96,9 @@ class implements one type of API; a network on that API is configuration (`Netwo
 | `endpoint`, `fields` | Base URL and field mapping: field names of the network to `Field` |
 | `limits` | `RequestLimits`: rate limiter windows, documented and planned requests per hour |
 | `attribution`, `name`, `operator` | Attribution and device info of the entities |
-| `access` | `NetworkAccess`: open, or unofficial (undocumented interface or no stated licence); an unofficial network gets a note in the station step |
+| `access` | `NetworkAccess`: open, unofficial (undocumented interface or no stated licence) or own credentials (the user's account); the last two get a note in the station step |
 | `crowd_sourced` | Private stations with unchecked siting: marked and never pre-selected in the network step, a note in the station step |
+| `recommend_several` | Recommend the nearest stations combined, never one alone |
 | `area` | Title of a location without a known district |
 | `tiles` | Background map of the station map page: `BASEMAP_DE` (Germany), `OSM_CH` (Switzerland) or `OPENSTREETMAP` as fallback, from `providers/common.py` |
 
@@ -112,7 +115,7 @@ base class ([Polling and API access](data-flow.md)).
 
 ### Networks read per area
 
-A network not tied to a city (openSenseMap) is read per `Area`: the area around the nearest
+A network not tied to a city (openSenseMap, Netatmo) is read per `Area`: the area around the nearest
 point of a grid of `AREA_GRID_DEG`, reaching `AREA_RADIUS_M` beyond any location of its grid
 cell.
 
@@ -124,6 +127,9 @@ cell.
   budget include them (`hub_entries()`).
 - `urban_weather: opensensemap: false` in `configuration.yaml` turns the network off
   (`network_active()`): no hub of it is created.
+- Networks in `ACCOUNT_NETWORKS` (Netatmo) are read with the user's account: the config flow
+  requests nothing before the user chooses them, they are not offered as extra stations, and
+  health check and station map leave them out.
 
 !!! note "Reference data is optional"
     Without it, `lcz()` and `district()` return `None` and the flow falls back to

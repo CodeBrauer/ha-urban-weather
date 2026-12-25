@@ -1,4 +1,4 @@
-<!-- source: c4b02a9cfc48e235f0cda8f6cb4f85f2936474fc -->
+<!-- source: 2551febfa7a7e5fcf21e154dc24b4ed04e04af3e -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -38,6 +38,8 @@ Kreis ist der Suchradius für die Empfehlung: standardmäßig 3 km, 500 m bis 10
 - Sind mehrere Messnetze in Reichweite, fragt der nächste Schritt, welches der Standort
   nutzt; das nächstgelegene ist vorausgewählt. [openSenseMap](../networks/opensensemap.md)
   aus dem Crowdsourcing ist nie vorausgewählt und wird immer abgefragt.
+- [Netatmo Weathermap](../networks/netatmo.md#einrichten) steht immer zur Wahl, ohne
+  Entfernung. Sie braucht dein eigenes Netatmo-Konto; die Einrichtung zeigt die Schritte.
 
 ## 2. Umgebung
 
@@ -139,6 +141,6 @@ hinzu.
 Füge die Integration für jeden Ort erneut hinzu. In Mannheim teilen sich die Standorte das
 API-Budget: Jeder lässt den anderen weniger Stationen oder ein längeres Intervall. Lassen sie
 keinen Platz für eine einzige Station, bricht die Einrichtung mit einem Hinweis ab. In allen
-anderen Messnetzen (bei openSenseMap: im selben Gebiet) teilen sich die Standorte
+anderen Messnetzen (bei openSenseMap und Netatmo: im selben Gebiet) teilen sich die Standorte
 [eine Abfrage](api-limits.md#eine-abfrage-fur-alle-stationen-alle-anderen-messnetze) und
 schränken sich nicht gegenseitig ein.

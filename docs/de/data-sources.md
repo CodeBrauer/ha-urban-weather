@@ -1,4 +1,4 @@
-<!-- source: 82b877f85781d111f28a6c005c5ceccc4e9aba96 -->
+<!-- source: 9a83d56c6814e825749ffa7d38f3d3ac161520f6 -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -19,6 +19,7 @@
 | Messwerte, Stationsliste (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) und [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
 | Messwerte, Stationsliste (Helsinki) | [Finnisches Meteorologisches Institut, Stadtwetter-Messnetz](https://climateguide.fi/articles/city-weather-monitoring), FMI Open Data | CC BY 4.0 |
 | Messwerte, Stationsliste (openSenseMap) | [openSenseMap](https://opensensemap.org), openSenseLab gGmbH | PDDL 1.0 |
+| Messwerte, Stationsliste (Netatmo Weathermap) | [Netatmo Weathermap](https://weathermap.netatmo.com/), gelesen mit deinem eigenen Konto | [API-Bedingungen von Netatmo](https://dev.netatmo.com/legal): private, nicht kommerzielle Nutzung |
 | Metadaten der Stationsstandorte (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
 | Lokale Klimazonen | Demuzere et al. (2022), [Global map of LCZ](https://doi.org/10.5281/zenodo.6364594) | CC BY 4.0 |
 | Stadtteilnamen | © OpenStreetMap-Mitwirkende über Nominatim | ODbL 1.0 |
@@ -33,8 +34,8 @@ Die Entitäten tragen die Quellenangabe ihres Messnetzes: *Smart City Mannheim G
 dl-de/by-2-0*, *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *Meteotest / Universität Bern, CC BY 4.0*, *Datengrundlage: Bundesstadt Bonn, www.bonn.de*, *GeoSphere Austria, CC BY 4.0*, *Stadt Zürich (UGZ), CC0*, *Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0*,
 *Landeshauptstadt Dresden (KLIPS sensor network), dl-de/by-2-0*, *Stadt Münster, dl-de/by-2-0*,
 *© Landeshauptstadt Stuttgart, Amt für Umweltschutz*, *Städte Bürstadt und Lampertheim (dashboard.smartes-buerstadt.de)*, *Ayuntamiento de Madrid, CC BY 4.0 (datos.madrid.es)*,
-*Finnish Meteorological Institute (FMI), CC BY 4.0* oder *openSenseMap (opensensemap.org), PDDL 1.0*
-(die PDDL verlangt keine Namensnennung; sie erfolgt trotzdem).
+*Finnish Meteorological Institute (FMI), CC BY 4.0*, *openSenseMap (opensensemap.org), PDDL 1.0*
+(die PDDL verlangt keine Namensnennung; sie erfolgt trotzdem) oder *Netatmo Weathermap (weathermap.netatmo.com)*.
 
 Die Stadt Stuttgart und die Städte Bürstadt und Lampertheim geben für ihre Daten keine Lizenz an.
 

@@ -33,13 +33,14 @@ from custom_components.urban_weather.const import (
     Field,
     MountZone,
 )
-from custom_components.urban_weather.hub import DATA_HUBS, DATA_REQUESTS
+from custom_components.urban_weather.hub import DATA_HUBS
 from custom_components.urban_weather.provider import ApiSensor, Measurement
 from custom_components.urban_weather.providers.mannheim import (
     MANNHEIM,
     MannheimProvider,
 )
 from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
+from custom_components.urban_weather.rate_limiter import DATA_REQUESTS
 from custom_components.urban_weather.stations import LczSource, Station
 
 if TYPE_CHECKING:

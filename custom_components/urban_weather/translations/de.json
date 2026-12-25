@@ -13,10 +13,14 @@
       },
       "network": {
         "title": "Messnetz",
-        "description": "Für diesen Ort sind Stationen dieser Klimamessnetze in Reichweite; die Entfernung bezieht sich jeweils auf die nächste Station. Das nächstgelegene städtische Messnetz ist vorausgewählt. Ein Crowdsourcing-Messnetz besteht aus privaten Stationen unterschiedlicher Qualität und wird nur verwendet, wenn du es auswählst.{experimental_note}",
+        "description": "Für diesen Ort sind Stationen dieser Klimamessnetze in Reichweite; die Entfernung bezieht sich jeweils auf die nächste Station. Ein Messnetz ohne Entfernung wird mit deinem eigenen Konto gelesen; seine Stationen werden erst geladen, wenn du es auswählst. Das nächstgelegene städtische Messnetz ist vorausgewählt. Ein Crowdsourcing-Messnetz besteht aus privaten Stationen unterschiedlicher Qualität und wird nur verwendet, wenn du es auswählst.{experimental_note}",
         "data": {
           "network": "Messnetz"
         }
+      },
+      "account": {
+        "title": "Netatmo-Konto verbinden",
+        "description": "{network} wird mit deinem eigenen, kostenlosen Netatmo-Konto über die Netatmo-Integration von Home Assistant gelesen. Ein Netatmo-Gerät ist nicht nötig.\n\n1. Prüfe auf der [Weathermap]({map_url}), ob es Stationen in der Nähe dieses Orts gibt.\n2. Lege auf [dev.netatmo.com]({app_url}) eine App an. Client-ID und Client-Secret werden nach dem Speichern angezeigt.\n3. Richte die [Netatmo-Integration]({core_url}) mit diesen eigenen Zugangsdaten ein, nicht über Home Assistant Cloud.\n4. Komm hierher zurück und sende das Formular ab.\n\nNetatmo erlaubt nur die private, nicht kommerzielle Nutzung. [Details]({info_url})"
       },
       "reconfigure": {
         "title": "Standort verschieben",
@@ -69,15 +73,23 @@
       "over_budget": "Zu viele API-Abfragen pro Stunde. Wähle weniger Stationen oder in den Optionen ein längeres Aktualisierungsintervall.",
       "unknown_station": "Eine der gewählten Stationen ist unbekannt. Lade die Seite neu und versuche es erneut.",
       "radius_out_of_range": "Wähle einen Suchradius zwischen {min_radius} m und {max_radius} km.",
-      "too_many_unlimited_stations": "Wähle höchstens {unlimited_stations} Stationen."
+      "too_many_unlimited_stations": "Wähle höchstens {unlimited_stations} Stationen.",
+      "netatmo_missing": "Die Netatmo-Integration ist noch nicht eingerichtet.",
+      "netatmo_cloud": "Die Netatmo-Integration ist über Home Assistant Cloud verknüpft. Entferne sie und richte sie mit einer eigenen App neu ein.",
+      "netatmo_not_loaded": "Die Netatmo-Integration ist eingerichtet, läuft aber nicht. Prüfe sie unter *Einstellungen → Geräte & Dienste*.",
+      "netatmo_incompatible": "Diese Version von Home Assistant bietet den hier nötigen Zugriff auf das Netatmo-Konto nicht. Prüfe, ob es ein Update für Urban Weather gibt."
     },
     "abort": {
       "already_configured": "Dieser Standort ist bereits eingerichtet.",
       "cannot_connect": "Die Stationsliste konnte nicht von {host} geladen werden. Versuche es später erneut.",
+      "no_stations_in_range": "Im Umkreis von 10 km um diesen Ort gibt es keine Station von {network}.",
       "reconfigure_successful": "Der Standort wurde aktualisiert.",
       "reconfigure_successful_extra_removed": "Der Standort wurde aktualisiert. Die hinzugefügten openSenseMap-Stationen wurden entfernt, weil die Stationsliste für das neue Gebiet nicht geladen werden konnte.",
       "budget_used": "Die anderen Standorte von {network} nutzen bereits {others} von höchstens {budget} API-Abfragen pro Stunde, für diesen Standort ist kein Platz mehr. Wähle in den Optionen eines anderen Standorts dieses Messnetzes ein längeres Aktualisierungsintervall oder weniger Stationen oder entferne einen Standort, und versuche es dann erneut.",
       "opensensemap_turned_off": "openSenseMap ist in der `configuration.yaml` abgeschaltet (`urban_weather: opensensemap: false`). Schalte es wieder ein und starte Home Assistant neu, um diesen Standort zu ändern."
+    },
+    "progress": {
+      "load_stations": "Die Stationen von {network} werden geladen. Das dauert etwa eine halbe Minute, weil die Zahl der Anfragen pro Sekunde begrenzt ist."
     }
   },
   "options": {
@@ -148,8 +160,10 @@
     "network_access": {
       "options": {
         "unofficial": "**Inoffizielle Quelle:** Dieses Netzwerk veröffentlicht seine Werte ohne dokumentierte Schnittstelle oder angegebene Lizenz. Es kann ausfallen oder in einer späteren Version entfernt werden.",
+        "own_credentials": "**Eigene Zugangsdaten:** Dieses Netz wird mit deinem eigenen Konto und dessen Anfragekontingent gelesen. Nur für private, nicht kommerzielle Nutzung.",
         "crowd_sourced": "**Crowdsourcing-Messnetz:** Die Stationen gehören Privatpersonen, Schulen und Projekten, ihr Standort wird nicht geprüft. Werte können in der Sonne zu hoch sein oder bei 100 % Luftfeuchte hängen bleiben. Wähle mehrere Stationen: Der Median und der Ausreißerfilter gleichen einen Teil davon aus.",
-        "experimental": "**Experimentell:** openSenseMap läuft auf einer neuen Plattform mit neuer Schnittstelle, die sich noch ändern kann. Stationen können deshalb zeitweise fehlen oder ausfallen. [Details]({url})"
+        "experimental_opensensemap": "**Experimentell:** openSenseMap läuft auf einer neuen Plattform mit neuer Schnittstelle, die sich noch ändern kann. Stationen können deshalb zeitweise fehlen oder ausfallen. [Details]({url})",
+        "experimental_netatmo": "**Experimentell:** Netatmo Weathermap braucht ein eigenes kostenloses Netatmo-Konto mit App, und die Anfragelimits können sich ändern. [Details]({url})"
       }
     },
     "network_kind": {
@@ -163,7 +177,8 @@
         "nearest_fits": "Die nächste Station **{station}** ({distance}) hat die gleiche Umgebung und wird allein verwendet.",
         "nearest_close": "Die nächste Station **{station}** ({distance}) ist nah genug und wird allein verwendet.",
         "nearest_too_far": "Die nächste Station **{station}** ist {distance} entfernt. Empfohlen: die Kombination aus {count} Stationen um dich herum.",
-        "nearest_other_environment": "Die nächste Station **{station}** ({distance}) hat eine andere Umgebung ({environment}). Empfohlen: die Kombination aus {count} Stationen, gleiche Umgebung zuerst."
+        "nearest_other_environment": "Die nächste Station **{station}** ({distance}) hat eine andere Umgebung ({environment}). Empfohlen: die Kombination aus {count} Stationen, gleiche Umgebung zuerst.",
+        "several": "Empfohlen: die Kombination der {count} nächsten Stationen, weil eine einzelne private Station weit danebenliegen kann. Am nächsten liegt **{station}** ({distance})."
       }
     },
     "map_page": {
@@ -394,6 +409,18 @@
           }
         }
       }
+    },
+    "netatmo_missing": {
+      "title": "Netatmo-Konto fehlt",
+      "description": "Standorte der Netatmo Weathermap werden mit dem Konto der Netatmo-Integration gelesen. Sie ist nicht eingerichtet oder deaktiviert. Richte sie mit einer eigenen App ein; die Standorte laufen dann von selbst weiter."
+    },
+    "netatmo_cloud": {
+      "title": "Netatmo ist über Home Assistant Cloud verknüpft",
+      "description": "Standorte der Netatmo Weathermap brauchen eine eigene Netatmo-App. Entferne die Netatmo-Integration und richte sie mit eigenen Zugangsdaten statt über Home Assistant Cloud neu ein."
+    },
+    "netatmo_incompatible": {
+      "title": "Kein Zugriff auf das Netatmo-Konto",
+      "description": "Die Netatmo-Integration dieser Home-Assistant-Version stellt ihr Zugriffstoken nicht so bereit, wie Urban Weather es erwartet. Standorte der Netatmo Weathermap bekommen keine neuen Werte. Prüfe, ob es ein Update für Urban Weather gibt, oder melde das Problem."
     }
   }
 }

@@ -28,6 +28,8 @@ from .mannheim import MANNHEIM, MannheimProvider
 from .mannheim.reference import load_reference_data
 from .muenster import FEED as MUENSTER_FEED
 from .muenster import MUENSTER
+from .netatmo import NETATMO, NetatmoProvider
+from .netatmo_account import async_get_account
 from .opendatasoft import OpendatasoftProvider
 from .opensensemap import OPENSENSEMAP, OpenSenseMapProvider
 from .stuttgart import FEED as STUTTGART_FEED
@@ -127,10 +129,18 @@ async def _async_create_opensensemap(hass: HomeAssistant, area: Area) -> Provide
     return OpenSenseMapProvider(OPENSENSEMAP, area, async_get_clientsession(hass))
 
 
+async def _async_create_netatmo(hass: HomeAssistant, area: Area) -> Provider:
+    return NetatmoProvider(NETATMO, area, await async_get_account(hass))
+
+
 # Networks not tied to a city: network id -> provider factory for one area.
 AREA_PROVIDERS: dict[str, Callable[[HomeAssistant, Area], Awaitable[Provider]]] = {
     OPENSENSEMAP.id: _async_create_opensensemap,
+    NETATMO.id: _async_create_netatmo,
 }
+# Area networks read with the user's own account: no request is sent before the user
+# chooses one, and a city network location cannot add their stations.
+ACCOUNT_NETWORKS = frozenset({NETATMO.id})
 
 
 async def async_create_provider(
