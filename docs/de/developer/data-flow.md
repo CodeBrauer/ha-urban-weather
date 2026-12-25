@@ -1,4 +1,4 @@
-<!-- source: b0648db19b33f314cfce9af92e63627019a4bb1c -->
+<!-- source: 269fdace736ce1330f16a1d00a867e64f95fa970 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -107,6 +107,12 @@ Bei aktivierter Option überspringt die Auswahl die Mannheimer Budgetprüfung un
 `CANDIDATE_STATIONS`. Der Limiter für Messwerte überspringt das Stundenfenster, behält
 aber den Verlauf für das Wiedereinschalten des Limits. Hinzugefügte openSenseMap-Stationen
 behalten ihre eigenen Limits.
+
+Das Kontingent von Netatmo gehört zum Konto, deshalb teilen sich alle Gebiete den Limiter von
+`NetatmoAccount` (`ACCOUNT_LIMITS`). Eine Abfrage wartet bis zu `PACE_WINDOW_S`, bis sie an der
+Reihe ist; dauert es länger, wird sie verschoben. HTTP 500 und 503 sind dort vorübergehende
+Fehler und werden bis zu `MAX_RETRIES`-mal wiederholt. Den Fehler eines solchen Providers
+(`retries_requests`) merkt sich der Hub eine Weile, statt für jede Station neu zu fragen.
 
 ## Stationsliste
 

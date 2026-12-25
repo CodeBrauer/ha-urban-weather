@@ -1,4 +1,4 @@
-<!-- source: 1777d025f1279ea671f54b45861ddbbe4a30f242 -->
+<!-- source: 3c6108002551625c18ec2489dfe9698ee1a030c7 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -6,6 +6,8 @@ seiner [Messnetz-Seite](../networks/index.md). Standorte in verschiedenen Messne
 beeinflussen sich nicht. openSenseMap hat sein Budget pro Gebiet; Boxen, die
 [zu einem Standort eines städtischen Messnetzes hinzugefügt](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)
 sind, zählen ebenfalls gegen das Budget ihres Gebiets.
+[Netatmo](../networks/netatmo.md#limits) zählt pro Konto, zusammen mit der Netatmo-Integration
+von Home Assistant.
 
 Die Limits gelten für deine öffentliche IP-Adresse: Andere Integrationen, Skripte oder Geräte,
 die dieselbe API nutzen, teilen sie sich.
@@ -51,7 +53,9 @@ Eine Abfrage liefert alle Stationen, die Zahl der Stationen kostet also nichts:
 Abfragen pro Stunde = 60 / kürzestes Aktualisierungsintervall in Minuten
 ```
 
-Alle Standorte des Messnetzes (bei openSenseMap die Standorte des Gebiets) teilen sich
+Netatmo braucht bis zu 3 Abfragen, wenn die gewählten Stationen weit auseinander liegen.
+
+Alle Standorte des Messnetzes (bei openSenseMap und Netatmo die Standorte des Gebiets) teilen sich
 diese Abfrage. Sie zählt einmal pro kürzestem Aktualisierungsintervall. Städtische Standorte
 können früher aktualisieren, um einer gemeinsamen Abfrage zu folgen. Messwerte von
 hinzugefügten openSenseMap-Boxen nutzen sie weiter, bis der Standort selbst aktualisieren

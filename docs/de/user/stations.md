@@ -1,4 +1,4 @@
-<!-- source: dd5deca0089b6fe70eb5b553a2fa583dea9b2950 -->
+<!-- source: b4a6d411228eeab59d4605cd7f1b6b43e0c64df2 -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -50,7 +50,8 @@ Entfernung: Die nächste Station im Umkreis von 1 km wird allein verwendet, sons
 ändert die Empfehlung aber nicht.
 
 Die Boxen von [openSenseMap](../networks/opensensemap.md) sind private Stationen, deren
-Standort niemand prüft; wähle mehrere davon.
+Standort niemand prüft; wähle mehrere davon. Bei [Netatmo](../networks/netatmo.md#crowdsourcing)
+werden immer die 4 nächsten Stationen empfohlen.
 
 ## Selbst wählen
 

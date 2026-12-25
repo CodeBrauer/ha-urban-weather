@@ -37,6 +37,8 @@ is the search radius for the recommendation: 3 km by default, 500 m to 10 km.
 - With several networks in range, the next step asks which one to use; the nearest is
   pre-selected. The crowd-sourced [openSenseMap](../networks/opensensemap.md) is never
   pre-selected and always asked for.
+- [Netatmo Weathermap](../networks/netatmo.md#set-it-up) is always offered, without a
+  distance. It needs your own Netatmo account; the setup shows the steps.
 
 ## 2. Surroundings
 
@@ -132,7 +134,7 @@ A location stays in its network; for another network, add a new location.
 
 Add the integration again for each place. In Mannheim, the locations share the API budget:
 each one leaves fewer stations or a longer interval for the others. If they leave no room
-for even one station, the setup stops and says so. In all other networks (for openSenseMap:
-in the same area) the locations share
+for even one station, the setup stops and says so. In all other networks (for openSenseMap
+and Netatmo: in the same area) the locations share
 [one request](api-limits.md#one-request-for-all-stations-all-other-networks) and do not limit
 each other.

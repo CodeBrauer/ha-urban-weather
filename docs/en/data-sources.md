@@ -18,6 +18,7 @@
 | Measurements, station list (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) and [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
 | Measurements, station list (Helsinki) | [Finnish Meteorological Institute, city weather monitoring](https://climateguide.fi/articles/city-weather-monitoring), FMI open data | CC BY 4.0 |
 | Measurements, station list (openSenseMap) | [openSenseMap](https://opensensemap.org), openSenseLab gGmbH | PDDL 1.0 |
+| Measurements, station list (Netatmo Weathermap) | [Netatmo Weathermap](https://weathermap.netatmo.com/), read with your own account | [Netatmo's API terms](https://dev.netatmo.com/legal): private, non-commercial use |
 | Station siting metadata (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
 | Local Climate Zones | Demuzere et al. (2022), [Global map of LCZ](https://doi.org/10.5281/zenodo.6364594) | CC BY 4.0 |
 | District names | © OpenStreetMap contributors via Nominatim | ODbL 1.0 |
@@ -32,8 +33,8 @@ Entities carry the attribution of their network: *Smart City Mannheim GmbH, dl-d
 *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *Meteotest / Universität Bern, CC BY 4.0*, *Datengrundlage: Bundesstadt Bonn, www.bonn.de*, *GeoSphere Austria, CC BY 4.0*, *Stadt Zürich (UGZ), CC0*, *Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0*,
 *Landeshauptstadt Dresden (KLIPS sensor network), dl-de/by-2-0*, *Stadt Münster, dl-de/by-2-0*,
 *© Landeshauptstadt Stuttgart, Amt für Umweltschutz*, *Städte Bürstadt und Lampertheim (dashboard.smartes-buerstadt.de)*, *Ayuntamiento de Madrid, CC BY 4.0 (datos.madrid.es)*,
-*Finnish Meteorological Institute (FMI), CC BY 4.0* or *openSenseMap (opensensemap.org), PDDL 1.0*
-(the PDDL requires no attribution; it is given anyway).
+*Finnish Meteorological Institute (FMI), CC BY 4.0*, *openSenseMap (opensensemap.org), PDDL 1.0*
+(the PDDL requires no attribution; it is given anyway) or *Netatmo Weathermap (weathermap.netatmo.com)*.
 
 The city of Stuttgart and the towns of Bürstadt and Lampertheim state no licence for their data.
 

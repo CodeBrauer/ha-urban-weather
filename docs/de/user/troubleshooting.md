@@ -1,10 +1,11 @@
-<!-- source: 86f970f69ca815f67ffeea1aaa34391600e0b3b1 -->
+<!-- source: ae383742ca8ef81035ddb0f2a94fe23a67053d13 -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
 
 Probleme, die du beheben kannst, erscheinen unter *Einstellungen → System → Reparaturen*,
-jeweils mit einem Button *Beheben*.
+jeweils mit einem Button *Beheben*. Die Netatmo-Hinweise haben keinen: Sie verlinken
+stattdessen die [Schritte zum Einrichten](../networks/netatmo.md#einrichten).
 
 | Hinweis | Wann | Lösung |
 |---|---|---|
@@ -12,6 +13,9 @@ jeweils mit einem Button *Beheben*.
 | Station *X* gibt es nicht mehr | Die API kennt eine gewählte Station nicht mehr | Empfehlung ohne diese Station übernehmen oder aus einer Liste auswählen |
 | openSenseMap-Box *X* liefert keine Daten | Eine gelistete Zusatzbox eines städtischen Standorts hat 24 Stunden lang keine aktuellen Daten geliefert | Box aus der Auswahl entfernen |
 | Neue Stationen bei *Standort* | Neue Stationen gehören zur Empfehlung, 30 Tage lang nach ihrem Erscheinen | Empfehlung übernehmen oder bisherige Stationen behalten |
+| Netatmo-Konto fehlt | Die Netatmo-Integration ist nicht eingerichtet oder deaktiviert | Mit einer eigenen App einrichten |
+| Netatmo ist über Home Assistant Cloud verknüpft | So lässt sich das Konto nicht nutzen | Netatmo-Integration mit einer eigenen App neu einrichten |
+| Kein Zugriff auf das Netatmo-Konto | Die Netatmo-Integration von Home Assistant hat sich geändert | Urban Weather aktualisieren oder [das Problem melden](https://github.com/CodeBrauer/ha-urban-weather/issues) |
 
 Solange werden die übrigen gewählten Stationen weiter verwendet. Der Hinweis verschwindet von
 selbst, wenn die Station wieder Daten liefert oder du sie nicht mehr verwendest.

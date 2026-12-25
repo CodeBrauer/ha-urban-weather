@@ -102,6 +102,12 @@ When enabled, selection skips the Mannheim budget and allows `CANDIDATE_STATIONS
 The measurement limiter skips its hourly window but retains its history for when the
 limit is restored. Added openSenseMap stations keep their own limits.
 
+Netatmo's quota belongs to the account, so all areas share the limiter of `NetatmoAccount`
+(`ACCOUNT_LIMITS`). A request waits its turn for up to `PACE_WINDOW_S`; a longer wait is
+deferred. HTTP 500 and 503 are passing failures there and repeated up to `MAX_RETRIES` times.
+The hub keeps the failure of such a provider (`retries_requests`) for a while instead of asking
+again for each station.
+
 ## Station list
 
 ```mermaid
