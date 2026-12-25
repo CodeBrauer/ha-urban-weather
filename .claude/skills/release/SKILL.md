@@ -108,6 +108,16 @@ gh api 'repos/{owner}/{repo}/milestones' --jq '.[] | "\(.number) \(.title) open=
 - If the workflow failed, re-run it (`gh run rerun <id>`); it replaces an existing asset. A re-run uses the workflow file of the tag, so a broken workflow needs a fix on `main` and a new PATCH release.
 - With a new network, the Social preview workflow comments a link to the rendered image on its `Network: …` issue; the person you work for uploads it under Settings → Social preview.
 - If a milestone with this version exists and has no open issues left, close it with `gh api -X PATCH 'repos/{owner}/{repo}/milestones/<number>' -f state=closed`. This is covered by the approval in step 4.
+- After closing a milestone, hide it in the project's [Planning view](https://github.com/users/CodeBrauer/projects/2/views/1), also covered by step 4. This replaces the whole filter of the view with all closed milestones that have issues:
+
+  ```bash
+  FILTER=$(gh api 'repos/{owner}/{repo}/milestones?state=closed&per_page=100' \
+    --jq '[.[] | select(.closed_issues > 0) | "\"\(.title)\""] | sort | "-milestone:" + join(",")')
+  VIEW=$(gh api graphql -f query='{user(login:"CodeBrauer"){projectV2(number:2){view(number:1){id}}}}' \
+    --jq .data.user.projectV2.view.id)
+  gh api graphql -f view="$VIEW" -f filter="$FILTER" -f query='mutation($view:ID!,$filter:String!)
+    {updateProjectV2View(input:{viewId:$view,filter:$filter}){clientMutationId}}'
+  ```
 - Never delete, move or re-tag a published version; HACS installations may already use it. Fix mistakes with a new PATCH release.
 
 ## Pre-releases from `next`

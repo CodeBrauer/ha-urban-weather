@@ -84,6 +84,11 @@ Release steps: [`.claude/skills/release/SKILL.md`](.claude/skills/release/SKILL.
   - Fixtures that create an aiohttp client session must depend on `aioclient_mock`.
   - Use the `freezer` fixture for time; it also moves `time.monotonic` used by the rate limiter.
 - Conventional Commits; branches `type/<issue>-short-description`; reference issues (`Refs #1`, `Fixes #1`). Open PRs as drafts first.
+- Issues that mention each other are also linked with GitHub's native relations, not only in the text. Check this when creating or editing an issue, and when a comment adds a dependency:
+  - `blocked by` (GraphQL `addBlockedBy`) for a real order, for example "after #1" in the `Base` line. If both can be done independently, it is not a blocker.
+  - `relates to` (GraphQL `addRelatesTo`) for `Refs #1`, follow-ups, overlapping scope and topics moved to another issue. It shows on both issues, so set it once.
+  - Sub-issues for the parts of an epic; they need no additional relation to it.
+  - No relation for mentions that are only an example, a comparison or an entry in a list. Pull requests stay as `Refs #1` in the text.
 - PRs are squash-merged with their title as the commit message, so PR titles follow Conventional Commits too (checked by `.github/workflows/pr-title.yml`). `next` reaches `main` by fast-forward, not by a PR merge, so each squashed commit stays on its own.
 - AI agents: never commit, push or open PRs without explicit approval of the person you work for. Commits substantially written by an agent get a `Co-authored-by:` trailer.
 

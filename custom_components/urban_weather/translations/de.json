@@ -243,7 +243,7 @@
   "services": {
     "get_stations": {
       "name": "Stationen abrufen",
-      "description": "Gibt die gewählten Temperaturstationen eines Standorts mit ihren Werten der letzten Aktualisierung zurück. Sendet keine Abfrage an das Netz.",
+      "description": "Gibt die gewählten Temperaturstationen eines Standorts mit ihren Werten der letzten Aktualisierung zurück. Sendet keine Abfrage an das Messnetz.",
       "fields": {
         "config_entry_id": {
           "name": "Standort",
