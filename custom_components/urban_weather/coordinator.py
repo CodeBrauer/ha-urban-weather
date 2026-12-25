@@ -44,12 +44,12 @@ from .const import (
 )
 from .hub import (
     ExtraNetwork,
-    RequestDeferredError,
     StationListUnavailableError,
     loses_role,
     selected_sensor_ids,
 )
 from .provider import ApiError, BulkProvider, SensorNotFoundError, required
+from .rate_limiter import RequestDeferredError
 from .selection import StationSelection
 
 if TYPE_CHECKING:
