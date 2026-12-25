@@ -240,6 +240,18 @@
       }
     }
   },
+  "services": {
+    "get_stations": {
+      "name": "Stationen abrufen",
+      "description": "Gibt die gewählten Temperaturstationen eines Standorts mit ihren Werten der letzten Aktualisierung zurück. Sendet keine Abfrage an das Netz.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Standort",
+          "description": "Der Standort, dessen Stationen zurückgegeben werden."
+        }
+      }
+    }
+  },
   "exceptions": {
     "no_recent_data": {
       "message": "Keine der gewählten Stationen hat zuletzt aktuelle Daten geliefert."

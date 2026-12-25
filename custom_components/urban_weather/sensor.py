@@ -29,10 +29,8 @@ from homeassistant.const import (
 )
 from homeassistant.helpers import entity_registry as er
 
-from .aggregation import Exclusion
-from .const import CONF_TEMPERATURE_SENSORS, Field
+from .const import Field
 from .entity import UrbanWeatherEntity
-from .hub import ExtraNetwork
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -282,21 +280,6 @@ def station_key(network_id: str, sensor_id: str) -> str:
     return f"{STATION_KEY_PREFIX}_{network_id}_{sensor_id}"
 
 
-def _selected_stations(coordinator: ClimateCoordinator) -> list[tuple[str, str]]:
-    """Return network and sensor ids, including those absent from the list."""
-    options = coordinator.config_entry.options
-    selected = [
-        (coordinator.hub.provider.network.id, options.get(CONF_TEMPERATURE_SENSORS, []))
-    ]
-    if extra := ExtraNetwork.from_options(options):
-        selected.append((extra.network_id, list(extra.sensor_ids)))
-    return [
-        (network_id, sensor_id)
-        for network_id, sensor_ids in selected
-        for sensor_id in sensor_ids
-    ]
-
-
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: UrbanWeatherConfigEntry,
@@ -334,7 +317,7 @@ def _remove_deselected_stations(
     prefix = f"{entry.entry_id}_{STATION_KEY_PREFIX}_"
     keep = {
         f"{entry.entry_id}_{station_key(network_id, sensor_id)}"
-        for network_id, sensor_id in _selected_stations(entry.runtime_data)
+        for network_id, sensor_id in entry.runtime_data.selected_sensors
     }
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if entity.unique_id.startswith(prefix) and entity.unique_id not in keep:
@@ -361,48 +344,25 @@ class ClimateSensor(UrbanWeatherEntity, SensorEntity):
 
     def _station_checks(self) -> list[dict[str, Any]]:
         """Describe this estimate without changing the historical used-only list."""
-        coordinator = self.coordinator
-        data = coordinator.data
-        used = {(r.reference, r.code): r.measurement for r in data.used}
-        # A selected sensor may only be its station's wind sensor by now.
-        listed = {
-            (hub.provider.network.id, sensor.id): station
-            for hub, station in coordinator.temperature_stations
-            for sensor in (station.temperature_sensor, station.wind_sensor)
-            if sensor
-        }
+        temperature = self.coordinator.data.temperature
         checks: list[dict[str, Any]] = []
-        for network, sensor_id in _selected_stations(coordinator):
-            station = listed.get((network, sensor_id))
-            if station is None:
-                checks.append(
-                    {
-                        "network": network,
-                        "code": sensor_id,
-                        "reason": Exclusion.UNLISTED.value,
-                    }
-                )
-                continue
-            key = (network == coordinator.hub.provider.network.id, station.code)
-            rejection = data.rejected.get(key)
-            row = rejection.measurement if rejection else used.get(key)
+        for selected in self.coordinator.selected_stations():
             check: dict[str, Any] = {
-                "network": network,
-                "code": station.code,
-                "name": station.district or station.name or station.code,
+                "network": selected.network_id,
+                "code": selected.code,
             }
-            if rejection:
-                check["reason"] = rejection.reason.value
-            if row:
+            if selected.station:
+                check["name"] = selected.name
+            if selected.exclusion:
+                check["reason"] = selected.exclusion.value
+            if row := selected.measurement:
                 check["timestamp"] = row.timestamp.isoformat()
                 for field in (Field.TEMPERATURE, Field.HUMIDITY):
                     value = row.values.get(field)
                     if value is not None and math.isfinite(value):
                         check[field.value] = value
-                if "temperature" in check and data.temperature is not None:
-                    check["deviation_k"] = round(
-                        check["temperature"] - data.temperature, 2
-                    )
+                if "temperature" in check and temperature is not None:
+                    check["deviation_k"] = round(check["temperature"] - temperature, 2)
             checks.append(check)
         return checks
 

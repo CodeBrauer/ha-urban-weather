@@ -1,4 +1,4 @@
-<!-- source: fc133d805276485e4e2da87efcbb28ceb04b7384 -->
+<!-- source: f79f394e5cc3d83227050c4b4e152bb72a053369 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -93,6 +93,60 @@ Entität auch nachts Regen. Sonst wird der Zustand aus der Globalstrahlung gesch
 ![Details der Wetter-Entität](../screenshots/09-weather.png){ width="480" }
 
 ![Werte im Dashboard](../screenshots/07-dashboard.png)
+
+## Aktion: Stationen abrufen
+
+`urban_weather.get_stations` gibt die gewählten Temperaturstationen eines Standorts zurück,
+die nächste zuerst, für Skripte, Templates und Dashboard-Karten. Die Werte stammen aus der
+letzten Aktualisierung; die Aktion sendet keine Abfrage an das Messnetz. Probiere sie unter
+**Entwicklerwerkzeuge → Aktionen** aus, dort wählst du den Standort nach Namen.
+
+```yaml
+action: urban_weather.get_stations
+data:
+  config_entry_id: 01JEXAMPLE0000000000000000
+response_variable: result
+```
+
+```yaml
+stations:
+  - network: mannheim
+    code: 2507LH096
+    name: Seckenheim
+    distance_km: 0.44
+    local_climate_zone: 6
+    used: true
+    reason: null
+    timestamp: "2026-12-24T09:50:00+00:00"
+    temperature: 4.2
+    humidity: 81.0
+```
+
+| Feld | Inhalt |
+|---|---|
+| `network` | Messnetz der Station, `opensensemap` bei hinzugefügten Boxen |
+| `code`, `name` | Code der Station (bei openSenseMap die Box-ID) und Name; ohne Namen der Code |
+| `distance_km` | Entfernung vom Standort in Kilometern |
+| `local_climate_zone` | Lokale Klimazone von 1 bis 17 (nur Mannheim) |
+| `used` | `true`, wenn die Temperatur in die kombinierte Temperatur eingeht |
+| `reason` | Warum die Station nicht verwendet wird, siehe [So wird ein Messwert geprüft](stations.md#so-wird-ein-messwert-gepruft) |
+| `timestamp` | Zeitpunkt des letzten Messwerts der Station |
+| `temperature` | Temperatur in °C |
+| `humidity` | Relative Luftfeuchte in % |
+
+Alle Felder sind immer da, ein fehlender Wert ist `null`. Die Einheiten richten sich nicht
+nach dem Einheitensystem von Home Assistant. Ausreißer behalten ihre Werte; jede andere nicht
+verwendete Station hat keine Temperatur und Luftfeuchte. Fehlt eine Station in der
+Stationsliste des Messnetzes, steht die Sensor-ID als Code und Name da.
+
+Die Aktion schlägt fehl, wenn der Standort nicht geladen ist oder seine Entitäten nicht
+verfügbar sind.
+
+Dieses Template findet die wärmste Station in der Antwort:
+
+```jinja
+{{ (result.stations | rejectattr('temperature', 'none') | max(attribute='temperature')).name }}
+```
 
 ## Wenn Werte fehlen
 

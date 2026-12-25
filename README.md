@@ -92,6 +92,8 @@ usable in Home Assistant.
   nearby.
 - **Reconfigure** to move a location, **options** to change stations, update interval,
   dew point correction and whether the station sensors show on the Home Assistant map.
+- **Action** `urban_weather.get_stations` returns a location's stations with their values for
+  scripts, templates and dashboard cards.
 - **Diagnostics** download (coordinates redacted).
 - English and German.
 
