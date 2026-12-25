@@ -96,7 +96,7 @@ irradiance.
 
 `urban_weather.get_stations` returns the selected temperature stations of a location, nearest
 first, for scripts, templates and dashboard cards. The values come from the last update; the
-action sends no request to the network. Try it under **Developer tools → Actions**, where you
+action sends no request to the network. Try it under *Settings → Tools → Actions*, where you
 choose the location by name.
 
 ```yaml
@@ -123,7 +123,7 @@ stations:
 | Field | Content |
 |---|---|
 | `network` | Network of the station, `opensensemap` for added boxes |
-| `code`, `name` | Station code (box id for openSenseMap) and name; without a name the code |
+| `code`, `name` | Station code (box id for openSenseMap) and name; without a name the code. The code identifies a station: in Mannheim the name is the district, which stations can share. |
 | `distance_km` | Distance from the location in kilometres |
 | `local_climate_zone` | Local Climate Zone from 1 to 17 (Mannheim only) |
 | `used` | `true` if the temperature is part of the combined temperature |
