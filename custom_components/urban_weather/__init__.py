@@ -33,6 +33,7 @@ from .providers.netatmo import NETATMO
 from .providers.netatmo_account import async_update_issues
 from .providers.opensensemap import OPENSENSEMAP
 from .selection import ExtraStations
+from .services import async_setup_services
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -55,9 +56,10 @@ CONFIG_SCHEMA = probatio.Schema(
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Read the YAML configuration."""
+    """Read the YAML configuration and register the actions."""
     if not config.get(DOMAIN, {}).get(CONF_OPENSENSEMAP, True):
         hass.data[DATA_TURNED_OFF] = frozenset({OPENSENSEMAP.id})
+    async_setup_services(hass)
     return True
 
 

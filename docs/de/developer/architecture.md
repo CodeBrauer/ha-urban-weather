@@ -1,4 +1,4 @@
-<!-- source: dd4afe10fa699813223aa4a5350df4309867c8dd -->
+<!-- source: 57fb8f517fbbc82f5ffa56824deebb213abb4868 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -81,6 +81,7 @@ Flows und Entitäten:
 | `coordinator.py` | `ClimateCoordinator`: Abfragen, Nachholen, gehaltene Werte, Reparaturhinweise |
 | `aggregation.py` | Plausibilität, Ausreißer, Mediane und abgeleitete Werte |
 | `sensor.py`, `weather.py` | Entitäten; Schätzung des Wetterzustands |
+| `services.py` | Die Aktion `get_stations`; ihre Antwort ist öffentliche Schnittstelle |
 | `repairs.py` | Fix-Flows für die Reparaturhinweise |
 | `diagnostics.py` | Diagnose mit entfernten Koordinaten |
 | `geo.py` | Entfernung, Richtung und Clustering ohne Home-Assistant-Imports (auch vom Build-Skript genutzt) |

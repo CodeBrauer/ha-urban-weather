@@ -80,6 +80,7 @@ Flows and entities:
 | `coordinator.py` | `ClimateCoordinator`: polling, catch-up, kept values, repair issues |
 | `aggregation.py` | Plausibility, outliers, medians and derived values |
 | `sensor.py`, `weather.py` | Entities; the weather condition estimate |
+| `services.py` | The `get_stations` action; its response is public interface |
 | `repairs.py` | Fix flows for the repair issues |
 | `diagnostics.py` | Diagnostics with redacted coordinates |
 | `geo.py` | Distance, bearing and clustering without Home Assistant imports (also used by the build script) |

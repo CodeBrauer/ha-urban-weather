@@ -99,6 +99,8 @@ Home Assistant nutzbar.
 - **Neu konfigurieren**, um einen Standort zu verschieben, **Optionen** für Stationen,
   Aktualisierungsintervall, Taupunkt-Korrektur und die Anzeige der Stationssensoren auf der
   Home-Assistant-Karte.
+- **Aktion** `urban_weather.get_stations` liefert die Stationen eines Standorts mit ihren
+  Werten für Skripte, Templates und Dashboard-Karten.
 - **Diagnose-Download** (Koordinaten geschwärzt).
 - Deutsch und Englisch.
 

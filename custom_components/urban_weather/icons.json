@@ -20,5 +20,10 @@
         "default": "mdi:clock-outline"
       }
     }
+  },
+  "services": {
+    "get_stations": {
+      "service": "mdi:map-marker-multiple"
+    }
   }
 }

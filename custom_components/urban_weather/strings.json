@@ -255,6 +255,18 @@
       }
     }
   },
+  "services": {
+    "get_stations": {
+      "name": "Get stations",
+      "description": "Returns the selected temperature stations of a location with their values from the last update. Sends no request to the network.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Location",
+          "description": "The location whose stations are returned."
+        }
+      }
+    }
+  },
   "exceptions": {
     "no_recent_data": {
       "message": "None of the selected stations delivered data recently."
