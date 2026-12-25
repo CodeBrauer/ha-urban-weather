@@ -191,7 +191,7 @@ class NetatmoAccount:
                 msg = f"No access token from Netatmo: {type(err).__name__}"
                 raise ApiConnectionError(msg) from err
             except (AttributeError, TypeError) as err:
-                LOGGER.debug("Unexpected token interface: %s", type(err).__name__)
+                LOGGER.debug("Unexpected Netatmo integration: %s", type(err).__name__)
             if not isinstance(token, str):
                 problem = AccountProblem.INCOMPATIBLE
         async_update_issues(self._hass, problem)
