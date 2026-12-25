@@ -10,10 +10,10 @@ LOGGER: Logger = getLogger(__package__)
 
 DOMAIN = "urban_weather"
 REPOSITORY_URL = "https://github.com/CodeBrauer/ha-urban-weather"
+# Documentation page of a network.
+NETWORK_INFO_URL = "https://codebrauer.github.io/ha-urban-weather/networks/{network}/"
 # Why openSenseMap is experimental and what is limited.
-EXPERIMENTAL_INFO_URL = (
-    "https://codebrauer.github.io/ha-urban-weather/networks/opensensemap/"
-)
+EXPERIMENTAL_INFO_URL = NETWORK_INFO_URL.format(network="opensensemap")
 
 REQUEST_TIMEOUT_S = 15
 DEFAULT_RETRY_AFTER_S = 120
@@ -150,6 +150,8 @@ class NetworkAccess(StrEnum):
     OPEN = "open"
     # Undocumented interface or no stated licence; may break or be removed.
     UNOFFICIAL = "unofficial"
+    # Documented interface that each user reads with an own, free account.
+    OWN_CREDENTIALS = "own_credentials"
 
 
 class Field(StrEnum):

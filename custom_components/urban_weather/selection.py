@@ -27,6 +27,7 @@ from .const import (
     LOGGER,
     MAP_CANDIDATE_STATIONS,
     MAX_SELECTED_STATIONS,
+    NETWORK_INFO_URL,
     NO_WIND_SENSOR,
     SCAN_INTERVAL_CHOICES_MIN,
     WIND_CANDIDATE_STATIONS,
@@ -44,7 +45,7 @@ from .hub import (
     requests_per_hour,
 )
 from .provider import Area, BulkProvider, required
-from .providers import AREA_PROVIDERS
+from .providers import ACCOUNT_NETWORKS, AREA_PROVIDERS
 from .stations import Recommendation, Station, nearest, recommend
 
 if TYPE_CHECKING:
@@ -102,12 +103,18 @@ class ExtraStations:
 async def async_extra_stations(
     hass: HomeAssistant, network_id: str, latitude: float, longitude: float
 ) -> ExtraStations | None:
-    """Return the area network stations a city network location can add, if any."""
+    """
+    Return the area network stations a city network location can add, if any.
+
+    Networks read with the user's own account are not offered.
+    """
     if network_id in AREA_PROVIDERS:
         return None
     area = Area.around(latitude, longitude)
     for area_network_id in AREA_PROVIDERS:
-        if not network_active(hass, area_network_id):
+        if area_network_id in ACCOUNT_NETWORKS or not network_active(
+            hass, area_network_id
+        ):
             continue
         hub = await async_get_hub(hass, area_network_id, area)
         try:
@@ -159,7 +166,12 @@ class StationSelection:
             else 0
         )
         self.recommendation: Recommendation | None = recommend(
-            stations, self.latitude, self.longitude, environment, self.radius
+            stations,
+            self.latitude,
+            self.longitude,
+            environment,
+            self.radius,
+            several=hub.provider.network.recommend_several,
         )
         self._translations: dict[str, str] | None = None
 
@@ -400,8 +412,8 @@ class StationSelection:
         if network.crowd_sourced:
             notes.append(self.translate("network_access", "crowd_sourced"))
         if network.experimental:
-            note = self.translate("network_access", "experimental")
-            notes.append(note.format(url=EXPERIMENTAL_INFO_URL))
+            note = self.translate("network_access", f"experimental_{network.id}")
+            notes.append(note.format(url=NETWORK_INFO_URL.format(network=network.id)))
         return "".join(f"\n\n{note}" for note in notes)
 
     def distance_text(self, station: Station) -> str:

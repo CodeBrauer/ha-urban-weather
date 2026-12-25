@@ -319,11 +319,12 @@ class ClimateHub:
         return SENSOR_LIST_MAX_AGE
 
     async def _async_fetch_sensor_list(self) -> dict[str, Any] | None:
-        if self._sensor_limiter.wait_time():
-            LOGGER.debug("Sensor list budget exhausted, using stored copy")
-            return None
-        self._sensor_limiter.acquire()
         try:
+            self.provider.check_access()
+            if self._sensor_limiter.wait_time():
+                LOGGER.debug("Sensor list budget exhausted, using stored copy")
+                return None
+            self._sensor_limiter.acquire()
             return await self.provider.async_get_station_payload()
         except ApiRateLimitError as err:
             self._block(err.retry_after)
@@ -423,6 +424,7 @@ class ClimateHub:
                 failed_at, error = self._shared_failure
                 if now - failed_at < failure_ttl:
                     raise error
+            self.provider.check_access()
             if wait := self._measurement_limiter.wait_time():
                 raise RequestDeferredError(wait)
             self._measurement_limiter.acquire()
@@ -434,8 +436,14 @@ class ClimateHub:
                 self._block(err.retry_after)
                 self._log_rate_limit(err.retry_after)
                 raise RequestDeferredError(err.retry_after) from err
+            except RequestDeferredError:
+                # The provider has a budget of its own, shared by several hubs.
+                raise
             except ApiError as err:
-                if self._shared_interval():
+                if self._shared_interval() or (
+                    isinstance(self.provider, BulkProvider)
+                    and self.provider.retries_requests
+                ):
                     self._shared_failure = (dt_util.utcnow(), err)
                 raise
             self._shared_failure = None

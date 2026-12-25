@@ -38,6 +38,7 @@ class RecommendationReason(StrEnum):
     NEAREST_CLOSE = "nearest_close"
     NEAREST_TOO_FAR = "nearest_too_far"
     NEAREST_OTHER_ENVIRONMENT = "nearest_other_environment"
+    SEVERAL = "several"
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,12 +147,14 @@ class Recommendation:
     nearest: Station
 
 
-def recommend(
+def recommend(  # noqa: PLR0913
     stations: Iterable[Station],
     latitude: float,
     longitude: float,
     environment: Environment,
     radius_m: float,
+    *,
+    several: bool = False,
 ) -> Recommendation | None:
     """
     Pick the nearest station if it represents the location, else several to average.
@@ -159,6 +162,7 @@ def recommend(
     The nearest street-level station is used alone when it is close enough and has
     the same surroundings. Otherwise up to RECOMMENDED_STATIONS stations within the
     radius are averaged, same surroundings first, filled up with the closest others.
+    With `several`, the nearest station is never used alone.
     """
     by_distance = nearest(stations, latitude, longitude)
     candidates = [
@@ -171,7 +175,7 @@ def recommend(
     wind_station = next((s for s in by_distance if s.wind_sensor), None)
     closest = candidates[0]
     closest_distance = closest.distance_to(latitude, longitude)
-    if closest_distance <= SINGLE_STATION_MAX_DISTANCE_M:
+    if closest_distance <= SINGLE_STATION_MAX_DISTANCE_M and not several:
         if closest.environment == environment:
             return Recommendation(
                 [closest], wind_station, RecommendationReason.NEAREST_FITS, closest
@@ -190,9 +194,10 @@ def recommend(
     same = [station for station in within if station.environment == environment]
     others = [station for station in within if station.environment != environment]
     picked = (same + others)[:RECOMMENDED_STATIONS]
-    reason = (
-        RecommendationReason.NEAREST_TOO_FAR
-        if closest_distance > SINGLE_STATION_MAX_DISTANCE_M
-        else RecommendationReason.NEAREST_OTHER_ENVIRONMENT
-    )
+    if several:
+        reason = RecommendationReason.SEVERAL
+    elif closest_distance > SINGLE_STATION_MAX_DISTANCE_M:
+        reason = RecommendationReason.NEAREST_TOO_FAR
+    else:
+        reason = RecommendationReason.NEAREST_OTHER_ENVIRONMENT
     return Recommendation(picked, wind_station, reason, closest)

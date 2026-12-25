@@ -23,6 +23,7 @@ from custom_components.urban_weather.provider import (
 from custom_components.urban_weather.providers import AREA_PROVIDERS, PROVIDERS
 from custom_components.urban_weather.providers.geojson import GeoJsonProvider
 from custom_components.urban_weather.providers.mannheim import MANNHEIM
+from custom_components.urban_weather.providers.netatmo import NETATMO
 from custom_components.urban_weather.providers.opensensemap import (
     OPENSENSEMAP,
     OpenSenseMapProvider,
@@ -52,6 +53,7 @@ SCRIPT = Path(__file__).parent.parent / "scripts" / "health_check.py"
 MAX_AGE = timedelta(minutes=40)
 # Taken before the autouse fixture `only_mannheim` removes them for each test.
 CREATE_OPENSENSEMAP = AREA_PROVIDERS[OPENSENSEMAP.id]
+CREATE_NETATMO = AREA_PROVIDERS[NETATMO.id]
 CREATE_ZURICH = PROVIDERS[ZURICH.id]
 
 
@@ -278,12 +280,15 @@ def test_expired_checks_are_archived_by_month(
 
 
 async def test_check_all_builds_every_provider(script: ModuleType) -> None:
-    """Each network in PROVIDERS and AREA_PROVIDERS is checked with its name."""
+    """Each network is checked with its name, except those needing an account."""
     result = script.Result(script.Status.OK)
     check = AsyncMock(return_value=result)
     with (
         patch.object(script, "async_check", check),
-        patch.dict(AREA_PROVIDERS, {OPENSENSEMAP.id: CREATE_OPENSENSEMAP}),
+        patch.dict(
+            AREA_PROVIDERS,
+            {OPENSENSEMAP.id: CREATE_OPENSENSEMAP, NETATMO.id: CREATE_NETATMO},
+        ),
     ):
         results = await script.async_check_all(MEASURED_AT)
     assert results == {

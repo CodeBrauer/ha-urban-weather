@@ -13,10 +13,14 @@
       },
       "network": {
         "title": "Network",
-        "description": "Stations of these climate networks are in range of this place; the distance is to the nearest station of each. The nearest city network is pre-selected. A crowd-sourced network consists of private stations of varying quality and is only used when you choose it.{experimental_note}",
+        "description": "Stations of these climate networks are in range of this place; the distance is to the nearest station of each. A network without a distance is read with your own account; its stations are only loaded when you choose it. The nearest city network is pre-selected. A crowd-sourced network consists of private stations of varying quality and is only used when you choose it.{experimental_note}",
         "data": {
           "network": "Network"
         }
+      },
+      "account": {
+        "title": "Connect your Netatmo account",
+        "description": "{network} is read with your own, free Netatmo account through the Netatmo integration of Home Assistant. A Netatmo device is not needed.\n\n1. Check on the [Weathermap]({map_url}) that there are stations near this place.\n2. Create an app at [dev.netatmo.com]({app_url}). Client ID and client secret are shown after saving.\n3. Set up the [Netatmo integration]({core_url}) with these credentials of your own, not through Home Assistant Cloud.\n4. Come back here and submit.\n\nNetatmo allows private, non-commercial use only. [Details]({info_url})"
       },
       "reconfigure": {
         "title": "Move location",
@@ -69,15 +73,23 @@
       "over_budget": "Too many API requests per hour. Select fewer stations or a longer update interval in the options.",
       "unknown_station": "One of the selected stations is unknown. Reload the page and try again.",
       "radius_out_of_range": "Choose a search radius between {min_radius} m and {max_radius} km.",
-      "too_many_unlimited_stations": "Select at most {unlimited_stations} stations."
+      "too_many_unlimited_stations": "Select at most {unlimited_stations} stations.",
+      "netatmo_missing": "The Netatmo integration is not set up yet.",
+      "netatmo_cloud": "The Netatmo integration is linked through Home Assistant Cloud. Remove it and set it up again with an app of your own.",
+      "netatmo_not_loaded": "The Netatmo integration is set up but not running. Check it under *Settings → Devices & services*.",
+      "netatmo_incompatible": "This version of Home Assistant does not offer the access to the Netatmo account that is needed here. Check for an update of Urban Weather."
     },
     "abort": {
       "already_configured": "This location is already configured.",
       "cannot_connect": "The station list could not be loaded from {host}. Try again later.",
+      "no_stations_in_range": "There is no station of {network} within 10 km of this place.",
       "reconfigure_successful": "The location was updated.",
       "reconfigure_successful_extra_removed": "The location was updated. The added openSenseMap stations were removed because the station list for the new area could not be loaded.",
       "budget_used": "The other locations of {network} already use {others} of at most {budget} API requests per hour, so there is no room for this location. Choose a longer update interval or fewer stations in the options of another location of this network, or remove one, then try again.",
       "opensensemap_turned_off": "openSenseMap is turned off in `configuration.yaml` (`urban_weather: opensensemap: false`). Turn it on again and restart Home Assistant to change this location."
+    },
+    "progress": {
+      "load_stations": "Loading the stations of {network}. This takes about half a minute, because the number of requests per second is limited."
     }
   },
   "options": {
@@ -148,8 +160,10 @@
     "network_access": {
       "options": {
         "unofficial": "**Unofficial source:** this network publishes its values without a documented interface or a stated licence. It may stop working or be removed in a later release.",
+        "own_credentials": "**Own credentials:** this network is read with your own account and its request quota. Private, non-commercial use only.",
         "crowd_sourced": "**Crowd-sourced network:** the stations belong to private persons, schools and projects, and their siting is not checked. Values can read too high in the sun or stay at 100 % humidity. Choose several stations: the median and the outlier filter make up for part of it.",
-        "experimental": "**Experimental:** openSenseMap moved to a new platform with a new API that may still change, so stations may be missing or stop working for a while. [Details]({url})"
+        "experimental_opensensemap": "**Experimental:** openSenseMap moved to a new platform with a new API that may still change, so stations may be missing or stop working for a while. [Details]({url})",
+        "experimental_netatmo": "**Experimental:** Netatmo Weathermap needs your own free Netatmo account and app, and its request limits may change. [Details]({url})"
       }
     },
     "network_kind": {
@@ -163,7 +177,8 @@
         "nearest_fits": "The nearest station **{station}** ({distance}) has the same surroundings and is used on its own.",
         "nearest_close": "The nearest station **{station}** ({distance}) is close enough to be used on its own.",
         "nearest_too_far": "The nearest station **{station}** is {distance} away. Recommended: the combination of {count} stations around you.",
-        "nearest_other_environment": "The nearest station **{station}** ({distance}) has other surroundings ({environment}). Recommended: the combination of {count} stations, same surroundings first."
+        "nearest_other_environment": "The nearest station **{station}** ({distance}) has other surroundings ({environment}). Recommended: the combination of {count} stations, same surroundings first.",
+        "several": "Recommended: the combination of the {count} nearest stations, as a single private station can be far off. The nearest one is **{station}** ({distance})."
       }
     },
     "map_page": {
@@ -382,6 +397,18 @@
           }
         }
       }
+    },
+    "netatmo_missing": {
+      "title": "Netatmo account is missing",
+      "description": "Locations of the Netatmo Weathermap are read with the account of the Netatmo integration, which is not set up or is disabled. Set it up with an app of your own; the locations continue by themselves."
+    },
+    "netatmo_cloud": {
+      "title": "Netatmo is linked through Home Assistant Cloud",
+      "description": "Locations of the Netatmo Weathermap need a Netatmo app of your own. Remove the Netatmo integration and set it up again with your own credentials instead of Home Assistant Cloud."
+    },
+    "netatmo_incompatible": {
+      "title": "No access to the Netatmo account",
+      "description": "The Netatmo integration of this Home Assistant version does not offer its access token the way Urban Weather expects it. Locations of the Netatmo Weathermap get no new values. Check for an update of Urban Weather, or report the problem."
     }
   }
 }
