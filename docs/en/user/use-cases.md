@@ -6,7 +6,7 @@ notification service to your installation.
 
 | Use case | Entities | Idea |
 |---|---|---|
-| Heating, heat pump | Temperature | Outdoor sensor for the heating curve, without a sensor of your own on the north wall |
+| Heating, heat pump | Temperature | Outdoor temperature for thermostats and the heating curve |
 | Frost warning for plants | Temperature, dew point | Bring the pots in when frost or hoarfrost is coming |
 | Ventilating, mould | Absolute humidity | Open the windows only when the outdoor air is drier than the indoor air |
 | Cooling at night | Temperature | Open the windows instead of running the air conditioning when outside is cooler |
@@ -14,6 +14,51 @@ notification service to your installation.
 | Heat protection | Apparent temperature, temperature | Warn on hot days and tropical nights, for example for older relatives |
 | Watering | Temperature, global irradiance | Water more after a hot, sunny day |
 | Car, bike | Temperature, dew point | Warn of frost on the windscreen or slippery roads in the morning |
+
+## Heating and thermostats
+
+Thermostat integrations with an outdoor sensor input can use the location's temperature
+sensor instead of one on your house wall:
+
+- [Versatile Thermostat](https://www.versatile-thermostat.org/en/docs/base-attributes/#choosing-basic-attributes):
+  select it as *Outdoor temperature sensor entity id*. Its
+  [TPI algorithm](https://www.versatile-thermostat.org/en/docs/algorithms/#the-tpi-algorithm)
+  heats more the colder it is outside.
+- [Better Thermostat](https://better-thermostat.org/deep-explanations/summer-mode/): select it
+  as *Outdoor temperature sensor*. The heating stays off once the outdoor temperature,
+  averaged over about a day, reaches the threshold you set.
+
+When the location has [no recent value](entities.md#when-values-are-missing), the sensor
+becomes unavailable. Better Thermostat goes on with what it last knew, and heats if it knows
+nothing. Versatile Thermostat keeps the last value too, but by default an `over_switch` or
+`over_valve` thermostat heating at 50 % or more goes into safety mode after 60 minutes
+without a new one. You can
+[leave the outdoor sensor out of that check](https://www.versatile-thermostat.org/en/docs/feature-advanced/#global-advanced-configuration).
+
+A heat pump or boiler with a weather-compensated heating curve can use the value too, if it
+accepts an external outdoor temperature, for example through its integration, ESPHome or
+Modbus. Send it from a template sensor that falls back to a weather entity of another
+integration, so there is a number as long as either source works:
+
+```yaml
+template:
+  - sensor:
+      - name: "Heating outdoor temperature"
+        unique_id: heating_outdoor_temperature
+        device_class: temperature
+        unit_of_measurement: "°C"
+        state: >
+          {{ states('sensor.home_temperature')
+             if has_value('sensor.home_temperature')
+             else state_attr('weather.forecast_home', 'temperature') }}
+        availability: >
+          {{ has_value('sensor.home_temperature')
+             or state_attr('weather.forecast_home', 'temperature') is not none }}
+```
+
+!!! warning "Not a replacement for a safety sensor"
+    The value describes your part of town, not your house. If your heating system needs its
+    own outdoor sensor for safe operation, such as frost protection, keep it connected.
 
 ## Frost warning for plants
 
