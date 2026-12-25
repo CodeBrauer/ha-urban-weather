@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -63,6 +64,32 @@ if TYPE_CHECKING:
     from .stations import Station
 
 type UrbanWeatherConfigEntry = ConfigEntry[ClimateCoordinator]
+
+
+@dataclass(frozen=True, slots=True)
+class SelectedStation:
+    """A selected temperature station and its part in the current estimate."""
+
+    network_id: str
+    sensor_id: str
+    # None if the station list lacks the station.
+    station: Station | None
+    # Why the temperature is not used, None if it is.
+    exclusion: Exclusion | None
+    # The used or rejected reading, if there is one.
+    measurement: Measurement | None
+
+    @property
+    def code(self) -> str:
+        """Station code; the sensor id stands in for an unlisted station."""
+        return self.station.code if self.station else self.sensor_id
+
+    @property
+    def name(self) -> str:
+        """Readable name, falling back to the code."""
+        if self.station is None:
+            return self.code
+        return self.station.district or self.station.name or self.code
 
 
 def issue_id(entry_id: str, kind: str, sensor_id: str) -> str:
@@ -206,6 +233,54 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         if self.wind_station and self.wind_station.wind_sensor:
             sensors.append(self.wind_station.wind_sensor)
         return sensors
+
+    @property
+    def selected_sensors(self) -> list[tuple[str, str]]:
+        """Network and sensor ids of the selection, also those absent from the list."""
+        options = self.config_entry.options
+        selected = [
+            (self.hub.provider.network.id, options.get(CONF_TEMPERATURE_SENSORS, []))
+        ]
+        if extra := ExtraNetwork.from_options(options):
+            selected.append((extra.network_id, list(extra.sensor_ids)))
+        return [
+            (network_id, sensor_id)
+            for network_id, sensor_ids in selected
+            for sensor_id in sensor_ids
+        ]
+
+    def selected_stations(self) -> list[SelectedStation]:
+        """Match the selected stations with their readings of the last update."""
+        used = {(r.reference, r.code): r.measurement for r in self.data.used}
+        # A selected sensor may only be its station's wind sensor by now.
+        listed = {
+            (hub.provider.network.id, sensor.id): station
+            for hub, station in self.temperature_stations
+            for sensor in (station.temperature_sensor, station.wind_sensor)
+            if sensor
+        }
+        selected = []
+        for network_id, sensor_id in self.selected_sensors:
+            station = listed.get((network_id, sensor_id))
+            if station is None:
+                selected.append(
+                    SelectedStation(
+                        network_id, sensor_id, None, Exclusion.UNLISTED, None
+                    )
+                )
+                continue
+            key = (network_id == self.hub.provider.network.id, station.code)
+            rejection = self.data.rejected.get(key)
+            selected.append(
+                SelectedStation(
+                    network_id,
+                    sensor_id,
+                    station,
+                    rejection.reason if rejection else None,
+                    rejection.measurement if rejection else used.get(key),
+                )
+            )
+        return selected
 
     def provides(self, field: Field) -> bool:
         """Return True if a sensor the field is read from measures it."""

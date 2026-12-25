@@ -92,6 +92,59 @@ irradiance.
 
 ![Values on a dashboard](../screenshots/07-dashboard.png)
 
+## Action: get stations
+
+`urban_weather.get_stations` returns the selected temperature stations of a location, nearest
+first, for scripts, templates and dashboard cards. The values come from the last update; the
+action sends no request to the network. Try it under **Developer tools → Actions**, where you
+choose the location by name.
+
+```yaml
+action: urban_weather.get_stations
+data:
+  config_entry_id: 01JEXAMPLE0000000000000000
+response_variable: result
+```
+
+```yaml
+stations:
+  - network: mannheim
+    code: 2507LH096
+    name: Seckenheim
+    distance_km: 0.44
+    local_climate_zone: 6
+    used: true
+    reason: null
+    timestamp: "2026-12-24T09:50:00+00:00"
+    temperature: 4.2
+    humidity: 81.0
+```
+
+| Field | Content |
+|---|---|
+| `network` | Network of the station, `opensensemap` for added boxes |
+| `code`, `name` | Station code (box id for openSenseMap) and name; without a name the code |
+| `distance_km` | Distance from the location in kilometres |
+| `local_climate_zone` | Local Climate Zone from 1 to 17 (Mannheim only) |
+| `used` | `true` if the temperature is part of the combined temperature |
+| `reason` | Why the station is not used, see [How a reading is checked](stations.md#how-a-reading-is-checked) |
+| `timestamp` | Time of the station's last reading |
+| `temperature` | Temperature in °C |
+| `humidity` | Relative humidity in % |
+
+Every field is always there, a missing value is `null`. Units do not follow the unit system
+of Home Assistant. Outliers keep their values; any other unused station has no temperature
+and humidity. A station missing from the network's station list has the sensor ID as code and
+name.
+
+The action fails if the location is not loaded or its entities are unavailable.
+
+This template finds the warmest station in the response:
+
+```jinja
+{{ (result.stations | rejectattr('temperature', 'none') | max(attribute='temperature')).name }}
+```
+
 ## When values are missing
 
 The integration skips measurements dated more than two minutes in the future. If the

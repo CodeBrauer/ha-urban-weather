@@ -114,6 +114,7 @@ from .common import (
     without_sensor,
 )
 from .test_repairs import fix_step, start_fix
+from .test_services import get_stations
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -1095,6 +1096,16 @@ async def test_city_location_adds_boxes_in_the_options(
     assert float(states["pressure"].state) == pytest.approx(984.86, abs=0.01), (
         "the warm box keeps its pressure"
     )
+    stations = {s["code"]: s for s in await get_stations(hass, entry.entry_id)}
+    assert len(stations) == 3
+    assert stations[BOX_PRESSURE]["network"] == OPENSENSEMAP.id
+    assert stations[BOX_PRESSURE]["used"] is True
+    assert stations[BOX_PRESSURE]["local_climate_zone"] is None
+    assert stations[OPENSENSEMAP_WARM]["reason"] == "outlier"
+    assert stations[OPENSENSEMAP_WARM]["temperature"] == pytest.approx(26.98), (
+        "the action keeps the value of an outlier"
+    )
+    assert boxes_at_home.call_count == 2, "the action sends no request"
     [device] = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
     assert device.model == f"{MANNHEIM.name} + openSenseMap"
     assert device.manufacturer == MANNHEIM.operator
