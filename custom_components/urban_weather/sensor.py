@@ -291,7 +291,7 @@ async def async_setup_entry(
         StationTemperatureSensor(coordinator, hub, station)
         for hub, station in coordinator.temperature_stations
     ]
-    _remove_deselected_stations(hass, entry)
+    _update_station_registry(hass, entry)
     async_add_entities(
         [
             *(
@@ -304,14 +304,15 @@ async def async_setup_entry(
     )
 
 
-def _remove_deselected_stations(
+def _update_station_registry(
     hass: HomeAssistant, entry: UrbanWeatherConfigEntry
 ) -> None:
     """
     Remove the sensors of stations that are no longer selected from the registry.
 
-    A selected station missing from the station list keeps its registry entry, so
-    its sensor comes back with its customisations when the station does.
+    The sensor of a station with replaced hardware moves to the new sensor id. A
+    selected station missing from the station list keeps its registry entry, so its
+    sensor comes back with its customisations when the station does.
     """
     registry = er.async_get(hass)
     prefix = f"{entry.entry_id}_{STATION_KEY_PREFIX}_"
@@ -319,8 +320,19 @@ def _remove_deselected_stations(
         f"{entry.entry_id}_{station_key(network_id, sensor_id)}"
         for network_id, sensor_id in entry.runtime_data.selected_sensors
     }
-    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if entity.unique_id.startswith(prefix) and entity.unique_id not in keep:
+    hub = entry.runtime_data.hub
+    network_prefix = f"{prefix}{hub.provider.network.id}_"
+    entities = er.async_entries_for_config_entry(registry, entry.entry_id)
+    taken = {entity.unique_id for entity in entities}
+    for entity in entities:
+        if not entity.unique_id.startswith(prefix) or entity.unique_id in keep:
+            continue
+        successor = hub.successor(entity.unique_id.removeprefix(network_prefix))
+        unique_id = f"{network_prefix}{successor}"
+        if unique_id in keep - taken:
+            registry.async_update_entity(entity.entity_id, new_unique_id=unique_id)
+            taken.add(unique_id)
+        else:
             registry.async_remove(entity.entity_id)
 
 

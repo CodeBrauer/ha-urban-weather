@@ -12,7 +12,7 @@ from unittest.mock import patch
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant.common import async_fire_time_changed
+from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.urban_weather.aggregation import Exclusion
 from custom_components.urban_weather.const import (
@@ -52,9 +52,11 @@ from .common import (
     add_location,
     karlsruhe_geojson,
     mannheim_provider,
+    notifications,
     respond,
     sensors_payload,
     store_sensor_list,
+    with_replaced_sensor,
     without_sensor,
     without_temperature,
 )
@@ -403,6 +405,96 @@ async def test_removed_station_creates_repair_issue(
     api.async_get_measurements.side_effect = respond(VALUES)
     await refresh_after(hass, coordinator, freezer, CACHE_EXPIRED)
     assert issue_registry.async_get_issue(DOMAIN, issue) is None
+
+
+async def test_locations_follow_replaced_sensors(
+    hass: HomeAssistant,
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Each location switches once to the new temperature and wind sensor."""
+    first = (await set_up(hass, api, [NEAREST_SENSOR, SECOND_SENSOR], 30)).config_entry
+    second = MockConfigEntry(
+        domain=DOMAIN,
+        title="Second",
+        data=dict(first.data),
+        options={**first.options, CONF_TEMPERATURE_SENSORS: [SECOND_SENSOR]},
+    )
+    second.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(second.entry_id)
+    entries = (first, second)
+
+    replaced = {
+        SECOND_SENSOR: SensorNotFoundError("gone"),
+        NEAREST_WIND_SENSOR: SensorNotFoundError("gone"),
+        "new": {Field.TEMPERATURE: 14.0},
+        "new_wind": {Field.WIND_SPEED: 4.0},
+    }
+    api.async_get_measurements.side_effect = respond({**VALUES, **replaced})
+    freezer.tick(timedelta(minutes=30))
+    for entry in entries:
+        await entry.runtime_data.async_refresh()
+        issue = issue_id(entry.entry_id, "station_removed", SECOND_SENSOR)
+        assert issue_registry.async_get_issue(DOMAIN, issue) is not None
+
+    api.async_get_sensors_payload.return_value = with_replaced_sensor(
+        NEAREST_WIND_SENSOR,
+        "new_wind",
+        payload=with_replaced_sensor(SECOND_SENSOR, "new"),
+    )
+    api.async_get_measurements.reset_mock()
+    freezer.tick(timedelta(days=1))
+    for entry in entries:
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+
+    assert first.options[CONF_TEMPERATURE_SENSORS] == [NEAREST_SENSOR, "new"]
+    assert second.options[CONF_TEMPERATURE_SENSORS] == ["new"]
+    for entry in entries:
+        assert entry.state is ConfigEntryState.LOADED
+        assert entry.options[CONF_WIND_SENSOR] == "new_wind"
+        assert entry.runtime_data.data.wind_speed == 4.0
+    assert not issue_registry.issues
+    requested = [call.args[0] for call in api.async_get_measurements.await_args_list]
+    assert sorted(requested) == sorted([NEAREST_SENSOR, "new", "new_wind"]), (
+        "each listed sensor once, no replaced one"
+    )
+    assert api.async_get_sensors_payload.await_count == 2
+    messages = notifications(hass)
+    assert len(messages) == 2
+    for entry, message in zip(entries, messages, strict=True):
+        assert entry.title in message
+
+    coordinators = [entry.runtime_data for entry in entries]
+    for coordinator in coordinators:
+        await refresh_after(hass, coordinator, freezer, timedelta(minutes=30))
+    assert [entry.runtime_data for entry in entries] == coordinators, (
+        "reloaded again without a replaced sensor"
+    )
+    assert len(notifications(hass)) == 2
+
+
+async def test_only_sensor_replaced_with_outdated_values(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """The update that finds the successor fails instead of keeping old values."""
+    coordinator = await set_up(hass, api, [SECOND_SENSOR])
+    entry = coordinator.config_entry
+    api.async_get_measurements.side_effect = respond(
+        {**VALUES, "new": {Field.TEMPERATURE: 14.0}}
+    )
+    api.async_get_sensors_payload.return_value = with_replaced_sensor(
+        SECOND_SENSOR, "new"
+    )
+    freezer.tick(timedelta(days=1))
+    await coordinator.async_refresh()
+    assert not coordinator.last_update_success, "values of yesterday shown as current"
+
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.runtime_data is not coordinator
+    assert entry.runtime_data.data.temperature == 14.0
 
 
 async def test_offline_station_creates_repair_issue_after_a_day(

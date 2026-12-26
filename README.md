@@ -193,7 +193,8 @@ The API still enforces its own limits.
 
 - If a station in the location's network delivers no data for 24 hours or the API no longer
   knows it, a repair issue appears. *Fix* lets you apply the recommendation or choose from a
-  list. For an added openSenseMap box, the offline repair removes only that box.
+  list. For an added openSenseMap box, the offline repair removes only that box. If only the
+  hardware of a station was replaced, the location switches to the new sensor by itself.
 - During an API outage the last values stay (see above), then the entities become
   unavailable. There is no repair issue for this, because there is nothing you can fix.
 

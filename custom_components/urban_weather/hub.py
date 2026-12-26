@@ -42,6 +42,7 @@ from .const import (
     UNUSED_REQUESTS_MAX_AGE_S,
     Field,
 )
+from .geo import distance_m
 from .provider import (
     ApiError,
     ApiRateLimitError,
@@ -297,6 +298,55 @@ def loses_role(sensor: ApiSensor, listed: ApiSensor | None) -> bool:
     return listed is None or not sensor.parameters & ROLE_FIELDS <= listed.parameters
 
 
+# Swapped hardware keeps the position, but other stations can be under 30 m away.
+SUCCESSOR_RADIUS_M = 15
+
+
+def _is_successor(sensor: ApiSensor, listed: ApiSensor) -> bool:
+    """Return True if a listed sensor has the name, role and place of a sensor."""
+    return (
+        listed.name == sensor.name
+        and not loses_role(sensor, listed)
+        and distance_m(
+            sensor.latitude, sensor.longitude, listed.latitude, listed.longitude
+        )
+        <= SUCCESSOR_RADIUS_M
+    )
+
+
+def find_successors(
+    old: Iterable[Station], new: Iterable[Station], known: Mapping[str, str]
+) -> dict[str, str]:
+    """
+    Return the new ids of sensors that a newer station list has under another id.
+
+    Names are reused elsewhere, so anything but exactly one match is no successor.
+    `known` are the successors found before. Hardware is reused as well: they are
+    dropped once the old id is listed again or the successor is no longer the same.
+    """
+    before, after = _sensors_by_id(old), _sensors_by_id(new)
+    found = {}
+    for sensor_id in before.keys() - after.keys():
+        matches = [
+            listed.id
+            for listed in after.values()
+            if _is_successor(before[sensor_id], listed)
+        ]
+        if len(matches) == 1:
+            found[sensor_id] = matches[0]
+    unchanged = {
+        sensor_id: sensor_id
+        for sensor_id in before.keys() & after.keys()
+        if _is_successor(before[sensor_id], after[sensor_id])
+    }
+    current = unchanged | found
+    return found | {
+        sensor_id: current[successor]
+        for sensor_id, successor in known.items()
+        if sensor_id not in after and successor in current
+    }
+
+
 class ClimateHub:
     """
     One instance per network, shared by the config entries of that network.
@@ -330,6 +380,7 @@ class ClimateHub:
         self._sensor_index: dict[str, Station] = {}
         self._sensors: dict[str, ApiSensor] = {}
         self._first_seen: dict[str, str | None] = {}
+        self._successors: dict[str, str] = {}
         self._rate_limit_logged = False
 
     async def async_load_settings(self) -> None:
@@ -389,6 +440,7 @@ class ClimateHub:
             )
             payload = stored["payload"] if stored else None
             first_seen = stored.get("first_seen") if stored else None
+            successors = stored.get("successors", {}) if stored else {}
             stations = (
                 self.provider.build_stations(payload) if payload is not None else []
             )
@@ -416,6 +468,11 @@ class ClimateHub:
                         # and a location without its stations does not start.
                         fetched_at, fresh = stored_at, None
                     elif refreshed or self.area is not None:
+                        if self.area is None:
+                            # Boxes of an area fall silent and come back instead.
+                            successors = find_successors(
+                                stations, refreshed, successors
+                            )
                         stations, payload, fetched_at = refreshed, fresh, now
                     else:
                         LOGGER.warning(
@@ -426,13 +483,22 @@ class ClimateHub:
                 msg = "Station list not available"
                 raise StationListUnavailableError(msg)
             self._set_stations(stations, fetched_at)
+            self._successors = successors
             if fresh is not None:
+                if first_seen is not None:
+                    # New hardware does not make a known station new.
+                    first_seen = {
+                        new: first_seen[old]
+                        for old, new in successors.items()
+                        if old in first_seen
+                    } | first_seen
                 first_seen = track_first_seen(first_seen, self._sensor_index, now)
                 await self._store.async_save(
                     {
                         "fetched_at": now.isoformat(),
                         "payload": payload,
                         "first_seen": first_seen,
+                        "successors": successors,
                         "fields": fields,
                     }
                 )
@@ -492,6 +558,13 @@ class ClimateHub:
     def listed_sensor(self, sensor_id: str) -> ApiSensor | None:
         """Return a sensor as in the current station list."""
         return self._sensors.get(sensor_id)
+
+    def successor(self, sensor_id: str) -> str | None:
+        """Return the listed sensor that replaced one the station list lacks."""
+        new = self._successors.get(sensor_id)
+        if sensor_id in self._sensors or new not in self._sensors:
+            return None
+        return new
 
     def is_new(self, sensor_id: str) -> bool:
         """Return True if the sensor was added to the station list recently."""

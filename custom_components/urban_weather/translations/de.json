@@ -201,6 +201,12 @@
         "others": "Andere Standorte von {network} nutzen bereits {others} der {budget} API-Abfragen pro Stunde, daher passt die Empfehlung nicht vollständig. Die Vorauswahl ist auf das gekürzt, was noch passt; für mehr Stationen wähle bei den anderen Standorten ein längeres Aktualisierungsintervall oder weniger Stationen.",
         "extra_experimental": "Die openSenseMap-Anbindung ist experimentell ([Details]({url}))."
       }
+    },
+    "sensor_replaced": {
+      "options": {
+        "title": "Messtechnik einer Station ausgetauscht",
+        "message": "Der Betreiber hat die Messtechnik von {stations} ausgetauscht. „{entry}“ nutzt jetzt den neuen Sensor. Entitäten und Verlauf bleiben erhalten, neue Werte kommen vom neuen Gerät."
+      }
     }
   },
   "entity": {

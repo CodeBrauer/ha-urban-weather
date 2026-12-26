@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from dataclasses import replace
 from datetime import timedelta
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
@@ -30,6 +31,7 @@ from custom_components.urban_weather.hub import (
     RequestStore,
     StationListUnavailableError,
     async_get_hub,
+    find_successors,
     hub_key,
     track_first_seen,
 )
@@ -57,10 +59,12 @@ from .common import (
     SECOND_SENSOR,
     add_home_entry,
     forget_hubs,
+    make_station,
     mannheim_provider,
     restart,
     sensors_payload,
     store_sensor_list,
+    with_replaced_sensor,
     without_sensor,
     without_temperature,
 )
@@ -71,6 +75,8 @@ if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
+
+    from custom_components.urban_weather.stations import Station
 
 CREATE_OPENSENSEMAP = AREA_PROVIDERS[OPENSENSEMAP.id]
 RATE_LIMIT_WARNING = "rate limit was hit"
@@ -768,6 +774,123 @@ async def test_station_list_rate_limit_blocks_further_requests(
     )
 
 
+# Replaced sensors (same name and place, new id)
+
+
+@pytest.mark.parametrize(
+    ("north_m", "followed"),
+    [(0, True), (10, True), (20, False), (84, False)],
+)
+async def test_successor_stands_at_the_same_place(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    api: MagicMock,
+    north_m: float,
+    followed: bool,  # noqa: FBT001
+) -> None:
+    """The stored list, here of an earlier version, is compared with the new one."""
+    store_sensor_list(hass_storage, timedelta(days=3))
+    assert "successors" not in hass_storage[MANNHEIM_STORAGE_KEY]["data"]
+    api.async_get_sensors_payload.return_value = with_replaced_sensor(
+        SECOND_SENSOR, "new", north_m=north_m
+    )
+    expected = "new" if followed else None
+    # The successor must also be known after a restart, without another request.
+    for _ in range(2):
+        hub = await async_get_hub(hass, MANNHEIM.id)
+        await hub.async_get_stations()
+        assert hub.successor(SECOND_SENSOR) == expected
+        assert hub.successor(NEAREST_SENSOR) is None
+        await restart(hass)
+    api.async_get_sensors_payload.assert_awaited_once()
+
+
+def replaced_station(sensor_id: str, *, name: str = "s", **station: Any) -> Station:
+    """Return a station whose temperature or wind sensor has this id and name."""
+    built = make_station("s", 500, **station)
+    role = "temperature_sensor" if built.temperature_sensor else "wind_sensor"
+    sensor = replace(getattr(built, role), id=sensor_id, name=name)
+    return replace(built, **{role: sensor})
+
+
+@pytest.mark.parametrize(
+    ("listed", "expected"),
+    [
+        ([replaced_station("new")], {"old": "new"}),
+        ([replaced_station("new", name="other")], {}),
+        ([replaced_station("new", temperature=False, wind=True)], {}),
+        ([replaced_station("new"), replaced_station("new2")], {}),
+        ([], {}),
+    ],
+    ids=["match", "other_name", "other_role", "two_candidates", "removed"],
+)
+def test_find_successors(listed: list[Station], expected: dict[str, str]) -> None:
+    """Exactly one sensor with the same name and role is a successor."""
+    assert find_successors([replaced_station("old")], listed, {}) == expected
+
+
+async def test_successor_of_a_sensor_replaced_twice(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Each earlier id leads to the listed sensor, also when the first one is back."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    await hub.async_get_stations()
+    for payload, successors in (
+        (with_replaced_sensor(SECOND_SENSOR, "new"), {SECOND_SENSOR: "new"}),
+        (
+            with_replaced_sensor(SECOND_SENSOR, "newer"),
+            {SECOND_SENSOR: "newer", "new": "newer"},
+        ),
+        (
+            sensors_payload(),
+            {SECOND_SENSOR: None, "new": SECOND_SENSOR, "newer": SECOND_SENSOR},
+        ),
+    ):
+        api.async_get_sensors_payload.return_value = payload
+        freezer.tick(timedelta(days=1))
+        await hub.async_get_stations()
+        assert {old: hub.successor(old) for old in successors} == successors
+
+
+async def test_successor_forgotten_when_it_moves(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Hardware set up elsewhere later no longer stands for the old sensor."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    for north_m, expected in ((None, None), (0, "new"), (500, None), (500, None)):
+        if north_m is not None:
+            api.async_get_sensors_payload.return_value = with_replaced_sensor(
+                SECOND_SENSOR, "new", north_m=north_m
+            )
+        await hub.async_get_stations()
+        assert hub.successor(SECOND_SENSOR) == expected
+        freezer.tick(timedelta(days=1))
+
+
+async def test_successor_forgotten_when_the_old_sensor_is_reused(
+    hass: HomeAssistant, api: MagicMock, freezer: FrozenDateTimeFactory
+) -> None:
+    """Old hardware back at another station does not lead to its first place."""
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    swapped = with_replaced_sensor(SECOND_SENSOR, "new")
+    reused = with_replaced_sensor(
+        NEAREST_SENSOR,
+        SECOND_SENSOR,
+        payload=with_replaced_sensor(SECOND_SENSOR, "new"),
+    )
+    for payload in (sensors_payload(), swapped, reused):
+        api.async_get_sensors_payload.return_value = payload
+        await hub.async_get_stations()
+        freezer.tick(timedelta(days=1))
+    assert hub.successor(NEAREST_SENSOR) == SECOND_SENSOR
+
+    reused["sensors"] = [s for s in reused["sensors"] if s["id"] != SECOND_SENSOR]
+    await hub.async_get_stations()
+    assert hub.station_for_sensor("new") is not None
+    assert hub.successor(SECOND_SENSOR) is None
+    assert hub.successor(NEAREST_SENSOR) is None
+
+
 # New sensors (first seen in the station list)
 
 
@@ -823,3 +946,19 @@ async def test_first_refresh_after_update_knows_all_sensors(
     assert set(hass_storage[MANNHEIM_STORAGE_KEY]["data"]["first_seen"].values()) == {
         None
     }
+
+
+async def test_successor_of_a_known_sensor_is_not_new(
+    hass: HomeAssistant, hass_storage: dict[str, Any], api: MagicMock
+) -> None:
+    """Replaced hardware must not suggest the station to locations around it."""
+    store_sensor_list(hass_storage, timedelta(days=3), new="unknown")
+    api.async_get_sensors_payload.return_value = with_replaced_sensor(
+        SECOND_SENSOR,
+        "new",
+        payload=with_replaced_sensor(NEAREST_SENSOR, "elsewhere", north_m=84),
+    )
+    hub = await async_get_hub(hass, MANNHEIM.id)
+    await hub.async_get_stations()
+    assert not hub.is_new("new")
+    assert hub.is_new("elsewhere")

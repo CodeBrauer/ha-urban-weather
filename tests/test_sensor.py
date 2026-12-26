@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, patch
 
@@ -37,6 +38,7 @@ from .common import (
     add_home_entry,
     make_station,
     respond,
+    with_replaced_sensor,
 )
 from .test_provider import FAKE_NETWORK
 
@@ -400,6 +402,41 @@ async def test_station_sensors_follow_the_selection(
     assert await hass.config_entries.async_reload(entry.entry_id)
     attributes = hass.states.get(entity_id).attributes
     assert not {ATTR_LATITUDE, ATTR_LONGITUDE} & attributes.keys()
+
+
+async def test_station_sensor_kept_when_the_hardware_is_replaced(
+    hass: HomeAssistant,
+    api: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """The entity of the station keeps its id and customisations."""
+    api.async_get_measurements.side_effect = respond(
+        {
+            SECOND_SENSOR: {Field.TEMPERATURE: 13.0},
+            "new": {Field.TEMPERATURE: 14.0},
+        }
+    )
+    entry = add_home_entry(hass, **{CONF_TEMPERATURE_SENSORS: [SECOND_SENSOR]})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    prefix = f"{entry.entry_id}_station_{MANNHEIM.id}_"
+    entity_id = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{prefix}{SECOND_SENSOR}"
+    )
+    entity_registry.async_update_entity(
+        entity_id, new_entity_id="sensor.balcony", name="Balcony"
+    )
+
+    api.async_get_sensors_payload.return_value = with_replaced_sensor(
+        SECOND_SENSOR, "new"
+    )
+    freezer.tick(timedelta(days=1))
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    registry_entry = entity_registry.async_get("sensor.balcony")
+    assert registry_entry is not None, "the entity was removed with the old sensor"
+    assert registry_entry.unique_id == f"{prefix}new"
+    assert registry_entry.name == "Balcony"
+    assert float(hass.states.get("sensor.balcony").state) == 14.0
 
 
 async def test_six_station_checks_fit_state_attributes(

@@ -204,7 +204,8 @@ Standorte aufheben. Die API setzt ihre eigenen Limits weiterhin durch.
 - Liefert eine Station im Messnetz des Standorts 24 Stunden lang keine Daten oder kennt die
   API sie nicht mehr, erscheint ein Reparaturhinweis. Über *Beheben* übernimmst du die
   Empfehlung oder wählst aus einer Liste. Bei einer zusätzlichen openSenseMap-Box entfernt
-  die Reparatur nur diese Box.
+  die Reparatur nur diese Box. Wurde nur die Messtechnik einer Station ausgetauscht,
+  wechselt der Standort von selbst zum neuen Sensor.
 - Fällt die API aus, bleiben die letzten Werte stehen (siehe oben), danach werden die
   Entitäten nicht verfügbar. Dafür gibt es keinen Reparaturhinweis, weil du nichts beheben
   kannst.

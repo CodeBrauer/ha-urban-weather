@@ -224,5 +224,6 @@ ids, unique ids and this format are stable.
 
 All issues are fixable and handled by `StationRepairFlow`. The id of a suggestion contains
 its sensors, so an ignored suggestion stays ignored while a different one is raised anew.
-Issues of sensors that are no longer selected are deleted on setup, all issues of an entry
-when it is removed.
+Issues of sensors that are no longer selected are deleted on setup, also after it switched
+to the [successor of a replaced sensor](data-flow.md#replaced-sensors), all issues of an
+entry when it is removed.
