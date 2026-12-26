@@ -1,4 +1,4 @@
-<!-- source: 6ddd7140a3727a828d7eaf5c13e40b45647e51d7 -->
+<!-- source: 9d6a9f8d1ee0f7833b80fced61f8943740571e5b -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -128,8 +128,8 @@ flowchart TD
 Die gespeicherte Kopie (`.storage/urban_weather.<network>.stations`) enthält den rohen
 Payload, den Abrufzeitpunkt, die damaligen Felder des Messnetzes, für jeden Sensor, wann
 er zum ersten Mal auftauchte, und die Nachfolger ausgetauschter Sensoren. Beim ersten
-Abruf ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später hinzugekommene. Ein Sensor gilt `NEW_STATION_PERIOD`
-lang als neu. Vor dem Speichern kann der Provider den frischen Payload mit dem
+Abruf ohne Historie gelten alle Sensoren als bekannt, neu sind also nur später
+hinzugekommene. Ein Sensor gilt `NEW_STATION_PERIOD` lang als neu. Vor dem Speichern kann der Provider den frischen Payload mit dem
 gespeicherten zusammenführen (`merge_station_payloads()`); der FMI-Provider behält so
 Stationen, die erst kürzlich verstummt sind. Liest eine Version andere Felder, wird die
 Liste unabhängig von ihrem Alter aktualisiert. Fehlt dabei ein genutzter Sensor, seine
@@ -155,7 +155,8 @@ wird vergessen, sobald die alte ID wieder in der Liste steht oder er selbst ohne
 Nachfolger aus der Liste verschwindet, den Ort wechselt oder einen anderen Namen bekommt.
 
 Nur das Setup eines Standorts ändert dessen Auswahl (`async_follow_replaced_sensors()`),
-bevor es die Optionen liest, und erstellt eine Benachrichtigung. Ein laufender Standort,
+bevor es die Optionen liest, und erstellt eine Benachrichtigung. Der Stationssensor behält
+seinen Registry-Eintrag, der auf die neue Sensor-ID umzieht. Ein laufender Standort,
 der einen Nachfolger findet, fragt bei dieser Aktualisierung keine Messwerte ab und plant
 sein eigenes Neuladen. In gebietsbezogenen Messnetzen gibt es keine Nachfolger: Deren
 Stationen verschwinden aus der Liste, solange sie stumm sind.

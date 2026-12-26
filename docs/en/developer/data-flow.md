@@ -124,9 +124,10 @@ fetch time, the network's fields at the time, the time each sensor first appeare
 successors of replaced sensors. On the first fetch without history all sensors count as
 known, so only sensors added later are new. A sensor is new for `NEW_STATION_PERIOD`.
 Before it is saved, the provider can merge the fresh payload with the stored one
-(`merge_station_payloads()`); the FMI provider keeps stations that fell silent recently. If a version reads other fields, the list is
-refreshed regardless of its age. If a sensor in use is missing from that early refresh, or
-lacks its temperature or wind, the stored list stays in use until it is a day old. Before
+(`merge_station_payloads()`); the FMI provider keeps stations that fell silent recently.
+If a version reads other fields, the list is refreshed regardless of its age. If a sensor
+in use is missing from that early refresh, or lacks its temperature or wind, the stored
+list stays in use until it is a day old. Before
 carrying over old readings, a GeoJSON provider requires a located station with a fresh
 mapped value. FMI requires recent measurements for at least one located station of the
 network. A city network needs at least one station in the merged list to count the refresh
@@ -145,7 +146,8 @@ the old id is listed again, or once it leaves the list, moves or gets another na
 a successor of its own.
 
 Only the setup of a location changes its selection (`async_follow_replaced_sensors()`),
-before it reads the options, and creates a notification. A running location that finds a
+before it reads the options, and creates a notification. The station sensor keeps its
+registry entry, which moves to the new sensor id. A running location that finds a
 successor sends no measurement requests in that update and schedules its own reload.
 Area networks have no successors: their stations leave the list while they are silent.
 
