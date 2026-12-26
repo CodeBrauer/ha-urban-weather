@@ -68,7 +68,7 @@ keep the number of stations small in both.
 |---|---|---|
 | Approach | One location, values that represent it best: a fitting station or a combination | Pick individual sensors, values per station |
 | Choosing stations | Recommendation by distance, surroundings and mounting height; interactive map | Search by sensor code or street, list sorted by distance |
-| Additional values | Absolute humidity, apparent temperature, weather entity | Pollen, air quality, DWD station Mannheim |
+| Additional values | Absolute humidity, apparent temperature, weather entity | Pollen, DWD station Mannheim |
 
 ## Quirks
 
