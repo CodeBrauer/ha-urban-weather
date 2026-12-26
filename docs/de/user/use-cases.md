@@ -1,4 +1,4 @@
-<!-- source: 6cd6f9bb2deb2247a088d2c92ba1e3a3b48d6a4c -->
+<!-- source: cd28f312c533c42464d7fb20ac775b9a8da1e5f2 -->
 # Anwendungsbeispiele
 
 Messwerte aus deinem eigenen Stadtteil lassen Automationen dort funktionieren, wo eine
@@ -9,7 +9,7 @@ Entitäts-IDs und Benachrichtigungsdienst an deine Installation an.
 |---|---|---|
 | Heizung, Wärmepumpe | Temperatur | Außentemperatur für Thermostate und die Heizkurve |
 | Frostwarnung für Pflanzen | Temperatur, Taupunkt | Kübel reinholen, wenn Frost oder Reif kommt |
-| Lüften, Schimmel | Absolute Luftfeuchtigkeit | Fenster nur öffnen, wenn die Außenluft trockener ist als die Raumluft |
+| Lüften, Schimmel | Temperatur, Luftfeuchtigkeit | Fenster nur öffnen, wenn die Außenluft trockener ist als die Raumluft |
 | Nachts kühlen | Temperatur | Fenster öffnen statt Klimaanlage, wenn es draußen kühler ist |
 | Markise, Rollläden | Globalstrahlung, Windböe | Bei Sonne beschatten, bei Böen die Markise einfahren |
 | Hitzeschutz | Gefühlte Temperatur, Temperatur | Warnung an heißen Tagen und in Tropennächten, zum Beispiel für ältere Angehörige |
@@ -97,26 +97,22 @@ actions:
 mode: single
 ```
 
-## Lüften nach absoluter Feuchte
+## Lüften, wenn die Außenluft trockener ist
 
 Die relative Luftfeuchte täuscht bei unterschiedlichen Temperaturen: Kalte, feucht wirkende
-Luft enthält oft weniger Wasser als warme Raumluft. Vergleiche die absolute Feuchte mit einem
-Innensensor, der sie liefert (oder einem Template-Sensor).
+Luft enthält oft weniger Wasser als warme Raumluft. Der Taupunkt zeigt, wie viel Wasser die
+Luft wirklich enthält.
 
-```yaml
-alias: "Lüften: Außenluft ist trockener"
-triggers:
-  - trigger: template
-    value_template: >
-      {{ states('sensor.home_absolute_luftfeuchtigkeit') | float(99)
-         < states('sensor.wohnzimmer_absolute_luftfeuchtigkeit') | float(0) - 1 }}
-    for:
-      minutes: 15
-actions:
-  - action: notify.mobile_app_mein_handy
-    data:
-      message: "Gute Zeit zum Lüften: Die Außenluft ist trockener."
-```
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCodeBrauer%2Fha-urban-weather%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Furban_weather%2Fventilation_advice.yaml)
+
+Der Blueprint funktioniert mit beliebigen Temperatur- und Feuchtesensoren, einem Paar für den
+Raum und einem für draußen, und berechnet die Taupunkte selbst. Er meldet sich einmal, wenn
+die Luftfeuchtigkeit im Raum über der Grenze liegt (Standard: 60 %) und der Taupunkt draußen
+mindestens 2 °C niedriger ist. Auf Wunsch meldet er sich nur, wenn es draußen auch kühler ist.
+Er meldet sich erst dann wieder, wenn die Luftfeuchtigkeit im Raum zwischendurch mindestens
+5 % unter der Grenze lag oder die Außenluft nicht mehr trockener war (oder, mit der Option,
+nicht mehr kühler). Startet Home Assistant zwischendurch neu, meldet er sich eventuell noch
+einmal.
 
 ## Markise bei Böen einfahren
 
