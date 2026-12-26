@@ -1,4 +1,4 @@
-<!-- source: ee64d37a91232daac4bc396b966d2ec260b7c47b -->
+<!-- source: 99b16cbce10e901a885b5c559934a906219ba3e2 -->
 # Smart City Mannheim
 
 | | |
@@ -71,7 +71,7 @@ Limit; halte die Zahl der Stationen deshalb in beiden klein.
 |---|---|---|
 | Ansatz | Ein Standort, Werte, die ihn am besten abbilden: passende Station oder Kombination mehrerer | Einzelne Sensoren wählen, Werte pro Station |
 | Stationswahl | Empfehlung nach Entfernung, Umgebung und Montagehöhe; interaktive Karte | Suche nach Sensorcode oder Straße, Liste nach Entfernung |
-| Zusätzliche Werte | Absolute Feuchte, gefühlte Temperatur, Wetter-Entität | Pollenflug, Luftqualität, DWD-Station Mannheim |
+| Zusätzliche Werte | Absolute Feuchte, gefühlte Temperatur, Wetter-Entität | Pollenflug, DWD-Station Mannheim |
 
 ## Besonderheiten
 
