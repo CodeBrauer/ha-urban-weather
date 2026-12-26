@@ -1,4 +1,4 @@
-<!-- source: 82b877f85781d111f28a6c005c5ceccc4e9aba96 -->
+<!-- source: 7d14e5530df4e5d53b67fe996a4d21e4687e78c7 -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -17,7 +17,7 @@
 | Messwerte, Stationsliste (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Nicht angegeben |
 | Messwerte, Stationsliste (Bürstadt und Lampertheim) | [Städte Bürstadt und Lampertheim, Smart-City-Dashboard](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) | Nicht angegeben |
 | Messwerte, Stationsliste (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) und [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
-| Messwerte, Stationsliste (Helsinki) | [Finnisches Meteorologisches Institut, Stadtwetter-Messnetz](https://climateguide.fi/articles/city-weather-monitoring), FMI Open Data | CC BY 4.0 |
+| Messwerte, Stationsliste (Helsinki, Tampere) | [Finnisches Meteorologisches Institut, Stadtwetter-Messnetz](https://climateguide.fi/articles/city-weather-monitoring), FMI Open Data | CC BY 4.0 |
 | Messwerte, Stationsliste (openSenseMap) | [openSenseMap](https://opensensemap.org), openSenseLab gGmbH | PDDL 1.0 |
 | Metadaten der Stationsstandorte (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
 | Lokale Klimazonen | Demuzere et al. (2022), [Global map of LCZ](https://doi.org/10.5281/zenodo.6364594) | CC BY 4.0 |

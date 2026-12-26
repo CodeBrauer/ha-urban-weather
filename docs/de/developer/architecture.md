@@ -1,4 +1,4 @@
-<!-- source: 97497eb183d11e51017fd060f220de153eaf6e26 -->
+<!-- source: 9e9d2b80af60d8b035aafb6ce81df7be03c67fd0 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -59,7 +59,7 @@ Provider, einer pro API-Typ:
 | `providers/vienna.py` | `ViennaProvider` für Wien: die aktuellen Werte von GeoSphere als GeoJSON mit einem Array pro Parameter, umgeformt in die Features, die der `GeoJsonProvider` liest |
 | `providers/madrid.py` | `MadridProvider` für Madrid: eine JSON-Datei im Breitformat (ein Wert und ein Gültigkeitskennzeichen pro Stunde des Tages), Positionen aus einer Stationsliste als CSV |
 | `providers/buerstadt_lampertheim.py` | Messnetz `BUERSTADT_LAMPERTHEIM` und `BuerstadtLampertheimProvider`: die NGSI-LD-Entitäten `WeatherObserved` eines Dashboards (JSON des Dashboard-Backends), jede mit dem neuesten Wert pro Größe |
-| `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki ist eine `FmiCity` mit einem `Network` in `providers/helsinki.py` |
+| `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki und Tampere sind je eine `FmiCity` mit einem `Network` (`providers/helsinki.py`, `providers/tampere.py`) |
 | `providers/opensensemap.py` | Messnetz `OPENSENSEMAP` und `OpenSenseMapProvider`: die Outdoor-Boxen eines Gebiets mit ihren neuesten Werten in einer Abfrage (experimentell); Werte erkannt an Einheit und Titel (`classify()`) |
 
 Kern, unabhängig vom Messnetz:

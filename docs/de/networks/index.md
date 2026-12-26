@@ -2,7 +2,7 @@
 hide:
   - toc
 ---
-<!-- source: d863a264cb4bd5be2fa07aff5f3a482a315f692f -->
+<!-- source: e353ad7e9d6e67e7a2c9898926880d613df9d892 -->
 # Unterstützte Messnetze
 
 Ein Messnetz ist eine Reihe von Stationen in einer Stadt, ohne Login veröffentlicht. Ein
@@ -40,6 +40,7 @@ Tag zu Tag.
 | [Smart City Bürstadt und Lampertheim](buerstadt_lampertheim.md) (inoffiziell) | 143 | Temperatur und Luftfeuchte; 44 auch Wind | Keine | <span class="platform platform-ngsi-ld">NGSI-LD</span> |
 | [Estaciones meteorológicas de Madrid](madrid.md) | 24 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 10 Niederschlag, 8 Globalstrahlung | Keine | <span class="platform platform-own">Eigene API</span> |
 | [FMI City Weather Helsinki](helsinki.md) (inoffiziell) | 12 | Temperatur | Keine pro Station; Höhe für alle: 3 m | <span class="platform platform-smartmet">SmartMet</span> |
+| [FMI City Weather Tampere](tampere.md) (inoffiziell) | 16 | Temperatur | Keine | <span class="platform platform-smartmet">SmartMet</span> |
 
 Lizenzen: [Datenquellen](../data-sources.md).
 

@@ -1,7 +1,7 @@
 # Urban Weather (Stadtklima)
 
 Home Assistant integration for dense urban climate networks, starting with
-[Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid and Helsinki](networks/index.md),
+[Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid, Helsinki and Tampere](networks/index.md),
 and the crowd-sourced [openSenseMap](networks/opensensemap.md). It provides climate values for a location of
 your choice: temperature, humidity, dew point, absolute humidity, apparent temperature, air
 pressure, global irradiance, wind, precipitation, illuminance and particulate matter,
@@ -76,6 +76,7 @@ day.
 | [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | 143 | Temperature and humidity; 44 also wind | None |
 | [Estaciones meteorológicas de Madrid](networks/madrid.md) | 24 | Temperature and humidity (hourly); 10 also wind, 10 precipitation, 8 global irradiance | None |
 | [FMI City Weather Helsinki](networks/helsinki.md) | 12 | Temperature | None (3 m high) |
+| [FMI City Weather Tampere](networks/tampere.md) | 16 | Temperature | None |
 
 Without siting data, stations are [recommended by distance](user/stations.md#networks-without-siting-data).
 A location uses the network with a station nearby. Details: [Supported networks](networks/index.md),

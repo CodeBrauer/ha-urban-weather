@@ -27,6 +27,7 @@ Supported networks:
 - [Smart City Bürstadt und Lampertheim](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) (about 145 stations, 44 of them with wind; unofficial)
 - [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 stations, hourly values)
 - [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 stations, 13 of them sending; temperature only; unofficial)
+- [FMI City Weather Tampere](https://climateguide.fi/articles/city-weather-monitoring) (23 stations, 16 of them sending; temperature only; unofficial)
 - [openSenseMap](https://opensensemap.org) (experimental; crowd-sourced boxes of private persons, schools and projects, not tied to a city; only used when you choose it, as a location of its own or as boxes added to a location of a city network)
 
 The integration picks the station that represents your place best. If the nearest one does
@@ -232,7 +233,7 @@ actions:
 | Measurements, station list (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Not stated |
 | Measurements, station list (Bürstadt and Lampertheim) | [Städte Bürstadt und Lampertheim, Smart City dashboard](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) | Not stated |
 | Measurements, station list (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) and [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
-| Measurements, station list (Helsinki) | [Finnish Meteorological Institute, city weather monitoring](https://climateguide.fi/articles/city-weather-monitoring), FMI open data | CC BY 4.0 |
+| Measurements, station list (Helsinki, Tampere) | [Finnish Meteorological Institute, city weather monitoring](https://climateguide.fi/articles/city-weather-monitoring), FMI open data | CC BY 4.0 |
 | Measurements, station list (openSenseMap) | [openSenseMap](https://opensensemap.org), openSenseLab gGmbH | PDDL 1.0 |
 | Station siting metadata (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
 | Local Climate Zones | Demuzere et al. (2022), [Global map of LCZ](https://doi.org/10.5281/zenodo.6364594) | CC BY 4.0 |

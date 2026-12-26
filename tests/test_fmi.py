@@ -1,4 +1,4 @@
-"""Tests for the FMI provider and the Helsinki network: timeseries rows, map markers."""
+"""Tests for the FMI provider with the Helsinki and Tampere networks."""
 
 from __future__ import annotations
 
@@ -39,15 +39,21 @@ from custom_components.urban_weather.providers.fmi import (
     recent_stations,
 )
 from custom_components.urban_weather.providers.helsinki import CITY, HELSINKI
+from custom_components.urban_weather.providers.tampere import CITY as TAMPERE_CITY
+from custom_components.urban_weather.providers.tampere import TAMPERE
 from custom_components.urban_weather.stations import RecommendationReason, recommend
 
 from .common import (
     HELSINKI_HOME,
     HELSINKI_NEAREST,
     HELSINKI_NOW,
+    TAMPERE_HOME,
+    TAMPERE_NEAREST,
+    TAMPERE_NOW,
     configure,
     helsinki_responses,
     location,
+    tampere_responses,
 )
 
 if TYPE_CHECKING:
@@ -62,6 +68,7 @@ pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
 # Taken before the autouse fixture `only_mannheim` removes it for each test.
 CREATE_HELSINKI = PROVIDERS[HELSINKI.id]
+CREATE_TAMPERE = PROVIDERS[TAMPERE.id]
 # A network offering the humidity too, for the values in separate rows.
 WITH_HUMIDITY = {"temperature": Field.TEMPERATURE, "relativehumidity": Field.HUMIDITY}
 KAMPPI_ROW = {"station_id": int(HELSINKI_NEAREST), "temperature": 5.9}
@@ -526,3 +533,68 @@ async def test_empty_timeseries_refresh_keeps_helsinki_list_stale(
 
     assert await hub.async_get_stations() == stations
     assert helsinki.call_count == 4, "the failed refresh did not renew the cache"
+
+
+# Tampere
+
+
+@pytest.fixture
+def tampere(
+    aioclient_mock: AiohttpClientMocker, freezer: FrozenDateTimeFactory
+) -> Generator[AiohttpClientMocker]:
+    """Offer Tampere (every request answered from the fixture) after the export."""
+    freezer.move_to(TAMPERE_NOW)
+    responses = tampere_responses()
+    aioclient_mock.get(TAMPERE_CITY.markers, json=responses["markers"])
+    aioclient_mock.get(TAMPERE.endpoint, json=responses["timeseries"])
+    with patch.dict(PROVIDERS, {TAMPERE.id: CREATE_TAMPERE}):
+        yield aioclient_mock
+
+
+def test_tampere_is_a_network_of_its_own() -> None:
+    """Tampere has its own id, station list and area; the rest is as in Helsinki."""
+    assert TAMPERE.id != HELSINKI.id
+    assert TAMPERE_CITY.markers != CITY.markers
+    assert TAMPERE.area == "Tampere"
+    assert TAMPERE.access is HELSINKI.access
+    assert TAMPERE.measurements == frozenset({Field.TEMPERATURE}), "no humidity"
+
+
+def test_tampere_stations_are_markers_that_measured() -> None:
+    """Silent markers and FMI's own weather stations are left out."""
+    responses = tampere_responses()
+    payload = {
+        "markers": responses["markers"],
+        "stations": recent_stations(responses["timeseries"], TAMPERE.fields),
+    }
+    stations = build_stations(payload, TAMPERE_CITY, TAMPERE.fields)
+    assert {station.label for station in stations} == {
+        "Koskipuisto (83706)",
+        "Hämeenpuisto (83717)",
+    }
+
+
+async def test_location_in_tampere(
+    hass: HomeAssistant,
+    tampere: AiohttpClientMocker,
+    api: Any,  # noqa: ARG001
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Set up a location: the nearest sending station and its temperature."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await configure(hass, result, location(*TAMPERE_HOME))
+    result = await configure(hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT})
+    result = await configure(hass, result, {"next_step_id": "accept"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Tampere"
+    entry = result["result"]
+    assert entry.data[CONF_NETWORK] == TAMPERE.id
+    assert entry.options[CONF_TEMPERATURE_SENSORS] == [TAMPERE_NEAREST]
+    await hass.async_block_till_done()
+    assert tampere.call_count == 3, "markers, station values, one measurement request"
+    entity_id = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_temperature"
+    )
+    assert hass.states.get(entity_id).state == "6.2"
