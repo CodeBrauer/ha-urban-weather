@@ -1,4 +1,4 @@
-<!-- source: 990de2f064f1b40c78560fb8568bc99bf8021016 -->
+<!-- source: 6ddd7140a3727a828d7eaf5c13e40b45647e51d7 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`

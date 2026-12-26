@@ -123,8 +123,8 @@ The stored copy (`.storage/urban_weather.<network>.stations`) holds the raw payl
 fetch time, the network's fields at the time, the time each sensor first appeared and the
 successors of replaced sensors. On the first fetch without history all sensors count as
 known, so only sensors added later are new. A sensor is new for `NEW_STATION_PERIOD`.
-Before it is saved, the provider can merge the fresh payload with the stored one (`merge_station_payloads()`); the FMI provider
-keeps stations that fell silent recently. If a version reads other fields, the list is
+Before it is saved, the provider can merge the fresh payload with the stored one
+(`merge_station_payloads()`); the FMI provider keeps stations that fell silent recently. If a version reads other fields, the list is
 refreshed regardless of its age. If a sensor in use is missing from that early refresh, or
 lacks its temperature or wind, the stored list stays in use until it is a day old. Before
 carrying over old readings, a GeoJSON provider requires a located station with a fresh
