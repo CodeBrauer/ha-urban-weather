@@ -25,6 +25,8 @@ from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import async_mock_service
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
     from homeassistant.core import HomeAssistant, ServiceCall
     from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
@@ -357,14 +359,83 @@ async def test_ventilation_missing_humidity(
     assert "Error" not in caplog.text
 
 
-async def test_ventilation_with_fahrenheit_sensor(
+async def set_up_cooling_advice(
+    hass: HomeAssistant, config_dir: Path, **inputs: Any
+) -> None:
+    """Set up the cooling advice for a room at 26 °C on a hot day."""
+    await set_temperature(hass, 26, entity_id=INDOOR_TEMPERATURE)
+    await set_temperature(hass, 32, entity_id=OUTDOOR_TEMPERATURE)
+    defaults = {
+        "indoor_temperature_sensor": INDOOR_TEMPERATURE,
+        "outdoor_temperature_sensor": OUTDOOR_TEMPERATURE,
+        "advice_actions": [{"action": "notify.phone"}],
+    }
+    await set_up_blueprint(hass, config_dir, "cooling_advice", defaults | inputs)
+
+
+async def test_cooling_advises_once_per_evening(
+    hass: HomeAssistant, tmp_path: Path, warnings: list[ServiceCall]
+) -> None:
+    """Values around the margin advise once, the next hot day advises again."""
+    await set_up_cooling_advice(hass, tmp_path)
+
+    await set_temperature(hass, 25.5, entity_id=OUTDOOR_TEMPERATURE)
+    assert not warnings, "Less than 1 °C cooler is not enough"
+    for value in (25, 25.9, 25, 18):
+        await set_temperature(hass, value, entity_id=OUTDOOR_TEMPERATURE)
+    for value in (22, 26):
+        await set_temperature(hass, value, entity_id=INDOOR_TEMPERATURE)
+    assert len(warnings) == 1, "One evening must advise once, also after airing"
+
+    await set_temperature(hass, 26, entity_id=OUTDOOR_TEMPERATURE)
+    await set_temperature(hass, 25, entity_id=OUTDOOR_TEMPERATURE)
+    assert len(warnings) == 2, "The next evening must advise again"
+
+
+async def test_cooling_indoor_limit(
+    hass: HomeAssistant, tmp_path: Path, warnings: list[ServiceCall]
+) -> None:
+    """A room that is not warm gets no advice."""
+    await set_up_cooling_advice(hass, tmp_path)
+    await set_temperature(hass, 24, entity_id=INDOOR_TEMPERATURE)
+    await set_temperature(hass, 10, entity_id=OUTDOOR_TEMPERATURE)
+    assert not warnings, "The limit itself is not above the limit"
+    await set_temperature(hass, 24.1, entity_id=INDOOR_TEMPERATURE)
+    assert len(warnings) == 1
+
+
+@pytest.mark.parametrize(
+    ("entity_id", "value"), [(INDOOR_TEMPERATURE, 26), (OUTDOOR_TEMPERATURE, 20)]
+)
+async def test_cooling_missing_values(
     hass: HomeAssistant,
     tmp_path: Path,
     warnings: list[ServiceCall],
+    entity_id: str,
+    value: int,
+) -> None:
+    """A gap neither advises nor repeats the advice."""
+    await set_up_cooling_advice(hass, tmp_path)
+    await set_temperature(hass, STATE_UNAVAILABLE, entity_id=entity_id)
+    if entity_id == INDOOR_TEMPERATURE:
+        await set_temperature(hass, 20, entity_id=OUTDOOR_TEMPERATURE)
+    assert not warnings, "A missing value is no advice"
+
+    for state in (value, STATE_UNAVAILABLE, value, STATE_UNKNOWN, value):
+        await set_temperature(hass, state, entity_id=entity_id)
+    assert len(warnings) == 1, "The same advice must not repeat after a gap"
+
+
+@pytest.mark.parametrize("set_up", [set_up_ventilation_advice, set_up_cooling_advice])
+async def test_advice_with_fahrenheit_sensor(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    warnings: list[ServiceCall],
+    set_up: Callable[..., Awaitable[None]],
 ) -> None:
     """Sensors in °F and °C can be mixed."""
     fahrenheit = UnitOfTemperature.FAHRENHEIT
-    await set_up_ventilation_advice(hass, tmp_path)
+    await set_up(hass, tmp_path)
     await set_temperature(hass, 90, fahrenheit, OUTDOOR_TEMPERATURE)
     assert not warnings
 
@@ -373,15 +444,17 @@ async def test_ventilation_with_fahrenheit_sensor(
     assert len(warnings) == 2
 
 
-async def test_ventilation_after_failing_action_and_restart(
+@pytest.mark.parametrize("set_up", [set_up_ventilation_advice, set_up_cooling_advice])
+async def test_advice_after_failing_action_and_restart(
     hass: HomeAssistant,
     tmp_path: Path,
     warnings: list[ServiceCall],
     caplog: pytest.LogCaptureFixture,
+    set_up: Callable[..., Awaitable[None]],
 ) -> None:
     """After a restart the next value advises once, although an action fails."""
     hass.set_state(CoreState.not_running)
-    await set_up_ventilation_advice(
+    await set_up(
         hass,
         tmp_path,
         advice_actions=[{"action": "notify.phone"}, {"action": "notify.missing"}],
@@ -397,7 +470,9 @@ async def test_ventilation_after_failing_action_and_restart(
     assert "notify.missing" in caplog.text, "The error must be logged"
 
 
-@pytest.mark.parametrize("name", ["frost_warning", "ventilation_advice"])
+@pytest.mark.parametrize(
+    "name", ["frost_warning", "ventilation_advice", "cooling_advice"]
+)
 async def test_import_url(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, name: str
 ) -> None:

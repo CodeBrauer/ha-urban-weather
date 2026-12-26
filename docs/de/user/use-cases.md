@@ -1,4 +1,4 @@
-<!-- source: cd28f312c533c42464d7fb20ac775b9a8da1e5f2 -->
+<!-- source: a7a0e98b8cad926c4845fa4e0ccda0d8de3f28b8 -->
 # Anwendungsbeispiele
 
 Messwerte aus deinem eigenen Stadtteil lassen Automationen dort funktionieren, wo eine
@@ -112,6 +112,18 @@ mindestens 2 °C niedriger ist. Auf Wunsch meldet er sich nur, wenn es draußen 
 Er meldet sich erst dann wieder, wenn die Luftfeuchtigkeit im Raum zwischendurch mindestens
 5 % unter der Grenze lag oder die Außenluft nicht mehr trockener war (oder, mit der Option,
 nicht mehr kühler). Startet Home Assistant zwischendurch neu, meldet er sich eventuell noch
+einmal.
+
+## Mit Außenluft kühlen
+
+An heißen Tagen bleiben die Räume noch lange warm, wenn es draußen schon abgekühlt ist.
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCodeBrauer%2Fha-urban-weather%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Furban_weather%2Fcooling_advice.yaml)
+
+Der Blueprint funktioniert mit jedem Innen- und Außentemperatursensor. Er meldet sich einmal,
+wenn der Raum über der Grenze liegt (Standard: 24 °C) und es draußen mindestens 1 °C kühler
+ist, und erst dann wieder, wenn es draußen zwischendurch mindestens so warm war wie drinnen.
+Startet Home Assistant neu, während es draußen kühler ist, meldet er sich eventuell noch
 einmal.
 
 ## Markise bei Böen einfahren

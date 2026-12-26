@@ -108,6 +108,17 @@ indoor humidity has been at least 5 % below the limit, or the outdoor air was no
 (or, with the option, no longer cooler). If Home Assistant restarts in the meantime, it may
 tell you once more.
 
+## Cool with outdoor air
+
+On a hot day the rooms stay warm long after it has cooled down outside.
+
+[![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCodeBrauer%2Fha-urban-weather%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Furban_weather%2Fcooling_advice.yaml)
+
+The blueprint works with any indoor and outdoor temperature sensor. It tells you once when the
+room is above the limit (24 °C by default) and it is at least 1 °C cooler outside, and again
+only after it has been at least as warm outside as inside in between. If Home Assistant
+restarts while it is cooler outside, it may tell you once more.
+
 ## Retract the awning in gusts
 
 ```yaml
