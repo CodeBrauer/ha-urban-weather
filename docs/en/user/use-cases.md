@@ -8,7 +8,7 @@ notification service to your installation.
 |---|---|---|
 | Heating, heat pump | Temperature | Outdoor temperature for thermostats and the heating curve |
 | Frost warning for plants | Temperature, dew point | Bring the pots in when frost or hoarfrost is coming |
-| Ventilating, mould | Absolute humidity | Open the windows only when the outdoor air is drier than the indoor air |
+| Ventilating, mould | Temperature, humidity | Open the windows only when the outdoor air is drier than the indoor air |
 | Cooling at night | Temperature | Open the windows instead of running the air conditioning when outside is cooler |
 | Awning, blinds | Global irradiance, wind gust | Shade in the sun, retract the awning in gusts |
 | Heat protection | Apparent temperature, temperature | Warn on hot days and tropical nights, for example for older relatives |
@@ -93,26 +93,20 @@ actions:
 mode: single
 ```
 
-## Ventilate by absolute humidity
+## Ventilate when the outdoor air is drier
 
 Relative humidity is misleading across temperatures: cold, damp-looking air often holds less
-water than warm indoor air. Compare the absolute humidity with an indoor sensor that provides
-it (or a template sensor).
+water than warm indoor air. The dew point shows how much water the air really holds.
 
-```yaml
-alias: "Ventilate: outdoor air is drier"
-triggers:
-  - trigger: template
-    value_template: >
-      {{ states('sensor.home_absolute_humidity') | float(99)
-         < states('sensor.living_room_absolute_humidity') | float(0) - 1 }}
-    for:
-      minutes: 15
-actions:
-  - action: notify.mobile_app_my_phone
-    data:
-      message: "Good time to ventilate: the outdoor air is drier."
-```
+[![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FCodeBrauer%2Fha-urban-weather%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Furban_weather%2Fventilation_advice.yaml)
+
+The blueprint works with any temperature and humidity sensors, one pair for the room and one
+for outside, and calculates the dew points itself. It tells you once when the indoor humidity
+is above the limit (60 % by default) and the outdoor dew point is at least 2 °C lower. As an
+option, it does so only when it is also cooler outside. It tells you again only after the
+indoor humidity has been at least 5 % below the limit, or the outdoor air was no longer drier
+(or, with the option, no longer cooler). If Home Assistant restarts in the meantime, it may
+tell you once more.
 
 ## Retract the awning in gusts
 

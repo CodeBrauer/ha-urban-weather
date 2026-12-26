@@ -13,6 +13,7 @@ from homeassistant.components.blueprint.importer import fetch_blueprint_from_git
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_UNIT_OF_MEASUREMENT,
+    PERCENTAGE,
     STATE_ON,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
@@ -28,8 +29,12 @@ if TYPE_CHECKING:
     from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 REPOSITORY = Path(__file__).parent.parent
-FROST_WARNING = "blueprints/automation/urban_weather/frost_warning.yaml"
+BLUEPRINTS = "blueprints/automation/urban_weather"
 SENSOR = "sensor.balcony_temperature"
+INDOOR_TEMPERATURE = "sensor.bedroom_temperature"
+INDOOR_HUMIDITY = "sensor.bedroom_humidity"
+OUTDOOR_TEMPERATURE = "sensor.home_temperature"
+OUTDOOR_HUMIDITY = "sensor.home_humidity"
 
 
 @pytest.fixture
@@ -45,27 +50,33 @@ async def let_automation_run() -> None:
 
 
 async def set_temperature(
-    hass: HomeAssistant, value: float | str, unit: str = UnitOfTemperature.CELSIUS
+    hass: HomeAssistant,
+    value: float | str,
+    unit: str = UnitOfTemperature.CELSIUS,
+    entity_id: str = SENSOR,
 ) -> None:
-    """Set the state of the temperature sensor."""
+    """Set the state of a temperature sensor."""
     attributes = {ATTR_DEVICE_CLASS: "temperature", ATTR_UNIT_OF_MEASUREMENT: unit}
-    hass.states.async_set(SENSOR, str(value), attributes)
+    hass.states.async_set(entity_id, str(value), attributes)
     await let_automation_run()
 
 
-async def set_up_frost_warning(
-    hass: HomeAssistant, config_dir: Path, **inputs: Any
+async def set_humidity(hass: HomeAssistant, entity_id: str, value: float | str) -> None:
+    """Set the state of a humidity sensor."""
+    attributes = {ATTR_DEVICE_CLASS: "humidity", ATTR_UNIT_OF_MEASUREMENT: PERCENTAGE}
+    hass.states.async_set(entity_id, str(value), attributes)
+    await let_automation_run()
+
+
+async def set_up_blueprint(
+    hass: HomeAssistant, config_dir: Path, name: str, inputs: dict[str, Any]
 ) -> None:
-    """Set up an automation from the blueprint as a user would import it."""
+    """Set up an automation from a blueprint as a user would import it."""
     shutil.copytree(REPOSITORY / "blueprints", config_dir / "blueprints")
     hass.config.config_dir = str(config_dir)
     use_blueprint = {
-        "path": "urban_weather/frost_warning.yaml",
-        "input": {
-            "temperature_sensor": SENSOR,
-            "warning_actions": [{"action": "notify.phone"}],
-            **inputs,
-        },
+        "path": f"urban_weather/{name}.yaml",
+        "input": inputs,
     }
     assert await async_setup_component(
         hass, "automation", {"automation": {"use_blueprint": use_blueprint}}
@@ -75,6 +86,17 @@ async def set_up_frost_warning(
     assert [state.state for state in automations] == [STATE_ON], (
         "The automation was not created from the blueprint"
     )
+
+
+async def set_up_frost_warning(
+    hass: HomeAssistant, config_dir: Path, **inputs: Any
+) -> None:
+    """Set up the frost warning."""
+    defaults = {
+        "temperature_sensor": SENSOR,
+        "warning_actions": [{"action": "notify.phone"}],
+    }
+    await set_up_blueprint(hass, config_dir, "frost_warning", defaults | inputs)
 
 
 async def test_warns_once_per_frost(
@@ -219,15 +241,172 @@ async def test_restart(
     assert len(warnings) == 1
 
 
+async def set_up_ventilation_advice(
+    hass: HomeAssistant, config_dir: Path, **inputs: Any
+) -> None:
+    """Set up the ventilation advice for a humid room and more humid outdoor air."""
+    await set_temperature(hass, 22, entity_id=INDOOR_TEMPERATURE)
+    await set_humidity(hass, INDOOR_HUMIDITY, 65)  # dew point 15.1 °C
+    await set_temperature(hass, 20, entity_id=OUTDOOR_TEMPERATURE)
+    await set_humidity(hass, OUTDOOR_HUMIDITY, 90)  # dew point 18.3 °C
+    defaults = {
+        "indoor_temperature_sensor": INDOOR_TEMPERATURE,
+        "indoor_humidity_sensor": INDOOR_HUMIDITY,
+        "outdoor_temperature_sensor": OUTDOOR_TEMPERATURE,
+        "outdoor_humidity_sensor": OUTDOOR_HUMIDITY,
+        "advice_actions": [{"action": "notify.phone"}],
+    }
+    await set_up_blueprint(hass, config_dir, "ventilation_advice", defaults | inputs)
+
+
+async def test_ventilation_compares_dew_points(
+    hass: HomeAssistant, tmp_path: Path, warnings: list[ServiceCall]
+) -> None:
+    """Cold air is drier at a high relative humidity, warm air is not at a low one."""
+    await set_up_ventilation_advice(hass, tmp_path)
+
+    await set_temperature(hass, 35, entity_id=OUTDOOR_TEMPERATURE)
+    await set_humidity(hass, OUTDOOR_HUMIDITY, 40)
+    assert not warnings, "35 °C and 40 % (dew point 19.4 °C) is more humid"
+    await set_humidity(hass, OUTDOOR_HUMIDITY, STATE_UNAVAILABLE)
+    await set_temperature(hass, 5, entity_id=OUTDOOR_TEMPERATURE)
+    await set_humidity(hass, OUTDOOR_HUMIDITY, 95)
+    assert len(warnings) == 1, "5 °C and 95 % (dew point 4.3 °C) is drier"
+
+
+async def test_ventilation_advises_once(
+    hass: HomeAssistant, tmp_path: Path, warnings: list[ServiceCall]
+) -> None:
+    """Values around the margin advise once, new advice follows more humid air."""
+    await set_up_ventilation_advice(hass, tmp_path)
+
+    # Dew points at 20 °C: 74 % 15.2 °C, 72 % 14.8 °C, 66 % 13.5 °C, 64 % 13.0 °C
+    await set_humidity(hass, OUTDOOR_HUMIDITY, 66)
+    assert not warnings, "Less than 2 °C below the indoor dew point is not enough"
+    for humidity in (64, 66, 72, 64):
+        await set_humidity(hass, OUTDOOR_HUMIDITY, humidity)
+    assert len(warnings) == 1, "Values around the margin must advise once"
+
+    await set_humidity(hass, OUTDOOR_HUMIDITY, 74)
+    await set_humidity(hass, OUTDOOR_HUMIDITY, 64)
+    assert len(warnings) == 2, "Drier air after more humid air must advise again"
+
+
+async def test_ventilation_indoor_humidity(
+    hass: HomeAssistant, tmp_path: Path, warnings: list[ServiceCall]
+) -> None:
+    """Only a humid room gets advice, and again only after it was aired."""
+    await set_up_ventilation_advice(hass, tmp_path)
+    await set_humidity(hass, INDOOR_HUMIDITY, 60)
+    await set_temperature(hass, 5, entity_id=OUTDOOR_TEMPERATURE)
+    assert not warnings, "The limit itself is not above the limit"
+
+    for humidity in (61, 56, 61):
+        await set_humidity(hass, INDOOR_HUMIDITY, humidity)
+    assert len(warnings) == 1, "Less than 5 % below the limit is not aired"
+    for humidity in (55, 61):
+        await set_humidity(hass, INDOOR_HUMIDITY, humidity)
+    assert len(warnings) == 2, "A room that gets humid again must advise again"
+
+
+@pytest.mark.parametrize(("only_when_cooler", "expected"), [(False, 1), (True, 0)])
+async def test_ventilation_only_when_cooler(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    warnings: list[ServiceCall],
+    only_when_cooler: bool,  # noqa: FBT001
+    expected: int,
+) -> None:
+    """Dry but warm outdoor air is advised only without the option."""
+    await set_up_ventilation_advice(hass, tmp_path, only_when_cooler=only_when_cooler)
+    await set_humidity(hass, OUTDOOR_HUMIDITY, STATE_UNAVAILABLE)
+    await set_temperature(hass, 30, entity_id=OUTDOOR_TEMPERATURE)
+    await set_humidity(hass, OUTDOOR_HUMIDITY, 20)
+    assert len(warnings) == expected
+
+    for _ in range(2):
+        await set_temperature(hass, 21, entity_id=OUTDOOR_TEMPERATURE)
+        await set_temperature(hass, 22, entity_id=OUTDOOR_TEMPERATURE)
+    assert len(warnings) == (2 if only_when_cooler else 1), (
+        "Only with the option does air as warm as the room end the advice"
+    )
+
+
+@pytest.mark.parametrize("entity_id", [INDOOR_HUMIDITY, OUTDOOR_HUMIDITY])
+async def test_ventilation_missing_humidity(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    warnings: list[ServiceCall],
+    caplog: pytest.LogCaptureFixture,
+    entity_id: str,
+) -> None:
+    """A gap (or 0 %, a broken sensor) neither advises nor repeats the advice."""
+    gaps = (STATE_UNAVAILABLE, STATE_UNKNOWN, 0)
+    await set_up_ventilation_advice(hass, tmp_path)
+    await set_humidity(hass, entity_id, STATE_UNAVAILABLE)
+    await set_temperature(hass, 5, entity_id=OUTDOOR_TEMPERATURE)
+    for missing in gaps:
+        await set_humidity(hass, entity_id, missing)
+    assert not warnings, "A missing value is no advice"
+
+    for missing in gaps:
+        await set_humidity(hass, entity_id, 65)
+        await set_humidity(hass, entity_id, missing)
+    await set_humidity(hass, entity_id, 65)
+    assert len(warnings) == 1, "The same advice must not repeat after a gap"
+    assert "Error" not in caplog.text
+
+
+async def test_ventilation_with_fahrenheit_sensor(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    warnings: list[ServiceCall],
+) -> None:
+    """Sensors in °F and °C can be mixed."""
+    fahrenheit = UnitOfTemperature.FAHRENHEIT
+    await set_up_ventilation_advice(hass, tmp_path)
+    await set_temperature(hass, 90, fahrenheit, OUTDOOR_TEMPERATURE)
+    assert not warnings
+
+    for value in (41, 90, 41):  # 5 °C, 32.2 °C
+        await set_temperature(hass, value, fahrenheit, OUTDOOR_TEMPERATURE)
+    assert len(warnings) == 2
+
+
+async def test_ventilation_after_failing_action_and_restart(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    warnings: list[ServiceCall],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """After a restart the next value advises once, although an action fails."""
+    hass.set_state(CoreState.not_running)
+    await set_up_ventilation_advice(
+        hass,
+        tmp_path,
+        advice_actions=[{"action": "notify.phone"}, {"action": "notify.missing"}],
+    )
+    await set_temperature(hass, 5, entity_id=OUTDOOR_TEMPERATURE)
+    await hass.async_start()
+    await let_automation_run()
+    assert not warnings
+
+    for value in (4, 3):
+        await set_temperature(hass, value, entity_id=OUTDOOR_TEMPERATURE)
+    assert len(warnings) == 1
+    assert "notify.missing" in caplog.text, "The error must be logged"
+
+
+@pytest.mark.parametrize("name", ["frost_warning", "ventilation_advice"])
 async def test_import_url(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, name: str
 ) -> None:
     """The source URL and the import buttons in the docs point to the path on main."""
-    raw = (REPOSITORY / FROST_WARNING).read_text(encoding="utf-8")
-    url = f"https://github.com/CodeBrauer/ha-urban-weather/blob/main/{FROST_WARNING}"
+    path = f"{BLUEPRINTS}/{name}.yaml"
+    raw = (REPOSITORY / path).read_text(encoding="utf-8")
+    url = f"https://github.com/CodeBrauer/ha-urban-weather/blob/main/{path}"
     aioclient_mock.get(
-        "https://raw.githubusercontent.com/CodeBrauer/ha-urban-weather/main/"
-        + FROST_WARNING,
+        "https://raw.githubusercontent.com/CodeBrauer/ha-urban-weather/main/" + path,
         text=raw,
     )
 

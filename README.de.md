@@ -107,7 +107,7 @@ Home Assistant nutzbar.
 
 - **Heizung und Wärmepumpe**: ein Außenfühler für die Heizkurve.
 - **Frostwarnung für Pflanzen** aus Temperatur und Taupunkt.
-- **Lüften**, wenn die Außenluft weniger Wasser enthält (absolute Feuchte), **nachts kühlen**
+- **Lüften**, wenn die Außenluft weniger Wasser enthält (Taupunkt), **nachts kühlen**
   statt Klimaanlage.
 - **Markise und Rollläden** nach Strahlung und Böen, **Hitzewarnung** bei Tropennächten.
 

@@ -101,7 +101,7 @@ usable in Home Assistant.
 
 - **Heating and heat pumps**: an outdoor sensor for the heating curve.
 - **Frost warning for plants** from temperature and dew point.
-- **Ventilating** when the outdoor air holds less water (absolute humidity), **cooling at
+- **Ventilating** when the outdoor air holds less water (dew point), **cooling at
   night** instead of air conditioning.
 - **Awning and blinds** by irradiance and gusts, **heat warnings** on tropical nights.
 
