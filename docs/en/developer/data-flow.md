@@ -120,10 +120,10 @@ flowchart TD
 ```
 
 The stored copy (`.storage/urban_weather.<network>.stations`) holds the raw payload, the
-fetch time, the network's fields at the time and the time each sensor first appeared. On
-the first fetch without history all sensors count as known, so only sensors added later
-are new. A sensor is new for `NEW_STATION_PERIOD`. Before it is saved, the provider can
-merge the fresh payload with the stored one (`merge_station_payloads()`); the FMI provider
+fetch time, the network's fields at the time, the time each sensor first appeared and the
+successors of replaced sensors. On the first fetch without history all sensors count as
+known, so only sensors added later are new. A sensor is new for `NEW_STATION_PERIOD`.
+Before it is saved, the provider can merge the fresh payload with the stored one (`merge_station_payloads()`); the FMI provider
 keeps stations that fell silent recently. If a version reads other fields, the list is
 refreshed regardless of its age. If a sensor in use is missing from that early refresh, or
 lacks its temperature or wind, the stored list stays in use until it is a day old. Before
@@ -133,6 +133,21 @@ network. A city network needs at least one station in the merged list to count t
 as successful. On failure it keeps any usable stored list, including its fetch time, and
 retries within the station list budget. An area network can save an empty list, which it
 looks up again after `EMPTY_AREA_LIST_MAX_AGE`.
+
+### Replaced sensors
+
+When an operator swaps the hardware of a station, the sensor gets a new id. Each refresh of
+the list compares the stored stations with the new ones: `find_successors()` returns the
+new id of a missing sensor if exactly one listed sensor has the same name, its temperature
+or wind role and a position within `SUCCESSOR_RADIUS_M`. The successor inherits the time
+the sensor first appeared, so it is not suggested as a new station. It is forgotten once
+the old id is listed again, or once it leaves the list, moves or gets another name without
+a successor of its own.
+
+Only the setup of a location changes its selection (`async_follow_replaced_sensors()`),
+before it reads the options, and creates a notification. A running location that finds a
+successor sends no measurement requests in that update and schedules its own reload.
+Area networks have no successors: their stations leave the list while they are silent.
 
 ## Kept values and availability
 

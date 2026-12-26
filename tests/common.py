@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
 
+from homeassistant.components import persistent_notification
 from homeassistant.const import (
     CONF_LATITUDE,
     CONF_LOCATION,
@@ -174,6 +175,30 @@ def without_sensor(sensor_id: str) -> dict[str, Any]:
     payload = sensors_payload()
     payload["sensors"] = [s for s in payload["sensors"] if s["id"] != sensor_id]
     return payload
+
+
+def with_replaced_sensor(
+    old: str, new: str, *, north_m: float = 0.0, payload: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """
+    Return the /sensors response with the hardware of a sensor replaced.
+
+    The sensor `old` has the id `new` and stands `north_m` further north. Pass a
+    `payload` to replace another sensor in it.
+    """
+    payload = payload or sensors_payload()
+    [sensor] = [s for s in payload["sensors"] if s["id"] == old]
+    sensor["id"] = new
+    sensor["position"][1] += north_m / METRES_PER_DEGREE_LATITUDE
+    return payload
+
+
+def notifications(hass: HomeAssistant) -> list[str]:
+    """Return the messages of the persistent notifications."""
+    return [
+        notification["message"]
+        for notification in hass.data.get(persistent_notification.DOMAIN, {}).values()
+    ]
 
 
 def dortmund_records() -> list[dict[str, Any]]:

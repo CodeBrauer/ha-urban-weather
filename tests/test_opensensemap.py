@@ -518,6 +518,26 @@ async def test_box_back_after_it_left_the_list(
     assert await hub.async_get_measurements(BOX_COOL)
 
 
+async def test_replaced_box_is_not_followed(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Boxes leave the list while silent, so one next to it is no successor."""
+    hub = await async_get_hub(hass, OPENSENSEMAP.id, HOME_AREA)
+    await hub.async_get_stations()
+    boxes = boxes_near_home()
+    [box] = [box for box in boxes if box["_id"] == BOX_COOL]
+    box["_id"] = "new"
+    boxes_at_home.clear_requests()
+    mock_opensensemap(boxes_at_home, boxes)
+    freezer.tick(timedelta(days=1, seconds=1))
+    await hub.async_get_stations()
+    assert hub.station_for_sensor("new") is not None
+    assert hub.station_for_sensor(BOX_COOL) is None
+    assert hub.successor(BOX_COOL) is None
+
+
 async def test_ids_of_old_and_new_boxes(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,

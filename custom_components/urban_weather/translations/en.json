@@ -201,6 +201,12 @@
         "others": "Other locations of {network} already use {others} of the {budget} API requests per hour, so the recommendation does not fit in full. The pre-selection is cut down to what still fits; for more stations, choose a longer update interval or fewer stations for the other locations.",
         "extra_experimental": "openSenseMap support is experimental ([details]({url}))."
       }
+    },
+    "sensor_replaced": {
+      "options": {
+        "title": "Station hardware replaced",
+        "message": "The operator replaced the hardware of {stations}. \"{entry}\" now uses the new sensor. Entities and their history stay, new values come from the new hardware."
+      }
     }
   },
   "entity": {

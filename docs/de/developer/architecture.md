@@ -1,4 +1,4 @@
-<!-- source: 3e3692c9f326e77d536418f84207b75800be9ea3 -->
+<!-- source: 97497eb183d11e51017fd060f220de153eaf6e26 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -229,4 +229,6 @@ Entitäts-IDs, Unique IDs und dieses Format stabil.
 Alle Hinweise sind behebbar und laufen über `StationRepairFlow`. Die ID eines Vorschlags
 enthält seine Sensoren, ein ignorierter Vorschlag bleibt deshalb ignoriert, während ein
 anderer neu erscheint. Hinweise zu Sensoren, die nicht mehr gewählt sind, werden beim Setup
-gelöscht, alle Hinweise eines Eintrags, wenn er entfernt wird.
+gelöscht, auch nach dem Wechsel zum
+[Nachfolger eines ausgetauschten Sensors](data-flow.md#ausgetauschte-sensoren), alle
+Hinweise eines Eintrags, wenn er entfernt wird.

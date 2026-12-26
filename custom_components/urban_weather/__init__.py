@@ -18,7 +18,12 @@ from .const import (
     CONF_WIND_SENSOR,
     DOMAIN,
 )
-from .coordinator import ClimateCoordinator, UrbanWeatherConfigEntry, sync_issues
+from .coordinator import (
+    ClimateCoordinator,
+    UrbanWeatherConfigEntry,
+    async_follow_replaced_sensors,
+    sync_issues,
+)
 from .hub import (
     DATA_TURNED_OFF,
     ClimateHub,
@@ -107,6 +112,7 @@ async def async_setup_entry(
     hub = await _async_ready_hub(
         hass, network_id, Area.from_data(entry.data.get(CONF_AREA))
     )
+    await async_follow_replaced_sensors(hass, entry, hub)
     stations = _temperature_stations(
         hub, entry.options.get(CONF_TEMPERATURE_SENSORS, [])
     )
