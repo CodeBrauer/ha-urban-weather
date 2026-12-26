@@ -137,6 +137,18 @@
         "green": "grün/offen"
       }
     },
+    "station_value": {
+      "options": {
+        "humidity": "Luftfeuchte",
+        "pressure": "Luftdruck",
+        "precipitation": "Niederschlag",
+        "illuminance": "Beleuchtungsstärke",
+        "pm1": "PM1",
+        "pm25": "PM2,5",
+        "pm10": "PM10",
+        "irradiance": "Globalstrahlung"
+      }
+    },
     "station_flag": {
       "options": {
         "elevated": "Dach/Hochpunkt",
@@ -188,6 +200,8 @@
         "legend_other": "weitere Station",
         "legend_elevated": "Dach oder Hochpunkt",
         "legend_home": "dein Standort",
+        "legend_values": "Messwerte",
+        "value_missing": "Wird von keiner gewählten Station gemessen",
         "extra_station": "{network}, Crowdsourcing, experimentell",
         "extra_counter": "{network}-Stationen: {count} von höchstens {max}",
         "extra_budget": "{network}: {requests} von {budget} Abfragen pro Stunde",

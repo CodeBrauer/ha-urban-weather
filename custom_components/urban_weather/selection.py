@@ -29,8 +29,10 @@ from .const import (
     MAX_SELECTED_STATIONS,
     NO_WIND_SENSOR,
     SCAN_INTERVAL_CHOICES_MIN,
+    UNNAMED_FIELDS,
     WIND_CANDIDATE_STATIONS,
     Environment,
+    Field,
     NetworkAccess,
 )
 from .geo import bearing_deg, direction_arrow
@@ -415,7 +417,7 @@ class StationSelection:
         return f"{format_distance(distance, self._hass.config.language)} {arrow}"
 
     def station_label(self, station: Station, *, recommended: bool) -> str:
-        """Return e.g. '444 m ↙ · Seckenheim (2507LH096) · open built-up'."""
+        """Return e.g. '444 m ↙ · Seckenheim (2507LH096) · open built-up · humidity'."""
         parts = [self.distance_text(station), station.label]
         if station.environment:
             parts.append(self.translate("environment_short", station.environment))
@@ -423,6 +425,10 @@ class StationSelection:
             parts.append(self.translate("station_flag", "elevated"))
         if recommended:
             parts.append(self.translate("station_flag", "recommended"))
+        if fields := station.additional_fields:
+            parts.append(
+                ", ".join(self.translate("station_value", field) for field in fields)
+            )
         return " · ".join(parts)
 
     def recommendation_text(self) -> str:
@@ -631,6 +637,7 @@ class StationSelection:
             if station.environment
             else None,
             "elevated": station.is_elevated,
+            "values": station.additional_fields,
             "recommended": recommended,
             "extra": extra,
         }
@@ -683,6 +690,11 @@ class StationSelection:
             "home": [self.latitude, self.longitude],
             "radius": self.radius,
             "stations": stations,
+            "value_names": {
+                field: self.translate("station_value", field)
+                for field in Field
+                if field not in UNNAMED_FIELDS
+            },
             "selected": selected,
             "extra_selected": extra_selected,
             "wind": wind,

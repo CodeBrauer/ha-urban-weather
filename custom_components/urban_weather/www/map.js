@@ -4,6 +4,26 @@
   "use strict";
 
   const INITIAL_VIEW_STATIONS = 12;
+  const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+  // Material Design Icons (pictogrammers.com, Apache 2.0) by measured value. A value
+  // without an icon is shown by its name, e.g. PM10.
+  const VALUE_ICONS = {
+    // water-percent
+    humidity:
+      "M12,3.25C12,3.25 6,10 6,14C6,17.32 8.69,20 12,20A6,6 0 0,0 18,14C18,10 12,3.25 12,3.25M14.47,9.97L15.53,11.03L9.53,17.03L8.47,15.97M9.75,10A1.25,1.25 0 0,1 11,11.25A1.25,1.25 0 0,1 9.75,12.5A1.25,1.25 0 0,1 8.5,11.25A1.25,1.25 0 0,1 9.75,10M14.25,14.5A1.25,1.25 0 0,1 15.5,15.75A1.25,1.25 0 0,1 14.25,17A1.25,1.25 0 0,1 13,15.75A1.25,1.25 0 0,1 14.25,14.5Z",
+    // gauge
+    pressure:
+      "M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12C20,14.4 19,16.5 17.3,18C15.9,16.7 14,16 12,16C10,16 8.2,16.7 6.7,18C5,16.5 4,14.4 4,12A8,8 0 0,1 12,4M14,5.89C13.62,5.9 13.26,6.15 13.1,6.54L11.81,9.77L11.71,10C11,10.13 10.41,10.6 10.14,11.26C9.73,12.29 10.23,13.45 11.26,13.86C12.29,14.27 13.45,13.77 13.86,12.74C14.12,12.08 14,11.32 13.57,10.76L13.67,10.5L14.96,7.29L14.97,7.26C15.17,6.75 14.92,6.17 14.41,5.96C14.28,5.91 14.15,5.89 14,5.89M10,6A1,1 0 0,0 9,7A1,1 0 0,0 10,8A1,1 0 0,0 11,7A1,1 0 0,0 10,6M7,9A1,1 0 0,0 6,10A1,1 0 0,0 7,11A1,1 0 0,0 8,10A1,1 0 0,0 7,9M17,9A1,1 0 0,0 16,10A1,1 0 0,0 17,11A1,1 0 0,0 18,10A1,1 0 0,0 17,9Z",
+    // weather-pouring
+    precipitation:
+      "M9,12C9.53,12.14 9.85,12.69 9.71,13.22L8.41,18.05C8.27,18.59 7.72,18.9 7.19,18.76C6.65,18.62 6.34,18.07 6.5,17.54L7.78,12.71C7.92,12.17 8.47,11.86 9,12M13,12C13.53,12.14 13.85,12.69 13.71,13.22L11.64,20.95C11.5,21.5 10.95,21.8 10.41,21.66C9.88,21.5 9.56,20.97 9.7,20.43L11.78,12.71C11.92,12.17 12.47,11.86 13,12M17,12C17.53,12.14 17.85,12.69 17.71,13.22L16.41,18.05C16.27,18.59 15.72,18.9 15.19,18.76C14.65,18.62 14.34,18.07 14.5,17.54L15.78,12.71C15.92,12.17 16.47,11.86 17,12M17,10V9A5,5 0 0,0 12,4C9.5,4 7.45,5.82 7.06,8.19C6.73,8.07 6.37,8 6,8A3,3 0 0,0 3,11C3,12.11 3.6,13.08 4.5,13.6V13.59C5,13.87 5.14,14.5 4.87,14.96C4.59,15.43 4,15.6 3.5,15.32V15.33C2,14.47 1,12.85 1,11A5,5 0 0,1 6,6C7,3.65 9.3,2 12,2C15.43,2 18.24,4.66 18.5,8.03L19,8A4,4 0 0,1 23,12C23,13.5 22.2,14.77 21,15.46V15.46C20.5,15.73 19.91,15.57 19.63,15.09C19.36,14.61 19.5,14 20,13.72V13.73C20.6,13.39 21,12.74 21,12A2,2 0 0,0 19,10H17Z",
+    // brightness-5
+    illuminance:
+      "M12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,15.31L23.31,12L20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31Z",
+    // white-balance-sunny
+    irradiance:
+      "M3.55 19.09L4.96 20.5L6.76 18.71L5.34 17.29M12 6C8.69 6 6 8.69 6 12S8.69 18 12 18 18 15.31 18 12C18 8.68 15.31 6 12 6M20 13H23V11H20M17.24 18.71L19.04 20.5L20.45 19.09L18.66 17.29M20.45 5L19.04 3.6L17.24 5.39L18.66 6.81M13 1H11V4H13M6.76 5.39L4.96 3.6L3.55 5L5.34 6.81L6.76 5.39M1 13H4V11H1M13 20H11V23H13",
+  };
   const config = JSON.parse(document.getElementById("config").textContent);
   const budget = config.budget;
   // Stations added from another network (e.g. openSenseMap boxes) have their own
@@ -18,6 +38,7 @@
     ].filter((k) => stations.has(k)),
   );
   const markers = new Map();
+  const valueItems = new Map();
   let wind = config.wind;
   let saved = false;
 
@@ -86,6 +107,23 @@
       .filter(Boolean)
       .join(" · ");
 
+  const valueNames = (station) =>
+    station.values.map((value) => config.value_names[value]).join(", ");
+
+  const valueSymbol = (value) => {
+    const name = config.value_names[value];
+    if (!VALUE_ICONS[value]) return element("span", null, name);
+    const icon = document.createElementNS(SVG_NAMESPACE, "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("role", "img");
+    const title = document.createElementNS(SVG_NAMESPACE, "title");
+    title.textContent = name;
+    const path = document.createElementNS(SVG_NAMESPACE, "path");
+    path.setAttribute("d", VALUE_ICONS[value]);
+    icon.append(title, path);
+    return icon;
+  };
+
   const stationIcon = (station) => {
     const classes = ["station"];
     if (station.extra) classes.push("extra");
@@ -104,6 +142,7 @@
     const node = element("div");
     node.append(element("div", "tip-title", `${station.number} · ${station.label}`));
     node.append(element("div", null, details(station)));
+    if (station.values.length) node.append(element("div", null, valueNames(station)));
     return node;
   };
 
@@ -142,6 +181,11 @@
         const body = element("div", "text");
         body.append(element("div", null, station.label));
         body.append(element("div", "muted", details(station)));
+        if (station.values.length) {
+          const values = element("div", "muted values");
+          values.append(...station.values.map(valueSymbol));
+          body.append(values);
+        }
         item.append(body);
         const remove = element("button", null, "×");
         remove.type = "button";
@@ -169,6 +213,7 @@
     }
     $("counter").textContent = counters.join(" · ");
     renderList();
+    renderValueLegend();
     const overBudget = own > max || interval === null;
     if (overBudget) {
       $("budget").textContent = text("over_budget");
@@ -236,6 +281,31 @@
       item.append(element("span", className));
       item.append(element("span", null, text(textKey, { network: extraBudget?.name })));
       legend.append(item);
+    });
+  };
+
+  const buildValueLegend = () => {
+    const values = Object.keys(config.value_names).filter((value) =>
+      config.stations.some((station) => station.values.includes(value)),
+    );
+    values.forEach((value) => {
+      const item = element("li", "values");
+      item.append(valueSymbol(value));
+      if (VALUE_ICONS[value]) item.append(element("span", null, config.value_names[value]));
+      $("value-legend-list").append(item);
+      valueItems.set(value, item);
+    });
+    $("value-legend-title").textContent = text("legend_values");
+    $("value-legend").hidden = !values.length;
+  };
+
+  // One selected station is enough for the location to get a value.
+  const renderValueLegend = () => {
+    const measured = new Set([...selected].flatMap((k) => stations.get(k).values));
+    valueItems.forEach((item, value) => {
+      const missing = !measured.has(value);
+      item.classList.toggle("missing", missing);
+      item.title = missing ? text("value_missing") : "";
     });
   };
 
@@ -311,6 +381,7 @@
   $("submit").addEventListener("click", submit);
   buildWindSelect();
   buildLegend();
+  buildValueLegend();
   buildMap();
   render();
 })();

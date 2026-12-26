@@ -137,6 +137,18 @@
         "green": "green/open"
       }
     },
+    "station_value": {
+      "options": {
+        "humidity": "humidity",
+        "pressure": "pressure",
+        "precipitation": "precipitation",
+        "illuminance": "illuminance",
+        "pm1": "PM1",
+        "pm25": "PM2.5",
+        "pm10": "PM10",
+        "irradiance": "global irradiance"
+      }
+    },
     "station_flag": {
       "options": {
         "elevated": "roof/high point",
@@ -188,6 +200,8 @@
         "legend_other": "other station",
         "legend_elevated": "roof or high point",
         "legend_home": "your location",
+        "legend_values": "Measured values",
+        "value_missing": "Not measured by the selected stations",
         "extra_station": "{network}, crowd-sourced, experimental",
         "extra_counter": "{network} stations: {count} of at most {max}",
         "extra_budget": "{network}: {requests} of {budget} requests per hour",

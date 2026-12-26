@@ -66,13 +66,19 @@ pre-selected ([details](../networks/opensensemap.md#added-to-a-city-network-loca
 openSenseMap support is experimental and can be
 [turned off](../networks/opensensemap.md#turn-it-off).
 
-Labels such as `290 m ↓ · DODFRP · recommended` show distance and direction from your
-location, the station and flags (*roof/high point*, *recommended*). Networks with siting
-data also show the district and the surroundings.
+Labels such as `290 m ↓ · DODFRP · recommended · humidity, pressure` show distance and
+direction from your location, the station, flags (*roof/high point*, *recommended*) and what
+the station measures besides temperature. Networks with siting data also show the district
+and the surroundings.
+
+A location only gets a [sensor](entities.md) for a value if one of its stations measures it.
+Wind is not part of the label, because it comes from the wind station only.
 
 ### Interactive map
 
 - Shows up to 60 stations, numbered by distance; openSenseMap boxes are square.
+- Names what a station measures when you point at it. Selected stations show it as icons,
+  explained in the legend. Values that no selected station measures are faded there.
 - Allows only as many stations as fit the API budget and shows the update interval live.
 - The link is valid for 30 minutes and only for this setup.
 

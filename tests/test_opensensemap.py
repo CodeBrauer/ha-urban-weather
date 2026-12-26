@@ -1073,6 +1073,7 @@ async def test_city_location_adds_boxes_in_the_options(
         OPENSENSEMAP_WARM,
         BOX_PRESSURE,
     ], "nearest first, the silent box left out"
+    assert offered[-1]["label"].endswith(" · humidity, pressure, PM2.5, PM10")
     assert result["data_schema"]({})[CONF_EXTRA_SENSORS] == [], "never pre-selected"
     placeholders = result["description_placeholders"]
     assert placeholders["extra_network"] == "openSenseMap"

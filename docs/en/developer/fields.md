@@ -11,6 +11,9 @@ network, so all of them map a value the same way.
 - A sensor is only created if one of the selected stations measures its value.
 - A planned value gets its `Field` member, plausible range and sensor with the first network
   that delivers it, following this page.
+- A field gets a name for the station list and the map (`station_value` in `strings.json`)
+  or belongs to `UNNAMED_FIELDS`. The side panel of the map shows the name unless
+  `VALUE_ICONS` in `map.js` has an icon.
 - Values without a Home Assistant device class for their unit (e.g. NOx, UV intensity) are
   not planned.
 

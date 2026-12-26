@@ -96,6 +96,20 @@ h1 {
   font-size: 0.9rem;
 }
 
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+}
+
+.values svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: currentcolor;
+}
+
 #selected li button {
   flex: none;
   border: none;
@@ -147,7 +161,7 @@ button#submit:disabled {
   color: var(--error);
 }
 
-#legend {
+.legend {
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
@@ -155,11 +169,33 @@ button#submit:disabled {
   color: var(--muted);
 }
 
-#legend li {
+.legend li {
   display: flex;
   gap: 8px;
   align-items: center;
   margin: 4px 0;
+}
+
+#value-legend {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+
+#value-legend h2 {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+}
+
+#value-legend-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+  margin-top: 4px;
+}
+
+#value-legend-list .missing {
+  opacity: 0.4;
 }
 
 #legend .station,
