@@ -254,6 +254,7 @@ actions:
 | Kartenkacheln der Stationskarte (Schweiz) | [osm.ch](https://osm.ch/), © OpenStreetMap-Mitwirkende | ODbL 1.0 |
 | Kartenkacheln der Stationskarte (andere Länder) | [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap-Mitwirkende | ODbL 1.0 |
 | Kartenbibliothek (mitgeliefert) | [Leaflet 1.9.4](https://leafletjs.com/) | BSD-2-Clause |
+| Symbole der Stationskarte (mitgeliefert) | [Material Design Icons](https://pictogrammers.com/library/mdi/) | Apache 2.0 |
 
 Die statischen Referenzdateien in `custom_components/urban_weather/providers/mannheim/data/`
 erzeugt `scripts/build_reference_data.py` (Quelle und Datum stehen jeweils im Feld `source`).
