@@ -53,6 +53,8 @@ Nobody checks where the owners put their modules: one in the sun or indoors can 
 - The recommendation is always the 4 nearest stations, even if one is very close. With 4 or
   more, the [outlier filter](../developer/aggregation.md) leaves out stations far from the
   median.
+- Choose 4 or more stations if you can, better a few extra: stations fall silent for hours, and
+  with fewer than 4 readings the filter does not work.
 
 Netatmo stations cannot be added to a city network location.
 

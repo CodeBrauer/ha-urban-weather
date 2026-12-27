@@ -1,4 +1,4 @@
-<!-- source: 71efd03b5efc554977ef860899ceb7761e6adfee -->
+<!-- source: f39e768e3bb9e07ab9cb6e3f0aaef3152da77d0c -->
 # Netatmo Weathermap
 
 !!! warning "Experimentell"
@@ -53,6 +53,8 @@ mehr als 10 °C zu warm messen. Deshalb:
 - Netatmo ist nie vorausgewählt; die Einrichtung kennzeichnet es als *Crowdsourcing*.
 - Empfohlen werden immer die 4 nächsten Stationen, auch wenn eine sehr nah liegt. Ab 4 lässt
   der [Ausreißerfilter](../developer/aggregation.md) Stationen weit weg vom Median weg.
+- Wähle möglichst 4 oder mehr Stationen, am besten ein paar zusätzlich: Stationen verstummen
+  manchmal stundenlang, und mit weniger als 4 Messwerten greift der Filter nicht.
 
 Netatmo-Stationen lassen sich nicht zu einem Standort eines städtischen Messnetzes hinzufügen.
 
