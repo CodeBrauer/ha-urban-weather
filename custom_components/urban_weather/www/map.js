@@ -292,6 +292,7 @@
       const item = element("li", "values");
       item.append(valueSymbol(value));
       if (VALUE_ICONS[value]) item.append(element("span", null, config.value_names[value]));
+      item.append(element("span", "visually-hidden"));
       $("value-legend-list").append(item);
       valueItems.set(value, item);
     });
@@ -306,6 +307,7 @@
       const missing = !measured.has(value);
       item.classList.toggle("missing", missing);
       item.title = missing ? text("value_missing") : "";
+      item.lastChild.textContent = item.title;
     });
   };
 
