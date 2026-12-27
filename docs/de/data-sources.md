@@ -1,4 +1,4 @@
-<!-- source: 82b877f85781d111f28a6c005c5ceccc4e9aba96 -->
+<!-- source: b7f4f3de581bb3b8bebe512e354400032ecfacd1 -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -7,6 +7,7 @@
 | Messwerte, Stationsliste (Dortmund) | [Stadt Dortmund, Klimasensoren - Aktuelle Messung](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/), Messnetz des Projekts Data2Resilience | dl-de/zero-2-0 |
 | Stationsadressen und Sensorhöhen (Dortmund) | [Stadt Dortmund, Klimasensoren - Standorte](https://open-data.dortmund.de/explore/dataset/klimasensoren-standorte/) | dl-de/zero-2-0 |
 | Messwerte, Stationsliste (Basel) | [Kanton Basel-Stadt, Smart Climate Luftklima](https://data.bs.ch/explore/dataset/100009/) | CC BY 4.0 |
+| Messwerte, Stationsliste (St. Gallen) | [St.Galler Stadtwerke (sgsw), Luftwerte in der Stadt St.Gallen](https://daten.stadt.sg.ch/explore/dataset/luftwerte-stadt-stgallen/) | CC BY 4.0 |
 | Messwerte, Stationsliste (Bern) | [Meteotest / Universität Bern](https://smart-urban-heat-map.ch/api/v2/latest) | CC BY 4.0 |
 | Messwerte, Stationsliste (Bonn) | [Datengrundlage: Bundesstadt Bonn, www.bonn.de](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv) | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Wien) | [GeoSphere Austria](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) | CC BY 4.0 |
@@ -30,7 +31,7 @@
 Details je Messnetz: [Unterstützte Messnetze](networks/index.md).
 
 Die Entitäten tragen die Quellenangabe ihres Messnetzes: *Smart City Mannheim GmbH,
-dl-de/by-2-0*, *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *Meteotest / Universität Bern, CC BY 4.0*, *Datengrundlage: Bundesstadt Bonn, www.bonn.de*, *GeoSphere Austria, CC BY 4.0*, *Stadt Zürich (UGZ), CC0*, *Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0*,
+dl-de/by-2-0*, *Stadt Dortmund, dl-de/zero-2-0*, *Kanton Basel-Stadt, CC BY 4.0*, *St.Galler Stadtwerke (sgsw), CC BY 4.0*, *Meteotest / Universität Bern, CC BY 4.0*, *Datengrundlage: Bundesstadt Bonn, www.bonn.de*, *GeoSphere Austria, CC BY 4.0*, *Stadt Zürich (UGZ), CC0*, *Datensatz „Klimasensoren“, Stadt Karlsruhe (https://geoportal.karlsruhe.de/sensorcity/Dashboard), dl-de/by-2-0*,
 *Landeshauptstadt Dresden (KLIPS sensor network), dl-de/by-2-0*, *Stadt Münster, dl-de/by-2-0*,
 *© Landeshauptstadt Stuttgart, Amt für Umweltschutz*, *Städte Bürstadt und Lampertheim (dashboard.smartes-buerstadt.de)*, *Ayuntamiento de Madrid, CC BY 4.0 (datos.madrid.es)*,
 *Finnish Meteorological Institute (FMI), CC BY 4.0* oder *openSenseMap (opensensemap.org), PDDL 1.0*

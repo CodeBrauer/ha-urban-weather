@@ -1,4 +1,4 @@
-<!-- source: 97497eb183d11e51017fd060f220de153eaf6e26 -->
+<!-- source: 3c86541a943f210c3318511c0a463b4edc0d335b -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -54,7 +54,7 @@ Provider, einer pro API-Typ:
 | `provider.py` | Interface `Provider`, Konfiguration `Network`, gemeinsame Typen (`ApiSensor`, `Measurement`, `Area`) und Fehlertypen (`ApiRateLimitError`, `SensorNotFoundError`, …) |
 | `providers/` | `PROVIDERS` (Messnetz-Id → Provider-Factory), `AREA_PROVIDERS` (Messnetze ohne feste Stadt: Messnetz-Id → Provider-Factory für ein Gebiet), `async_create_provider()`, ein Paket pro Messnetz |
 | `providers/mannheim/` | Messnetz `MANNHEIM` und `MannheimProvider`: HTTP-Client für `/sensors` und `/measurements/{id}` (`api.py`), Gruppieren der Sensoren zu Stationen (`stations.py`), mitgelieferter Metadatenkatalog, LCZ-Raster und Stadtteilnamen (`reference.py`, `data/`) |
-| `providers/opendatasoft.py`, `providers/geojson.py` | Generische Provider für eine Plattform: `OpendatasoftProvider` (Dortmund, Basel) und `GeoJsonProvider` (Bern, Zürich, Karlsruhe, Dresden, Münster, Stuttgart: Dateien, Abfragen eines ArcGIS FeatureServer und WFS). Ein Messnetz darauf ist Konfiguration mit einem `Network` in `providers/<city>.py` |
+| `providers/opendatasoft.py`, `providers/geojson.py` | Generische Provider für eine Plattform: `OpendatasoftProvider` (Dortmund, Basel, St. Gallen) und `GeoJsonProvider` (Bern, Zürich, Karlsruhe, Dresden, Münster, Stuttgart: Dateien, Abfragen eines ArcGIS FeatureServer und WFS). Ein Messnetz darauf ist Konfiguration mit einem `Network` in `providers/<city>.py` |
 | `providers/bonn.py` | Messnetz `BONN` und `BonnProvider`: ein `GeoJsonProvider`, der einen CSV-Export mit einer Zeile pro Station liest |
 | `providers/vienna.py` | `ViennaProvider` für Wien: die aktuellen Werte von GeoSphere als GeoJSON mit einem Array pro Parameter, umgeformt in die Features, die der `GeoJsonProvider` liest |
 | `providers/madrid.py` | `MadridProvider` für Madrid: eine JSON-Datei im Breitformat (ein Wert und ein Gültigkeitskennzeichen pro Stunde des Tages), Positionen aus einer Stationsliste als CSV |

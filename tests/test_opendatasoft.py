@@ -1,4 +1,4 @@
-"""Tests for the Opendatasoft provider with the Dortmund and Basel networks."""
+"""Tests for the Opendatasoft provider with Dortmund, Basel and St. Gallen."""
 
 from __future__ import annotations
 
@@ -49,6 +49,13 @@ from custom_components.urban_weather.providers.opendatasoft import (
     build_stations,
     parse_measurements,
 )
+from custom_components.urban_weather.providers.st_gallen import (
+    DATASET as ST_GALLEN_DATASET,
+)
+from custom_components.urban_weather.providers.st_gallen import (
+    INDOOR_SENSOR,
+    ST_GALLEN,
+)
 from custom_components.urban_weather.stations import RecommendationReason, recommend
 
 from .common import (
@@ -58,11 +65,15 @@ from .common import (
     DORTMUND_HOME,
     DORTMUND_NEAREST,
     DORTMUND_NOW,
+    ST_GALLEN_HOME,
+    ST_GALLEN_NEAREST,
+    ST_GALLEN_NOW,
     basel_records,
     configure,
     dortmund_locations,
     dortmund_records,
     location,
+    st_gallen_records,
 )
 
 if TYPE_CHECKING:
@@ -90,6 +101,7 @@ SHT35_SENSOR = "3f7964d9-a03c-4756-942a-a65093951555"  # DOTKLS
 # Taken before the autouse fixture `only_mannheim` removes it for each test.
 CREATE_DORTMUND = PROVIDERS[DORTMUND.id]
 CREATE_BASEL = PROVIDERS[BASEL.id]
+CREATE_ST_GALLEN = PROVIDERS[ST_GALLEN.id]
 
 
 @pytest.fixture
@@ -609,3 +621,77 @@ async def test_location_in_basel_uses_hourly_values(
     assert state is not None
     assert state.state not in {"unknown", "unavailable"}
     assert state.attributes[ATTR_ATTRIBUTION] == BASEL.attribution
+
+
+# St. Gallen
+
+ST_GALLEN_EXPORT_URL = (
+    f"{ST_GALLEN.endpoint}/catalog/datasets/luftwerte-stadt-stgallen/exports/json"
+)
+
+
+@pytest.fixture
+def st_gallen(
+    aioclient_mock: AiohttpClientMocker, freezer: FrozenDateTimeFactory
+) -> Generator[AiohttpClientMocker]:
+    """Offer St. Gallen (every request answered from the fixture) after the export."""
+    freezer.move_to(ST_GALLEN_NOW)
+    aioclient_mock.get(ST_GALLEN_EXPORT_URL, json=st_gallen_records())
+    with patch.dict(PROVIDERS, {ST_GALLEN.id: CREATE_ST_GALLEN}):
+        yield aioclient_mock
+
+
+async def test_st_gallen_requests_leave_out_the_indoor_sensor(
+    hass: HomeAssistant, st_gallen: AiohttpClientMocker
+) -> None:
+    """Both requests have a window and exclude the sensor that hangs indoors."""
+    provider = await async_create_provider(hass, ST_GALLEN.id)
+    await provider.async_get_station_payload()
+    await provider.async_get_all_measurements([sensor(ST_GALLEN_NEAREST)])
+    excluded = f'(device_id != "{INDOOR_SENSOR}")'
+    assert query(st_gallen, 0)["where"] == (
+        f"{excluded} AND (measured_at_new >= now(minutes=-4320))"
+    )
+    assert query(st_gallen, 1) == {
+        "select": "device_id,measured_at_new,data_temperature",
+        "where": f'(device_id="{ST_GALLEN_NEAREST}") AND {excluded} '
+        "AND (measured_at_new >= now(minutes=-180))",
+    }
+
+
+def test_st_gallen_stations_are_the_sensors() -> None:
+    """Each sensor is a station named like in the dataset, with its temperature."""
+    stations = build_stations(st_gallen_records(), ST_GALLEN_DATASET, ST_GALLEN.fields)
+    assert {station.label for station in stations} == {
+        "Decentlab | SHT35 | 2856",
+        "Decentlab | SHT35 | 2857",
+        "Decentlab | SHT35 | 2858",
+        "Sonnenhalde(1009)",
+    }
+    assert ST_GALLEN.measurements == frozenset({Field.TEMPERATURE}), "no humidity"
+
+
+async def test_location_in_st_gallen_uses_hourly_values(
+    hass: HomeAssistant,
+    st_gallen: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    api: Any,  # noqa: ARG001
+) -> None:
+    """The nearest sensor is used, also shortly before the next hourly value."""
+    freezer.move_to(ST_GALLEN_NOW + timedelta(minutes=64))
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await configure(hass, result, location(*ST_GALLEN_HOME))
+    result = await configure(hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT})
+    result = await configure(hass, result, {"next_step_id": "accept"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    entry = result["result"]
+    assert entry.data[CONF_NETWORK] == ST_GALLEN.id
+    assert entry.options[CONF_TEMPERATURE_SENSORS] == [ST_GALLEN_NEAREST]
+    await hass.async_block_till_done()
+    assert st_gallen.call_count == 2, "station list and one measurement request"
+    state = hass.states.get("sensor.st_gallen_temperature")
+    assert state is not None
+    assert float(state.state) == pytest.approx(1.6, abs=0.05)
+    assert state.attributes[ATTR_ATTRIBUTION] == ST_GALLEN.attribution

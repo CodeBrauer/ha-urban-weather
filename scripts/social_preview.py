@@ -71,6 +71,7 @@ CITIES: dict[str, City] = {
     "vienna": City("Wien", 48.2082, 16.3738, 7, label="left"),
     "zurich": City("Zürich", 47.3662, 8.5410, 100, label="right", label_dy=18),
     "basel": City("Basel", 47.5584, 7.5886, 70, label_dy=6),
+    "st_gallen": City("St. Gallen", 47.4245, 9.3767, 14, label="right", label_dy=-4),
     "buerstadt_lampertheim": City("Bürstadt", 49.6425, 8.4560, 145, label_dy=-6),
     # Outside the outline of DE, AT and CH.
     "madrid": City("Madrid", 40.4169, -3.7035, 23, on_map=False),
