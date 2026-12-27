@@ -26,6 +26,7 @@
 | Map tiles of the station map (Switzerland) | [osm.ch](https://osm.ch/), © OpenStreetMap contributors | ODbL 1.0 |
 | Map tiles of the station map outside Germany and Switzerland, and of the station map of this site | [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors | ODbL 1.0 |
 | Map library (bundled) | [Leaflet 1.9.4](https://leafletjs.com/) | BSD-2-Clause |
+| Icons of the station map (bundled) | [Material Design Icons](https://pictogrammers.com/library/mdi/) | Apache 2.0 |
 
 Details per network: [Supported networks](networks/index.md).
 

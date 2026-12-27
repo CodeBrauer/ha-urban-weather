@@ -11,6 +11,7 @@ from .const import (
     MAX_COVERAGE_DISTANCE_M,
     RECOMMENDED_STATIONS,
     SINGLE_STATION_MAX_DISTANCE_M,
+    UNNAMED_FIELDS,
     Environment,
     Field,
     MountZone,
@@ -79,6 +80,12 @@ class Station:
     def wind_sensor_id(self) -> str:
         """Id of the wind sensor, for a station known to have one."""
         return required(self.wind_sensor).id
+
+    @property
+    def additional_fields(self) -> list[Field]:
+        """Values beyond temperature the station adds to a location, in fixed order."""
+        measured = self.temperature_sensor.parameters if self.temperature_sensor else ()
+        return [f for f in Field if f in measured and f not in UNNAMED_FIELDS]
 
     @property
     def label(self) -> str:
