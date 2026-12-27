@@ -1,4 +1,4 @@
-<!-- source: c4b02a9cfc48e235f0cda8f6cb4f85f2936474fc -->
+<!-- source: 12721375b911bd11f17f964bd1bc29d4c8d75a53 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -67,13 +67,20 @@ an, nie vorausgewählt ([Details](../networks/opensensemap.md#boxen-an-einem-sta
 Die openSenseMap-Anbindung ist experimentell und lässt sich
 [abschalten](../networks/opensensemap.md#abschalten).
 
-Beschriftungen wie `290 m ↓ · DODFRP · empfohlen` zeigen Entfernung und Richtung von deinem
-Standort aus, die Station und Kennzeichen (*Dach/Hochpunkt*, *empfohlen*). Messnetze mit
-Standortdaten zeigen auch Stadtteil und Umgebung.
+Beschriftungen wie `290 m ↓ · DODFRP · empfohlen · Feuchte, Druck` zeigen Entfernung
+und Richtung von deinem Standort aus, die Station, Kennzeichen (*Dach/Hochpunkt*,
+*empfohlen*) und was die Station außer der Temperatur misst. Messnetze mit Standortdaten
+zeigen auch Stadtteil und Umgebung.
+
+Ein Standort bekommt nur dann einen [Sensor](entities.md) für einen Wert, wenn eine seiner
+Stationen ihn misst. Wind steht nicht in der Beschriftung, weil er nur von der Windstation
+kommt.
 
 ### Interaktive Karte
 
 - Zeigt bis zu 60 Stationen, nach Entfernung nummeriert; openSenseMap-Boxen sind eckig.
+- Nennt, was eine Station misst, wenn du auf sie zeigst. Gewählte Stationen zeigen es als
+  Symbole, die Legende erklärt sie. Werte, die keine gewählte Station misst, sind dort blass.
 - Lässt nur so viele Stationen zu, wie ins API-Budget passen, und zeigt das
   Aktualisierungsintervall live an.
 - Der Link gilt 30 Minuten und nur für diese Einrichtung.
@@ -96,7 +103,7 @@ passt.
 
 | Option | Bedeutung |
 |---|---|
-| Stationen für Temperatur und Luftfeuchte | Standardmäßig bis zu 6 Stationen, abhängig vom API-Budget beim gewählten Intervall. |
+| Stationen für Temperatur und weitere Werte | Standardmäßig bis zu 6 Stationen, abhängig vom API-Budget beim gewählten Intervall. |
 | Station für Wind | Eine Station oder keine. Wind wird nicht gemittelt. |
 | Hinzugefügte openSenseMap-Stationen | Nur bei einem städtischen Messnetz mit Boxen in der Nähe: bis zu 6 Boxen, kombiniert mit den Stationen des Messnetzes als Referenz ([Details](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)). |
 | Aktualisierungsintervall | 10, 15, 20 oder 30 Minuten, soweit das API-Budget es zulässt. |

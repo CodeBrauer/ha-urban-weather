@@ -49,7 +49,7 @@
         "title": "Stations",
         "description": "{recommendation}{budget_note}\n\nThe recommendation is pre-selected. Updates every {interval} min ({request_count} API requests per hour). The limit is {api_limit} per hour.{extra_budget}",
         "data": {
-          "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
+          "temperature_sensors": "Stations for temperature and other values (at most {max_stations})",
           "wind_sensor": "Station for wind",
           "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
         },
@@ -86,7 +86,7 @@
         "title": "Stations and settings",
         "description": "{recommendation}\n\nUpdates every {interval} min ({request_count} API requests per hour). The limit is {api_limit} per hour.{extra_budget}\n\nTo choose stations on the interactive map, use *Reconfigure* in the integration's menu.",
         "data": {
-          "temperature_sensors": "Stations for temperature and humidity (at most {max_stations} at {interval} min)",
+          "temperature_sensors": "Stations for temperature and other values (at most {max_stations} at {interval} min)",
           "wind_sensor": "Station for wind",
           "scan_interval": "Update interval",
           "dew_point_offset": "Dew point correction",
@@ -135,6 +135,30 @@
         "open_built": "open built-up",
         "industrial": "industrial",
         "green": "green/open"
+      }
+    },
+    "station_value": {
+      "options": {
+        "humidity": "humidity",
+        "pressure": "pressure",
+        "precipitation": "precipitation",
+        "illuminance": "illuminance",
+        "pm1": "PM1",
+        "pm25": "PM2.5",
+        "pm10": "PM10",
+        "irradiance": "global irradiance"
+      }
+    },
+    "station_value_short": {
+      "options": {
+        "humidity": "humidity",
+        "pressure": "pressure",
+        "precipitation": "rain",
+        "illuminance": "light",
+        "pm1": "PM1",
+        "pm25": "PM2.5",
+        "pm10": "PM10",
+        "irradiance": "radiation"
       }
     },
     "station_flag": {
@@ -188,6 +212,8 @@
         "legend_other": "other station",
         "legend_elevated": "roof or high point",
         "legend_home": "your location",
+        "legend_values": "Measured values",
+        "value_missing": "Not measured by the selected stations",
         "extra_station": "{network}, crowd-sourced, experimental",
         "extra_counter": "{network} stations: {count} of at most {max}",
         "extra_budget": "{network}: {requests} of {budget} requests per hour",
@@ -298,7 +324,7 @@
             "title": "Stations",
             "description": "{recommendation}\n\nThe current stations are pre-selected, without the one that sends no data. Updates every {interval} min ({request_count} API requests per hour). The limit is {api_limit} per hour.{extra_budget}",
             "data": {
-              "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
+              "temperature_sensors": "Stations for temperature and other values (at most {max_stations})",
               "wind_sensor": "Station for wind",
               "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
             },
@@ -342,7 +368,7 @@
             "title": "Stations",
             "description": "{recommendation}\n\nThe current stations are pre-selected, without the removed one. Updates every {interval} min ({request_count} API requests per hour). The limit is {api_limit} per hour.{extra_budget}",
             "data": {
-              "temperature_sensors": "Stations for temperature and humidity (at most {max_stations})",
+              "temperature_sensors": "Stations for temperature and other values (at most {max_stations})",
               "wind_sensor": "Station for wind",
               "extra_sensors": "Added {extra_network} stations (crowd-sourced, experimental)"
             },
