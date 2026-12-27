@@ -2,25 +2,42 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.config_entries import ConfigEntryDisabler
 
+from custom_components.urban_weather import selection as selection_module
 from custom_components.urban_weather.const import (
     CONF_TEMPERATURE_SENSORS,
     NO_WIND_SENSOR,
+    UNNAMED_FIELDS,
     Environment,
+    Field,
 )
 from custom_components.urban_weather.hub import requests_per_hour
-from custom_components.urban_weather.selection import StationSelection
+from custom_components.urban_weather.selection import (
+    MAX_UNBROKEN_CHARS,
+    NO_BREAK_SPACE,
+    StationSelection,
+    keep_together,
+)
 
-from .common import HOME, add_location, make_station, mannheim_provider
+from .common import (
+    HOME,
+    WIND_PARAMETERS,
+    add_location,
+    make_station,
+    mannheim_provider,
+)
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
+INTEGRATION_DIR = Path(selection_module.__file__).parent
 WIND = "s0-w"
 STATIONS = [make_station(f"s{i}", 400 + i * 100, wind=i == 0) for i in range(7)]
 
@@ -140,6 +157,63 @@ async def test_selection_without_hourly_limit(hass: HomeAssistant) -> None:
     assert payload["budget"]["per_hour"] is None
     assert payload["budget"]["max_stations"] == 15
     assert payload["budget"]["requests"] == list(range(17))
+
+
+@pytest.mark.parametrize(
+    ("language", "short", "values"),
+    [
+        ("en", "humidity, rain, PM2.5", "humidity, precipitation, PM2.5"),
+        ("de", "Feuchte, Regen, PM2,5", "Luftfeuchte, Niederschlag, PM2,5"),
+    ],
+)
+async def test_measured_values_in_list_and_map(
+    hass: HomeAssistant, language: str, short: str, values: str
+) -> None:
+    """Wind has its own choice; parameters without a sensor are left out."""
+    hass.config.language = language
+    more = frozenset(
+        {
+            *(Field.PM25, Field.PRECIPITATION, Field.HUMIDITY, Field.TEMPERATURE),
+            *(Field.MAX_TEMPERATURE, Field.DEW_POINT, "batteryVoltage"),
+            *WIND_PARAMETERS,
+        }
+    )
+    stations = [
+        make_station("more", 400, parameters=more),
+        make_station("plain", 500, parameters=frozenset({Field.TEMPERATURE})),
+    ]
+    selection = make_selection(hass, stations)
+
+    schema = await selection.async_list_schema(["more-t"], NO_WIND_SENSOR)
+    options = schema.schema[CONF_TEMPERATURE_SENSORS].config["options"]
+    more_label, plain_label = [option["label"] for option in options]
+    short = short.replace(" ", NO_BREAK_SPACE)
+    assert more_label.endswith(f" · {short}")
+    assert plain_label.endswith(selection.translate("environment_short", "open_built"))
+    assert short in selection.recommendation_list()
+
+    payload = await selection.async_map_payload(["more-t"], NO_WIND_SENSOR)
+    more_values, plain_values = [station["values"] for station in payload["stations"]]
+    assert ", ".join(payload["value_names"][value] for value in more_values) == values
+    assert plain_values == []
+
+
+@pytest.mark.parametrize(
+    "file", ["strings.json", "translations/en.json", "translations/de.json"]
+)
+def test_every_measured_value_has_a_name(file: str) -> None:
+    """A new field needs a name for the station list and the map."""
+    texts = json.loads((INTEGRATION_DIR / file).read_text("utf-8"))
+    for selector in ("station_value", "station_value_short"):
+        names = texts["selector"][selector]["options"]
+        assert set(names) == set(Field) - UNNAMED_FIELDS, selector
+
+
+def test_long_text_can_wrap() -> None:
+    """A text wider than a phone would run out of the dialog without line breaks."""
+    longest = "a " * (MAX_UNBROKEN_CHARS // 2)
+    assert " " not in keep_together(longest)
+    assert keep_together(f"{longest}a") == f"{longest}a"
 
 
 async def test_request_count_with_hourly_limit(hass: HomeAssistant) -> None:

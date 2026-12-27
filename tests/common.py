@@ -468,6 +468,7 @@ def make_station(  # noqa: PLR0913
     height_above_ground: int | None = 0,
     temperature: bool = True,
     wind: bool = False,
+    parameters: frozenset[str] = TEMPERATURE_PARAMETERS,
 ) -> Station:
     """
     Return a station distance_m away from HOME.
@@ -489,7 +490,7 @@ def make_station(  # noqa: PLR0913
         code=code,
         latitude=latitude,
         longitude=longitude,
-        temperature_sensor=sensor("t", TEMPERATURE_PARAMETERS) if temperature else None,
+        temperature_sensor=sensor("t", parameters) if temperature else None,
         wind_sensor=sensor("w", WIND_PARAMETERS) if wind else None,
         district=None,
         lcz=lcz,
