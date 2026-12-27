@@ -11,7 +11,7 @@ the same API share them.
 
 Requests sent before a restart of Home Assistant still count afterwards. If none is left, a
 location starts by itself as soon as the next one is allowed. After several restarts in a
-short time this can take 10 to 15 minutes or longer (Bern, Bonn, Wien); until then its
+short time this can take 10 to 15 minutes or longer (Bern, Bonn, Wien, Innsbruck); until then its
 entities are unavailable.
 
 ## How many stations fit
@@ -67,3 +67,7 @@ One request returns every station. Locations share 4 planned measurement request
 ### Wien
 
 One request returns every station. Locations share 6 planned measurement requests per hour and a daily station list refresh.
+
+### Innsbruck
+
+The same model and budget as Wien, counted separately. GeoSphere's own limit applies to both together; the two budgets stay far below it.

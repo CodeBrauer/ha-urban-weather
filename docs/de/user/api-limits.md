@@ -1,4 +1,4 @@
-<!-- source: 1777d025f1279ea671f54b45861ddbbe4a30f242 -->
+<!-- source: 77bcfa33b33e7a97aa22e760247b937ae7d1fea3 -->
 # API-Limits
 
 Jedes Messnetz hat eigene Limits und ein eigenes Abfrage-Budget, aufgeführt unter *Limits* auf
@@ -12,7 +12,7 @@ die dieselbe API nutzen, teilen sie sich.
 
 Abfragen vor einem Neustart von Home Assistant zählen danach weiter. Ist keine mehr übrig,
 startet ein Standort von selbst, sobald die nächste erlaubt ist. Nach mehreren Neustarts in
-kurzer Zeit kann das 10 bis 15 Minuten oder länger dauern (Bern, Bonn, Wien); bis dahin sind
+kurzer Zeit kann das 10 bis 15 Minuten oder länger dauern (Bern, Bonn, Wien, Innsbruck); bis dahin sind
 seine Entitäten nicht verfügbar.
 
 ## Wie viele Stationen passen
@@ -70,3 +70,7 @@ Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 4 geplante Messw
 ### Wien
 
 Eine Abfrage liefert alle Stationen. Alle Standorte teilen sich 6 geplante Messwertabfragen pro Stunde. Die Stationsliste wird täglich abgerufen.
+
+### Innsbruck
+
+Dasselbe Modell und Budget wie Wien, getrennt gezählt. Das Limit von GeoSphere gilt für beide zusammen; die beiden Budgets bleiben weit darunter.
