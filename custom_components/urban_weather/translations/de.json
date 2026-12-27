@@ -329,7 +329,7 @@
         "step": {
           "init": {
             "title": "Station {station} sendet keine Daten",
-            "description": "Die Station {station} von „{entry}“ hat seit 24 Stunden keine Daten geliefert. Die übrigen gewählten Stationen werden weiter verwendet.\n\nOhne diese Station: {recommendation}\n\n{recommended_list}\n\nMit der Empfehlung wird alle {interval} min aktualisiert ({request_count} API-Abfragen pro Stunde).",
+            "description": "Die Station {station} von „{entry}“ hat seit {hours} Stunden keine Daten geliefert. Die übrigen gewählten Stationen werden weiter verwendet.\n\nOhne diese Station: {recommendation}\n\n{recommended_list}\n\nMit der Empfehlung wird alle {interval} min aktualisiert ({request_count} API-Abfragen pro Stunde).",
             "menu_options": {
               "accept": "Empfehlung übernehmen",
               "list": "Aus einer Liste auswählen"

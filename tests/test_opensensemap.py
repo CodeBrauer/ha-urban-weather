@@ -45,6 +45,7 @@ from custom_components.urban_weather.const import (
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
+    CROWD_STATION_OFFLINE_AFTER,
     DOMAIN,
     EXPERIMENTAL_INFO_URL,
     ISSUE_ENTRY_ID,
@@ -1276,6 +1277,33 @@ async def test_new_box_value_keeps_a_location_without_listed_stations(
     assert coordinator.data.temperature is not None
 
 
+async def test_box_back_in_the_list_is_no_suggestion(
+    hass: HomeAssistant,
+    boxes_at_home: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Boxes leave the list while silent, so a nearer one is not new."""
+    boxes_at_home.clear_requests()
+    mock_opensensemap(boxes_at_home, boxes_near_home()[1:])
+    entry = add_area_entry(hass, 30)
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CONF_TEMPERATURE_SENSORS: [BOX_PRESSURE]}
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    boxes_at_home.clear_requests()
+    mock_opensensemap(boxes_at_home, boxes_near_home())
+    freezer.tick(timedelta(days=1))
+    coordinator = entry.runtime_data
+    await coordinator.async_refresh()
+    assert coordinator.hub.is_new(OPENSENSEMAP_NEAREST), "the list was refreshed"
+    assert not [
+        issue for _, issue in issue_registry.issues if issue.startswith("new_stations")
+    ]
+
+
 async def test_boxes_share_the_budget_of_their_area(
     hass: HomeAssistant,
     boxes_at_home: AiohttpClientMocker,  # noqa: ARG001
@@ -1497,7 +1525,7 @@ async def test_added_box_repair_keeps_city_stations(  # noqa: PLR0913, PLR0917
     assert await hass.config_entries.async_setup(entry.entry_id)
     issue = issue_id(entry.entry_id, kind, box)
     if kind == "extra_station_offline":
-        freezer.tick(timedelta(days=1, seconds=1))
+        freezer.tick(CROWD_STATION_OFFLINE_AFTER + timedelta(seconds=1))
         await entry.runtime_data.async_refresh()
         created = issue_registry.async_get_issue(DOMAIN, issue)
         assert created is not None, "a listed box that goes offline needs a repair"
@@ -1570,9 +1598,9 @@ async def test_offline_repair_of_an_added_box_expires_with_its_listing(
     assert await hass.config_entries.async_setup(entry.entry_id)
     coordinator = entry.runtime_data
     issue = issue_id(entry.entry_id, "extra_station_offline", BOX_COOL)
-    freezer.tick(timedelta(days=1, seconds=1))
+    freezer.tick(CROWD_STATION_OFFLINE_AFTER + timedelta(seconds=1))
     await coordinator.async_refresh()
-    assert issue_registry.async_get_issue(DOMAIN, issue), "silent for a day"
+    assert issue_registry.async_get_issue(DOMAIN, issue), "silent for two days"
     freezer.tick(timedelta(days=3))
     await coordinator.async_refresh()
     assert issue_registry.async_get_issue(DOMAIN, issue) is None, (

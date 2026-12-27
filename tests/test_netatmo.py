@@ -19,6 +19,7 @@ import pytest
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import (
     MockConfigEntry,
@@ -34,10 +35,12 @@ from custom_components.urban_weather.const import (
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE_SENSORS,
     CONF_WIND_SENSOR,
+    CROWD_STATION_OFFLINE_AFTER,
     DOMAIN,
     Environment,
     Field,
 )
+from custom_components.urban_weather.coordinator import issue_id
 from custom_components.urban_weather.hub import async_get_hub
 from custom_components.urban_weather.provider import (
     ApiConnectionError,
@@ -74,6 +77,7 @@ from custom_components.urban_weather.rate_limiter import RequestDeferredError
 from custom_components.urban_weather.selection import async_extra_stations
 
 from .common import HOME, HOME_DATA, configure, forget_hubs, location, offset, restart
+from .test_repairs import start_fix
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -82,6 +86,7 @@ if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
+    from pytest_homeassistant.typing import ClientSessionGenerator
 
 CREATE_NETATMO = AREA_PROVIDERS[NETATMO.id]
 NOW = datetime(2026, 12, 24, 12, 0, tzinfo=UTC)
@@ -604,6 +609,59 @@ async def test_location(
     assert result.temperature == pytest.approx(5.0)
     assert [r.code for r in result.dropped] == [station_id(1)]
     assert result.pressure is None
+
+
+async def test_station_back_in_the_list_is_no_suggestion(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Netatmo sends other stations every day, so a nearer one is not new."""
+    add_account(hass)
+    answer(aioclient_mock, {"json": {"body": stations()[1:]}})
+    entry = add_netatmo_location(hass, 2, 3, 4, 5)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    answer(aioclient_mock, {"json": {"body": stations()}})
+    freezer.tick(timedelta(days=1))
+    coordinator = entry.runtime_data
+    await coordinator.async_refresh()
+    assert coordinator.hub.is_new(station_id(1)), "the list was refreshed"
+    assert not [
+        issue
+        for _, issue in ir.async_get(hass).issues
+        if issue.startswith("new_stations")
+    ]
+
+
+async def test_silent_station_is_reported_after_two_days(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    hass_client: ClientSessionGenerator,
+) -> None:
+    """Private stations often come back after a day, so the issue waits longer."""
+    add_account(hass)
+    answer(aioclient_mock, {"json": {"body": stations()}})
+    entry = add_netatmo_location(hass, 2, 3, 4)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    issue = issue_id(entry.entry_id, "station_offline", station_id(2))
+    registry = ir.async_get(hass)
+
+    answer(aioclient_mock, {"json": {"body": []}})
+    freezer.tick(timedelta(days=1, minutes=1))
+    await entry.runtime_data.async_refresh()
+    assert registry.async_get_issue(DOMAIN, issue) is None, "silent for one day"
+    freezer.tick(CROWD_STATION_OFFLINE_AFTER - timedelta(days=1))
+    await entry.runtime_data.async_refresh()
+    assert registry.async_get_issue(DOMAIN, issue), "silent for two days"
+
+    freezer.move_to(NOW)  # Keep the repairs API token valid.
+    assert await async_setup_component(hass, "repairs", {})
+    result = await start_fix(await hass_client(), issue)
+    assert result["description_placeholders"]["hours"] == "48"
 
 
 async def test_failed_refresh_waits_for_the_next_update(

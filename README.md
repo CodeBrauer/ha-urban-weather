@@ -169,7 +169,8 @@ city's metadata catalogue where available, otherwise from the global LCZ map.
 When new stations are added that are part of the recommendation for a configured location,
 a repair issue suggests them for 30 days. The selection only changes if you apply it:
 other stations change the values (jumps in long-term statistics) and the API budget. If you
-keep your stations, it only comes back for a different suggestion.
+keep your stations, it only comes back for a different suggestion. The crowd-sourced networks
+make no such suggestions, as their stations often fall silent and come back.
 
 ## API limits
 
@@ -192,8 +193,8 @@ The API still enforces its own limits.
 
 ## When data stops
 
-- If a station in the location's network delivers no data for 24 hours or the API no longer
-  knows it, a repair issue appears. *Fix* lets you apply the recommendation or choose from a
+- If a station in the location's network delivers no data for 24 hours (48 hours in a
+  crowd-sourced network) or the API no longer knows it, a repair issue appears. *Fix* lets you apply the recommendation or choose from a
   list. For an added openSenseMap box, the offline repair removes only that box. If only the
   hardware of a station was replaced, the location switches to the new sensor by itself.
 - During an API outage the last values stay (see above), then the entities become

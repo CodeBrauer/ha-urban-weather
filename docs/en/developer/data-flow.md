@@ -187,9 +187,9 @@ stateDiagram-v2
 Every update:
 
 - checks whether the current recommendation contains new sensors and creates, replaces or
-  deletes the `new_stations` issue,
-- sets `station_offline` when a sensor had no reading for `STATION_OFFLINE_AFTER` (counted
-  from the coordinator start), and deletes it otherwise,
+  deletes the `new_stations` issue (not in crowd-sourced networks),
+- sets `station_offline` when a sensor had no reading for the network's
+  `offline_after` (counted from the coordinator start), and deletes it otherwise,
 - sets `station_removed` on a 404 from the location's own network and deletes it as soon as
   measurements of the sensor arrive again, fetched or from the cache,
 - uses `extra_station_offline` for added openSenseMap boxes that are still listed.

@@ -177,7 +177,8 @@ Kommen neue Stationen hinzu, die zur Empfehlung für einen eingerichteten Stando
 erscheint 30 Tage lang ein Reparaturhinweis mit dem Vorschlag. Die Auswahl ändert sich nur,
 wenn du ihn übernimmst: Andere Stationen verändern die Werte (Sprünge in
 Langzeitstatistiken) und das API-Budget. Behältst du deine Stationen, kommt der Hinweis
-erst bei einem anderen Vorschlag wieder.
+erst bei einem anderen Vorschlag wieder. In den Crowdsourcing-Netzen gibt es diese Vorschläge
+nicht, weil ihre Stationen oft verstummen und zurückkommen.
 
 ## API-Limits
 
@@ -202,8 +203,8 @@ Standorte aufheben. Die API setzt ihre eigenen Limits weiterhin durch.
 
 ## Wenn keine Daten mehr kommen
 
-- Liefert eine Station im Messnetz des Standorts 24 Stunden lang keine Daten oder kennt die
-  API sie nicht mehr, erscheint ein Reparaturhinweis. Über *Beheben* übernimmst du die
+- Liefert eine Station im Messnetz des Standorts 24 Stunden lang keine Daten (48 Stunden in
+  einem Crowdsourcing-Netz) oder kennt die API sie nicht mehr, erscheint ein Reparaturhinweis. Über *Beheben* übernimmst du die
   Empfehlung oder wählst aus einer Liste. Bei einer zusätzlichen openSenseMap-Box entfernt
   die Reparatur nur diese Box. Wurde nur die Messtechnik einer Station ausgetauscht,
   wechselt der Standort von selbst zum neuen Sensor.

@@ -1,4 +1,4 @@
-<!-- source: 975901084b28eb1a2f6719c52ad28b4e34f652b3 -->
+<!-- source: 15dfe7b3d25b2ca31325094408eaa43674ce9fd8 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -199,8 +199,8 @@ stateDiagram-v2
 Jede Aktualisierung
 
 - prüft, ob die aktuelle Empfehlung neue Sensoren enthält, und legt den Hinweis
-  `new_stations` an, ersetzt oder löscht ihn,
-- setzt `station_offline`, wenn ein Sensor `STATION_OFFLINE_AFTER` lang keine Messung hatte
+  `new_stations` an, ersetzt oder löscht ihn (nicht in Crowdsourcing-Netzen),
+- setzt `station_offline`, wenn ein Sensor so lange keine Messung hatte wie `offline_after` des Netzes
   (gezählt ab dem Start des Coordinators), und löscht ihn sonst,
 - setzt `station_removed` bei einer 404 vom eigenen Messnetz des Standorts und löscht ihn,
   sobald wieder Messwerte des Sensors ankommen, abgerufen oder aus dem Cache,

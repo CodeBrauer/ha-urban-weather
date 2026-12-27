@@ -104,6 +104,8 @@ KEEP_VALUES_AGE_FACTOR = 1.5
 OUTLIER_MIN_STATIONS = 4
 OUTLIER_MAX_DEVIATION_K = 2.5
 STATION_OFFLINE_AFTER = timedelta(hours=24)
+# Private stations often fall silent for hours and come back on their own.
+CROWD_STATION_OFFLINE_AFTER = timedelta(hours=48)
 
 # Data of the fixable repair issues
 ISSUE_ENTRY_ID = "entry_id"

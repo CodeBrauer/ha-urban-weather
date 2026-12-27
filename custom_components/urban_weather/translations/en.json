@@ -329,7 +329,7 @@
         "step": {
           "init": {
             "title": "Station {station} sends no data",
-            "description": "The station {station} used by \"{entry}\" has not delivered data for 24 hours. The other selected stations are still used.\n\nWithout this station: {recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count} API requests per hour).",
+            "description": "The station {station} used by \"{entry}\" has not delivered data for {hours} hours. The other selected stations are still used.\n\nWithout this station: {recommendation}\n\n{recommended_list}\n\nWith the recommendation the location is updated every {interval} min ({request_count} API requests per hour).",
             "menu_options": {
               "accept": "Use the recommendation",
               "list": "Choose from a list"

@@ -8,7 +8,14 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-from .const import AREA_GRID_DEG, AREA_RADIUS_M, MAX_MEASUREMENT_AGE, Field
+from .const import (
+    AREA_GRID_DEG,
+    AREA_RADIUS_M,
+    CROWD_STATION_OFFLINE_AFTER,
+    MAX_MEASUREMENT_AGE,
+    STATION_OFFLINE_AFTER,
+    Field,
+)
 from .geo import EARTH_RADIUS_M
 
 if TYPE_CHECKING:
@@ -218,6 +225,13 @@ class Network:
     def measurements(self) -> frozenset[Field]:
         """Return the values the network can measure."""
         return frozenset(self.fields.values())
+
+    @property
+    def offline_after(self) -> timedelta:
+        """Return how long a station is silent before a repair issue reports it."""
+        if self.crowd_sourced:
+            return CROWD_STATION_OFFLINE_AFTER
+        return STATION_OFFLINE_AFTER
 
     @property
     def host(self) -> str:

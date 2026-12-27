@@ -1,4 +1,4 @@
-<!-- source: b4a6d411228eeab59d4605cd7f1b6b43e0c64df2 -->
+<!-- source: 769698cc1468f756419cacb191de8a11a9add3cd -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -96,5 +96,9 @@ Wird eine Station, die in den letzten 30 Tagen hinzukam, Teil der Empfehlung ein
 schlägt ein Reparaturhinweis die neue Empfehlung vor. Deine Auswahl ändert sich nur, wenn du
 ihn übernimmst, weil andere Stationen die Werte und das API-Budget verschieben. Behältst du
 deine Stationen, kommt derselbe Vorschlag nicht wieder.
+
+In den Crowdsourcing-Netzen openSenseMap und Netatmo gibt es diese Vorschläge nicht: Ihre
+Stationen verstummen oft und kommen zurück, eine neu aufgetauchte Station ist also selten
+wirklich neu.
 
 Siehe [Reparaturen und Fehlersuche](troubleshooting.md#neue-stationen-in-der-nahe).

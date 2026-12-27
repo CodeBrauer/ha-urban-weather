@@ -92,4 +92,7 @@ repair issue suggests the new recommendation. Your selection changes only if you
 since other stations shift the values and the API budget. If you keep your stations, the same
 suggestion does not come back.
 
+The crowd-sourced networks openSenseMap and Netatmo make no such suggestions: their stations
+often fall silent and come back, so a station that appears is rarely a new one.
+
 See [Repairs and troubleshooting](troubleshooting.md#new-stations-nearby).
