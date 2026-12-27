@@ -1,4 +1,4 @@
-<!-- source: 141aa4d8d68e8f6a743d7d30f0250069d158a853 -->
+<!-- source: 12721375b911bd11f17f964bd1bc29d4c8d75a53 -->
 # Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → Urban Weather (Stadtklima)*
@@ -67,7 +67,7 @@ an, nie vorausgewählt ([Details](../networks/opensensemap.md#boxen-an-einem-sta
 Die openSenseMap-Anbindung ist experimentell und lässt sich
 [abschalten](../networks/opensensemap.md#abschalten).
 
-Beschriftungen wie `290 m ↓ · DODFRP · empfohlen · Luftfeuchte, Luftdruck` zeigen Entfernung
+Beschriftungen wie `290 m ↓ · DODFRP · empfohlen · Feuchte, Druck` zeigen Entfernung
 und Richtung von deinem Standort aus, die Station, Kennzeichen (*Dach/Hochpunkt*,
 *empfohlen*) und was die Station außer der Temperatur misst. Messnetze mit Standortdaten
 zeigen auch Stadtteil und Umgebung.
@@ -103,7 +103,7 @@ passt.
 
 | Option | Bedeutung |
 |---|---|
-| Stationen für Temperatur und Luftfeuchte | Standardmäßig bis zu 6 Stationen, abhängig vom API-Budget beim gewählten Intervall. |
+| Stationen für Temperatur und weitere Werte | Standardmäßig bis zu 6 Stationen, abhängig vom API-Budget beim gewählten Intervall. |
 | Station für Wind | Eine Station oder keine. Wind wird nicht gemittelt. |
 | Hinzugefügte openSenseMap-Stationen | Nur bei einem städtischen Messnetz mit Boxen in der Nähe: bis zu 6 Boxen, kombiniert mit den Stationen des Messnetzes als Referenz ([Details](../networks/opensensemap.md#boxen-an-einem-standort-eines-stadtischen-messnetzes)). |
 | Aktualisierungsintervall | 10, 15, 20 oder 30 Minuten, soweit das API-Budget es zulässt. |

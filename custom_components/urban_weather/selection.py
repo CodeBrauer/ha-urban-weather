@@ -57,6 +57,9 @@ if TYPE_CHECKING:
     from .hub import ClimateHub
 
 METRES_PER_KM = 1000
+NO_BREAK_SPACE = "\u00a0"
+# About one line of the station list at phone width.
+MAX_UNBROKEN_CHARS = 40
 
 
 def shares_requests(hub: ClimateHub) -> bool:
@@ -117,6 +120,13 @@ async def async_extra_stations(
         except StationListUnavailableError:
             LOGGER.debug("No station list from %s", hub.provider.network.host)
     return None
+
+
+def keep_together(text: str) -> str:
+    """Let a text move to the next line as a whole, unless it is too long for one."""
+    if len(text) > MAX_UNBROKEN_CHARS:
+        return text
+    return text.replace(" ", NO_BREAK_SPACE)
 
 
 def format_distance(distance: float, language: str) -> str:
@@ -427,7 +437,11 @@ class StationSelection:
             parts.append(self.translate("station_flag", "recommended"))
         if fields := station.additional_fields:
             parts.append(
-                ", ".join(self.translate("station_value", field) for field in fields)
+                keep_together(
+                    ", ".join(
+                        self.translate("station_value_short", field) for field in fields
+                    )
+                )
             )
         return " · ".join(parts)
 

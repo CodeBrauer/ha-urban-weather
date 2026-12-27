@@ -1,4 +1,4 @@
-<!-- source: fc5d1582c6c4863e9df0fec977a18a946844e46d -->
+<!-- source: e300771571ba3ad71df3904ba0e56b0da8404b41 -->
 # Felder
 
 Ein Netz ordnet seine eigenen Feldnamen den `Field`-Werten der Integration (`const.py`) zu,
@@ -12,9 +12,9 @@ für jedes Netz, damit alle einen Wert gleich abbilden.
 - Ein Sensor wird nur angelegt, wenn eine der gewählten Stationen seinen Wert misst.
 - Ein geplanter Wert bekommt sein `Field`-Mitglied, seinen Plausibilitätsbereich und seinen
   Sensor mit dem ersten Netz, das ihn liefert, nach dieser Seite.
-- Ein Feld bekommt einen Namen für Stationsliste und Karte (`station_value` in
-  `strings.json`) oder gehört zu `UNNAMED_FIELDS`. Die Seitenleiste der Karte zeigt den
-  Namen, sofern `VALUE_ICONS` in `map.js` kein Symbol hat.
+- Ein Feld bekommt einen Namen für die Karte (`station_value` in `strings.json`) und einen
+  kurzen für die Stationsliste (`station_value_short`) oder gehört zu `UNNAMED_FIELDS`. Die
+  Seitenleiste der Karte zeigt den Namen, sofern `VALUE_ICONS` in `map.js` kein Symbol hat.
 - Werte ohne Home-Assistant-Geräteklasse für ihre Einheit (z. B. NOx, UV-Intensität) sind
   nicht geplant.
 

@@ -49,7 +49,7 @@
         "title": "Stationen",
         "description": "{recommendation}{budget_note}\n\nDie Empfehlung ist vorausgewählt. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
         "data": {
-          "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
+          "temperature_sensors": "Stationen für Temperatur und weitere Werte (höchstens {max_stations})",
           "wind_sensor": "Station für Wind",
           "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
         },
@@ -86,7 +86,7 @@
         "title": "Stationen und Einstellungen",
         "description": "{recommendation}\n\nAktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}\n\nUm Stationen auf der interaktiven Karte zu wählen, nutze *Neu konfigurieren* im Menü der Integration.",
         "data": {
-          "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations} bei {interval} min)",
+          "temperature_sensors": "Stationen für Temperatur und weitere Werte (höchstens {max_stations} bei {interval} min)",
           "wind_sensor": "Station für Wind",
           "scan_interval": "Aktualisierungsintervall",
           "dew_point_offset": "Taupunkt-Korrektur",
@@ -147,6 +147,18 @@
         "pm25": "PM2,5",
         "pm10": "PM10",
         "irradiance": "Globalstrahlung"
+      }
+    },
+    "station_value_short": {
+      "options": {
+        "humidity": "Feuchte",
+        "pressure": "Druck",
+        "precipitation": "Regen",
+        "illuminance": "Licht",
+        "pm1": "PM1",
+        "pm25": "PM2,5",
+        "pm10": "PM10",
+        "irradiance": "Strahlung"
       }
     },
     "station_flag": {
@@ -312,7 +324,7 @@
             "title": "Stationen",
             "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die ausgefallene. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
             "data": {
-              "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
+              "temperature_sensors": "Stationen für Temperatur und weitere Werte (höchstens {max_stations})",
               "wind_sensor": "Station für Wind",
               "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
             },
@@ -356,7 +368,7 @@
             "title": "Stationen",
             "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die entfernte. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
             "data": {
-              "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
+              "temperature_sensors": "Stationen für Temperatur und weitere Werte (höchstens {max_stations})",
               "wind_sensor": "Station für Wind",
               "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
             },

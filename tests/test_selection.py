@@ -19,7 +19,12 @@ from custom_components.urban_weather.const import (
     Field,
 )
 from custom_components.urban_weather.hub import requests_per_hour
-from custom_components.urban_weather.selection import StationSelection
+from custom_components.urban_weather.selection import (
+    MAX_UNBROKEN_CHARS,
+    NO_BREAK_SPACE,
+    StationSelection,
+    keep_together,
+)
 
 from .common import (
     HOME,
@@ -155,14 +160,14 @@ async def test_selection_without_hourly_limit(hass: HomeAssistant) -> None:
 
 
 @pytest.mark.parametrize(
-    ("language", "values"),
+    ("language", "short", "values"),
     [
-        ("en", "humidity, precipitation, PM2.5"),
-        ("de", "Luftfeuchte, Niederschlag, PM2,5"),
+        ("en", "humidity, rain, PM2.5", "humidity, precipitation, PM2.5"),
+        ("de", "Feuchte, Regen, PM2,5", "Luftfeuchte, Niederschlag, PM2,5"),
     ],
 )
 async def test_measured_values_in_list_and_map(
-    hass: HomeAssistant, language: str, values: str
+    hass: HomeAssistant, language: str, short: str, values: str
 ) -> None:
     """Wind has its own choice; parameters without a sensor are left out."""
     hass.config.language = language
@@ -182,9 +187,10 @@ async def test_measured_values_in_list_and_map(
     schema = await selection.async_list_schema(["more-t"], NO_WIND_SENSOR)
     options = schema.schema[CONF_TEMPERATURE_SENSORS].config["options"]
     more_label, plain_label = [option["label"] for option in options]
-    assert more_label.endswith(f" · {values}")
+    short = short.replace(" ", NO_BREAK_SPACE)
+    assert more_label.endswith(f" · {short}")
     assert plain_label.endswith(selection.translate("environment_short", "open_built"))
-    assert values in selection.recommendation_list()
+    assert short in selection.recommendation_list()
 
     payload = await selection.async_map_payload(["more-t"], NO_WIND_SENSOR)
     more_values, plain_values = [station["values"] for station in payload["stations"]]
@@ -198,8 +204,16 @@ async def test_measured_values_in_list_and_map(
 def test_every_measured_value_has_a_name(file: str) -> None:
     """A new field needs a name for the station list and the map."""
     texts = json.loads((INTEGRATION_DIR / file).read_text("utf-8"))
-    names = texts["selector"]["station_value"]["options"]
-    assert set(names) == set(Field) - UNNAMED_FIELDS
+    for selector in ("station_value", "station_value_short"):
+        names = texts["selector"][selector]["options"]
+        assert set(names) == set(Field) - UNNAMED_FIELDS, selector
+
+
+def test_long_text_can_wrap() -> None:
+    """A text wider than a phone would run out of the dialog without line breaks."""
+    longest = "a " * (MAX_UNBROKEN_CHARS // 2)
+    assert " " not in keep_together(longest)
+    assert keep_together(f"{longest}a") == f"{longest}a"
 
 
 async def test_request_count_with_hourly_limit(hass: HomeAssistant) -> None:

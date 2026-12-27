@@ -99,7 +99,7 @@ The update interval is the shortest of 15, 20 and 30 minutes that fits the API b
 
 | Option | Meaning |
 |---|---|
-| Stations for temperature and humidity | By default up to 6 stations, depending on the API budget at the chosen interval. |
+| Stations for temperature and other values | By default up to 6 stations, depending on the API budget at the chosen interval. |
 | Station for wind | One station or none. Wind is not averaged. |
 | Added openSenseMap stations | Only for a city network with boxes nearby: up to 6 boxes, combined with the network's stations as reference ([details](../networks/opensensemap.md#added-to-a-city-network-location)). |
 | Update interval | 10, 15, 20 or 30 minutes, as long as the API budget allows it. |
