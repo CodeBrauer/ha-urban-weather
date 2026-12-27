@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -35,8 +36,11 @@ from .common import (
     NEAREST_WIND_SENSOR,
     SECOND_SENSOR,
     add_home_entry,
+    notifications,
     respond,
     restart,
+    store_sensor_list,
+    with_replaced_sensor,
 )
 
 if TYPE_CHECKING:
@@ -207,6 +211,47 @@ async def test_setup_reports_sensor_missing_from_station_list(
     )
     assert issue is not None, "removed sensor dropped without a repair issue"
     assert issue.is_fixable
+
+
+@pytest.mark.parametrize(
+    ("selected", "expected"),
+    [
+        ([SECOND_SENSOR], ["new"]),
+        ([SECOND_SENSOR, NEAREST_SENSOR, "new"], ["new", NEAREST_SENSOR]),
+    ],
+    ids=["replaced", "successor_already_selected"],
+)
+async def test_setup_follows_a_sensor_replaced_while_stopped(  # noqa: PLR0913, PLR0917
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    api: MagicMock,
+    issue_registry: ir.IssueRegistry,
+    selected: list[str],
+    expected: list[str],
+) -> None:
+    """The successor is selected before the first request, without an issue."""
+    store_sensor_list(hass_storage, timedelta(days=3))
+    api.async_get_sensors_payload.return_value = with_replaced_sensor(
+        SECOND_SENSOR, "new"
+    )
+    api.async_get_measurements.side_effect = respond(
+        {**VALUES, "new": VALUES[SECOND_SENSOR]}
+    )
+    entry = add_home_entry(hass, **{CONF_TEMPERATURE_SENSORS: selected})
+    before = dict(entry.options)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.options == {**before, CONF_TEMPERATURE_SENSORS: expected}
+    assert entry.options[CONF_WIND_SENSOR] is None
+    requested = [call.args[0] for call in api.async_get_measurements.await_args_list]
+    assert requested == expected
+    assert not issue_registry.issues
+    [message] = notifications(hass)
+    assert "2507LH051" in message
+    assert entry.title in message
+
+    await restart(hass)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert len(notifications(hass)) == 1, "a replacement is only reported once"
 
 
 async def test_setup_deletes_issues_of_deselected_sensors(

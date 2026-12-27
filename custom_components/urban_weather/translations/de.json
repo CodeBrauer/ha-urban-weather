@@ -53,7 +53,7 @@
         "title": "Stationen",
         "description": "{recommendation}{budget_note}\n\nDie Empfehlung ist vorausgewählt. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
         "data": {
-          "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
+          "temperature_sensors": "Stationen für Temperatur und weitere Werte (höchstens {max_stations})",
           "wind_sensor": "Station für Wind",
           "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
         },
@@ -98,7 +98,7 @@
         "title": "Stationen und Einstellungen",
         "description": "{recommendation}\n\nAktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}\n\nUm Stationen auf der interaktiven Karte zu wählen, nutze *Neu konfigurieren* im Menü der Integration.",
         "data": {
-          "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations} bei {interval} min)",
+          "temperature_sensors": "Stationen für Temperatur und weitere Werte (höchstens {max_stations} bei {interval} min)",
           "wind_sensor": "Station für Wind",
           "scan_interval": "Aktualisierungsintervall",
           "dew_point_offset": "Taupunkt-Korrektur",
@@ -147,6 +147,30 @@
         "open_built": "locker bebaut",
         "industrial": "Industrie/Gewerbe",
         "green": "grün/offen"
+      }
+    },
+    "station_value": {
+      "options": {
+        "humidity": "Luftfeuchte",
+        "pressure": "Luftdruck",
+        "precipitation": "Niederschlag",
+        "illuminance": "Beleuchtungsstärke",
+        "pm1": "PM1",
+        "pm25": "PM2,5",
+        "pm10": "PM10",
+        "irradiance": "Globalstrahlung"
+      }
+    },
+    "station_value_short": {
+      "options": {
+        "humidity": "Feuchte",
+        "pressure": "Druck",
+        "precipitation": "Regen",
+        "illuminance": "Licht",
+        "pm1": "PM1",
+        "pm25": "PM2,5",
+        "pm10": "PM10",
+        "irradiance": "Strahlung"
       }
     },
     "station_flag": {
@@ -203,6 +227,8 @@
         "legend_other": "weitere Station",
         "legend_elevated": "Dach oder Hochpunkt",
         "legend_home": "dein Standort",
+        "legend_values": "Messwerte",
+        "value_missing": "Wird von keiner gewählten Station gemessen",
         "extra_station": "{network}, Crowdsourcing, experimentell",
         "extra_counter": "{network}-Stationen: {count} von höchstens {max}",
         "extra_budget": "{network}: {requests} von {budget} Abfragen pro Stunde",
@@ -215,6 +241,12 @@
         "extra": "**{network}-Stationen in der Nähe** lassen sich hinzufügen; sie werden nie vorausgewählt. {network}: {planned} von höchstens {budget} API-Abfragen pro Stunde, geteilt mit Orten in der Nähe.",
         "others": "Andere Standorte von {network} nutzen bereits {others} der {budget} API-Abfragen pro Stunde, daher passt die Empfehlung nicht vollständig. Die Vorauswahl ist auf das gekürzt, was noch passt; für mehr Stationen wähle bei den anderen Standorten ein längeres Aktualisierungsintervall oder weniger Stationen.",
         "extra_experimental": "Die openSenseMap-Anbindung ist experimentell ([Details]({url}))."
+      }
+    },
+    "sensor_replaced": {
+      "options": {
+        "title": "Messtechnik einer Station ausgetauscht",
+        "message": "Der Betreiber hat die Messtechnik von {stations} ausgetauscht. „{entry}“ nutzt jetzt den neuen Sensor. Entitäten und Verlauf bleiben erhalten, neue Werte kommen vom neuen Gerät."
       }
     }
   },
@@ -258,7 +290,7 @@
   "services": {
     "get_stations": {
       "name": "Stationen abrufen",
-      "description": "Gibt die gewählten Temperaturstationen eines Standorts mit ihren Werten der letzten Aktualisierung zurück. Sendet keine Abfrage an das Netz.",
+      "description": "Gibt die gewählten Temperaturstationen eines Standorts mit ihren Werten der letzten Aktualisierung zurück. Sendet keine Abfrage an das Messnetz.",
       "fields": {
         "config_entry_id": {
           "name": "Standort",
@@ -307,7 +339,7 @@
             "title": "Stationen",
             "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die ausgefallene. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
             "data": {
-              "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
+              "temperature_sensors": "Stationen für Temperatur und weitere Werte (höchstens {max_stations})",
               "wind_sensor": "Station für Wind",
               "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
             },
@@ -351,7 +383,7 @@
             "title": "Stationen",
             "description": "{recommendation}\n\nDie bisherigen Stationen sind vorausgewählt, ohne die entfernte. Aktualisierung alle {interval} min ({request_count} API-Abfragen pro Stunde). Das Limit liegt bei {api_limit} pro Stunde.{extra_budget}",
             "data": {
-              "temperature_sensors": "Stationen für Temperatur und Luftfeuchte (höchstens {max_stations})",
+              "temperature_sensors": "Stationen für Temperatur und weitere Werte (höchstens {max_stations})",
               "wind_sensor": "Station für Wind",
               "extra_sensors": "Hinzugefügte {extra_network}-Stationen (Crowdsourcing, experimentell)"
             },

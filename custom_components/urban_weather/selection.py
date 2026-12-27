@@ -30,8 +30,10 @@ from .const import (
     NETWORK_INFO_URL,
     NO_WIND_SENSOR,
     SCAN_INTERVAL_CHOICES_MIN,
+    UNNAMED_FIELDS,
     WIND_CANDIDATE_STATIONS,
     Environment,
+    Field,
     NetworkAccess,
 )
 from .geo import bearing_deg, direction_arrow
@@ -56,6 +58,9 @@ if TYPE_CHECKING:
     from .hub import ClimateHub
 
 METRES_PER_KM = 1000
+NO_BREAK_SPACE = "\u00a0"
+# About one line of the station list at phone width.
+MAX_UNBROKEN_CHARS = 40
 
 
 def shares_requests(hub: ClimateHub) -> bool:
@@ -122,6 +127,13 @@ async def async_extra_stations(
         except StationListUnavailableError:
             LOGGER.debug("No station list from %s", hub.provider.network.host)
     return None
+
+
+def keep_together(text: str) -> str:
+    """Let a text move to the next line as a whole, unless it is too long for one."""
+    if len(text) > MAX_UNBROKEN_CHARS:
+        return text
+    return text.replace(" ", NO_BREAK_SPACE)
 
 
 def format_distance(distance: float, language: str) -> str:
@@ -427,7 +439,7 @@ class StationSelection:
         return f"{format_distance(distance, self._hass.config.language)} {arrow}"
 
     def station_label(self, station: Station, *, recommended: bool) -> str:
-        """Return e.g. '444 m ↙ · Seckenheim (2507LH096) · open built-up'."""
+        """Return e.g. '444 m ↙ · Seckenheim (2507LH096) · open built-up · humidity'."""
         parts = [self.distance_text(station), station.label]
         if station.environment:
             parts.append(self.translate("environment_short", station.environment))
@@ -435,6 +447,14 @@ class StationSelection:
             parts.append(self.translate("station_flag", "elevated"))
         if recommended:
             parts.append(self.translate("station_flag", "recommended"))
+        if fields := station.additional_fields:
+            parts.append(
+                keep_together(
+                    ", ".join(
+                        self.translate("station_value_short", field) for field in fields
+                    )
+                )
+            )
         return " · ".join(parts)
 
     def recommendation_text(self) -> str:
@@ -643,6 +663,7 @@ class StationSelection:
             if station.environment
             else None,
             "elevated": station.is_elevated,
+            "values": station.additional_fields,
             "recommended": recommended,
             "extra": extra,
         }
@@ -695,6 +716,11 @@ class StationSelection:
             "home": [self.latitude, self.longitude],
             "radius": self.radius,
             "stations": stations,
+            "value_names": {
+                field: self.translate("station_value", field)
+                for field in Field
+                if field not in UNNAMED_FIELDS
+            },
             "selected": selected,
             "extra_selected": extra_selected,
             "wind": wind,

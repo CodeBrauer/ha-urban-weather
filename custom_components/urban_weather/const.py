@@ -186,3 +186,11 @@ WIND_FIELDS = frozenset(
         Field.WIND_GUST_DIRECTION,
     }
 )
+# Not named in the station selection: every station there measures temperature, wind
+# has its own choice, and the measured dew point has no sensor.
+UNNAMED_FIELDS = WIND_FIELDS | {
+    Field.TEMPERATURE,
+    Field.MIN_TEMPERATURE,
+    Field.MAX_TEMPERATURE,
+    Field.DEW_POINT,
+}

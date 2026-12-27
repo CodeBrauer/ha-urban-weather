@@ -1,0 +1,95 @@
+blueprint:
+  name: Cooling advice
+  description: >-
+    Tells you once when the room is warm and it is at least 1 °C cooler outside, so
+    opening the windows cools it. Tells you again only after it has been at least as warm
+    outside as inside in between.
+  domain: automation
+  author: Urban Weather (Stadtklima)
+  source_url: https://github.com/CodeBrauer/ha-urban-weather/blob/main/blueprints/automation/urban_weather/cooling_advice.yaml
+  homeassistant:
+    min_version: 2026.9.0
+  input:
+    indoor_temperature_sensor:
+      name: Indoor temperature sensor
+      description: The temperature of the room, in °C or °F.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: temperature
+    outdoor_temperature_sensor:
+      name: Outdoor temperature sensor
+      description: Any outdoor temperature sensor, in °C or °F.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: temperature
+    indoor_limit:
+      name: Indoor limit
+      description: Only tell me when the room is warmer than this, always in °C.
+      default: 24
+      selector:
+        number:
+          min: 15
+          max: 35
+          step: 0.5
+          unit_of_measurement: °C
+    advice_actions:
+      name: Advice
+      description: >-
+        What to do when opening the windows cools the room, for example send a
+        notification. Do not add conditions here: advice they block is not made up for
+        later.
+      selector:
+        action:
+
+variables:
+  indoor_temperature_sensor: !input indoor_temperature_sensor
+  outdoor_temperature_sensor: !input outdoor_temperature_sensor
+  indoor_limit: !input indoor_limit
+
+# Every new value is checked, so nothing is missed when the automation is created or
+# Home Assistant restarts. The wait below prevents repeats.
+triggers:
+  - trigger: state
+    entity_id:
+      - !input indoor_temperature_sensor
+      - !input outdoor_temperature_sensor
+
+conditions:
+  - condition: template
+    value_template: >-
+      {% macro celsius(entity) %}
+        {% set value = states(entity) | float(none) %}
+        {% if value is not none and state_attr(entity, 'unit_of_measurement') == '°F' %}
+          {% set value = (value - 32) / 1.8 %}
+        {% endif %}
+        {{ value }}
+      {% endmacro %}
+      {% set indoor = celsius(indoor_temperature_sensor) | float(none) %}
+      {% set outdoor = celsius(outdoor_temperature_sensor) | float(none) %}
+      {{ indoor is not none and outdoor is not none
+         and indoor > indoor_limit and outdoor <= indoor - 1 }}
+
+actions:
+  # While the automation waits here, mode "single" ignores further values, also
+  # those around the limit and after a gap ("unavailable"). The wait runs in parallel
+  # because a failing action would end the automation before a wait that follows it.
+  - parallel:
+      - sequence: !input advice_actions
+      - wait_template: >-
+          {% macro celsius(entity) %}
+            {% set value = states(entity) | float(none) %}
+            {% if value is not none and state_attr(entity, 'unit_of_measurement') == '°F' %}
+              {% set value = (value - 32) / 1.8 %}
+            {% endif %}
+            {{ value }}
+          {% endmacro %}
+          {% set indoor = celsius(indoor_temperature_sensor) | float(none) %}
+          {% set outdoor = celsius(outdoor_temperature_sensor) | float(none) %}
+          {{ indoor is not none and outdoor is not none and outdoor >= indoor }}
+
+mode: single
+max_exceeded: silent

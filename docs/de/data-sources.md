@@ -1,4 +1,4 @@
-<!-- source: 9a83d56c6814e825749ffa7d38f3d3ac161520f6 -->
+<!-- source: 7bf7cfa3b677d25551cee5e4c156ab5a7c38cd13 -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -27,6 +27,7 @@
 | Kartenkacheln der Stationskarte (Schweiz) | [osm.ch](https://osm.ch/), © OpenStreetMap-Mitwirkende | ODbL 1.0 |
 | Kartenkacheln der Stationskarte außerhalb von Deutschland und der Schweiz und der Stationskarte dieser Seite | [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap-Mitwirkende | ODbL 1.0 |
 | Kartenbibliothek (mitgeliefert) | [Leaflet 1.9.4](https://leafletjs.com/) | BSD-2-Clause |
+| Symbole der Stationskarte (mitgeliefert) | [Material Design Icons](https://pictogrammers.com/library/mdi/) | Apache 2.0 |
 
 Details je Messnetz: [Unterstützte Messnetze](networks/index.md).
 

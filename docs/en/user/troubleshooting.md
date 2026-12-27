@@ -18,6 +18,10 @@ the [setup steps](../networks/netatmo.md#set-it-up) instead.
 Meanwhile the other selected stations are still used. The issue disappears by itself when
 the station delivers data again or you no longer use it.
 
+If the operator only replaced the hardware of a station, the location switches to the new
+sensor by itself and a notification tells you. This happens with the daily refresh of the
+station list, so the issue can show for up to a day. Entities and their history stay.
+
 ```mermaid
 stateDiagram-v2
     state "Delivering" as Delivering
@@ -34,6 +38,7 @@ stateDiagram-v2
     Removed --> Delivering: station back, issue deleted
     Offline --> Replaced: Fix
     Removed --> Replaced: Fix
+    Removed --> Replaced: new sensor with the same name<br>at the same place
     Replaced --> [*]: location reloads with new stations
 ```
 

@@ -7,10 +7,12 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -147,6 +149,44 @@ def sync_issues(
         if hub.station_for_sensor(sensor_id) is None:
             # The old station name is gone with the list, only the id is left.
             set_issue(hass, entry, "station_removed", sensor_id, sensor_id, active=True)
+
+
+async def async_follow_replaced_sensors(
+    hass: HomeAssistant, entry: UrbanWeatherConfigEntry, hub: ClimateHub
+) -> None:
+    """Select the successors of replaced sensors and tell the user."""
+    successors = {
+        sensor_id: new
+        for sensor_id in selected_sensor_ids(entry.options)
+        if (new := hub.successor(sensor_id))
+    }
+    if not successors:
+        return
+    options = dict(entry.options)
+    options[CONF_TEMPERATURE_SENSORS] = list(
+        dict.fromkeys(
+            successors.get(sensor_id, sensor_id)
+            for sensor_id in options.get(CONF_TEMPERATURE_SENSORS, [])
+        )
+    )
+    if (wind := options.get(CONF_WIND_SENSOR)) in successors:
+        options[CONF_WIND_SENSOR] = successors[wind]
+    hass.config_entries.async_update_entry(entry, options=options)
+    LOGGER.info("Sensors replaced by their successors: %s", successors)
+    translations = await async_get_translations(
+        hass, hass.config.language, "selector", {DOMAIN}
+    )
+    texts = f"component.{DOMAIN}.selector.sensor_replaced.options"
+    labels = dict.fromkeys(
+        required(hub.station_for_sensor(new)).label for new in successors.values()
+    )
+    persistent_notification.async_create(
+        hass,
+        translations[f"{texts}.message"].format(
+            entry=entry.title, stations=", ".join(labels)
+        ),
+        translations[f"{texts}.title"],
+    )
 
 
 class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
@@ -388,6 +428,9 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
                 self._next_extra_refresh = now + self._interval
         self._deferred_wait = 0.0
         self._request_error = None
+        if self._reload_for_replaced_sensors():
+            # A request for a replaced sensor would only raise its repair issue.
+            return self._without_readings(now)
         readings: list[StationReading] = []
         rejected = {}
         stations = self.temperature_stations
@@ -457,14 +500,28 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             interval = min(interval, self._next_extra_refresh - now)
         self.update_interval = interval
 
+    def _is_loaded(self) -> bool:
+        """Return False once unloaded: a reload would start the location again."""
+        entry = self.config_entry
+        return entry.state is ConfigEntryState.LOADED and entry.runtime_data is self
+
+    def _reload_for_replaced_sensors(self) -> bool:
+        """Reload the location if a selected sensor was replaced, setup follows it."""
+        entry = self.config_entry
+        if not self._is_loaded() or not any(
+            self.hub.successor(sensor_id)
+            for sensor_id in selected_sensor_ids(entry.options)
+        ):
+            return False
+        self.hass.config_entries.async_schedule_reload(entry.entry_id)
+        return True
+
     def _reload_for_new_fields(self) -> None:
         """Reload the location if the refreshed list adds a value to a station."""
         if self._deferred_wait or self._request_error:
             # Wait until all measurements are cached, so the reload costs no request.
             return
-        entry = self.config_entry
-        if entry.state is not ConfigEntryState.LOADED or entry.runtime_data is not self:
-            # Unloaded during this update; a reload would start the location again.
+        if not self._is_loaded():
             return
         polled = [
             (hub, station.temperature_sensor)
@@ -483,7 +540,9 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
         for hub, sensor in polled:
             listed = hub.listed_sensor(sensor.id) if sensor else None
             if sensor and listed and not listed.parameters <= sensor.parameters:
-                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                self.hass.config_entries.async_schedule_reload(
+                    self.config_entry.entry_id
+                )
                 return
 
     def _without_readings(self, now: datetime) -> Estimate:

@@ -108,7 +108,7 @@ Home Assistant nutzbar.
 
 - **Heizung und Wärmepumpe**: ein Außenfühler für die Heizkurve.
 - **Frostwarnung für Pflanzen** aus Temperatur und Taupunkt.
-- **Lüften**, wenn die Außenluft weniger Wasser enthält (absolute Feuchte), **nachts kühlen**
+- **Lüften**, wenn die Außenluft weniger Wasser enthält (Taupunkt), **nachts kühlen**
   statt Klimaanlage.
 - **Markise und Rollläden** nach Strahlung und Böen, **Hitzewarnung** bei Tropennächten.
 
@@ -205,7 +205,8 @@ Standorte aufheben. Die API setzt ihre eigenen Limits weiterhin durch.
 - Liefert eine Station im Messnetz des Standorts 24 Stunden lang keine Daten oder kennt die
   API sie nicht mehr, erscheint ein Reparaturhinweis. Über *Beheben* übernimmst du die
   Empfehlung oder wählst aus einer Liste. Bei einer zusätzlichen openSenseMap-Box entfernt
-  die Reparatur nur diese Box.
+  die Reparatur nur diese Box. Wurde nur die Messtechnik einer Station ausgetauscht,
+  wechselt der Standort von selbst zum neuen Sensor.
 - Fällt die API aus, bleiben die letzten Werte stehen (siehe oben), danach werden die
   Entitäten nicht verfügbar. Dafür gibt es keinen Reparaturhinweis, weil du nichts beheben
   kannst.
@@ -254,6 +255,7 @@ actions:
 | Kartenkacheln der Stationskarte (Schweiz) | [osm.ch](https://osm.ch/), © OpenStreetMap-Mitwirkende | ODbL 1.0 |
 | Kartenkacheln der Stationskarte (andere Länder) | [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap-Mitwirkende | ODbL 1.0 |
 | Kartenbibliothek (mitgeliefert) | [Leaflet 1.9.4](https://leafletjs.com/) | BSD-2-Clause |
+| Symbole der Stationskarte (mitgeliefert) | [Material Design Icons](https://pictogrammers.com/library/mdi/) | Apache 2.0 |
 
 Die statischen Referenzdateien in `custom_components/urban_weather/providers/mannheim/data/`
 erzeugt `scripts/build_reference_data.py` (Quelle und Datum stehen jeweils im Feld `source`).

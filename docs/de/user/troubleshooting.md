@@ -1,4 +1,4 @@
-<!-- source: ae383742ca8ef81035ddb0f2a94fe23a67053d13 -->
+<!-- source: a9d7a69bc83c6a99d3ecbe9cf5f87e31824b411f -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
@@ -20,6 +20,11 @@ stattdessen die [Schritte zum Einrichten](../networks/netatmo.md#einrichten).
 Solange werden die übrigen gewählten Stationen weiter verwendet. Der Hinweis verschwindet von
 selbst, wenn die Station wieder Daten liefert oder du sie nicht mehr verwendest.
 
+Hat der Betreiber nur die Messtechnik einer Station ausgetauscht, wechselt der Standort von
+selbst zum neuen Sensor und eine Benachrichtigung informiert dich. Das geschieht mit der
+täglichen Aktualisierung der Stationsliste, der Hinweis kann also bis zu einen Tag lang
+erscheinen. Entitäten und Verlauf bleiben erhalten.
+
 ```mermaid
 stateDiagram-v2
     state "Liefert Daten" as Delivering
@@ -36,6 +41,7 @@ stateDiagram-v2
     Removed --> Delivering: Station wieder da, Hinweis gelöscht
     Offline --> Replaced: Beheben
     Removed --> Replaced: Beheben
+    Removed --> Replaced: neuer Sensor mit gleichem Namen<br>am selben Ort
     Replaced --> [*]: Standort lädt mit neuen Stationen neu
 ```
 

@@ -1,0 +1,146 @@
+blueprint:
+  name: Ventilation advice
+  description: >-
+    Tells you once when the indoor air is humid and the outdoor air is drier, so opening
+    the windows helps. Tells you again only after the indoor humidity has been at least
+    5 % below the limit or the outdoor air was no longer suitable in between.
+  domain: automation
+  author: Urban Weather (Stadtklima)
+  source_url: https://github.com/CodeBrauer/ha-urban-weather/blob/main/blueprints/automation/urban_weather/ventilation_advice.yaml
+  homeassistant:
+    min_version: 2026.9.0
+  input:
+    indoor_temperature_sensor:
+      name: Indoor temperature sensor
+      description: The temperature of the room, in °C or °F.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: temperature
+    indoor_humidity_sensor:
+      name: Indoor humidity sensor
+      description: The relative humidity of the same room.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: humidity
+    outdoor_temperature_sensor:
+      name: Outdoor temperature sensor
+      description: Any outdoor temperature sensor, in °C or °F.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: temperature
+    outdoor_humidity_sensor:
+      name: Outdoor humidity sensor
+      description: The relative humidity at the same place as the outdoor temperature.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: humidity
+    humidity_limit:
+      name: Indoor humidity limit
+      description: >-
+        Only tell me when the indoor humidity is above this limit. In winter the outdoor
+        air is almost always drier, so 0 hardly ever tells you again.
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 90
+          step: 1
+          unit_of_measurement: "%"
+    only_when_cooler:
+      name: Only when it is cooler outside
+      description: Only tell me when it is at least 1 °C cooler outside than inside.
+      default: false
+      selector:
+        boolean:
+    advice_actions:
+      name: Advice
+      description: >-
+        What to do when opening the windows helps, for example send a notification. Do
+        not add conditions here: advice they block is not made up for later.
+      selector:
+        action:
+
+variables:
+  indoor_temperature_sensor: !input indoor_temperature_sensor
+  indoor_humidity_sensor: !input indoor_humidity_sensor
+  outdoor_temperature_sensor: !input outdoor_temperature_sensor
+  outdoor_humidity_sensor: !input outdoor_humidity_sensor
+  humidity_limit: !input humidity_limit
+  only_when_cooler: !input only_when_cooler
+
+# Every new value is checked, so nothing is missed when the automation is created or
+# Home Assistant restarts. The wait below prevents repeats.
+triggers:
+  - trigger: state
+    entity_id:
+      - !input indoor_temperature_sensor
+      - !input indoor_humidity_sensor
+      - !input outdoor_temperature_sensor
+      - !input outdoor_humidity_sensor
+
+# The dew point (Magnus formula) shows how much water the air holds, whatever its
+# temperature. Relative humidity cannot be compared between inside and outside.
+conditions:
+  - condition: template
+    value_template: >-
+      {% macro celsius(entity) %}
+        {% set value = states(entity) | float(none) %}
+        {% if value is not none and state_attr(entity, 'unit_of_measurement') == '°F' %}
+          {% set value = (value - 32) / 1.8 %}
+        {% endif %}
+        {{ value }}
+      {% endmacro %}
+      {% macro dew_point(temperature, humidity) %}
+        {% set gamma = log(humidity / 100) + 17.62 * temperature / (243.12 + temperature) %}
+        {{ 243.12 * gamma / (17.62 - gamma) }}
+      {% endmacro %}
+      {% set indoor = celsius(indoor_temperature_sensor) | float(none) %}
+      {% set outdoor = celsius(outdoor_temperature_sensor) | float(none) %}
+      {% set indoor_humidity = states(indoor_humidity_sensor) | float(0) %}
+      {% set outdoor_humidity = states(outdoor_humidity_sensor) | float(0) %}
+      {{ indoor is not none and outdoor is not none
+         and indoor_humidity > 0 and outdoor_humidity > 0
+         and indoor_humidity > humidity_limit
+         and dew_point(outdoor, outdoor_humidity) | float
+             <= dew_point(indoor, indoor_humidity) | float - 2
+         and (not only_when_cooler or outdoor <= indoor - 1) }}
+
+actions:
+  # While the automation waits here, mode "single" ignores further values, also
+  # those around the limits and after a gap ("unavailable"). The wait runs in parallel
+  # because a failing action would end the automation before a wait that follows it.
+  - parallel:
+      - sequence: !input advice_actions
+      - wait_template: >-
+          {% macro celsius(entity) %}
+            {% set value = states(entity) | float(none) %}
+            {% if value is not none and state_attr(entity, 'unit_of_measurement') == '°F' %}
+              {% set value = (value - 32) / 1.8 %}
+            {% endif %}
+            {{ value }}
+          {% endmacro %}
+          {% macro dew_point(temperature, humidity) %}
+            {% set gamma = log(humidity / 100) + 17.62 * temperature / (243.12 + temperature) %}
+            {{ 243.12 * gamma / (17.62 - gamma) }}
+          {% endmacro %}
+          {% set indoor = celsius(indoor_temperature_sensor) | float(none) %}
+          {% set outdoor = celsius(outdoor_temperature_sensor) | float(none) %}
+          {% set indoor_humidity = states(indoor_humidity_sensor) | float(0) %}
+          {% set outdoor_humidity = states(outdoor_humidity_sensor) | float(0) %}
+          {{ indoor is not none and outdoor is not none
+             and indoor_humidity > 0 and outdoor_humidity > 0
+             and (indoor_humidity <= humidity_limit - 5
+                  or dew_point(outdoor, outdoor_humidity) | float
+                     >= dew_point(indoor, indoor_humidity) | float
+                  or (only_when_cooler and outdoor >= indoor)) }}
+
+mode: single
+max_exceeded: silent

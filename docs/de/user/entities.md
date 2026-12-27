@@ -1,4 +1,4 @@
-<!-- source: f79f394e5cc3d83227050c4b4e152bb72a053369 -->
+<!-- source: 373b48c9843b07f200e9e6f6e8b34b592829431a -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
@@ -99,7 +99,7 @@ Entität auch nachts Regen. Sonst wird der Zustand aus der Globalstrahlung gesch
 `urban_weather.get_stations` gibt die gewählten Temperaturstationen eines Standorts zurück,
 die nächste zuerst, für Skripte, Templates und Dashboard-Karten. Die Werte stammen aus der
 letzten Aktualisierung; die Aktion sendet keine Abfrage an das Messnetz. Probiere sie unter
-**Entwicklerwerkzeuge → Aktionen** aus, dort wählst du den Standort nach Namen.
+*Einstellungen → Werkzeuge → Aktionen* aus, dort wählst du den Standort nach Namen.
 
 ```yaml
 action: urban_weather.get_stations
@@ -125,7 +125,7 @@ stations:
 | Feld | Inhalt |
 |---|---|
 | `network` | Messnetz der Station, `opensensemap` bei hinzugefügten Boxen |
-| `code`, `name` | Code der Station (bei openSenseMap die Box-ID) und Name; ohne Namen der Code |
+| `code`, `name` | Code der Station (bei openSenseMap die Box-ID) und Name; ohne Namen der Code. Eindeutig ist der Code: In Mannheim ist der Name der Stadtteil, den sich Stationen teilen können. |
 | `distance_km` | Entfernung vom Standort in Kilometern |
 | `local_climate_zone` | Lokale Klimazone von 1 bis 17 (nur Mannheim) |
 | `used` | `true`, wenn die Temperatur in die kombinierte Temperatur eingeht |
