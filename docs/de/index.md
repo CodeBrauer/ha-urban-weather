@@ -1,8 +1,8 @@
-<!-- source: a0117ae50d2a10ad81c05474be845cefb584ca7c -->
+<!-- source: 9ec6596524d37cdcfcee6761e8401331dd2fe8e6 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
-[Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid, Helsinki und Tampere](networks/index.md),
+[Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Innsbruck, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid, Helsinki und Tampere](networks/index.md),
 dazu die Crowdsourcing-Messnetze [openSenseMap](networks/opensensemap.md) und
 [Netatmo Weathermap](networks/netatmo.md). Sie liefert Klimawerte für einen Ort deiner
 Wahl: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck,
@@ -71,6 +71,7 @@ Tag zu Tag.
 | [Smart Urban Heat Map Bern](networks/bern.md) | 38 | Temperatur und Luftfeuchte | Keine |
 | [Klimamessnetz Bonn](networks/bonn.md) | 46 | Temperatur, Luftfeuchte und teilweise Luftdruck | Keine |
 | [GeoSphere Austria Wien](networks/vienna.md) | 7 | Temperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag | Keine |
+| [GeoSphere Austria Innsbruck](networks/innsbruck.md) | 6 | Temperatur und Luftfeuchte; 4 auch Wind, 2 Luftdruck und Niederschlag | Keine |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 108 | Temperatur und Luftfeuchte | Keine |
 | [Sensor City Karlsruhe](networks/karlsruhe.md) | 105 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung, Wind | Keine (Temperatur meist in 4,5 m Höhe, Wind in 5 m Höhe) |
 | [KLIPS Dresden](networks/dresden.md) | 149 | Temperatur und Luftfeuchte (stündlich) | Keine (meist Laternenmasten über 3 m) |

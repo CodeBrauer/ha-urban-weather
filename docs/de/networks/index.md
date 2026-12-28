@@ -2,7 +2,7 @@
 hide:
   - toc
 ---
-<!-- source: 4fbeb80ac5e0bcf89924eae6458368d599f87ad8 -->
+<!-- source: b729fe513ff0a383f9980690b7b590ccc5553f52 -->
 # Unterstützte Messnetze
 
 Ein Messnetz ist eine Reihe von Stationen in einer Stadt, ohne Login veröffentlicht. Ein
@@ -32,6 +32,7 @@ Tag zu Tag.
 | [Smart Urban Heat Map Bern](bern.md) | 38 | Temperatur und Luftfeuchte | Keine | <span class="platform platform-geojson">GeoJSON</span> |
 | [Klimamessnetz Bonn](bonn.md) | 46 | Temperatur, Luftfeuchte und teilweise Luftdruck | Keine | <span class="platform platform-csv">CSV</span> |
 | [GeoSphere Austria Wien](vienna.md) | 7 | Temperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag | Keine | <span class="platform platform-geojson">GeoJSON</span> |
+| [GeoSphere Austria Innsbruck](innsbruck.md) | 6 | Temperatur und Luftfeuchte; 4 auch Wind, 2 Luftdruck und Niederschlag | Keine | <span class="platform platform-geojson">GeoJSON</span> |
 | [Stadtklimamessnetz Zürich](zurich.md) | 108 | Temperatur und Luftfeuchte | Keine | <span class="platform platform-geojson">GeoJSON</span> |
 | [Sensor City Karlsruhe](karlsruhe.md) (inoffiziell) | 105 | Temperatur, Luftfeuchte, Luftdruck, Globalstrahlung, Wind | Keine pro Station; Temperatur meist in 4,5 m Höhe, Wind in 5 m Höhe | <span class="platform platform-arcgis">ArcGIS</span> |
 | [KLIPS Dresden](dresden.md) | 149 | Temperatur und Luftfeuchte (stündlich) | Keine pro Station; Höhe für alle: meist Laternenmasten über 3 m | <span class="platform platform-wfs">WFS</span> |

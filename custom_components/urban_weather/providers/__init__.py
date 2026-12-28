@@ -19,8 +19,11 @@ from .dresden import DRESDEN
 from .dresden import FEED as DRESDEN_FEED
 from .fmi import FmiProvider
 from .geojson import GeoJsonProvider
+from .geosphere import GeoSphereProvider
 from .helsinki import CITY as HELSINKI_CITY
 from .helsinki import HELSINKI
+from .innsbruck import INNSBRUCK
+from .innsbruck import STATIONS as INNSBRUCK_STATIONS
 from .karlsruhe import FEED as KARLSRUHE_FEED
 from .karlsruhe import KARLSRUHE
 from .madrid import MADRID, MadridProvider
@@ -36,8 +39,8 @@ from .stuttgart import FEED as STUTTGART_FEED
 from .stuttgart import STUTTGART
 from .tampere import CITY as TAMPERE_CITY
 from .tampere import TAMPERE
-from .vienna import FEED as VIENNA_FEED
-from .vienna import VIENNA, ViennaProvider
+from .vienna import STATIONS as VIENNA_STATIONS
+from .vienna import VIENNA
 from .zurich import FEED as ZURICH_FEED
 from .zurich import ZURICH
 
@@ -71,7 +74,13 @@ async def _async_create_bonn(hass: HomeAssistant) -> Provider:
 
 
 async def _async_create_vienna(hass: HomeAssistant) -> Provider:
-    return ViennaProvider(VIENNA, VIENNA_FEED, async_get_clientsession(hass))
+    return GeoSphereProvider(VIENNA, VIENNA_STATIONS, async_get_clientsession(hass))
+
+
+async def _async_create_innsbruck(hass: HomeAssistant) -> Provider:
+    return GeoSphereProvider(
+        INNSBRUCK, INNSBRUCK_STATIONS, async_get_clientsession(hass)
+    )
 
 
 async def _async_create_zurich(hass: HomeAssistant) -> Provider:
@@ -120,6 +129,7 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     BERN.id: _async_create_bern,
     BONN.id: _async_create_bonn,
     VIENNA.id: _async_create_vienna,
+    INNSBRUCK.id: _async_create_innsbruck,
     ZURICH.id: _async_create_zurich,
     KARLSRUHE.id: _async_create_karlsruhe,
     DRESDEN.id: _async_create_dresden,

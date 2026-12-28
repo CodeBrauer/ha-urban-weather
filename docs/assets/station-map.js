@@ -23,6 +23,7 @@
     "#008899", // Bern
     "#78603d", // Bonn
     "#465db6", // Vienna
+    "#a8456b", // Innsbruck
     "#f2a600", // Zürich
     "#f47230", // Karlsruhe
     "#ee7fac", // Dresden

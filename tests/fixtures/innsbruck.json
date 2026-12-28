@@ -1,0 +1,353 @@
+{
+  "media_type": "application/json",
+  "type": "FeatureCollection",
+  "version": "v1",
+  "timestamps": [
+    "2026-12-26T23:50+00:00"
+  ],
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.356666666666667,
+          47.26
+        ]
+      },
+      "properties": {
+        "parameters": {
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [
+              0.8
+            ]
+          },
+          "RF": {
+            "name": "Relative Feuchte",
+            "unit": "%",
+            "data": [
+              100.0
+            ]
+          },
+          "FF": {
+            "name": "Windgeschwindigkeit",
+            "unit": "m/s",
+            "data": [
+              1.1
+            ]
+          },
+          "DD": {
+            "name": "Windrichtung",
+            "unit": "°",
+            "data": [
+              261.0
+            ]
+          },
+          "P": {
+            "name": "Luftdruck",
+            "unit": "hPa",
+            "data": [
+              955.5
+            ]
+          },
+          "RR": {
+            "name": "Niederschlag der letzten 10 Minuten",
+            "unit": "mm",
+            "data": [
+              0.0
+            ]
+          }
+        },
+        "station": "11121"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.384166666666665,
+          47.26
+        ]
+      },
+      "properties": {
+        "parameters": {
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [
+              1.4
+            ]
+          },
+          "RF": {
+            "name": "Relative Feuchte",
+            "unit": "%",
+            "data": [
+              99.0
+            ]
+          },
+          "FF": {
+            "name": "Windgeschwindigkeit",
+            "unit": "m/s",
+            "data": [
+              1.2
+            ]
+          },
+          "DD": {
+            "name": "Windrichtung",
+            "unit": "°",
+            "data": [
+              293.0
+            ]
+          },
+          "P": {
+            "name": "Luftdruck",
+            "unit": "hPa",
+            "data": [
+              952.6
+            ]
+          },
+          "RR": {
+            "name": "Niederschlag der letzten 10 Minuten",
+            "unit": "mm",
+            "data": [
+              0.0
+            ]
+          }
+        },
+        "station": "11320"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.3975,
+          47.28777777777778
+        ]
+      },
+      "properties": {
+        "parameters": {
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [
+              1.3
+            ]
+          },
+          "RF": {
+            "name": "Relative Feuchte",
+            "unit": "%",
+            "data": [
+              97.0
+            ]
+          },
+          "FF": {
+            "name": "Windgeschwindigkeit",
+            "unit": "m/s",
+            "data": [
+              null
+            ]
+          },
+          "DD": {
+            "name": "Windrichtung",
+            "unit": "°",
+            "data": [
+              null
+            ]
+          },
+          "P": {
+            "name": "Luftdruck",
+            "unit": "hPa",
+            "data": [
+              null
+            ]
+          },
+          "RR": {
+            "name": "Niederschlag der letzten 10 Minuten",
+            "unit": "mm",
+            "data": [
+              null
+            ]
+          }
+        },
+        "station": "8989035"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.3975,
+          47.28111111111111
+        ]
+      },
+      "properties": {
+        "parameters": {
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [
+              0.6
+            ]
+          },
+          "RF": {
+            "name": "Relative Feuchte",
+            "unit": "%",
+            "data": [
+              100.0
+            ]
+          },
+          "FF": {
+            "name": "Windgeschwindigkeit",
+            "unit": "m/s",
+            "data": [
+              null
+            ]
+          },
+          "DD": {
+            "name": "Windrichtung",
+            "unit": "°",
+            "data": [
+              null
+            ]
+          },
+          "P": {
+            "name": "Luftdruck",
+            "unit": "hPa",
+            "data": [
+              null
+            ]
+          },
+          "RR": {
+            "name": "Niederschlag der letzten 10 Minuten",
+            "unit": "mm",
+            "data": [
+              null
+            ]
+          }
+        },
+        "station": "8989036"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.405,
+          47.260555555555555
+        ]
+      },
+      "properties": {
+        "parameters": {
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [
+              1.1
+            ]
+          },
+          "RF": {
+            "name": "Relative Feuchte",
+            "unit": "%",
+            "data": [
+              94.0
+            ]
+          },
+          "FF": {
+            "name": "Windgeschwindigkeit",
+            "unit": "m/s",
+            "data": [
+              1.2
+            ]
+          },
+          "DD": {
+            "name": "Windrichtung",
+            "unit": "°",
+            "data": [
+              247.0
+            ]
+          },
+          "P": {
+            "name": "Luftdruck",
+            "unit": "hPa",
+            "data": [
+              null
+            ]
+          },
+          "RR": {
+            "name": "Niederschlag der letzten 10 Minuten",
+            "unit": "mm",
+            "data": [
+              null
+            ]
+          }
+        },
+        "station": "8989037"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.446388888888889,
+          47.27
+        ]
+      },
+      "properties": {
+        "parameters": {
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [
+              1.1
+            ]
+          },
+          "RF": {
+            "name": "Relative Feuchte",
+            "unit": "%",
+            "data": [
+              99.0
+            ]
+          },
+          "FF": {
+            "name": "Windgeschwindigkeit",
+            "unit": "m/s",
+            "data": [
+              1.0
+            ]
+          },
+          "DD": {
+            "name": "Windrichtung",
+            "unit": "°",
+            "data": [
+              205.0
+            ]
+          },
+          "P": {
+            "name": "Luftdruck",
+            "unit": "hPa",
+            "data": [
+              null
+            ]
+          },
+          "RR": {
+            "name": "Niederschlag der letzten 10 Minuten",
+            "unit": "mm",
+            "data": [
+              null
+            ]
+          }
+        },
+        "station": "8989038"
+      }
+    }
+  ],
+  "datapoints": 36
+}

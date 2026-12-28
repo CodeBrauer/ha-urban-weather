@@ -19,6 +19,7 @@ Unterstützte Messnetze:
 - [Smart Urban Heat Map Bern](https://smart-urban-heat-map.ch/api/v2/latest) (etwa 40 Stationen)
 - [Klimamessnetz Bonn](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv) (45 Stationen)
 - [GeoSphere Austria Wien](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) (7 Stationen)
+- [GeoSphere Austria Innsbruck](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) (6 Stationen)
 - [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ Stationen)
 - [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (etwa 100 Stationen, darunter separate Windstationen, inoffiziell)
 - [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (etwa 150 Stationen, Stundenwerte)
@@ -87,7 +88,7 @@ Home Assistant nutzbar.
   Temperatur-Spannweite, letzte Messung und die Temperatur jeder Station. Standardmäßig
   deaktiviert: Minimum und Maximum der Temperatur im letzten 10-Minuten-Intervall und die
   Böenrichtung.
-- **Niederschlagsintensität** aus Basel, Dortmund, Madrid, Stuttgart und Wien, falls die gewählten Stationen sie messen.
+- **Niederschlagsintensität** aus Basel, Dortmund, Innsbruck, Madrid, Stuttgart und Wien, falls die gewählten Stationen sie messen.
 - **Wetter-Entität** mit allen aktuellen Werten. Der Zustand (sonnig / teilweise bewölkt /
   bewölkt) wird tagsüber aus der Globalstrahlung geschätzt, wenn mindestens 3 Stationen sie
   liefern. Gemessener Niederschlag über 0 °C ergibt Regen, auch nachts; sonst ist der
@@ -239,7 +240,7 @@ actions:
 | Messwerte, Stationsliste (Basel) | [Kanton Basel-Stadt, Smart Climate Luftklima](https://data.bs.ch/explore/dataset/100009/) | CC BY 4.0 |
 | Messwerte, Stationsliste (Bern) | [Meteotest / Universität Bern](https://smart-urban-heat-map.ch/api/v2/latest) | CC BY 4.0 |
 | Messwerte, Stationsliste (Bonn) | [Datengrundlage: Bundesstadt Bonn, www.bonn.de](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv) | dl-de/by-2-0 |
-| Messwerte, Stationsliste (Wien) | [GeoSphere Austria](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) | CC BY 4.0 |
+| Messwerte, Stationsliste (Wien, Innsbruck) | [GeoSphere Austria](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) | CC BY 4.0 |
 | Messwerte, Stationsliste (Zürich) | [Stadt Zürich, Stadtklima Zürich](https://stadtklima-zuerich.ch/), Umwelt- und Gesundheitsschutz (UGZ) | CC0 |
 | Messwerte, Stationsliste (Karlsruhe) | [Stadt Karlsruhe, Datensatz „Klimasensoren“](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) | dl-de/by-2-0 |
 | Messwerte, Stationsliste (Dresden) | [Landeshauptstadt Dresden, KLIPS-Temperatursensoren](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS), Umweltamt | dl-de/by-2-0 |

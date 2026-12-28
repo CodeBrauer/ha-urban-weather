@@ -128,6 +128,10 @@ VIENNA_HOME = (48.2082, 16.3738)
 VIENNA_NOW = datetime(2026, 12, 18, 18, 47, tzinfo=UTC)
 VIENNA_NEAREST = "11034"  # Innere Stadt, 1.2 km
 
+# Innsbruck, Goldenes Dachl; innsbruck.json holds the values of 2026-12-26 23:50 UTC.
+INNSBRUCK_HOME = (47.2687, 11.3933)
+INNSBRUCK_NOW = datetime(2026, 12, 26, 23, 54, tzinfo=UTC)
+
 # Helsinki, Kamppi; helsinki.json was exported at 2026-12-01 18:15 UTC.
 HELSINKI_HOME = (60.1690, 24.9320)
 HELSINKI_NOW = datetime(2026, 12, 1, 18, 15, tzinfo=UTC)
@@ -306,6 +310,15 @@ def vienna_geojson() -> dict[str, Any]:
     Stadt) and 11035 (Hohe Warte).
     """
     return json.loads((FIXTURES / "vienna.json").read_text("utf-8"))
+
+
+def innsbruck_geojson() -> dict[str, Any]:
+    """
+    Return the real `tawes-v1-10min` current response of GeoSphere of 2026-12-26.
+
+    The request of `providers/geosphere.py` for the 6 stations of Innsbruck, untrimmed.
+    """
+    return json.loads((FIXTURES / "innsbruck.json").read_text("utf-8"))
 
 
 def muenster_geojson() -> dict[str, Any]:
