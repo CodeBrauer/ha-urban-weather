@@ -2,7 +2,7 @@
 
 Every location provides sensors and a weather entity. Most networks measure every 10 minutes
 and deliver with 10–20 minutes delay. Measurements older than 40 minutes are not used (longer
-for networks that report less often, see the [network pages](../networks/index.md)).
+for networks that report less often or late, see the [network pages](../networks/index.md)).
 
 ## Sensors
 

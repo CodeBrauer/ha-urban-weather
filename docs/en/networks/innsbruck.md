@@ -24,7 +24,8 @@ Universität and Flughafen add air pressure and precipitation.
 
 ## Data
 
-- Values cover 10 minutes; all stations share the same measurement time.
+- Values cover 10 minutes. A station can deliver later than the others, so a measurement
+  counts for 60 minutes instead of the usual 40.
 - The integration reads a fixed list of the stations within Innsbruck. Höttinger Alm and
   Rastlboden report no temperature; Patscherkofel and Rinn lie outside the city.
 - No siting data: [recommendation by distance](../user/stations.md#networks-without-siting-data).

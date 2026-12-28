@@ -47,6 +47,8 @@ FEED = GeoJsonFeed(
     # A station reports null for a value it did not deliver in time.
     keep_known_for=KEPT_FOR,
 )
+# Single stations deliver up to about 50 minutes late.
+MAX_AGE = timedelta(minutes=60)
 # RR is the amount of ten minutes.
 PRECIPITATION_INTERVALS_PER_HOUR = 6
 # Far below the documented limit, but above the planned budget, so a location can send
@@ -75,6 +77,7 @@ def city_network(network_id: str, *, name: str, area: str) -> Network:
             PLANNED_BUDGET_PER_HOUR,
         ),
         tiles=OPENSTREETMAP,
+        max_age=MAX_AGE,
     )
 
 

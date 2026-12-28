@@ -826,6 +826,39 @@ async def test_vienna_bulk_station_and_measurement_feed(
     assert Field.HUMIDITY not in measurements["11035"][0].values
 
 
+@pytest.mark.parametrize(
+    ("age", "used"),
+    [(timedelta(minutes=52), True), (timedelta(minutes=61), False)],
+    ids=["late", "too_old"],
+)
+async def test_geosphere_station_delivering_late(
+    vienna_provider: GeoSphereProvider,
+    aioclient_mock: AiohttpClientMocker,
+    age: timedelta,
+    used: bool,  # noqa: FBT001
+) -> None:
+    """A station behind the others keeps its last value for an hour."""
+    payload = vienna_geojson()
+    payload["timestamps"].insert(0, (VIENNA_NOW - age).isoformat())
+    late, *others = payload["features"]
+    for parameter in late["properties"]["parameters"].values():
+        parameter["data"].append(None)
+    for feature in others:
+        for parameter in feature["properties"]["parameters"].values():
+            parameter["data"].insert(0, None)
+    aioclient_mock.get(VIENNA.endpoint, json=payload)
+    measurements = await vienna_provider.async_get_all_measurements(
+        [ApiSensor(VIENNA_NEAREST, "Station", *VIENNA_HOME, frozenset())]
+    )
+    latest = latest_valid(
+        measurements[VIENNA_NEAREST],
+        VIENNA_NOW,
+        VIENNA.max_age,
+        needs=Field.TEMPERATURE,
+    )
+    assert (latest is not None) is used
+
+
 async def test_vienna_timestamps_and_arrays(
     vienna_provider: GeoSphereProvider, aioclient_mock: AiohttpClientMocker
 ) -> None:

@@ -1,10 +1,10 @@
-<!-- source: 24c343067733ec5f574a9486141e83f537afeebd -->
+<!-- source: 1c9c3e98a928941c9418a346933b67bc60a8c371 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
 10 Minuten und liefern mit 10–20 Minuten Verzögerung. Messungen, die älter als 40 Minuten
-sind, werden nicht verwendet (länger bei Messnetzen, die seltener melden, siehe die
-[Messnetz-Seiten](../networks/index.md)).
+sind, werden nicht verwendet (länger bei Messnetzen, die seltener oder verspätet melden,
+siehe die [Messnetz-Seiten](../networks/index.md)).
 
 ## Sensoren
 

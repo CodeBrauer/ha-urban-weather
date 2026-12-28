@@ -1,4 +1,4 @@
-<!-- source: c3e5fbe7e4909d8bac7fa95004e7df769bd34352 -->
+<!-- source: ec6b85f27e031ef75c8161e7116795cd9db34d38 -->
 # GeoSphere Austria Innsbruck
 
 | | |
@@ -25,7 +25,8 @@ Universität und Flughafen messen zusätzlich Luftdruck und Niederschlag.
 
 ## Daten
 
-- Die Werte umfassen 10 Minuten; alle Stationen haben denselben Messzeitpunkt.
+- Die Werte umfassen 10 Minuten. Eine Station kann später liefern als die anderen, daher
+  gilt ein Messwert 60 statt der üblichen 40 Minuten.
 - Die Integration liest eine feste Liste der Stationen in Innsbruck. Höttinger Alm und
   Rastlboden melden keine Temperatur; Patscherkofel und Rinn liegen außerhalb der Stadt.
 - Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
