@@ -45,7 +45,8 @@ station within 1 km is used on its own, otherwise up to 4 stations within the se
 are combined. The surroundings you confirm are kept but do not change the recommendation.
 
 [openSenseMap](../networks/opensensemap.md) boxes are private stations whose siting nobody
-checks; choose several of them.
+checks; choose several of them. For [Netatmo](../networks/netatmo.md#crowd-sourced) the
+recommendation is always the 4 nearest stations.
 
 ## Choosing yourself
 
@@ -90,5 +91,8 @@ When a station added in the last 30 days becomes part of a location's recommenda
 repair issue suggests the new recommendation. Your selection changes only if you apply it,
 since other stations shift the values and the API budget. If you keep your stations, the same
 suggestion does not come back.
+
+The crowd-sourced networks openSenseMap and Netatmo make no such suggestions: their stations
+often fall silent and come back, so a station that appears is rarely a new one.
 
 See [Repairs and troubleshooting](troubleshooting.md#new-stations-nearby).

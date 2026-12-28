@@ -8,7 +8,14 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-from .const import AREA_GRID_DEG, AREA_RADIUS_M, MAX_MEASUREMENT_AGE, Field
+from .const import (
+    AREA_GRID_DEG,
+    AREA_RADIUS_M,
+    CROWD_STATION_OFFLINE_AFTER,
+    MAX_MEASUREMENT_AGE,
+    STATION_OFFLINE_AFTER,
+    Field,
+)
 from .geo import EARTH_RADIUS_M
 
 if TYPE_CHECKING:
@@ -211,11 +218,20 @@ class Network:
     crowd_sourced: bool = False
     # The source or its API is new and may still change; so may its support here.
     experimental: bool = False
+    # Recommend several stations even with one close by: a single one can be far off.
+    recommend_several: bool = False
 
     @property
     def measurements(self) -> frozenset[Field]:
         """Return the values the network can measure."""
         return frozenset(self.fields.values())
+
+    @property
+    def offline_after(self) -> timedelta:
+        """Return how long a station is silent before a repair issue reports it."""
+        if self.crowd_sourced:
+            return CROWD_STATION_OFFLINE_AFTER
+        return STATION_OFFLINE_AFTER
 
     @property
     def host(self) -> str:
@@ -234,6 +250,9 @@ class Provider(ABC):
     def __init__(self, network: Network) -> None:
         """Keep the network configuration."""
         self.network = network
+
+    def check_access(self) -> None:  # noqa: B027
+        """Raise ApiError if no request can be sent, so that none is counted."""
 
     @abstractmethod
     async def async_get_station_payload(self) -> dict[str, Any]:
@@ -283,6 +302,10 @@ class SensorProvider(Provider):
 
 class BulkProvider(Provider):
     """A network that returns the measurements of all sensors in one request."""
+
+    # True if the provider repeats a failed request itself: the hub then waits for the
+    # next update instead of asking again for each station.
+    retries_requests = False
 
     @abstractmethod
     async def async_get_all_measurements(

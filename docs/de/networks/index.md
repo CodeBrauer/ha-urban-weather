@@ -2,13 +2,13 @@
 hide:
   - toc
 ---
-<!-- source: d863a264cb4bd5be2fa07aff5f3a482a315f692f -->
+<!-- source: d8f0085fa9d986fcd0068958f17b7f91fa18f0e1 -->
 # Unterstützte Messnetze
 
 Ein Messnetz ist eine Reihe von Stationen in einer Stadt, ohne Login veröffentlicht. Ein
-Standort nutzt das Messnetz mit einer Station in der Nähe. [openSenseMap](opensensemap.md) ist
-an keine Stadt gebunden; seine Boxen aus dem Crowdsourcing werden nur genutzt, wenn du sie
-auswählst. Alle städtischen Stationen auf einer Karte: [Stationskarte](map.md).
+Standort nutzt das Messnetz mit einer Station in der Nähe. [openSenseMap](opensensemap.md) und
+[Netatmo Weathermap](netatmo.md) sind an keine Stadt gebunden; ihre Stationen aus dem
+Crowdsourcing werden nur genutzt, wenn du sie auswählst. Netatmo braucht dein eigenes Konto. Alle städtischen Stationen auf einer Karte: [Stationskarte](map.md).
 
 ## Weltweite Messnetze
 
@@ -17,7 +17,7 @@ Stationen aus dem Crowdsourcing, an keine Stadt gebunden.
 | Messnetz | Stationen | Werte | Standortdaten | Plattform |
 |---|---|---|---|---|
 | [openSenseMap](opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck, Beleuchtungsstärke und PM1, PM2,5 und PM10, je nach Box | Keine | <span class="platform platform-own">Eigene API</span> |
-| Netatmo Weathermap ([demnächst](https://github.com/CodeBrauer/ha-urban-weather/issues/249)) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck; manche Stationen auch Wind und Niederschlag | Keine | <span class="platform platform-own">Eigene API</span> |
+| [Netatmo Weathermap](netatmo.md) (Crowdsourcing, eigenes Konto nötig) | Unterschiedlich, weltweit | Temperatur und Luftfeuchte | Keine | <span class="platform platform-own">Eigene API</span> |
 
 ## Städtische Messnetze
 

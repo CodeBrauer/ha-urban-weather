@@ -2,7 +2,8 @@
 
 Home Assistant integration for dense urban climate networks, starting with
 [Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid and Helsinki](networks/index.md),
-and the crowd-sourced [openSenseMap](networks/opensensemap.md). It provides climate values for a location of
+and the crowd-sourced [openSenseMap](networks/opensensemap.md) and
+[Netatmo Weathermap](networks/netatmo.md). It provides climate values for a location of
 your choice: temperature, humidity, dew point, absolute humidity, apparent temperature, air
 pressure, global irradiance, wind, precipitation, illuminance and particulate matter,
 depending on the stations.
@@ -53,7 +54,7 @@ Crowd-sourced stations, not tied to a city.
 | Network | Stations | Values | Siting data |
 |---|---|---|---|
 | [openSenseMap](networks/opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure, illuminance and PM1, PM2.5 and PM10, depending on the box | None |
-| Netatmo Weathermap ([coming soon](https://github.com/CodeBrauer/ha-urban-weather/issues/249)) | Varies, worldwide | Temperature, humidity, air pressure; some stations also wind and precipitation | None |
+| [Netatmo Weathermap](networks/netatmo.md) (crowd-sourced, needs your own account) | Varies, worldwide | Temperature and humidity | None |
 
 ### City networks
 

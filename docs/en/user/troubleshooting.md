@@ -2,14 +2,18 @@
 
 ## Repair issues
 
-Problems you can fix appear under *Settings → System → Repairs*, each with a *Fix* button.
+Problems you can fix appear under *Settings → System → Repairs*, each with a *Fix* button. The Netatmo issues have none: they link to
+the [setup steps](../networks/netatmo.md#set-it-up) instead.
 
 | Issue | When | Fix |
 |---|---|---|
-| Station *X* sends no data | A selected station delivered no current data for 24 hours | Use the recommendation without this station, or choose from a list |
+| Station *X* sends no data | A selected station delivered no current data for 24 hours (48 hours in a [crowd-sourced network](../networks/index.md)) | Use the recommendation without this station, or choose from a list |
 | Station *X* no longer exists | The API no longer knows a selected station | Use the recommendation without this station, or choose from a list |
-| openSenseMap box *X* sends no data | A listed box added to a city network location delivered no current data for 24 hours | Remove the box from the selection |
-| New stations near *location* | New stations are part of the recommendation, for 30 days after they appeared | Use the recommendation, or keep your stations |
+| openSenseMap box *X* sends no data | A listed box added to a city network location delivered no current data for 48 hours | Remove the box from the selection |
+| New stations near *location* | New stations are part of the recommendation, for 30 days after they appeared (not in crowd-sourced networks) | Use the recommendation, or keep your stations |
+| Netatmo account is missing | The Netatmo integration is not set up or is disabled | Set it up with an app of your own |
+| Netatmo is linked through Home Assistant Cloud | The account cannot be used that way | Set up the Netatmo integration again with an app of your own |
+| No access to the Netatmo account | Home Assistant's Netatmo integration has changed | Update Urban Weather, or [report the problem](https://github.com/CodeBrauer/ha-urban-weather/issues) |
 
 Meanwhile the other selected stations are still used. The issue disappears by itself when
 the station delivers data again or you no longer use it.
@@ -28,7 +32,7 @@ stateDiagram-v2
     [*] --> Delivering
     Delivering --> Silent: no current data
     Silent --> Delivering: data again
-    Silent --> Offline: 24 hours without data
+    Silent --> Offline: 24 hours without data<br>(crowd-sourced: 48 hours)
     Offline --> Delivering: data again, issue deleted
     Delivering --> Removed: API answers 404 or station<br>missing from the station list
     Removed --> Delivering: station back, issue deleted

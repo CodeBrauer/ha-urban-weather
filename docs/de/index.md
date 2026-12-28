@@ -1,9 +1,10 @@
-<!-- source: 1d1072d545d33e7bb1818ab736473d66f16ecb56 -->
+<!-- source: eb98582b5c96bb172e85380339d93995eb9652de -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
 [Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid und Helsinki](networks/index.md),
-dazu das Crowdsourcing-Messnetz [openSenseMap](networks/opensensemap.md). Sie liefert Klimawerte für einen Ort deiner
+dazu die Crowdsourcing-Messnetze [openSenseMap](networks/opensensemap.md) und
+[Netatmo Weathermap](networks/netatmo.md). Sie liefert Klimawerte für einen Ort deiner
 Wahl: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck,
 Globalstrahlung, Wind, Niederschlag, Beleuchtungsstärke und Feinstaub,
 je nach Station.
@@ -55,7 +56,7 @@ Stationen aus dem Crowdsourcing, an keine Stadt gebunden.
 | Messnetz | Stationen | Werte | Standortdaten |
 |---|---|---|---|
 | [openSenseMap](networks/opensensemap.md) (Crowdsourcing) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck, Beleuchtungsstärke und PM1, PM2,5 und PM10, je nach Box | Keine |
-| Netatmo Weathermap ([demnächst](https://github.com/CodeBrauer/ha-urban-weather/issues/249)) | Unterschiedlich, weltweit | Temperatur, Luftfeuchte, Luftdruck; manche Stationen auch Wind und Niederschlag | Keine |
+| [Netatmo Weathermap](networks/netatmo.md) (Crowdsourcing, eigenes Konto nötig) | Unterschiedlich, weltweit | Temperatur und Luftfeuchte | Keine |
 
 ### Städtische Messnetze
 

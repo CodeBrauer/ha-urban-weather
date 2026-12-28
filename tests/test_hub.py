@@ -28,7 +28,6 @@ from custom_components.urban_weather.hub import (
     ClimateHub,
     RateLimiter,
     RequestDeferredError,
-    RequestStore,
     StationListUnavailableError,
     async_get_hub,
     find_successors,
@@ -49,6 +48,7 @@ from custom_components.urban_weather.providers.mannheim import (
     SENSOR_LIST_LIMITS,
 )
 from custom_components.urban_weather.providers.opensensemap import OPENSENSEMAP
+from custom_components.urban_weather.rate_limiter import RequestStore
 
 from .common import (
     MANNHEIM_STORAGE_KEY,
@@ -140,7 +140,7 @@ def test_rate_limiter_restores_in_another_process(
     stored = limiter.as_stored()
     freezer.tick(20)
     monkeypatch.setattr(
-        "custom_components.urban_weather.hub.time.monotonic", lambda: uptime
+        "custom_components.urban_weather.rate_limiter.time.monotonic", lambda: uptime
     )
     restored = RateLimiter(MEASUREMENT_LIMITS)
     restored.restore(stored)
