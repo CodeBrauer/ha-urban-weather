@@ -29,6 +29,7 @@ Supported networks:
 - [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 stations, hourly values)
 - [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 stations, 13 of them sending; temperature only; unofficial)
 - [openSenseMap](https://opensensemap.org) (experimental; crowd-sourced boxes of private persons, schools and projects, not tied to a city; only used when you choose it, as a location of its own or as boxes added to a location of a city network)
+- [Netatmo Weathermap](https://weathermap.netatmo.com/) (experimental; crowd-sourced stations of private persons, not tied to a city; temperature and humidity; needs [your own free Netatmo account](https://codebrauer.github.io/ha-urban-weather/networks/netatmo/), private use only)
 
 The integration picks the station that represents your place best. If the nearest one does
 not fit (too far away, different surroundings, mounted on a roof), it combines several
@@ -169,7 +170,8 @@ city's metadata catalogue where available, otherwise from the global LCZ map.
 When new stations are added that are part of the recommendation for a configured location,
 a repair issue suggests them for 30 days. The selection only changes if you apply it:
 other stations change the values (jumps in long-term statistics) and the API budget. If you
-keep your stations, it only comes back for a different suggestion.
+keep your stations, it only comes back for a different suggestion. The crowd-sourced networks
+make no such suggestions, as their stations often fall silent and come back.
 
 ## API limits
 
@@ -192,8 +194,8 @@ The API still enforces its own limits.
 
 ## When data stops
 
-- If a station in the location's network delivers no data for 24 hours or the API no longer
-  knows it, a repair issue appears. *Fix* lets you apply the recommendation or choose from a
+- If a station in the location's network delivers no data for 24 hours (48 hours in a
+  crowd-sourced network) or the API no longer knows it, a repair issue appears. *Fix* lets you apply the recommendation or choose from a
   list. For an added openSenseMap box, the offline repair removes only that box. If only the
   hardware of a station was replaced, the location switches to the new sensor by itself.
 - During an API outage the last values stay (see above), then the entities become
@@ -236,6 +238,7 @@ actions:
 | Measurements, station list (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) and [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
 | Measurements, station list (Helsinki) | [Finnish Meteorological Institute, city weather monitoring](https://climateguide.fi/articles/city-weather-monitoring), FMI open data | CC BY 4.0 |
 | Measurements, station list (openSenseMap) | [openSenseMap](https://opensensemap.org), openSenseLab gGmbH | PDDL 1.0 |
+| Measurements, station list (Netatmo Weathermap) | [Netatmo Weathermap](https://weathermap.netatmo.com/), read with your own account | [Netatmo's API terms](https://dev.netatmo.com/legal): private, non-commercial use |
 | Station siting metadata (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
 | Local Climate Zones | Demuzere et al. (2022), [Global map of LCZ](https://doi.org/10.5281/zenodo.6364594) | CC BY 4.0 |
 | District names | © OpenStreetMap contributors via Nominatim | ODbL 1.0 |

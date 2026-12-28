@@ -1,6 +1,9 @@
 {
   "domain": "urban_weather",
   "name": "Urban Weather (Stadtklima)",
+  "after_dependencies": [
+    "netatmo"
+  ],
   "categories": [
     "sensors.temperature_humidity",
     "weather_alerts"
