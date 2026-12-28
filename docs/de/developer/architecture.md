@@ -1,4 +1,4 @@
-<!-- source: 45ef794de2457fc1f5c31bffbbfed50c9dc53c48 -->
+<!-- source: 056dbfac46508683a1c95990493817acebe10e63 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -56,7 +56,7 @@ Provider, einer pro API-Typ:
 | `providers/mannheim/` | Messnetz `MANNHEIM` und `MannheimProvider`: HTTP-Client für `/sensors` und `/measurements/{id}` (`api.py`), Gruppieren der Sensoren zu Stationen (`stations.py`), mitgelieferter Metadatenkatalog, LCZ-Raster und Stadtteilnamen (`reference.py`, `data/`) |
 | `providers/opendatasoft.py`, `providers/geojson.py` | Generische Provider für eine Plattform: `OpendatasoftProvider` (Dortmund, Basel) und `GeoJsonProvider` (Bern, Zürich, Karlsruhe, Dresden, Münster, Stuttgart: Dateien, Abfragen eines ArcGIS FeatureServer und WFS). Ein Messnetz darauf ist Konfiguration mit einem `Network` in `providers/<city>.py` |
 | `providers/bonn.py` | Messnetz `BONN` und `BonnProvider`: ein `GeoJsonProvider`, der einen CSV-Export mit einer Zeile pro Station liest |
-| `providers/vienna.py` | `ViennaProvider` für Wien: die aktuellen Werte von GeoSphere als GeoJSON mit einem Array pro Parameter, umgeformt in die Features, die der `GeoJsonProvider` liest |
+| `providers/geosphere.py` | `GeoSphereProvider` für Wien und Innsbruck: die aktuellen Werte von GeoSphere als GeoJSON mit einem Array pro Parameter, umgeformt in die Features, die der `GeoJsonProvider` liest; eine Stadt ist eine Stationsliste mit einem `Network` (`providers/vienna.py`, `providers/innsbruck.py`) |
 | `providers/madrid.py` | `MadridProvider` für Madrid: eine JSON-Datei im Breitformat (ein Wert und ein Gültigkeitskennzeichen pro Stunde des Tages), Positionen aus einer Stationsliste als CSV |
 | `providers/buerstadt_lampertheim.py` | Messnetz `BUERSTADT_LAMPERTHEIM` und `BuerstadtLampertheimProvider`: die NGSI-LD-Entitäten `WeatherObserved` eines Dashboards (JSON des Dashboard-Backends), jede mit dem neuesten Wert pro Größe |
 | `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki ist eine `FmiCity` mit einem `Network` in `providers/helsinki.py` |

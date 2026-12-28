@@ -1,4 +1,4 @@
-<!-- source: e6022c1c49667e818a8c12df61dc07fe75f6e16f -->
+<!-- source: a2164266ffb070054a174a83026890010c57148b -->
 # GeoSphere Austria Wien
 
 | | |
@@ -24,7 +24,8 @@ Lufttemperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag.
 
 ## Daten
 
-- Die Werte umfassen 10 Minuten; alle Stationen haben denselben Messzeitpunkt.
+- Die Werte umfassen 10 Minuten. Eine Station kann später liefern als die anderen, daher
+  gilt ein Messwert 60 statt der üblichen 40 Minuten.
 - Die Integration liest eine feste Liste der Stationen in Wien.
 - Keine Standortdaten: [Empfehlung nach Entfernung](../user/stations.md#messnetze-ohne-standortdaten).
 
