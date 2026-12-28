@@ -1,7 +1,7 @@
 # Urban Weather (Stadtklima)
 
 Home Assistant integration for dense urban climate networks, starting with
-[Mannheim, Dortmund, Basel, St. Gallen, Bern, Bonn, Wien, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid and Helsinki](networks/index.md),
+[Mannheim, Dortmund, Basel, St. Gallen, Bern, Bonn, Wien, Innsbruck, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid and Helsinki](networks/index.md),
 and the crowd-sourced [openSenseMap](networks/opensensemap.md) and
 [Netatmo Weathermap](networks/netatmo.md). It provides climate values for a location of
 your choice: temperature, humidity, dew point, absolute humidity, apparent temperature, air
@@ -70,6 +70,7 @@ day.
 | [Smart Urban Heat Map Bern](networks/bern.md) | 38 | Temperature and humidity | None |
 | [Klimamessnetz Bonn](networks/bonn.md) | 46 | Temperature, humidity and pressure at equipped stations | None |
 | [GeoSphere Austria Wien](networks/vienna.md) | 7 | Temperature, humidity, wind, pressure and precipitation | None |
+| [GeoSphere Austria Innsbruck](networks/innsbruck.md) | 6 | Temperature and humidity; 4 also wind, 2 pressure and precipitation | None |
 | [Stadtklimamessnetz Zürich](networks/zurich.md) | 108 | Temperature and humidity | None |
 | [Sensor City Karlsruhe](networks/karlsruhe.md) | 105 | Temperature, humidity, pressure, irradiance, wind | None (temperature typically at 4.5 m, wind at 5 m) |
 | [KLIPS Dresden](networks/dresden.md) | 149 | Temperature and humidity (hourly) | None (mostly lamp posts above 3 m) |

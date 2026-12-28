@@ -1,10 +1,10 @@
-<!-- source: 373b48c9843b07f200e9e6f6e8b34b592829431a -->
+<!-- source: 1c9c3e98a928941c9418a346933b67bc60a8c371 -->
 # Entitäten
 
 Jeder Standort liefert Sensoren und eine Wetter-Entität. Die meisten Messnetze messen alle
 10 Minuten und liefern mit 10–20 Minuten Verzögerung. Messungen, die älter als 40 Minuten
-sind, werden nicht verwendet (länger bei Messnetzen, die seltener melden, siehe die
-[Messnetz-Seiten](../networks/index.md)).
+sind, werden nicht verwendet (länger bei Messnetzen, die seltener oder verspätet melden,
+siehe die [Messnetz-Seiten](../networks/index.md)).
 
 ## Sensoren
 
@@ -21,7 +21,7 @@ Ein Sensor wird nur angelegt, wenn eine der gewählten Stationen seinen Wert mis
 | Gefühlte Temperatur | °C | Luftfeuchte und eine Windstation | Temperatur, wie sie sich anfühlt, mit Luftfeuchte und Wind |
 | Luftdruck | hPa | die Stationen ihn messen | Median der Stationen |
 | Globalstrahlung | W/m² | die Stationen sie messen | Maximum der Stationen, weil Sensoren im Straßenraum oft verschattet sind |
-| Niederschlagsintensität | mm/h | die Stationen sie messen (Basel, Dortmund, Madrid, Stuttgart, Wien) | Median der Stationen, die sie melden |
+| Niederschlagsintensität | mm/h | die Stationen sie messen (Basel, Dortmund, Innsbruck, Madrid, Stuttgart, Wien) | Median der Stationen, die sie melden |
 | Beleuchtungsstärke | lx | openSenseMap-Boxen sie messen | Maximum der Boxen, die sie melden |
 | PM1, PM2,5, PM10 | µg/m³ | openSenseMap-Boxen die jeweilige Partikelgröße messen | Median der Boxen, die diese Größe melden |
 | Windgeschwindigkeit | km/h | Windstation | Mittlere Windgeschwindigkeit (die API liefert m/s) |

@@ -33,6 +33,7 @@ day.
 | [Smart Urban Heat Map Bern](bern.md) | 38 | Temperature and humidity | None | <span class="platform platform-geojson">GeoJSON</span> |
 | [Klimamessnetz Bonn](bonn.md) | 46 | Temperature, humidity and pressure at equipped stations | None | <span class="platform platform-csv">CSV</span> |
 | [GeoSphere Austria Wien](vienna.md) | 7 | Temperature, humidity, wind, pressure and precipitation | None | <span class="platform platform-geojson">GeoJSON</span> |
+| [GeoSphere Austria Innsbruck](innsbruck.md) | 6 | Temperature and humidity; 4 also wind, 2 pressure and precipitation | None | <span class="platform platform-geojson">GeoJSON</span> |
 | [Stadtklimamessnetz Zürich](zurich.md) | 108 | Temperature and humidity | None | <span class="platform platform-geojson">GeoJSON</span> |
 | [Sensor City Karlsruhe](karlsruhe.md) (unofficial) | 105 | Temperature, humidity, pressure, irradiance, wind | None per station; temperature typically at 4.5 m, wind at 5 m | <span class="platform platform-arcgis">ArcGIS</span> |
 | [KLIPS Dresden](dresden.md) | 149 | Temperature and humidity (hourly) | None per station; height for all: mostly lamp posts above 3 m | <span class="platform platform-wfs">WFS</span> |

@@ -47,16 +47,23 @@ from custom_components.urban_weather.providers.geojson import (
     build_stations,
     parse_measurements,
 )
+from custom_components.urban_weather.providers.geosphere import GeoSphereProvider
+from custom_components.urban_weather.providers.innsbruck import INNSBRUCK
+from custom_components.urban_weather.providers.innsbruck import (
+    STATIONS as INNSBRUCK_STATIONS,
+)
 from custom_components.urban_weather.providers.karlsruhe import (
     FEED as KARLSRUHE_FEED,
 )
 from custom_components.urban_weather.providers.karlsruhe import KARLSRUHE
-from custom_components.urban_weather.providers.vienna import FEED as VIENNA_FEED
-from custom_components.urban_weather.providers.vienna import VIENNA, ViennaProvider
+from custom_components.urban_weather.providers.vienna import STATIONS as VIENNA_STATIONS
+from custom_components.urban_weather.providers.vienna import VIENNA
 from custom_components.urban_weather.providers.zurich import FEED, ZURICH
 from custom_components.urban_weather.stations import RecommendationReason, recommend
 
 from .common import (
+    INNSBRUCK_HOME,
+    INNSBRUCK_NOW,
     KARLSRUHE_HOME,
     KARLSRUHE_NEAREST,
     KARLSRUHE_NOW,
@@ -71,6 +78,7 @@ from .common import (
     add_location,
     bern_geojson,
     configure,
+    innsbruck_geojson,
     karlsruhe_geojson,
     location,
     vienna_geojson,
@@ -85,6 +93,8 @@ if TYPE_CHECKING:
     from homeassistant.helpers import entity_registry as er
     from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
+    from custom_components.urban_weather.provider import Network
+
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
 FIELDS = ZURICH.fields
@@ -98,6 +108,7 @@ CREATE_ZURICH = PROVIDERS[ZURICH.id]
 CREATE_KARLSRUHE = PROVIDERS[KARLSRUHE.id]
 CREATE_DRESDEN = PROVIDERS[DRESDEN.id]
 CREATE_VIENNA = PROVIDERS[VIENNA.id]
+CREATE_INNSBRUCK = PROVIDERS[INNSBRUCK.id]
 
 
 @pytest.fixture
@@ -756,10 +767,10 @@ async def vienna_provider(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,  # noqa: ARG001
     freezer: FrozenDateTimeFactory,
-) -> ViennaProvider:
+) -> GeoSphereProvider:
     """Return the Vienna provider using the mocked aiohttp session."""
     freezer.move_to(VIENNA_NOW)
-    return ViennaProvider(VIENNA, VIENNA_FEED, async_get_clientsession(hass))
+    return GeoSphereProvider(VIENNA, VIENNA_STATIONS, async_get_clientsession(hass))
 
 
 async def test_two_locations_in_bern_at_15_minutes(
@@ -788,7 +799,7 @@ async def test_two_locations_in_bern_at_15_minutes(
 
 
 async def test_vienna_bulk_station_and_measurement_feed(
-    vienna_provider: ViennaProvider, aioclient_mock: AiohttpClientMocker
+    vienna_provider: GeoSphereProvider, aioclient_mock: AiohttpClientMocker
 ) -> None:
     """One request supplies positions and fresh readings for all stations."""
     payload = vienna_geojson()
@@ -815,8 +826,41 @@ async def test_vienna_bulk_station_and_measurement_feed(
     assert Field.HUMIDITY not in measurements["11035"][0].values
 
 
+@pytest.mark.parametrize(
+    ("age", "used"),
+    [(timedelta(minutes=52), True), (timedelta(minutes=61), False)],
+    ids=["late", "too_old"],
+)
+async def test_geosphere_station_delivering_late(
+    vienna_provider: GeoSphereProvider,
+    aioclient_mock: AiohttpClientMocker,
+    age: timedelta,
+    used: bool,  # noqa: FBT001
+) -> None:
+    """A station behind the others keeps its last value for an hour."""
+    payload = vienna_geojson()
+    payload["timestamps"].insert(0, (VIENNA_NOW - age).isoformat())
+    late, *others = payload["features"]
+    for parameter in late["properties"]["parameters"].values():
+        parameter["data"].append(None)
+    for feature in others:
+        for parameter in feature["properties"]["parameters"].values():
+            parameter["data"].insert(0, None)
+    aioclient_mock.get(VIENNA.endpoint, json=payload)
+    measurements = await vienna_provider.async_get_all_measurements(
+        [ApiSensor(VIENNA_NEAREST, "Station", *VIENNA_HOME, frozenset())]
+    )
+    latest = latest_valid(
+        measurements[VIENNA_NEAREST],
+        VIENNA_NOW,
+        VIENNA.max_age,
+        needs=Field.TEMPERATURE,
+    )
+    assert (latest is not None) is used
+
+
 async def test_vienna_timestamps_and_arrays(
-    vienna_provider: ViennaProvider, aioclient_mock: AiohttpClientMocker
+    vienna_provider: GeoSphereProvider, aioclient_mock: AiohttpClientMocker
 ) -> None:
     """Values are aligned with their time; short arrays and the future are skipped."""
     payload = vienna_geojson()
@@ -850,7 +894,7 @@ async def test_vienna_timestamps_and_arrays(
     ],
 )
 async def test_vienna_malformed_response(
-    vienna_provider: ViennaProvider,
+    vienna_provider: GeoSphereProvider,
     aioclient_mock: AiohttpClientMocker,
     payload: Any,
 ) -> None:
@@ -861,7 +905,7 @@ async def test_vienna_malformed_response(
 
 
 async def test_vienna_station_stays_listed_while_it_reports_nothing(
-    vienna_provider: ViennaProvider, aioclient_mock: AiohttpClientMocker
+    vienna_provider: GeoSphereProvider, aioclient_mock: AiohttpClientMocker
 ) -> None:
     """One empty report at the daily refresh does not remove a station."""
     aioclient_mock.get(VIENNA.endpoint, json=vienna_geojson())
@@ -971,3 +1015,94 @@ async def test_location_in_vienna(
     assert states["temperature"].state == "11.4"
     assert states["pressure"].state == "985.4"
     assert states["temperature"].attributes[ATTR_ATTRIBUTION] == VIENNA.attribution
+
+
+# Innsbruck
+
+
+@pytest.fixture
+def innsbruck(
+    aioclient_mock: AiohttpClientMocker, freezer: FrozenDateTimeFactory
+) -> Generator[AiohttpClientMocker]:
+    """Offer Innsbruck (every request answered from the fixture) after the export."""
+    freezer.move_to(INNSBRUCK_NOW)
+    aioclient_mock.get(INNSBRUCK.endpoint, json=innsbruck_geojson())
+    with patch.dict(PROVIDERS, {INNSBRUCK.id: CREATE_INNSBRUCK}):
+        yield aioclient_mock
+
+
+@pytest.mark.parametrize(
+    ("network", "stations"),
+    [(VIENNA, VIENNA_STATIONS), (INNSBRUCK, INNSBRUCK_STATIONS)],
+    ids=["vienna", "innsbruck"],
+)
+async def test_geosphere_city_requests_its_own_stations(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    network: Network,
+    stations: dict[str, str],
+) -> None:
+    """Each city asks only for its stations and ignores others in the response."""
+    freezer.move_to(INNSBRUCK_NOW)
+    payload = innsbruck_geojson()
+    payload["features"] += vienna_geojson()["features"]
+    aioclient_mock.get(network.endpoint, json=payload)
+    provider = GeoSphereProvider(network, stations, async_get_clientsession(hass))
+    built = provider.build_stations(await provider.async_get_station_payload())
+    [(_, url, _, _)] = aioclient_mock.mock_calls
+    assert url.query["station_ids"].split(",") == list(stations)
+    assert built, "stations of the city are found"
+    assert {station.code: station.name for station in built}.items() <= stations.items()
+
+
+async def test_innsbruck_values_depend_on_the_station(
+    hass: HomeAssistant, innsbruck: AiohttpClientMocker
+) -> None:
+    """All 6 stations measure temperature and humidity; the others vary."""
+    provider = await CREATE_INNSBRUCK(hass)
+    payload = await provider.async_get_station_payload()
+    stations = {s.name: s for s in provider.build_stations(payload)}
+    assert set(stations) == set(INNSBRUCK_STATIONS.values())
+    assert {name for name, s in stations.items() if s.wind_sensor} == {
+        "Universität",
+        "Flughafen",
+        "Hauptbahnhof",
+        "Olympisches Dorf",
+    }
+    parameters = {name: s.temperature_sensor.parameters for name, s in stations.items()}
+    assert all({Field.TEMPERATURE, Field.HUMIDITY} <= p for p in parameters.values())
+    assert {name for name, p in parameters.items() if Field.PRESSURE in p} == {
+        "Universität",
+        "Flughafen",
+    }
+    assert innsbruck.call_count == 1
+
+
+async def test_location_in_innsbruck(
+    hass: HomeAssistant,
+    innsbruck: AiohttpClientMocker,
+    api: Any,  # noqa: ARG001
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """No station within 1 km of the centre: the closest ones are combined."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    result = await configure(hass, result, location(*INNSBRUCK_HOME))
+    result = await configure(hass, result, {CONF_ENVIRONMENT: Environment.OPEN_BUILT})
+    result = await configure(hass, result, {"next_step_id": "accept"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Innsbruck"
+    entry = result["result"]
+    assert entry.data[CONF_NETWORK] == INNSBRUCK.id
+    names = [INNSBRUCK_STATIONS[s] for s in entry.options[CONF_TEMPERATURE_SENSORS]]
+    assert names == ["Universität", "Hauptbahnhof", "Alpenzoo", "Hungerburg"]
+    await hass.async_block_till_done()
+    assert innsbruck.call_count == 2, "station list and one measurement request"
+    entity_id = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.entry_id}_temperature"
+    )
+    assert hass.states.get(entity_id).attributes[ATTR_ATTRIBUTION] == (
+        INNSBRUCK.attribution
+    )
