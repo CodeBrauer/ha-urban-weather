@@ -1,4 +1,4 @@
-<!-- source: 5a1909d5a2eaeee705565f1fe3e8356e7e189009 -->
+<!-- source: a2c94255b19d956b570af13866632554b7b78424 -->
 # Stationen und Referenzdaten
 
 Die Mannheimer API listet Sensoren (Module), keine Stationen, und hat keine Metadaten zum
@@ -55,11 +55,16 @@ Stationen keinen Stadtteil haben:
 uv run --no-project --with openpyxl --with rasterio python scripts/build_reference_data.py
 ```
 
-Das Skript ruft die Stationsliste einmal ab (oder nutzt mit `--sensors-file` eine
-gespeicherte Antwort) und fragt Nominatim einmal pro Stationsstandort, der noch nicht in
-`.cache/reference-build/` liegt, mit einer Pause zwischen den Abfragen.
-`--only catalog|lcz|districts` erzeugt eine einzelne Datei.
+`--only catalog|lcz|districts` erzeugt eine einzelne Datei; `districts` braucht keine
+zusätzlichen Pakete.
+
+Für die Stadtteile ruft das Skript die Stationsliste einmal ab (oder nutzt mit
+`--sensors-file` eine gespeicherte Antwort) und fragt Nominatim einmal pro neuem
+Stationsstandort, mit einer Pause zwischen den Abfragen. Ein Standort im Umkreis von
+`STATION_CLUSTER_RADIUS_M` um einen Eintrag in `districts.json` ist nicht neu. Einträge
+entfernter Stationen bleiben, weil sie auch den Stadtteil von Stationen in der Nähe benennen.
+Um alle Stadtteile neu zu erzeugen, leere vorher die Liste `districts` in der Datei.
 
 Der Workflow Reference data (`.github/workflows/reference-data.yml`) prüft den
 Metadatenkatalog einmal im Monat und öffnet ein Issue, wenn er sich nach dem Erzeugen von
-`catalog.json` geändert hat.
+`catalog.json` geändert hat. Das Issue enthält die Befehle für den Katalog und die Stadtteile.

@@ -52,9 +52,14 @@ have no district:
 uv run --no-project --with openpyxl --with rasterio python scripts/build_reference_data.py
 ```
 
-The script fetches the station list once (or reuses a saved response with `--sensors-file`)
-and asks Nominatim once per station location that is not cached in `.cache/reference-build/`
-yet, with a pause between requests. `--only catalog|lcz|districts` builds a single file.
+`--only catalog|lcz|districts` builds a single file; `districts` needs no extra packages.
+
+For the districts, the script fetches the station list once (or reuses a saved response with
+`--sensors-file`) and asks Nominatim once per new station location, with a pause between
+requests. A location within `STATION_CLUSTER_RADIUS_M` of an entry in `districts.json` is not
+new. Entries of removed stations stay, because they also name the district of stations nearby.
+To rebuild all districts, empty the `districts` list in the file first.
 
 The Reference data workflow (`.github/workflows/reference-data.yml`) checks the metadata
 catalogue once a month and opens an issue when it changed after `catalog.json` was generated.
+The issue has the commands for the catalogue and the districts.

@@ -11,7 +11,8 @@ Run rarely (when the city publishes a new metadata catalogue or many new station
 Outputs:
 - catalog.json    station siting metadata (Smart City Mannheim metadata catalogue)
 - lcz_grid.json   Local Climate Zone raster around Mannheim (Demuzere et al.)
-- districts.json  district name per station location (OpenStreetMap / Nominatim)
+- districts.json  district name per station location (OpenStreetMap / Nominatim);
+                  only new locations are added, `--only districts` needs no packages
 """
 
 from __future__ import annotations
@@ -29,14 +30,9 @@ import zlib
 from pathlib import Path
 from typing import Any
 
-import openpyxl
-import rasterio
-from rasterio.windows import from_bounds
-
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_DIR = ROOT / "custom_components" / "urban_weather"
 DATA_DIR = PACKAGE_DIR / "providers" / "mannheim" / "data"
-DEFAULT_CACHE_DIR = ROOT / ".cache" / "reference-build"
 
 USER_AGENT = (
     "ha-urban-weather-build/0.1 (+https://github.com/CodeBrauer/ha-urban-weather)"
@@ -129,6 +125,8 @@ def _lcz_main_class(value: Any) -> int | None:
 
 def build_catalog() -> None:
     """Extract the siting metadata needed for station suitability."""
+    import openpyxl  # noqa: PLC0415
+
     workbook = openpyxl.load_workbook(
         io.BytesIO(_http_get(CATALOG_URL)), read_only=True, data_only=True
     )
@@ -179,6 +177,9 @@ def build_catalog() -> None:
 
 def build_lcz_grid() -> None:
     """Cut the Mannheim window out of the global LCZ map (windowed HTTP reads)."""
+    import rasterio  # noqa: PLC0415
+    from rasterio.windows import from_bounds  # noqa: PLC0415
+
     with (
         rasterio.Env(
             GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
@@ -235,41 +236,43 @@ def _load_sensors(sensors_file: Path | None) -> list[tuple[float, float]]:
     return points
 
 
-def _reverse_geocode(lat: float, lon: float, cache_dir: Path) -> str | None:
-    cache_file = cache_dir / f"{lat:.5f}_{lon:.5f}.json"
-    if cache_file.exists():
-        payload = json.loads(cache_file.read_text())
-    else:
-        query = urllib.parse.urlencode(
-            {
-                "format": "jsonv2",
-                "lat": f"{lat:.5f}",
-                "lon": f"{lon:.5f}",
-                "zoom": NOMINATIM_ZOOM,
-                "addressdetails": 1,
-                "accept-language": "de",
-            }
-        )
-        payload = json.loads(_http_get(f"{NOMINATIM_URL}?{query}"))
-        cache_file.write_text(json.dumps(payload))
-        time.sleep(NOMINATIM_SPACING_S)
+def _reverse_geocode(lat: float, lon: float) -> str | None:
+    query = urllib.parse.urlencode(
+        {
+            "format": "jsonv2",
+            "lat": f"{lat:.5f}",
+            "lon": f"{lon:.5f}",
+            "zoom": NOMINATIM_ZOOM,
+            "addressdetails": 1,
+            "accept-language": "de",
+        }
+    )
+    payload = json.loads(_http_get(f"{NOMINATIM_URL}?{query}"))
+    time.sleep(NOMINATIM_SPACING_S)
     address = payload.get("address") or {}
     return next((address[key] for key in DISTRICT_ADDRESS_KEYS if key in address), None)
 
 
-def build_districts(sensors_file: Path | None, cache_dir: Path) -> None:
-    """Name the district of every current station location."""
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    points = _load_sensors(sensors_file)
-    clusters = geo.cluster_points(points, STATION_CLUSTER_RADIUS_M)
-    districts = []
-    for number, cluster in enumerate(clusters, start=1):
-        lat, lon = points[cluster[0]]
-        name = _reverse_geocode(lat, lon, cache_dir)
+def build_districts(sensors_file: Path | None) -> None:
+    """Name the district of every station location that is not in the file yet."""
+    districts = json.loads((DATA_DIR / "districts.json").read_text())["districts"]
+    known = [(district["lat"], district["lon"]) for district in districts]
+    added = 0
+    for lat, lon in _load_sensors(sensors_file):
+        if any(
+            geo.distance_m(lat, lon, *point) <= STATION_CLUSTER_RADIUS_M
+            for point in known
+        ):
+            continue
+        known.append((lat, lon))
+        name = _reverse_geocode(lat, lon)
         if name:
             districts.append({"lat": round(lat, 5), "lon": round(lon, 5), "name": name})
-        if number % 50 == 0:
-            print(f"  geocoded {number}/{len(clusters)}")
+            added += 1
+    if not added:
+        print("districts.json is up to date")
+        return
+    print(f"  added {added} locations")
     _write(
         "districts.json",
         {
@@ -289,7 +292,6 @@ def main() -> None:
     parser.add_argument(
         "--sensors-file", type=Path, help="reuse a saved /sensors response"
     )
-    parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     parser.add_argument(
         "--only", choices=("catalog", "lcz", "districts"), help="build a single file"
     )
@@ -300,7 +302,7 @@ def main() -> None:
     if args.only in (None, "lcz"):
         build_lcz_grid()
     if args.only in (None, "districts"):
-        build_districts(args.sensors_file, args.cache_dir)
+        build_districts(args.sensors_file)
 
 
 if __name__ == "__main__":
