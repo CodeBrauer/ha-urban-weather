@@ -2,7 +2,7 @@
 hide:
   - toc
 ---
-<!-- source: b729fe513ff0a383f9980690b7b590ccc5553f52 -->
+<!-- source: ae3b6f36641331efb53b42d1cef47639b91b86e8 -->
 # Unterstützte Messnetze
 
 Ein Messnetz ist eine Reihe von Stationen in einer Stadt, ohne Login veröffentlicht. Ein
@@ -29,6 +29,7 @@ Tag zu Tag.
 | [Smart City Mannheim](mannheim.md) | 425 | Temperatur, Luftfeuchte, Luftdruck und Globalstrahlung; Wind an einigen Masten | Umgebung, Dach und Hochpunkt | <span class="platform platform-own">Eigene API</span> |
 | [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperatur und Luftfeuchte; manche Stationen messen auch Luftdruck, Globalstrahlung, Wind oder Niederschlag | Installationshöhe der Sensoren | <span class="platform platform-opendatasoft">Opendatasoft</span> |
 | [Smart Climate Luftklima Basel](basel.md) | 68 | Temperatur und Niederschlag | Keine | <span class="platform platform-opendatasoft">Opendatasoft</span> |
+| [Luftwerte St. Gallen](st_gallen.md) | 14 | Temperatur (stündlich) | Keine | <span class="platform platform-opendatasoft">Opendatasoft</span> |
 | [Smart Urban Heat Map Bern](bern.md) | 38 | Temperatur und Luftfeuchte | Keine | <span class="platform platform-geojson">GeoJSON</span> |
 | [Klimamessnetz Bonn](bonn.md) | 46 | Temperatur, Luftfeuchte und teilweise Luftdruck | Keine | <span class="platform platform-csv">CSV</span> |
 | [GeoSphere Austria Wien](vienna.md) | 7 | Temperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag | Keine | <span class="platform platform-geojson">GeoJSON</span> |

@@ -1,4 +1,4 @@
-<!-- source: a6eb8e58ad1a9c0d4f0f3300e70ac1dac4ac5f47 -->
+<!-- source: fb65403e89398e9fea5aaa8afb48a677d9f66657 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -54,7 +54,7 @@ Provider, einer pro API-Typ:
 | `provider.py` | Interface `Provider`, Konfiguration `Network`, gemeinsame Typen (`ApiSensor`, `Measurement`, `Area`) und Fehlertypen (`ApiRateLimitError`, `SensorNotFoundError`, …) |
 | `providers/` | `PROVIDERS` (Messnetz-Id → Provider-Factory), `AREA_PROVIDERS` (Messnetze ohne feste Stadt: Messnetz-Id → Provider-Factory für ein Gebiet), `async_create_provider()`, ein Paket pro Messnetz |
 | `providers/mannheim/` | Messnetz `MANNHEIM` und `MannheimProvider`: HTTP-Client für `/sensors` und `/measurements/{id}` (`api.py`), Gruppieren der Sensoren zu Stationen (`stations.py`), mitgelieferter Metadatenkatalog, LCZ-Raster und Stadtteilnamen (`reference.py`, `data/`) |
-| `providers/opendatasoft.py`, `providers/geojson.py` | Generische Provider für eine Plattform: `OpendatasoftProvider` (Dortmund, Basel) und `GeoJsonProvider` (Bern, Zürich, Karlsruhe, Dresden, Münster, Stuttgart: Dateien, Abfragen eines ArcGIS FeatureServer und WFS). Ein Messnetz darauf ist Konfiguration mit einem `Network` in `providers/<city>.py` |
+| `providers/opendatasoft.py`, `providers/geojson.py` | Generische Provider für eine Plattform: `OpendatasoftProvider` (Dortmund, Basel, St. Gallen) und `GeoJsonProvider` (Bern, Zürich, Karlsruhe, Dresden, Münster, Stuttgart: Dateien, Abfragen eines ArcGIS FeatureServer und WFS). Ein Messnetz darauf ist Konfiguration mit einem `Network` in `providers/<city>.py` |
 | `providers/bonn.py` | Messnetz `BONN` und `BonnProvider`: ein `GeoJsonProvider`, der einen CSV-Export mit einer Zeile pro Station liest |
 | `providers/geosphere.py` | `GeoSphereProvider` für Wien und Innsbruck: die aktuellen Werte von GeoSphere als GeoJSON mit einem Array pro Parameter, umgeformt in die Features, die der `GeoJsonProvider` liest; eine Stadt ist eine Stationsliste mit einem `Network` (`providers/vienna.py`, `providers/innsbruck.py`) |
 | `providers/madrid.py` | `MadridProvider` für Madrid: eine JSON-Datei im Breitformat (ein Wert und ein Gültigkeitskennzeichen pro Stunde des Tages), Positionen aus einer Stationsliste als CSV |

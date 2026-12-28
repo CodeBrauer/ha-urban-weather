@@ -1,8 +1,8 @@
-<!-- source: 9ec6596524d37cdcfcee6761e8401331dd2fe8e6 -->
+<!-- source: a3391c7faf813665c3579b6f6e5fa00f91f22114 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
-[Mannheim, Dortmund, Basel, Bern, Bonn, Wien, Innsbruck, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid, Helsinki und Tampere](networks/index.md),
+[Mannheim, Dortmund, Basel, St. Gallen, Bern, Bonn, Wien, Innsbruck, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid, Helsinki und Tampere](networks/index.md),
 dazu die Crowdsourcing-Messnetze [openSenseMap](networks/opensensemap.md) und
 [Netatmo Weathermap](networks/netatmo.md). Sie liefert Klimawerte für einen Ort deiner
 Wahl: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck,
@@ -68,6 +68,7 @@ Tag zu Tag.
 | [Smart City Mannheim](networks/mannheim.md) | 425 | Temperatur, Luftfeuchte, Luftdruck und Globalstrahlung; Wind an einigen Masten | Umgebung, Dach und Hochpunkt |
 | [Klimamessnetz Dortmund](networks/dortmund.md) | 76 | Temperatur und Luftfeuchte; manche Stationen messen auch Luftdruck, Globalstrahlung, Wind oder Niederschlag | Installationshöhe der Sensoren |
 | [Smart Climate Luftklima Basel](networks/basel.md) | 68 | Temperatur und Niederschlag | Keine |
+| [Luftwerte St. Gallen](networks/st_gallen.md) | 14 | Temperatur (stündlich) | Keine |
 | [Smart Urban Heat Map Bern](networks/bern.md) | 38 | Temperatur und Luftfeuchte | Keine |
 | [Klimamessnetz Bonn](networks/bonn.md) | 46 | Temperatur, Luftfeuchte und teilweise Luftdruck | Keine |
 | [GeoSphere Austria Wien](networks/vienna.md) | 7 | Temperatur, Luftfeuchte, Wind, Luftdruck und Niederschlag | Keine |

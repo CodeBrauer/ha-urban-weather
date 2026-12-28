@@ -90,6 +90,11 @@ BASEL_HOME = (47.5584, 7.5886)
 BASEL_NOW = datetime(2026, 11, 23, 16, 10, tzinfo=UTC)
 BASEL_NEAREST = "0340AD71"  # Schulhaus Leonhard 2, 455 m
 
+# St. Gallen, Marktplatz; st_gallen.json was exported at 2026-12-27 00:00 UTC.
+ST_GALLEN_HOME = (47.4245, 9.3767)
+ST_GALLEN_NOW = datetime(2026, 12, 27, 0, 1, tzinfo=UTC)
+ST_GALLEN_NEAREST = "55a38172-8606-4095-ba5e-9357fd1891c1"  # Decentlab 2858, 57 m
+
 # Zürich, Bürkliplatz; zurich.json was exported at 2026-11-22 23:44 UTC.
 ZURICH_HOME = (47.3662, 8.5410)
 ZURICH_NOW = datetime(2026, 11, 22, 23, 45, tzinfo=UTC)
@@ -240,6 +245,16 @@ def basel_records() -> list[dict[str, Any]]:
     Join meta_rain_1h_val by name_original and dates_max_date (2026-12-18).
     """
     return json.loads((FIXTURES / "basel.json").read_text("utf-8"))
+
+
+def st_gallen_records() -> list[dict[str, Any]]:
+    """
+    Return a real export of St. Gallen of 2026-12-27 (station list query).
+
+    Trimmed to the 4 newest hours of 4 of 14 sensors (Decentlab 2856, 2857 and 2858,
+    Sonnenhalde), in the order of the export.
+    """
+    return json.loads((FIXTURES / "st_gallen.json").read_text("utf-8"))
 
 
 def bern_geojson() -> dict[str, Any]:

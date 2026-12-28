@@ -1,0 +1,162 @@
+[
+  {
+    "device_id": "55a38172-8606-4095-ba5e-9357fd1891c1",
+    "device_name": "Decentlab | SHT35 | 2858",
+    "geo_point_2d": {
+      "lon": 9.37635,
+      "lat": 47.42495
+    },
+    "measured_at_new": "2026-12-26T23:00:00.074000+00:00",
+    "data_temperature": 1.996625264485677
+  },
+  {
+    "device_id": "0b28dbdb-fbdc-4e20-baa8-570a1b124317",
+    "device_name": "Decentlab | SHT35 | 2856",
+    "geo_point_2d": {
+      "lon": 9.37074,
+      "lat": 47.42328
+    },
+    "measured_at_new": "2026-12-27T00:00:00.065000+00:00",
+    "data_temperature": 2.263209025065104
+  },
+  {
+    "device_id": "d25486d5-a5e8-4ecd-9783-90d1addc29a9",
+    "device_name": "Decentlab | SHT35 | 2857",
+    "geo_point_2d": {
+      "lon": 9.37406,
+      "lat": 47.42486
+    },
+    "measured_at_new": "2026-12-26T22:00:00.071000+00:00",
+    "data_temperature": 2.9298909505208335
+  },
+  {
+    "device_id": "d25486d5-a5e8-4ecd-9783-90d1addc29a9",
+    "device_name": "Decentlab | SHT35 | 2857",
+    "geo_point_2d": {
+      "lon": 9.37406,
+      "lat": 47.42486
+    },
+    "measured_at_new": "2026-12-26T23:00:00.075000+00:00",
+    "data_temperature": 2.727839152018229
+  },
+  {
+    "device_id": "55a38172-8606-4095-ba5e-9357fd1891c1",
+    "device_name": "Decentlab | SHT35 | 2858",
+    "geo_point_2d": {
+      "lon": 9.37635,
+      "lat": 47.42495
+    },
+    "measured_at_new": "2026-12-27T00:00:00.056000+00:00",
+    "data_temperature": 1.591631571451823
+  },
+  {
+    "device_id": "0f80bfea-e3d0-47ac-b6bb-426f18db6e05",
+    "device_name": "Sonnenhalde(1009)",
+    "geo_point_2d": {
+      "lon": 9.381671545204114,
+      "lat": 47.43944444444445
+    },
+    "measured_at_new": "2026-12-27T00:00:00.084000+00:00",
+    "data_temperature": 3.905
+  },
+  {
+    "device_id": "0b28dbdb-fbdc-4e20-baa8-570a1b124317",
+    "device_name": "Decentlab | SHT35 | 2856",
+    "geo_point_2d": {
+      "lon": 9.37074,
+      "lat": 47.42328
+    },
+    "measured_at_new": "2026-12-26T21:00:00.115000+00:00",
+    "data_temperature": 2.5707372029622397
+  },
+  {
+    "device_id": "55a38172-8606-4095-ba5e-9357fd1891c1",
+    "device_name": "Decentlab | SHT35 | 2858",
+    "geo_point_2d": {
+      "lon": 9.37635,
+      "lat": 47.42495
+    },
+    "measured_at_new": "2026-12-26T21:00:00.114000+00:00",
+    "data_temperature": 2.8155136108398438
+  },
+  {
+    "device_id": "d25486d5-a5e8-4ecd-9783-90d1addc29a9",
+    "device_name": "Decentlab | SHT35 | 2857",
+    "geo_point_2d": {
+      "lon": 9.37406,
+      "lat": 47.42486
+    },
+    "measured_at_new": "2026-12-26T21:00:00.076000+00:00",
+    "data_temperature": 2.7772394816080728
+  },
+  {
+    "device_id": "0f80bfea-e3d0-47ac-b6bb-426f18db6e05",
+    "device_name": "Sonnenhalde(1009)",
+    "geo_point_2d": {
+      "lon": 9.381671545204114,
+      "lat": 47.43944444444445
+    },
+    "measured_at_new": "2026-12-26T21:00:00.060000+00:00",
+    "data_temperature": 2.705
+  },
+  {
+    "device_id": "0b28dbdb-fbdc-4e20-baa8-570a1b124317",
+    "device_name": "Decentlab | SHT35 | 2856",
+    "geo_point_2d": {
+      "lon": 9.37074,
+      "lat": 47.42328
+    },
+    "measured_at_new": "2026-12-26T22:00:00.066000+00:00",
+    "data_temperature": 2.6339340209960938
+  },
+  {
+    "device_id": "55a38172-8606-4095-ba5e-9357fd1891c1",
+    "device_name": "Decentlab | SHT35 | 2858",
+    "geo_point_2d": {
+      "lon": 9.37635,
+      "lat": 47.42495
+    },
+    "measured_at_new": "2026-12-26T22:00:00.068000+00:00",
+    "data_temperature": 2.5894292195638022
+  },
+  {
+    "device_id": "0f80bfea-e3d0-47ac-b6bb-426f18db6e05",
+    "device_name": "Sonnenhalde(1009)",
+    "geo_point_2d": {
+      "lon": 9.381671545204114,
+      "lat": 47.43944444444445
+    },
+    "measured_at_new": "2026-12-26T22:00:00.071000+00:00",
+    "data_temperature": 3.4
+  },
+  {
+    "device_id": "0f80bfea-e3d0-47ac-b6bb-426f18db6e05",
+    "device_name": "Sonnenhalde(1009)",
+    "geo_point_2d": {
+      "lon": 9.381671545204114,
+      "lat": 47.43944444444445
+    },
+    "measured_at_new": "2026-12-26T23:00:00.082000+00:00",
+    "data_temperature": 5.54
+  },
+  {
+    "device_id": "0b28dbdb-fbdc-4e20-baa8-570a1b124317",
+    "device_name": "Decentlab | SHT35 | 2856",
+    "geo_point_2d": {
+      "lon": 9.37074,
+      "lat": 47.42328
+    },
+    "measured_at_new": "2026-12-26T23:00:00.103000+00:00",
+    "data_temperature": 2.7656682332356772
+  },
+  {
+    "device_id": "d25486d5-a5e8-4ecd-9783-90d1addc29a9",
+    "device_name": "Decentlab | SHT35 | 2857",
+    "geo_point_2d": {
+      "lon": 9.37406,
+      "lat": 47.42486
+    },
+    "measured_at_new": "2026-12-27T00:00:00.055000+00:00",
+    "data_temperature": 2.2454071044921875
+  }
+]

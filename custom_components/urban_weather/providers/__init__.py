@@ -35,6 +35,8 @@ from .netatmo import NETATMO, NetatmoProvider
 from .netatmo_account import async_get_account
 from .opendatasoft import OpendatasoftProvider
 from .opensensemap import OPENSENSEMAP, OpenSenseMapProvider
+from .st_gallen import DATASET as ST_GALLEN_DATASET
+from .st_gallen import ST_GALLEN
 from .stuttgart import FEED as STUTTGART_FEED
 from .stuttgart import STUTTGART
 from .tampere import CITY as TAMPERE_CITY
@@ -59,6 +61,12 @@ async def _async_create_mannheim(hass: HomeAssistant) -> Provider:
 
 async def _async_create_basel(hass: HomeAssistant) -> Provider:
     return OpendatasoftProvider(BASEL, BASEL_DATASET, async_get_clientsession(hass))
+
+
+async def _async_create_st_gallen(hass: HomeAssistant) -> Provider:
+    return OpendatasoftProvider(
+        ST_GALLEN, ST_GALLEN_DATASET, async_get_clientsession(hass)
+    )
 
 
 async def _async_create_dortmund(hass: HomeAssistant) -> Provider:
@@ -126,6 +134,7 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     MANNHEIM.id: _async_create_mannheim,
     DORTMUND.id: _async_create_dortmund,
     BASEL.id: _async_create_basel,
+    ST_GALLEN.id: _async_create_st_gallen,
     BERN.id: _async_create_bern,
     BONN.id: _async_create_bonn,
     VIENNA.id: _async_create_vienna,

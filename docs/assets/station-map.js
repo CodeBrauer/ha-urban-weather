@@ -20,6 +20,7 @@
     "#257de0", // Mannheim
     "#ec4647", // Dortmund
     "#6a4ce2", // Basel
+    "#2f7d32", // St. Gallen (next to Zürich's yellow)
     "#008899", // Bern
     "#78603d", // Bonn
     "#465db6", // Vienna

@@ -36,6 +36,7 @@ nav:
           - Münster: networks/muenster.md
           - Netatmo Weathermap: networks/netatmo.md
           - openSenseMap: networks/opensensemap.md
+          - St. Gallen: networks/st_gallen.md
           - Stuttgart: networks/stuttgart.md
           - Tampere: networks/tampere.md
           - Bern: networks/bern.md

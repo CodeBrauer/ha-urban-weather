@@ -29,6 +29,7 @@ day.
 | [Smart City Mannheim](mannheim.md) | 425 | Temperature, humidity, air pressure and global irradiance; wind on some masts | Surroundings, roof and high point | <span class="platform platform-own">Own API</span> |
 | [Klimamessnetz Dortmund](dortmund.md) | 76 | Temperature and humidity; some stations also measure air pressure, global irradiance, wind or precipitation | Sensor installation height | <span class="platform platform-opendatasoft">Opendatasoft</span> |
 | [Smart Climate Luftklima Basel](basel.md) | 68 | Temperature and precipitation | None | <span class="platform platform-opendatasoft">Opendatasoft</span> |
+| [Luftwerte St. Gallen](st_gallen.md) | 14 | Temperature (hourly) | None | <span class="platform platform-opendatasoft">Opendatasoft</span> |
 | [Smart Urban Heat Map Bern](bern.md) | 38 | Temperature and humidity | None | <span class="platform platform-geojson">GeoJSON</span> |
 | [Klimamessnetz Bonn](bonn.md) | 46 | Temperature, humidity and pressure at equipped stations | None | <span class="platform platform-csv">CSV</span> |
 | [GeoSphere Austria Wien](vienna.md) | 7 | Temperature, humidity, wind, pressure and precipitation | None | <span class="platform platform-geojson">GeoJSON</span> |
