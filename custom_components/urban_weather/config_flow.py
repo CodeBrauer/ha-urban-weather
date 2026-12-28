@@ -50,11 +50,11 @@ from .const import (
     DEFAULT_SEARCH_RADIUS_M,
     DEW_POINT_OFFSET_LIMIT_K,
     DOMAIN,
-    EXPERIMENTAL_INFO_URL,
     LCZ_ENVIRONMENT,
     LOGGER,
     MAX_SEARCH_RADIUS_M,
     MIN_SEARCH_RADIUS_M,
+    NETWORK_INFO_URL,
     NO_WIND_SENSOR,
     SCAN_INTERVAL_CHOICES_MIN,
     Environment,
@@ -76,8 +76,9 @@ from .map_view import (
     map_url,
 )
 from .provider import Area, required
-from .providers import AREA_PROVIDERS, PROVIDERS
+from .providers import ACCOUNT_NETWORKS, AREA_PROVIDERS, PROVIDERS
 from .providers.mannheim import MANNHEIM
+from .providers.netatmo_account import AccountProblem, account_problem
 from .selection import (
     METRES_PER_KM,
     StationSelection,
@@ -87,6 +88,7 @@ from .selection import (
 from .stations import Station, nearest, networks_in_range
 
 if TYPE_CHECKING:
+    import asyncio
     from collections.abc import Iterable, Mapping
 
     from homeassistant.core import HomeAssistant
@@ -276,7 +278,9 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         """Initialize the flow state."""
         self._hubs: dict[str, ClimateHub] = {}
         self._stations_by_network: dict[str, list[Station]] = {}
-        self._networks: list[tuple[str, float]] = []
+        # With the distance of the nearest station, None if it is not loaded yet.
+        self._networks: list[tuple[str, float | None]] = []
+        self._load_task: asyncio.Task[bool] | None = None
         self._hub: ClimateHub | None = None
         self._stations: list[Station] = []
         self._location: Location | None = None
@@ -339,8 +343,11 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         if not self._hubs:
             await self._async_load(PROVIDERS)
         area_networks = [
-            key for key in AREA_PROVIDERS if network_active(self.hass, key)
+            key
+            for key in AREA_PROVIDERS
+            if key not in ACCOUNT_NETWORKS and network_active(self.hass, key)
         ]
+        account_networks = [key for key in AREA_PROVIDERS if key in ACCOUNT_NETWORKS]
         if not self._stations_by_network and not area_networks:
             return self._cannot_connect()
         errors: dict[str, str] = {}
@@ -359,9 +366,14 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
                     await self._async_load_area(network_id, location)
                 if not self._stations_by_network:
                     return self._cannot_connect()
-                if networks := networks_in_range(
-                    self._stations_by_network, location.latitude, location.longitude
-                ):
+                networks: list[tuple[str, float | None]] = [
+                    *networks_in_range(
+                        self._stations_by_network, location.latitude, location.longitude
+                    )
+                ]
+                # Offered everywhere, their stations are read once one is chosen.
+                networks += [(network_id, None) for network_id in account_networks]
+                if networks:
                     return await self._async_use_location(location, networks)
                 errors["base"] = "outside_coverage"
         return self.async_show_form(
@@ -372,13 +384,19 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def _async_use_location(
-        self, location: Location, networks: list[tuple[str, float]]
+        self, location: Location, networks: list[tuple[str, float | None]]
     ) -> ConfigFlowResult:
         """Continue with the network choice, or the only network in range."""
         await self.async_set_unique_id(location.unique_id)
         self._abort_if_unique_id_configured()
         self._location = location
         self._networks = networks
+        area = Area.around(location.latitude, location.longitude)
+        for network_id, distance in networks:
+            if distance is None:
+                self._hubs[network_id] = await async_get_hub(
+                    self.hass, network_id, area
+                )
         crowd_sourced = any(
             self._hubs[network_id].provider.network.crowd_sourced
             for network_id, _ in networks
@@ -398,6 +416,9 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         when chosen on purpose.
         """
         if user_input is not None:
+            if user_input[CONF_NETWORK] in ACCOUNT_NETWORKS:
+                self._hub = self._hubs[user_input[CONF_NETWORK]]
+                return await self.async_step_account()
             self._use_network(user_input[CONF_NETWORK])
             return await self.async_step_environment()
         language = self.hass.config.language
@@ -410,7 +431,9 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
         options = []
         for network_id, distance in self._networks:
             network = self._hubs[network_id].provider.network
-            parts = [network.name, format_distance(distance, language)]
+            parts = [network.name]
+            if distance is not None:
+                parts.append(format_distance(distance, language))
             if network.crowd_sourced:
                 parts.append(crowd_sourced)
             if network.experimental:
@@ -425,10 +448,12 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             None,
         )
         experimental_note = "".join(
-            "\n\n"
+            "\n\n> "
             + translations.get(
-                f"component.{DOMAIN}.selector.network_access.options.experimental", ""
-            ).format(url=EXPERIMENTAL_INFO_URL)
+                f"component.{DOMAIN}.selector.network_access.options"
+                f".experimental_{network_id}",
+                "",
+            ).format(url=NETWORK_INFO_URL.format(network=network_id))
             for network_id, _ in self._networks
             if self._hubs[network_id].provider.network.experimental
         )
@@ -448,6 +473,70 @@ class UrbanWeatherConfigFlow(ConfigFlow, domain=DOMAIN):
             ),
             description_placeholders={"experimental_note": experimental_note},
         )
+
+    async def async_step_account(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Explain how to set up the user's own account until it can be used."""
+        problem = account_problem(self.hass)
+        if problem is None:
+            return await self.async_step_load_stations()
+        # The description covers a missing account, so it is no error at first.
+        show_error = user_input is not None or problem is not AccountProblem.MISSING
+        network = required(self._hub).provider.network
+        return self.async_show_form(
+            step_id="account",
+            data_schema=probatio.Schema({}),
+            errors={"base": problem} if show_error else {},
+            description_placeholders={
+                "network": network.name,
+                "map_url": "https://weathermap.netatmo.com/",
+                "app_url": "https://dev.netatmo.com/apps/createanapp#form",
+                "core_url": "https://www.home-assistant.io/integrations/netatmo",
+                "info_url": NETWORK_INFO_URL.format(network=network.id),
+            },
+        )
+
+    async def async_step_load_stations(
+        self,
+        user_input: dict[str, Any] | None = None,  # noqa: ARG002
+    ) -> ConfigFlowResult:
+        """Load the station list; its requests are spread over some time."""
+        network = required(self._hub).provider.network
+        if self._load_task is None:
+            self._load_task = self.hass.async_create_task(
+                self._async_load_area(network.id, required(self._location))
+            )
+        if not self._load_task.done():
+            return self.async_show_progress(
+                step_id="load_stations",
+                progress_action="load_stations",
+                description_placeholders={"network": network.name},
+                progress_task=self._load_task,
+            )
+        return self.async_show_progress_done(next_step_id="stations_loaded")
+
+    async def async_step_stations_loaded(
+        self,
+        user_input: dict[str, Any] | None = None,  # noqa: ARG002
+    ) -> ConfigFlowResult:
+        """Continue with the loaded station list if it covers the place."""
+        network = required(self._hub).provider.network
+        if not await required(self._load_task):
+            return self.async_abort(
+                reason="cannot_connect",
+                description_placeholders={"host": network.host},
+            )
+        self._use_network(network.id)
+        location = required(self._location)
+        if not networks_in_range(
+            {network.id: self._stations}, location.latitude, location.longitude
+        ):
+            return self.async_abort(
+                reason="no_stations_in_range",
+                description_placeholders={"network": network.name},
+            )
+        return await self.async_step_environment()
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None

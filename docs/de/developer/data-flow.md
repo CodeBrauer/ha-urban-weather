@@ -1,4 +1,4 @@
-<!-- source: 9d6a9f8d1ee0f7833b80fced61f8943740571e5b -->
+<!-- source: 15dfe7b3d25b2ca31325094408eaa43674ce9fd8 -->
 # Abfragen und API-Zugriff
 
 Jeder API-Zugriff läuft über den `ClimateHub` des Messnetzes (`hub.py`). Die `RequestLimits`
@@ -108,6 +108,12 @@ Bei aktivierter Option überspringt die Auswahl die Mannheimer Budgetprüfung un
 aber den Verlauf für das Wiedereinschalten des Limits. Hinzugefügte openSenseMap-Stationen
 behalten ihre eigenen Limits.
 
+Das Kontingent von Netatmo gehört zum Konto, deshalb teilen sich alle Gebiete den Limiter von
+`NetatmoAccount` (`ACCOUNT_LIMITS`). Eine Abfrage wartet bis zu `PACE_WINDOW_S`, bis sie an der
+Reihe ist; dauert es länger, wird sie verschoben. HTTP 500 und 503 sind dort vorübergehende
+Fehler und werden bis zu `MAX_RETRIES`-mal wiederholt. Den Fehler eines solchen Providers
+(`retries_requests`) merkt sich der Hub eine Weile, statt für jede Station neu zu fragen.
+
 ## Stationsliste
 
 ```mermaid
@@ -193,8 +199,8 @@ stateDiagram-v2
 Jede Aktualisierung
 
 - prüft, ob die aktuelle Empfehlung neue Sensoren enthält, und legt den Hinweis
-  `new_stations` an, ersetzt oder löscht ihn,
-- setzt `station_offline`, wenn ein Sensor `STATION_OFFLINE_AFTER` lang keine Messung hatte
+  `new_stations` an, ersetzt oder löscht ihn (nicht in Crowdsourcing-Netzen),
+- setzt `station_offline`, wenn ein Sensor so lange keine Messung hatte wie `offline_after` des Netzes
   (gezählt ab dem Start des Coordinators), und löscht ihn sonst,
 - setzt `station_removed` bei einer 404 vom eigenen Messnetz des Standorts und löscht ihn,
   sobald wieder Messwerte des Sensors ankommen, abgerufen oder aus dem Cache,

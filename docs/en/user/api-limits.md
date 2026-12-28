@@ -5,6 +5,8 @@ Each network has its own limits and request budget, listed under *Limits* on its
 other. openSenseMap has its budget per area; boxes
 [added to a city network location](../networks/opensensemap.md#added-to-a-city-network-location)
 count against their area's budget too.
+[Netatmo](../networks/netatmo.md#limits) counts per account, together with Home Assistant's own
+Netatmo integration.
 
 The limits apply to your public IP address: other integrations, scripts or devices that use
 the same API share them.
@@ -49,7 +51,9 @@ One request returns all stations, so the number of stations costs nothing:
 requests per hour = 60 / shortest update interval in minutes
 ```
 
-All locations of the network (for openSenseMap: of the area) share this request, so more
+Netatmo needs up to 3 requests if the chosen stations are far apart.
+
+All locations of the network (for openSenseMap and Netatmo: of the area) share this request, so more
 locations cost nothing either: it counts once, at the shortest of their update intervals.
 City locations can refresh early to follow a shared request. They reuse measurements from
 added openSenseMap boxes until the location's own update is due. During an outage, running

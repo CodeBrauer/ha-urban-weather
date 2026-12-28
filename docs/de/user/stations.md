@@ -1,4 +1,4 @@
-<!-- source: dd5deca0089b6fe70eb5b553a2fa583dea9b2950 -->
+<!-- source: 769698cc1468f756419cacb191de8a11a9add3cd -->
 # Stationsempfehlung
 
 Dichte Netze wie [das Mannheimer](../networks/mannheim.md) mit über 400 Stationen haben viele davon in
@@ -50,7 +50,8 @@ Entfernung: Die nächste Station im Umkreis von 1 km wird allein verwendet, sons
 ändert die Empfehlung aber nicht.
 
 Die Boxen von [openSenseMap](../networks/opensensemap.md) sind private Stationen, deren
-Standort niemand prüft; wähle mehrere davon.
+Standort niemand prüft; wähle mehrere davon. Bei [Netatmo](../networks/netatmo.md#crowdsourcing)
+werden immer die 4 nächsten Stationen empfohlen.
 
 ## Selbst wählen
 
@@ -95,5 +96,9 @@ Wird eine Station, die in den letzten 30 Tagen hinzukam, Teil der Empfehlung ein
 schlägt ein Reparaturhinweis die neue Empfehlung vor. Deine Auswahl ändert sich nur, wenn du
 ihn übernimmst, weil andere Stationen die Werte und das API-Budget verschieben. Behältst du
 deine Stationen, kommt derselbe Vorschlag nicht wieder.
+
+In den Crowdsourcing-Netzen openSenseMap und Netatmo gibt es diese Vorschläge nicht: Ihre
+Stationen verstummen oft und kommen zurück, eine neu aufgetauchte Station ist also selten
+wirklich neu.
 
 Siehe [Reparaturen und Fehlersuche](troubleshooting.md#neue-stationen-in-der-nahe).

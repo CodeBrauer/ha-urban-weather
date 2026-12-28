@@ -5,8 +5,9 @@ hide:
 # Supported networks
 
 A network is a set of stations across a city, published without a login. A location uses
-the network with a station nearby. [openSenseMap](opensensemap.md) is not tied to a city;
-its crowd-sourced boxes are used only when you choose them. All city stations on
+the network with a station nearby. [openSenseMap](opensensemap.md) and
+[Netatmo Weathermap](netatmo.md) are not tied to a city; their crowd-sourced stations are used
+only when you choose them. Netatmo needs your own account. All city stations on
 one map: [Station map](map.md).
 
 ## Worldwide networks
@@ -16,7 +17,7 @@ Crowd-sourced stations, not tied to a city.
 | Network | Stations | Values | Siting data | Platform |
 |---|---|---|---|---|
 | [openSenseMap](opensensemap.md) (crowd-sourced) | Varies, worldwide | Temperature, humidity, air pressure, illuminance and PM1, PM2.5 and PM10, depending on the box | None | <span class="platform platform-own">Own API</span> |
-| Netatmo Weathermap ([coming soon](https://github.com/CodeBrauer/ha-urban-weather/issues/249)) | Varies, worldwide | Temperature, humidity, air pressure; some stations also wind and precipitation | None | <span class="platform platform-own">Own API</span> |
+| [Netatmo Weathermap](netatmo.md) (crowd-sourced, needs your own account) | Varies, worldwide | Temperature and humidity | None | <span class="platform platform-own">Own API</span> |
 
 ## City networks
 
