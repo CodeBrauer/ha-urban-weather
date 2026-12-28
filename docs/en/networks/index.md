@@ -41,6 +41,7 @@ day.
 | [Smart City Bürstadt und Lampertheim](buerstadt_lampertheim.md) (unofficial) | 143 | Temperature and humidity; 44 also wind | None | <span class="platform platform-ngsi-ld">NGSI-LD</span> |
 | [Estaciones meteorológicas de Madrid](madrid.md) | 24 | Temperature and humidity (hourly); 10 also wind, 10 precipitation, 8 global irradiance | None | <span class="platform platform-own">Own API</span> |
 | [FMI City Weather Helsinki](helsinki.md) (unofficial) | 12 | Temperature | None per station; height for all: 3 m | <span class="platform platform-smartmet">SmartMet</span> |
+| [FMI City Weather Tampere](tampere.md) (unofficial) | 16 | Temperature | None | <span class="platform platform-smartmet">SmartMet</span> |
 
 Licences: [Data sources](../data-sources.md).
 

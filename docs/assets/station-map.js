@@ -31,6 +31,7 @@
     "#00b894", // Stuttgart
     "#9c6b30", // Madrid
     "#4b6584", // Helsinki
+    "#c2410c", // Tampere
     "#b33771", // Bürstadt/Lampertheim (next to Mannheim's blue)
   ];
   const FALLBACK_COLOR = "#757575";

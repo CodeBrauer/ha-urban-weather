@@ -1,0 +1,202 @@
+{
+  "markers": [
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402088968,
+      "station_code": "83706",
+      "coordinates": [
+        23.765,
+        61.4995
+      ],
+      "height": 85,
+      "name_fi": "Koskipuisto",
+      "name_en": "Koskipuisto Park",
+      "name_sv": "Forsparken",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Puisto kantakaupungissa",
+      "station_environment_en": "Park in the city centre",
+      "station_environment_sv": "Park i innerstaden"
+    },
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402088969,
+      "station_code": "83717",
+      "coordinates": [
+        23.7522,
+        61.4969
+      ],
+      "height": 95,
+      "name_fi": "Hämeenpuisto",
+      "name_en": "Hämeenpuisto Park",
+      "name_sv": "Tavastparken",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Puistokatu ydinkeskustassa",
+      "station_environment_en": "Park street in the city centre",
+      "station_environment_sv": "Parkgata i innerstaden"
+    },
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402088972,
+      "station_code": "83718",
+      "coordinates": [
+        23.7703,
+        61.4978
+      ],
+      "height": 88,
+      "name_fi": "Kyttälä",
+      "name_en": "Kyttälä",
+      "name_sv": "Kyttälä",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Tiivistä kantakaupunkia",
+      "station_environment_en": "Dense city centre",
+      "station_environment_sv": "Tät innerstad"
+    },
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402088976,
+      "station_code": "83719",
+      "coordinates": [
+        23.7606,
+        61.4982
+      ],
+      "height": 90,
+      "name_fi": "Keskustori",
+      "name_en": "Keskustori Central Square",
+      "name_sv": "Centraltorget",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Tori (aukea) kantakaupungissa",
+      "station_environment_en": "Open square in the city centre",
+      "station_environment_sv": "Torg (öppet) i innerstaden"
+    },
+    {
+      "producer": "tapsi_qc",
+      "station_id": 1402088981,
+      "station_code": "83721",
+      "coordinates": [
+        23.7774,
+        61.4983
+      ],
+      "height": 99,
+      "name_fi": "Tullikamari",
+      "name_en": "Tullikamari",
+      "name_sv": "Tullikamari",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Tori (aukea) kantakaupungissa",
+      "station_environment_en": "Open square in the city centre",
+      "station_environment_sv": "Torg (öppet) i innerstaden"
+    },
+    {
+      "producer": "opendata",
+      "station_id": 0,
+      "station_code": "Tampere Siilinkari",
+      "coordinates": [
+        23.7539,
+        61.5176
+      ],
+      "height": 98,
+      "name_fi": "Tampere Siilinkari",
+      "name_en": "Tampere Siilinkari",
+      "name_sv": "Tammerfors Siilinkari",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Puuton luoto",
+      "station_environment_en": "Treeless islet",
+      "station_environment_sv": "Trädlös holme"
+    },
+    {
+      "producer": "opendata",
+      "station_id": 0,
+      "station_code": "Tampere Härmälä",
+      "coordinates": [
+        23.7468,
+        61.4656
+      ],
+      "height": 86,
+      "name_fi": "Tampere Härmälä",
+      "name_en": "Tampere Härmälä",
+      "name_sv": "Tammerfors Härmälä",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Pientaloalue",
+      "station_environment_en": "Residential area (single-family homes)",
+      "station_environment_sv": "Småhusområde"
+    },
+    {
+      "producer": "opendata",
+      "station_id": 0,
+      "station_code": "Pirkkala Tampere-Pirkkala lentoasema",
+      "coordinates": [
+        23.6226,
+        61.4194
+      ],
+      "height": 109,
+      "name_fi": "Pirkkala Tampere-Pirkkala lentoasema",
+      "name_en": "Pirkkala Tampere-Pirkkala airport",
+      "name_sv": "Birkala Tammerfors-Birkala flygstation",
+      "show_on_zoom": 9,
+      "station_environment_fi": "Avoin lentoasema-alue",
+      "station_environment_en": "Open airport area",
+      "station_environment_sv": "Öppet flygplatsområde"
+    }
+  ],
+  "timeseries": [
+    {
+      "station_id": 1402088968,
+      "utctime": "2026-12-26 23:22:05",
+      "temperature": 5.9
+    },
+    {
+      "station_id": 1402088969,
+      "utctime": "2026-12-26 23:23:45",
+      "temperature": 5.8
+    },
+    {
+      "station_id": 1402088968,
+      "utctime": "2026-12-26 23:27:05",
+      "temperature": 6.0
+    },
+    {
+      "station_id": 1402088969,
+      "utctime": "2026-12-26 23:28:47",
+      "temperature": 5.9
+    },
+    {
+      "station_id": 1402088968,
+      "utctime": "2026-12-26 23:32:06",
+      "temperature": 6.1
+    },
+    {
+      "station_id": 1402088969,
+      "utctime": "2026-12-26 23:33:47",
+      "temperature": 5.9
+    },
+    {
+      "station_id": 1402088968,
+      "utctime": "2026-12-26 23:37:08",
+      "temperature": 6.1
+    },
+    {
+      "station_id": 1402088969,
+      "utctime": "2026-12-26 23:38:48",
+      "temperature": 5.9
+    },
+    {
+      "station_id": 1402088968,
+      "utctime": "2026-12-26 23:42:08",
+      "temperature": 6.2
+    },
+    {
+      "station_id": 1402088969,
+      "utctime": "2026-12-26 23:43:49",
+      "temperature": 5.9
+    },
+    {
+      "station_id": 1402088968,
+      "utctime": "2026-12-26 23:47:09",
+      "temperature": 6.2
+    },
+    {
+      "station_id": 1402088969,
+      "utctime": "2026-12-26 23:48:50",
+      "temperature": 6.0
+    }
+  ]
+}

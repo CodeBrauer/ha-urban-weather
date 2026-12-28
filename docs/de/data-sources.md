@@ -1,4 +1,4 @@
-<!-- source: 788364ce1b51ad8aec5a4c7463e34c26653c834d -->
+<!-- source: a00e32c9bf8c6c6b18b974c3c0779dcec94b9988 -->
 # Datenquellen und Lizenzen
 
 | Daten | Quelle | Lizenz |
@@ -17,7 +17,7 @@
 | Messwerte, Stationsliste (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Nicht angegeben |
 | Messwerte, Stationsliste (Bürstadt und Lampertheim) | [Städte Bürstadt und Lampertheim, Smart-City-Dashboard](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) | Nicht angegeben |
 | Messwerte, Stationsliste (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) und [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
-| Messwerte, Stationsliste (Helsinki) | [Finnisches Meteorologisches Institut, Stadtwetter-Messnetz](https://climateguide.fi/articles/city-weather-monitoring), FMI Open Data | CC BY 4.0 |
+| Messwerte, Stationsliste (Helsinki, Tampere) | [Finnisches Meteorologisches Institut, Stadtwetter-Messnetz](https://climateguide.fi/articles/city-weather-monitoring), FMI Open Data | CC BY 4.0 |
 | Messwerte, Stationsliste (openSenseMap) | [openSenseMap](https://opensensemap.org), openSenseLab gGmbH | PDDL 1.0 |
 | Messwerte, Stationsliste (Netatmo Weathermap) | [Netatmo Weathermap](https://weathermap.netatmo.com/), gelesen mit deinem eigenen Konto | [API-Bedingungen von Netatmo](https://dev.netatmo.com/legal): private, nicht kommerzielle Nutzung |
 | Metadaten der Stationsstandorte (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |

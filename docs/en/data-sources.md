@@ -16,7 +16,7 @@
 | Measurements, station list (Stuttgart) | [Landeshauptstadt Stuttgart, Stadtklima](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu), Amt für Umweltschutz | Not stated |
 | Measurements, station list (Bürstadt and Lampertheim) | [Städte Bürstadt und Lampertheim, Smart City dashboard](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) | Not stated |
 | Measurements, station list (Madrid) | [Ayuntamiento de Madrid, Meteorología. Datos en tiempo real](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) and [Estaciones de control](https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones) | CC BY 4.0 |
-| Measurements, station list (Helsinki) | [Finnish Meteorological Institute, city weather monitoring](https://climateguide.fi/articles/city-weather-monitoring), FMI open data | CC BY 4.0 |
+| Measurements, station list (Helsinki, Tampere) | [Finnish Meteorological Institute, city weather monitoring](https://climateguide.fi/articles/city-weather-monitoring), FMI open data | CC BY 4.0 |
 | Measurements, station list (openSenseMap) | [openSenseMap](https://opensensemap.org), openSenseLab gGmbH | PDDL 1.0 |
 | Measurements, station list (Netatmo Weathermap) | [Netatmo Weathermap](https://weathermap.netatmo.com/), read with your own account | [Netatmo's API terms](https://dev.netatmo.com/legal): private, non-commercial use |
 | Station siting metadata (Mannheim) | [Metadatenkatalog Stadtklimamessnetze Mannheim](https://opendata.smartmannheim.de/dataset/metadaten-stadtklimamessnetze-mannheim) | dl-de/by-2-0 |
