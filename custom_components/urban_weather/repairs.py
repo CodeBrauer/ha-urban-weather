@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.repairs import RepairsFlow
@@ -121,6 +122,7 @@ class StationRepairFlow(RepairsFlow):
             menu_options=options,
             description_placeholders={
                 **self._issue_placeholders(),
+                "hours": str(hub.provider.network.offline_after // timedelta(hours=1)),
                 **await selection.async_placeholders(
                     selection.recommended_sensor_ids(),
                     selection.recommended_wind_sensor_id(),

@@ -1,17 +1,21 @@
-<!-- source: dfcbea3779c02a142b70dac3db278fdf0b2f1209 -->
+<!-- source: a19d71100563f91643ca63a88a859b8e6b95d06f -->
 # Reparaturen und Fehlersuche
 
 ## Reparaturhinweise
 
 Probleme, die du beheben kannst, erscheinen unter *Einstellungen → System → Reparaturen*,
-jeweils mit einem Button *Beheben*.
+jeweils mit einem Button *Beheben*. Die Netatmo-Hinweise haben keinen: Sie verlinken
+stattdessen die [Schritte zum Einrichten](../networks/netatmo.md#einrichten).
 
 | Hinweis | Wann | Lösung |
 |---|---|---|
-| Station *X* sendet keine Daten | Eine gewählte Station hat 24 Stunden lang keine aktuellen Daten geliefert | Empfehlung ohne diese Station übernehmen oder aus einer Liste auswählen |
+| Station *X* sendet keine Daten | Eine gewählte Station hat 24 Stunden lang keine aktuellen Daten geliefert (48 Stunden in einem [Crowdsourcing-Netz](../networks/index.md)) | Empfehlung ohne diese Station übernehmen oder aus einer Liste auswählen |
 | Station *X* gibt es nicht mehr | Die API kennt eine gewählte Station nicht mehr | Empfehlung ohne diese Station übernehmen oder aus einer Liste auswählen |
-| openSenseMap-Box *X* liefert keine Daten | Eine gelistete Zusatzbox eines städtischen Standorts hat 24 Stunden lang keine aktuellen Daten geliefert | Box aus der Auswahl entfernen |
-| Neue Stationen bei *Standort* | Neue Stationen gehören zur Empfehlung, 30 Tage lang nach ihrem Erscheinen | Empfehlung übernehmen oder bisherige Stationen behalten |
+| openSenseMap-Box *X* liefert keine Daten | Eine gelistete Zusatzbox eines städtischen Standorts hat 48 Stunden lang keine aktuellen Daten geliefert | Box aus der Auswahl entfernen |
+| Neue Stationen bei *Standort* | Neue Stationen gehören zur Empfehlung, 30 Tage lang nach ihrem Erscheinen (nicht in Crowdsourcing-Netzen) | Empfehlung übernehmen oder bisherige Stationen behalten |
+| Netatmo-Konto fehlt | Die Netatmo-Integration ist nicht eingerichtet oder deaktiviert | Mit einer eigenen App einrichten |
+| Netatmo ist über Home Assistant Cloud verknüpft | So lässt sich das Konto nicht nutzen | Netatmo-Integration mit einer eigenen App neu einrichten |
+| Kein Zugriff auf das Netatmo-Konto | Die Netatmo-Integration von Home Assistant hat sich geändert | Urban Weather aktualisieren oder [das Problem melden](https://github.com/CodeBrauer/ha-urban-weather/issues) |
 
 Solange werden die übrigen gewählten Stationen weiter verwendet. Der Hinweis verschwindet von
 selbst, wenn die Station wieder Daten liefert oder du sie nicht mehr verwendest.
@@ -31,7 +35,7 @@ stateDiagram-v2
     [*] --> Delivering
     Delivering --> Silent: keine aktuellen Daten
     Silent --> Delivering: wieder Daten
-    Silent --> Offline: 24 Stunden ohne Daten
+    Silent --> Offline: 24 Stunden ohne Daten<br>(Crowdsourcing: 48 Stunden)
     Offline --> Delivering: wieder Daten, Hinweis gelöscht
     Delivering --> Removed: API antwortet 404 oder Station<br>fehlt in der Stationsliste
     Removed --> Delivering: Station wieder da, Hinweis gelöscht

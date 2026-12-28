@@ -5,7 +5,8 @@ Check that each network delivers fresh data and append the result to the status 
 
 Reads every network in PROVIDERS once with the integration's own provider code: the
 station list and the measurements of a few sensors. Networks not tied to a city
-(AREA_PROVIDERS) are read in CHECKED_AREA. A network is
+(AREA_PROVIDERS) are read in CHECKED_AREA, except those that need the user's own account
+(ACCOUNT_NETWORKS). A network is
 
 - ok: stations parsed and most sampled sensors have a measurement within max_age;
 - degraded: reachable, but the data is stale (or there is nothing to sample);
@@ -53,7 +54,11 @@ from custom_components.urban_weather.provider import (
     SensorNotFoundError,
     SensorProvider,
 )
-from custom_components.urban_weather.providers import AREA_PROVIDERS, PROVIDERS
+from custom_components.urban_weather.providers import (
+    ACCOUNT_NETWORKS,
+    AREA_PROVIDERS,
+    PROVIDERS,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping, Sequence
@@ -216,7 +221,8 @@ async def async_check_all(now: datetime) -> dict[str, tuple[str, Result]]:
                 created = [await create(hass) for create in PROVIDERS.values()]
                 created += [
                     await create_area(hass, CHECKED_AREA)
-                    for create_area in AREA_PROVIDERS.values()
+                    for network_id, create_area in AREA_PROVIDERS.items()
+                    if network_id not in ACCOUNT_NETWORKS
                 ]
                 for provider in created:
                     network = provider.network

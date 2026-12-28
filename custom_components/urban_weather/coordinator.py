@@ -41,18 +41,17 @@ from .const import (
     KEEP_VALUES_INTERVALS,
     KEEP_VALUES_MIN_AGE,
     LOGGER,
-    STATION_OFFLINE_AFTER,
     WIND_FIELDS,
     Field,
 )
 from .hub import (
     ExtraNetwork,
-    RequestDeferredError,
     StationListUnavailableError,
     loses_role,
     selected_sensor_ids,
 )
 from .provider import ApiError, BulkProvider, SensorNotFoundError, required
+from .rate_limiter import RequestDeferredError
 from .selection import StationSelection
 
 if TYPE_CHECKING:
@@ -359,6 +358,9 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             stations = await self.hub.async_get_stations()
         except StationListUnavailableError:
             return
+        if self.hub.provider.network.crowd_sourced:
+            # Private stations leave the list while silent, so many are not new.
+            return
         entry = self.config_entry
         selection = StationSelection(
             self.hass,
@@ -643,7 +645,8 @@ class ClimateCoordinator(DataUpdateCoordinator[Estimate]):
             return latest, measurements
         if latest:
             self._last_seen[sensor.id] = now
-        offline = now - self._last_seen[sensor.id] > STATION_OFFLINE_AFTER
+        silent = now - self._last_seen[sensor.id]
+        offline = silent > hub.provider.network.offline_after
         if is_extra:
             self._set_issue(
                 "extra_station_offline",
