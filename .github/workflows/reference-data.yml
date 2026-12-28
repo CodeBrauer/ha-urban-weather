@@ -67,6 +67,12 @@ jobs:
             echo 'uv run --no-project --with openpyxl --with rasterio python scripts/build_reference_data.py --only catalog'
             echo '```'
             echo
+            echo 'A new catalogue often means new stations, so add their districts too:'
+            echo
+            echo '```bash'
+            echo 'uv run --no-project python scripts/build_reference_data.py --only districts'
+            echo '```'
+            echo
             echo "Opened by the [Reference data workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
             echo 'EOF'
           } >>"$GITHUB_OUTPUT"
