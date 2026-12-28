@@ -39,6 +39,8 @@ from .st_gallen import DATASET as ST_GALLEN_DATASET
 from .st_gallen import ST_GALLEN
 from .stuttgart import FEED as STUTTGART_FEED
 from .stuttgart import STUTTGART
+from .tampere import CITY as TAMPERE_CITY
+from .tampere import TAMPERE
 from .vienna import STATIONS as VIENNA_STATIONS
 from .vienna import VIENNA
 from .zurich import FEED as ZURICH_FEED
@@ -117,6 +119,10 @@ async def _async_create_helsinki(hass: HomeAssistant) -> Provider:
     return FmiProvider(HELSINKI, HELSINKI_CITY, async_get_clientsession(hass))
 
 
+async def _async_create_tampere(hass: HomeAssistant) -> Provider:
+    return FmiProvider(TAMPERE, TAMPERE_CITY, async_get_clientsession(hass))
+
+
 async def _async_create_buerstadt_lampertheim(hass: HomeAssistant) -> Provider:
     return BuerstadtLampertheimProvider(
         BUERSTADT_LAMPERTHEIM, async_get_clientsession(hass)
@@ -140,6 +146,7 @@ PROVIDERS: dict[str, Callable[[HomeAssistant], Awaitable[Provider]]] = {
     STUTTGART.id: _async_create_stuttgart,
     MADRID.id: _async_create_madrid,
     HELSINKI.id: _async_create_helsinki,
+    TAMPERE.id: _async_create_tampere,
     BUERSTADT_LAMPERTHEIM.id: _async_create_buerstadt_lampertheim,
 }
 

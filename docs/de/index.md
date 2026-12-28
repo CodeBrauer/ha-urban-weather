@@ -1,8 +1,8 @@
-<!-- source: b5b32e5113e3250de622b633557055369263669e -->
+<!-- source: a3391c7faf813665c3579b6f6e5fa00f91f22114 -->
 # Urban Weather (Stadtklima)
 
 Home-Assistant-Integration für dichte Stadtklima-Messnetze, zunächst
-[Mannheim, Dortmund, Basel, St. Gallen, Bern, Bonn, Wien, Innsbruck, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid und Helsinki](networks/index.md),
+[Mannheim, Dortmund, Basel, St. Gallen, Bern, Bonn, Wien, Innsbruck, Zürich, Karlsruhe, Dresden, Münster, Stuttgart, Bürstadt/Lampertheim, Madrid, Helsinki und Tampere](networks/index.md),
 dazu die Crowdsourcing-Messnetze [openSenseMap](networks/opensensemap.md) und
 [Netatmo Weathermap](networks/netatmo.md). Sie liefert Klimawerte für einen Ort deiner
 Wahl: Temperatur, Luftfeuchte, Taupunkt, absolute Feuchte, gefühlte Temperatur, Luftdruck,
@@ -81,6 +81,7 @@ Tag zu Tag.
 | [Smart City Bürstadt und Lampertheim](networks/buerstadt_lampertheim.md) | 143 | Temperatur und Luftfeuchte; 44 auch Wind | Keine |
 | [Estaciones meteorológicas de Madrid](networks/madrid.md) | 24 | Temperatur und Luftfeuchte (stündlich); 10 auch Wind, 10 Niederschlag, 8 Globalstrahlung | Keine |
 | [FMI City Weather Helsinki](networks/helsinki.md) | 12 | Temperatur | Keine (3 m hoch) |
+| [FMI City Weather Tampere](networks/tampere.md) | 16 | Temperatur | Keine |
 
 Ohne Standortdaten werden Stationen [nach Entfernung empfohlen](user/stations.md#messnetze-ohne-standortdaten).
 Ein Standort nutzt das Messnetz mit einer Station in der Nähe. Details:

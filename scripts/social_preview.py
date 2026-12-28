@@ -77,6 +77,8 @@ CITIES: dict[str, City] = {
     # Outside the outline of DE, AT and CH.
     "madrid": City("Madrid", 40.4169, -3.7035, 23, on_map=False),
     "helsinki": City("Helsinki", 60.1690, 24.9320, 13, label_dy=6, edge=True),
+    # The edge has one place for Finland, taken by Helsinki.
+    "tampere": City("Tampere", 61.4981, 23.7610, 16, on_map=False),
 }
 
 WIDTH, HEIGHT = 1280, 640

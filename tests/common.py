@@ -142,6 +142,11 @@ HELSINKI_HOME = (60.1690, 24.9320)
 HELSINKI_NOW = datetime(2026, 12, 1, 18, 15, tzinfo=UTC)
 HELSINKI_NEAREST = "1402089089"  # Kamppi (9119), 167 m
 
+# Tampere, Keskustori; tampere.json was fetched at 2026-12-26 23:56 UTC.
+TAMPERE_HOME = (61.4981, 23.7610)
+TAMPERE_NOW = datetime(2026, 12, 26, 23, 56, tzinfo=UTC)
+TAMPERE_NEAREST = "1402088968"  # Koskipuisto (83706), 263 m
+
 # Bürstadt, Mainstraße; buerstadt_lampertheim.json was fetched at 2026-12-06 10:05 UTC.
 BUERSTADT_HOME = (49.6425, 8.4560)
 BUERSTADT_NOW = datetime(2026, 12, 6, 10, 5, tzinfo=UTC)
@@ -376,6 +381,19 @@ def helsinki_responses() -> dict[str, Any]:
     the rows of these stations from 17:40 on.
     """
     return json.loads((FIXTURES / "helsinki.json").read_text("utf-8"))
+
+
+def tampere_responses() -> dict[str, Any]:
+    """
+    Return the real station list and timeseries response of Tampere of 2026-12-26.
+
+    `markers`: city3-markers.json of the FMI map app, trimmed to the 5 entries of the
+    producer within 1.1 km of TAMPERE_HOME (Keskustori, Kyttälä and Tullikamari
+    silent) and the 3 of producer `opendata` with id 0. `timeseries`: the station list
+    request of `providers/fmi.py` (180 minutes, all 23 stations) trimmed to the rows of
+    these stations from 23:20 on.
+    """
+    return json.loads((FIXTURES / "tampere.json").read_text("utf-8"))
 
 
 def buerstadt_lampertheim_dashboard() -> dict[str, Any]:

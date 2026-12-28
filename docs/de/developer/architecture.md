@@ -1,4 +1,4 @@
-<!-- source: 0754be091cd2893c137b6d30b33202319b7664ee -->
+<!-- source: fb65403e89398e9fea5aaa8afb48a677d9f66657 -->
 # Architektur
 
 Die Integration liegt in `custom_components/urban_weather/`. Die Konventionen für die
@@ -59,7 +59,7 @@ Provider, einer pro API-Typ:
 | `providers/geosphere.py` | `GeoSphereProvider` für Wien und Innsbruck: die aktuellen Werte von GeoSphere als GeoJSON mit einem Array pro Parameter, umgeformt in die Features, die der `GeoJsonProvider` liest; eine Stadt ist eine Stationsliste mit einem `Network` (`providers/vienna.py`, `providers/innsbruck.py`) |
 | `providers/madrid.py` | `MadridProvider` für Madrid: eine JSON-Datei im Breitformat (ein Wert und ein Gültigkeitskennzeichen pro Stunde des Tages), Positionen aus einer Stationsliste als CSV |
 | `providers/buerstadt_lampertheim.py` | Messnetz `BUERSTADT_LAMPERTHEIM` und `BuerstadtLampertheimProvider`: die NGSI-LD-Entitäten `WeatherObserved` eines Dashboards (JSON des Dashboard-Backends), jede mit dem neuesten Wert pro Größe |
-| `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki ist eine `FmiCity` mit einem `Network` in `providers/helsinki.py` |
+| `providers/fmi.py` | `FmiProvider` für den SmartMet-Timeseries-Dienst des FMI: Werte eines Stadtwetter-Producers nach Stations-ID, Stationsliste aus der Karten-App des FMI; Helsinki und Tampere sind je eine `FmiCity` mit einem `Network` (`providers/helsinki.py`, `providers/tampere.py`) |
 | `providers/opensensemap.py` | Messnetz `OPENSENSEMAP` und `OpenSenseMapProvider`: die Outdoor-Boxen eines Gebiets mit ihren neuesten Werten in einer Abfrage (experimentell); Werte erkannt an Einheit und Titel (`classify()`) |
 | `providers/netatmo.py`, `providers/netatmo_account.py` | Messnetz `NETATMO` und `NetatmoProvider`: mehrere Felder pro Stationsliste und Aktualisierung (experimentell). `NetatmoAccount` ist die einzige Stelle, die das Token der Core-Integration `netatmo` liest; eine Instanz mit einem Limiter für alle Gebiete, mit Wiederholungen und Reparaturhinweisen |
 
