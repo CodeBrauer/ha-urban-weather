@@ -1,9 +1,9 @@
 -r requirements_lint.txt
 colorlog==6.12.0
-homeassistant==2026.11.3
+homeassistant==2026.12.4
 # Pins homeassistant exactly: bump both together (same version number).
 # Its fixtures patch habluetooth; the extra pins the version they fit.
-pytest-homeassistant[bluetooth]==2026.11.3
+pytest-homeassistant[bluetooth]==2026.12.4
 coverage==7.17.5
 pytest-cov==7.1.0
 mypy==2.4.1
