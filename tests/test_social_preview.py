@@ -16,14 +16,15 @@ from custom_components.urban_weather.providers import PROVIDERS
 if TYPE_CHECKING:
     from types import ModuleType
 
-SCRIPT = Path(__file__).parent.parent / "scripts" / "social_preview.py"
+ROOT = Path(__file__).parent.parent
+SCRIPT = ROOT / "scripts" / "social_preview.py"
 # Taken before the autouse fixture `only_mannheim` removes the other networks.
 NETWORK_IDS = set(PROVIDERS)
 
 
-def load_script() -> ModuleType:
-    """Import the script (scripts/ is no package)."""
-    spec = importlib.util.spec_from_file_location("social_preview", SCRIPT)
+def load_script(path: Path = SCRIPT) -> ModuleType:
+    """Import a script (scripts/ is no package)."""
+    spec = importlib.util.spec_from_file_location(path.stem, path)
     assert spec
     assert spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -151,3 +152,14 @@ def test_main_writes_the_file(script: ModuleType, tmp_path: Path) -> None:
         pytest.raises(SystemExit, match="Usage"),
     ):
         script.main()
+
+
+@pytest.mark.usefixtures("script")  # network_overview imports social_preview
+@pytest.mark.parametrize("language", ["en", "de"])
+def test_overview_images_are_current(language: str) -> None:
+    """The committed images of the READMEs match the supported networks."""
+    overview = load_script(ROOT / "scripts" / "network_overview.py")
+    image = ROOT / "docs" / "screenshots" / language / "networks.svg"
+    assert image.read_text("utf-8") == overview.build_svg(language), (
+        "run python3 scripts/network_overview.py"
+    )

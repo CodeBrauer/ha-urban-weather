@@ -8,36 +8,32 @@
 [![Codacy coverage](https://app.codacy.com/project/badge/Coverage/07138bad942d41b39ab46b6f3760580e)](https://app.codacy.com/gh/CodeBrauer/ha-urban-weather/coverage)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/07138bad942d41b39ab46b6f3760580e)](https://app.codacy.com/gh/CodeBrauer/ha-urban-weather/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
-Climate values for your location from dense urban climate networks: temperature, humidity,
-dew point, absolute humidity, apparent temperature, air pressure, global irradiance, wind,
-precipitation, illuminance and particulate matter, depending on the stations.
-Supported networks:
+The weather at your location, measured by stations near you instead of taken from a weather
+model: worldwide through the crowd networks openSenseMap and Netatmo Weathermap, and from dense
+local networks in Germany, Switzerland, Austria, Finland and Spain.
 
-- [Smart City Mannheim](https://smartmannheim.de/) (400+ stations)
-- [Klimamessnetz Dortmund](https://open-data.dortmund.de/explore/dataset/klimasensoren-aktuelle-messungen/) (76 stations)
-- [Smart Climate Luftklima Basel](https://data.bs.ch/explore/dataset/100009/) (about 70 stations)
-- [Luftwerte St. Gallen](https://daten.stadt.sg.ch/explore/dataset/luftwerte-stadt-stgallen/) (14 stations, hourly values; temperature only)
-- [Smart Urban Heat Map Bern](https://smart-urban-heat-map.ch/api/v2/latest) (about 40 stations)
-- [Klimamessnetz Bonn](https://storage.udp.bonn.de/public/klimasensoren/downloads/klimasensoren-15min.csv) (45 stations)
-- [GeoSphere Austria Wien](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) (7 stations)
-- [GeoSphere Austria Innsbruck](https://data.hub.geosphere.at/de/dataset/tawes-v1-10min) (6 stations)
-- [Stadtklimamessnetz Zürich](https://stadtklima-zuerich.ch/) (100+ stations)
-- [Sensor City Karlsruhe](https://geoportal.karlsruhe.de/sensorcity/Dashboard/) (about 100 stations, including separate wind stations; unofficial)
-- [KLIPS Dresden](https://stadtplan.dresden.de/?TH=UW_KLIPS_TEMPERATUR_MESS) (about 150 stations, hourly values)
-- [Stadt Temperatur Münster](https://www.stadt-muenster.de/smartcity/projekte/stadt-temperatur) (about 35 stations)
-- [Stadtklima Stuttgart](https://www.stadtklima-stuttgart.de/index.php?klima_messdaten_station_afu) (6 stations, unofficial)
-- [Smart City Bürstadt und Lampertheim](https://dashboard.smartes-buerstadt.de/buerstadt/dashboard_uebersicht) (about 145 stations, 44 of them with wind; unofficial)
-- [Estaciones meteorológicas de Madrid](https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real) (23 stations, hourly values)
-- [FMI City Weather Helsinki](https://climateguide.fi/articles/city-weather-monitoring) (31 stations, 13 of them sending; temperature only; unofficial)
-- [FMI City Weather Tampere](https://climateguide.fi/articles/city-weather-monitoring) (23 stations, 16 of them sending; temperature only; unofficial)
-- [openSenseMap](https://opensensemap.org) (experimental; crowd-sourced boxes of private persons, schools and projects, not tied to a city; only used when you choose it, as a location of its own or as boxes added to a location of a city network)
-- [Netatmo Weathermap](https://weathermap.netatmo.com/) (experimental; crowd-sourced stations of private persons, not tied to a city; temperature and humidity; needs [your own free Netatmo account](https://codebrauer.github.io/ha-urban-weather/networks/netatmo/), private use only)
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeBrauer&repository=ha-urban-weather&category=integration)
+
+<p align="center"><img src="docs/screenshots/en/networks.svg" alt="Local networks in five countries and worldwide crowd networks" width="800"></p>
+
+| Area | Networks (stations) |
+|---|---|
+| 🌍&nbsp;Worldwide | [openSenseMap](https://codebrauer.github.io/ha-urban-weather/networks/opensensemap/) (boxes of private persons, schools and projects; also as an addition to a local network), [Netatmo Weathermap](https://codebrauer.github.io/ha-urban-weather/networks/netatmo/) (private weather stations; needs your own free Netatmo account, private use only). Both are crowd-sourced and experimental. |
+| 🇩🇪&nbsp;Germany | [Bonn](https://codebrauer.github.io/ha-urban-weather/networks/bonn/) (45), [Bürstadt/Lampertheim](https://codebrauer.github.io/ha-urban-weather/networks/buerstadt_lampertheim/) (145)\*, [Dortmund](https://codebrauer.github.io/ha-urban-weather/networks/dortmund/) (76), [Dresden](https://codebrauer.github.io/ha-urban-weather/networks/dresden/) (150), [Karlsruhe](https://codebrauer.github.io/ha-urban-weather/networks/karlsruhe/) (100)\*, [Mannheim](https://codebrauer.github.io/ha-urban-weather/networks/mannheim/) (400+), [Münster](https://codebrauer.github.io/ha-urban-weather/networks/muenster/) (35), [Stuttgart](https://codebrauer.github.io/ha-urban-weather/networks/stuttgart/) (6)\* |
+| 🇨🇭&nbsp;Switzerland | [Basel](https://codebrauer.github.io/ha-urban-weather/networks/basel/) (70), [Bern](https://codebrauer.github.io/ha-urban-weather/networks/bern/) (40), [St. Gallen](https://codebrauer.github.io/ha-urban-weather/networks/st_gallen/) (14), [Zürich](https://codebrauer.github.io/ha-urban-weather/networks/zurich/) (100+) |
+| 🇦🇹&nbsp;Austria | [Innsbruck](https://codebrauer.github.io/ha-urban-weather/networks/innsbruck/) (6), [Wien](https://codebrauer.github.io/ha-urban-weather/networks/vienna/) (7) |
+| 🇫🇮&nbsp;Finland | [Helsinki](https://codebrauer.github.io/ha-urban-weather/networks/helsinki/) (13)\*, [Tampere](https://codebrauer.github.io/ha-urban-weather/networks/tampere/) (16)\* |
+| 🇪🇸&nbsp;Spain | [Madrid](https://codebrauer.github.io/ha-urban-weather/networks/madrid/) (23) |
+
+\* [Unofficial](https://codebrauer.github.io/ha-urban-weather/networks/#open-and-unofficial-networks): no documented interface or no stated licence, so it can stop working.
+
+Depending on the stations you get temperature, humidity, dew point, absolute humidity, apparent
+temperature, air pressure, global irradiance, wind, precipitation, illuminance and particulate
+matter.
 
 The integration picks the station that represents your place best. If the nearest one does
 not fit (too far away, different surroundings, mounted on a roof), it combines several
 stations around you instead.
-
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=CodeBrauer&repository=ha-urban-weather&category=integration)
 
 > Unofficial project. Not affiliated with the operators of the networks or the cities.
 
@@ -111,11 +107,19 @@ usable in Home Assistant.
 
 Example automations: [Use cases](https://codebrauer.github.io/ha-urban-weather/user/use-cases/).
 
-## Related integration
+## Related integrations
 
-[Smart City Mannheim](https://github.com/smartmannheim/smartmannheim) uses the same API as the
-Mannheim network; both can run side by side but share its limit. This project is unofficial
-and independent of it. Comparison: [Smart City Mannheim](https://codebrauer.github.io/ha-urban-weather/networks/mannheim/#related-integration).
+Other integrations read some of the same networks, mostly as single stations:
+
+- Mannheim: [Smart City Mannheim](https://github.com/smartmannheim/smartmannheim) (shares the
+  request limit with this integration)
+- Karlsruhe: [Karlsruhe SensorCity](https://github.com/Chr1s70ph/home-assistant-karlsruhe-sensorcity)
+- Austria: [Austria Weather (GeoSphere)](https://github.com/slettmayer/ha-geosphere-next) with a
+  forecast, [Wiener Luft](https://github.com/alexostleitner/homeassistant-wiener-luft) with air quality
+- openSenseMap: [openSenseMap Advanced](https://github.com/nichu42/opensensemap-advanced)
+- Netatmo: [Netatmo Weather Station](https://github.com/somansch/netatmo_weather)
+
+Differences and when to use which: [Comparison with other integrations](https://codebrauer.github.io/ha-urban-weather/user/comparison/).
 
 ## Installation
 
@@ -145,11 +149,9 @@ restart Home Assistant.
    interactive map (opens in a new window; after saving, setup continues automatically) or
    choose from a list.
 
-| Location | Stations |
-|---|---|
-| ![Choose the location](docs/screenshots/en/01-location.jpg) | ![Recommendation and ways to choose](docs/screenshots/en/03-menu.png) |
-| **Device with sensors** | **Dashboard** |
-| ![Device with all sensors](docs/screenshots/en/06-device.png) | ![Values on a dashboard](docs/screenshots/en/07-dashboard.png) |
+| Location | Stations | Device with sensors | Dashboard |
+|---|---|---|---|
+| ![Choose the location](docs/screenshots/en/01-location.jpg) | ![Recommendation and ways to choose](docs/screenshots/en/03-menu.png) | ![Device with all sensors](docs/screenshots/en/06-device.png) | ![Values on a dashboard](docs/screenshots/en/07-dashboard.png) |
 
 Later you change stations, update interval and dew point correction under *Configure*. The
 interactive map is available via *Reconfigure* (Home Assistant does not reliably show

@@ -34,6 +34,8 @@ class City:
     """A supported network as the image shows it."""
 
     name: str
+    # ISO code, for the overview image (scripts/network_overview.py).
+    country: str
     # City centre, as <CITY>_HOME in tests/common.py.
     latitude: float
     longitude: float
@@ -60,25 +62,27 @@ class City:
 
 # Network id -> city, in the order of the subtitle.
 CITIES: dict[str, City] = {
-    "mannheim": City("Mannheim", 49.4875, 8.4660, 400, label_dy=8),
-    "dortmund": City("Dortmund", 51.5136, 7.4653, 76),
-    "karlsruhe": City("Karlsruhe", 49.0093, 8.4037, 90, label_dy=9),
-    "dresden": City("Dresden", 51.0505, 13.7383, 120, label="right"),
-    "muenster": City("Münster", 51.9625, 7.6256, 35, label_dy=1),
-    "stuttgart": City("Stuttgart", 48.7784, 9.1800, 6, label="right"),
-    "bern": City("Bern", 46.948, 7.447, 40, label="left"),
-    "bonn": City("Bonn", 50.735, 7.101, 45, label="left"),
-    "vienna": City("Wien", 48.2082, 16.3738, 7, label="left"),
-    "innsbruck": City("Innsbruck", 47.2687, 11.3933, 6, label="right"),
-    "zurich": City("Zürich", 47.3662, 8.5410, 100, label="right", label_dy=18),
-    "basel": City("Basel", 47.5584, 7.5886, 70, label_dy=6),
-    "st_gallen": City("St. Gallen", 47.4245, 9.3767, 14, label="right", label_dy=-4),
-    "buerstadt_lampertheim": City("Bürstadt", 49.6425, 8.4560, 145, label_dy=-6),
+    "mannheim": City("Mannheim", "DE", 49.4875, 8.4660, 400, label_dy=8),
+    "dortmund": City("Dortmund", "DE", 51.5136, 7.4653, 76),
+    "karlsruhe": City("Karlsruhe", "DE", 49.0093, 8.4037, 90, label_dy=9),
+    "dresden": City("Dresden", "DE", 51.0505, 13.7383, 120, label="right"),
+    "muenster": City("Münster", "DE", 51.9625, 7.6256, 35, label_dy=1),
+    "stuttgart": City("Stuttgart", "DE", 48.7784, 9.1800, 6, label="right"),
+    "bern": City("Bern", "CH", 46.948, 7.447, 40, label="left"),
+    "bonn": City("Bonn", "DE", 50.735, 7.101, 45, label="left"),
+    "vienna": City("Wien", "AT", 48.2082, 16.3738, 7, label="left"),
+    "innsbruck": City("Innsbruck", "AT", 47.2687, 11.3933, 6, label="right"),
+    "zurich": City("Zürich", "CH", 47.3662, 8.5410, 100, label="right", label_dy=18),
+    "basel": City("Basel", "CH", 47.5584, 7.5886, 70, label_dy=6),
+    "st_gallen": City(
+        "St. Gallen", "CH", 47.4245, 9.3767, 14, label="right", label_dy=-4
+    ),
+    "buerstadt_lampertheim": City("Bürstadt", "DE", 49.6425, 8.4560, 145, label_dy=-6),
     # Outside the outline of DE, AT and CH.
-    "madrid": City("Madrid", 40.4169, -3.7035, 23, on_map=False),
-    "helsinki": City("Helsinki", 60.1690, 24.9320, 13, label_dy=6, edge=True),
+    "madrid": City("Madrid", "ES", 40.4169, -3.7035, 23, on_map=False),
+    "helsinki": City("Helsinki", "FI", 60.1690, 24.9320, 13, label_dy=6, edge=True),
     # The edge has one place for Finland, taken by Helsinki.
-    "tampere": City("Tampere", 61.4981, 23.7610, 16, on_map=False),
+    "tampere": City("Tampere", "FI", 61.4981, 23.7610, 16, on_map=False),
 }
 
 WIDTH, HEIGHT = 1280, 640
