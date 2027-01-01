@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="466" viewBox="0 0 1280 466">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#071C33"/>
+<stop offset="1" stop-color="#0A3561"/></linearGradient></defs>
+<rect width="1280" height="466" rx="20" fill="url(#bg)"/>
+<g fill="none" stroke="#8CC8FA" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round">
+<path d="M653.0 177.0C726.5 177.0 726.5 277.0 800 277.0"/>
+<path d="M577.0 250.0C688.5 250.0 688.5 277.0 800 277.0"/>
+<path d="M389.0 300.0C594.5 300.0 594.5 277.0 800 277.0"/>
+<path d="M407.0 350.0C603.5 350.0 603.5 277.0 800 277.0"/>
+<path d="M284.0 400.0C542.0 400.0 542.0 277.0 800 277.0"/>
+<path d="M938.0 277.0C869.0 277.0 869.0 277.0 800 277.0"/>
+</g>
+<g font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif">
+<text x="56.0" y="72.0" font-size="30" font-weight="700" fill="#FFFFFF">Local networks</text>
+<text x="56.0" y="102.0" font-size="18" fill="#FFFFFF" fill-opacity="0.8">Dense city climate networks</text>
+<text x="1050.0" y="72.0" font-size="30" font-weight="700" fill="#FFFFFF" text-anchor="middle">Crowd networks</text>
+<text x="1050.0" y="102.0" font-size="18" fill="#FFFFFF" fill-opacity="0.8" text-anchor="middle">Private stations, worldwide</text>
+<text x="56.0" y="160.0" font-size="17" fill="#8CC8FA">Germany</text>
+<rect x="190.0" y="136.0" width="66" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="223.0" y="160.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Bonn</text>
+<rect x="266.0" y="136.0" width="103" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="317.5" y="160.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Bürstadt</text>
+<rect x="379.0" y="136.0" width="103" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="430.5" y="160.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Dortmund</text>
+<rect x="492.0" y="136.0" width="94" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="539.0" y="160.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Dresden</text>
+<rect x="190.0" y="182.0" width="113" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="246.5" y="206.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Karlsruhe</text>
+<rect x="313.0" y="182.0" width="103" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="364.5" y="206.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Mannheim</text>
+<rect x="426.0" y="182.0" width="94" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="473.0" y="206.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Münster</text>
+<rect x="530.0" y="182.0" width="113" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="586.5" y="206.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Stuttgart</text>
+<text x="56.0" y="256.0" font-size="17" fill="#8CC8FA">Switzerland</text>
+<rect x="190.0" y="232.0" width="75" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="227.5" y="256.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Basel</text>
+<rect x="275.0" y="232.0" width="66" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="308.0" y="256.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Bern</text>
+<rect x="351.0" y="232.0" width="122" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="412.0" y="256.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">St. Gallen</text>
+<rect x="483.0" y="232.0" width="84" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="525.0" y="256.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Zürich</text>
+<text x="56.0" y="306.0" font-size="17" fill="#8CC8FA">Austria</text>
+<rect x="190.0" y="282.0" width="113" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="246.5" y="306.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Innsbruck</text>
+<rect x="313.0" y="282.0" width="66" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="346.0" y="306.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Wien</text>
+<text x="56.0" y="356.0" font-size="17" fill="#8CC8FA">Finland</text>
+<rect x="190.0" y="332.0" width="103" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="241.5" y="356.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Helsinki</text>
+<rect x="303.0" y="332.0" width="94" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="350.0" y="356.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Tampere</text>
+<text x="56.0" y="406.0" font-size="17" fill="#8CC8FA">Spain</text>
+<rect x="190.0" y="382.0" width="84" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="232.0" y="406.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Madrid</text>
+<g fill="none" stroke="#8CC8FA" stroke-opacity="0.35" stroke-width="1.2">
+<circle cx="1050" cy="277.0" r="112" fill="#0B7DDA" fill-opacity="0.18" stroke-opacity="0.7"/>
+<ellipse cx="1050" cy="277.0" rx="42.6" ry="112"/>
+<ellipse cx="1050" cy="277.0" rx="84.0" ry="112"/>
+<path d="M953.0 221.0h194.0"/>
+<path d="M938.0 277.0h224.0"/>
+<path d="M953.0 333.0h194.0"/>
+</g>
+<g fill="#8CC8FA">
+<circle cx="1058.8" cy="277.0" r="2.0"/>
+<circle cx="1038.8" cy="287.3" r="2.8"/>
+<circle cx="1051.7" cy="257.4" r="3.6"/>
+<circle cx="1064.2" cy="295.5" r="2.0"/>
+<circle cx="1024.0" cy="272.4" r="2.8"/>
+<circle cx="1074.6" cy="261.3" r="3.6"/>
+<circle cx="1041.8" cy="307.7" r="2.0"/>
+<circle cx="1034.3" cy="246.7" r="2.8"/>
+<circle cx="1084.1" cy="289.5" r="3.6"/>
+<circle cx="1014.5" cy="291.6" r="2.0"/>
+<circle cx="1067.1" cy="240.5" r="2.8"/>
+<circle cx="1062.6" cy="317.3" r="3.6"/>
+<circle cx="1011.9" cy="254.9" r="2.0"/>
+<circle cx="1094.7" cy="267.2" r="2.8"/>
+<circle cx="1022.7" cy="315.8" r="3.6"/>
+<circle cx="1043.7" cy="228.4" r="2.0"/>
+<circle cx="1088.7" cy="309.6" r="2.8"/>
+<circle cx="998.0" cy="279.2" r="3.6"/>
+<circle cx="1088.0" cy="239.2" r="2.0"/>
+<circle cx="1047.5" cy="331.9" r="2.8"/>
+<circle cx="1013.9" cy="233.7" r="3.6"/>
+<circle cx="1107.2" cy="284.7" r="2.0"/>
+<circle cx="1001.5" cy="310.7" r="2.8"/>
+<circle cx="1063.2" cy="218.1" r="3.6"/>
+<circle cx="1080.6" cy="330.5" r="2.0"/>
+<circle cx="990.1" cy="257.9" r="2.8"/>
+<circle cx="1108.2" cy="250.1" r="3.6"/>
+<circle cx="1024.8" cy="337.2" r="2.0"/>
+<circle cx="1027.5" cy="214.5" r="2.8"/>
+<circle cx="1109.9" cy="308.5" r="3.6"/>
+<circle cx="983.5" cy="294.5" r="2.0"/>
+<circle cx="1087.8" cy="218.2" r="2.8"/>
+<circle cx="1062.0" cy="346.9" r="3.6"/>
+<circle cx="993.0" cy="232.9" r="2.0"/>
+<circle cx="1122.9" cy="271.0" r="2.8"/>
+<circle cx="999.6" cy="331.5" r="3.6"/>
+<circle cx="1050.4" cy="201.8" r="2.0"/>
+<circle cx="1101.2" cy="333.5" r="2.8"/>
+<circle cx="973.1" cy="269.9" r="3.6"/>
+<circle cx="1112.3" cy="229.7" r="2.0"/>
+<circle cx="1035.8" cy="354.9" r="2.8"/>
+<circle cx="1007.3" cy="209.1" r="3.6"/>
+<circle cx="1128.3" cy="298.5" r="2.0"/>
+<circle cx="976.9" cy="314.5" r="2.8"/>
+<circle cx="1078.9" cy="199.1" r="3.6"/>
+<circle cx="1081.7" cy="354.8" r="2.0"/>
+<circle cx="973.3" cy="240.6" r="2.8"/>
+<circle cx="1132.0" cy="251.7" r="3.6"/>
+<circle cx="1006.2" cy="351.8" r="2.0"/>
+<circle cx="1031.6" cy="191.4" r="2.8"/>
+<circle cx="1122.1" cy="328.2" r="3.6"/>
+<circle cx="961.3" cy="288.0" r="2.0"/>
+<circle cx="1108.5" cy="208.3" r="2.8"/>
+<circle cx="1053.3" cy="368.0" r="3.6"/>
+<circle cx="985.5" cy="211.5" r="2.0"/>
+<circle cx="1142.6" cy="281.7" r="2.8"/>
+<circle cx="977.9" cy="336.6" r="3.6"/>
+<circle cx="1063.0" cy="183.5" r="2.0"/>
+<circle cx="1104.0" cy="355.4" r="2.8"/>
+<circle cx="956.4" cy="255.5" r="3.6"/>
+<circle cx="1134.3" cy="229.3" r="2.0"/>
+<circle cx="1019.9" cy="369.9" r="2.8"/>
+<circle cx="1009.2" cy="187.5" r="3.6"/>
+<circle cx="1141.3" cy="315.7" r="2.0"/>
+<circle cx="955.8" cy="310.4" r="2.8"/>
+<circle cx="1097.3" cy="188.0" r="3.6"/>
+<circle cx="1075.4" cy="375.3" r="2.0"/>
+<circle cx="964.2" cy="221.3" r="2.8"/>
+<circle cx="1151.6" cy="260.0" r="3.6"/>
+<circle cx="986.1" cy="358.7" r="2.0"/>
+</g>
+<rect x="876.0" y="405.0" width="141" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="946.5" y="429.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">openSenseMap</text>
+<rect x="1027.0" y="405.0" width="197" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.12" stroke="#8CC8FA" stroke-opacity="0.45"/><text x="1125.5" y="429.0" font-size="17" font-weight="500" fill="#E6F2FD" text-anchor="middle">Netatmo Weathermap</text>
+</g>
+<image x="756.0" y="233.0" width="88" height="88" href="data:image/png;base64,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"/>
+</svg>

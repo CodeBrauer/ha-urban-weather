@@ -1,4 +1,4 @@
-<!-- source: f9c79e06da93d26d86d4d8959cf2ea2f1b4d84a7 -->
+<!-- source: 6d251c640528bb8a1dd9240616c7b843786a1eaf -->
 # Mitarbeit
 
 Die Regeln für Code, Tests, Commits, Pull Requests und Versionierung stehen in
@@ -16,6 +16,7 @@ gelten für Menschen und KI-Agenten gleichermaßen.
 | `scripts/docs` | Startet die Doku lokal; `scripts/docs de` für Deutsch, `scripts/docs build` für beide |
 | `scripts/screenshots.py` | Erstellt die Screenshots der Doku in beiden Sprachen aus der laufenden Dev-Instanz: `uv run --no-project --with playwright python scripts/screenshots.py` |
 | `scripts/social_preview.py` | Schreibt das Vorschaubild des Repositorys als SVG aus den unterstützten Messnetzen: `python3 scripts/social_preview.py preview.svg` |
+| `scripts/network_overview.py` | Schreibt das Übersichtsbild der Messnetze für die READMEs (`docs/screenshots/<Sprache>/networks.svg`) |
 
 Unter macOS gibt es für einige Abhängigkeiten von Home Assistant (`pymicro-vad`,
 `pyspeex-noise`) keine Wheels für Python 3.14, und der Build scheitert. Einmal mit SDK-Pfad

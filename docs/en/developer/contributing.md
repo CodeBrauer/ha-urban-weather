@@ -15,6 +15,7 @@ apply to humans and AI agents alike.
 | `scripts/docs` | Serves the documentation locally; `scripts/docs de` for German, `scripts/docs build` for both |
 | `scripts/screenshots.py` | Takes the documentation screenshots in both languages from the running dev instance: `uv run --no-project --with playwright python scripts/screenshots.py` |
 | `scripts/social_preview.py` | Writes the social preview image of the repository as SVG from the supported networks: `python3 scripts/social_preview.py preview.svg` |
+| `scripts/network_overview.py` | Writes the overview image of the networks for the READMEs (`docs/screenshots/<language>/networks.svg`) |
 
 On macOS some Home Assistant dependencies (`pymicro-vad`, `pyspeex-noise`) have no wheels
 for Python 3.14 and fail to compile. Build them once with the SDK path:

@@ -62,16 +62,16 @@ Screenshots only change when their motif should show the new network (`scripts/s
 
 ## 5. Repository files
 
-- `README.md` and `README.de.md`: list of supported networks (with station count), data sources and licences.
+- `README.md` and `README.de.md`: table of networks (by country, with station count), data sources and licences.
 - `AGENTS.md`: intro, layout table (new provider files), the API section (host and limits), test fixtures.
 - `mkdocs.base.yml`: `site_description`.
-- `scripts/social_preview.py`: the city in `CITIES` (centre as `<CITY>_HOME` in `tests/common.py`, rounded station count, label side). `tests/test_social_preview.py` fails without it. Preview: `python3 scripts/social_preview.py /tmp/preview.svg && rsvg-convert -w 1280 /tmp/preview.svg -o /tmp/preview.png`.
+- `scripts/social_preview.py`: the city in `CITIES` (centre as `<CITY>_HOME` in `tests/common.py`, country, rounded station count, label side). Then run `python3 scripts/network_overview.py` for the overview image of the READMEs; a new country needs its name in `LANGUAGES` there. `tests/test_social_preview.py` fails without it. Preview: `python3 scripts/social_preview.py /tmp/preview.svg && rsvg-convert -w 1280 /tmp/preview.svg -o /tmp/preview.png`.
 
 ## 6. Outside the code
 
 Done by the person you work for, or with their approval:
 
-- GitHub repository description ("Supported: …") and a topic with the city name, lowercase ASCII (`muenster`, `zurich`). GitHub allows at most 20 topics: when they are full, the cities with the fewest inhabitants lose their topic first, so the topics name the largest cities.
+- GitHub repository description (shown by HACS; number of city networks and their countries, no city names) and a topic with the city name, lowercase ASCII (`muenster`, `zurich`). GitHub allows at most 20 topics: when they are full, the cities with the fewest inhabitants lose their topic first, so the topics name the largest cities.
 - Social preview image: the Social preview workflow renders it on each release and comments a link on the `Network: …` issues referenced in the release notes (kept 7 days; run it manually with the issue number to get it earlier). Upload the PNG under Settings → Social preview; GitHub has no API for it.
 - Close the network issue with the release.
 
